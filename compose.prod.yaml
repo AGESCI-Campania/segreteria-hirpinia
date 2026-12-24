@@ -110,6 +110,29 @@ services:
           sleep 86400
         done
 
+  # Modulo Pattuglie (D-72): composizione, ruoli delle nomine finite, promemoria
+  # delle riunioni ed email rimaste in coda. Ogni passo è idempotente.
+  pattuglie-periodico:
+    image: catello-web:latest
+    container_name: catello_pattuglie_periodico
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - /srv/segreteriahirpinia/media:/app/media
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          uv run --no-sync python manage.py pattuglie_periodico
+          sleep 3600
+        done
+
   # Report periodico ai gestori (D-64, F7): stesso pattern, ma un loop più
   # fitto (ogni 5 minuti, non una volta al giorno) perché qui va rispettato
   # un orario configurato da interfaccia, non solo "una volta al giorno

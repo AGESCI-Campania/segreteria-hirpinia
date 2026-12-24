@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -9,7 +10,7 @@ from django.views import View
 
 from apps.core.messaggi import messaggio_utente
 
-from .. import documenti, riunioni, verbali
+from .. import avvisi_email, documenti, riunioni, verbali
 from ..forms import VerbaleForm, righe
 from ..models import (
     AllegatoVerbale,
@@ -97,8 +98,32 @@ class SuVerbaleMixin(SuAppuntamentoMixin):
 
 class VerbalePubblicaView(SuVerbaleMixin, View):
     def post(self, request, pk):
+        ai_componenti = "ai_componenti" in request.POST
+        ai_capigruppo = "ai_capigruppo" in request.POST
+        avvisa = ai_componenti or ai_capigruppo
+
+        @transaction.atomic
+        def pubblica(verbale: Verbale) -> None:
+            if avvisa:
+                avvisi_email.verifica_invio_verbale()
+            verbali.pubblica(request, verbale)
+            if avvisa:
+                avvisi_email.invia_verbale(
+                    self.utente,
+                    verbale,
+                    ai_componenti=ai_componenti,
+                    ai_capigruppo=ai_capigruppo,
+                )
+
         return self.esegui_sul_verbale(
-            request, pk, lambda v: verbali.pubblica(request, v), "Verbale pubblicato."
+            request,
+            pk,
+            pubblica,
+            (
+                "Verbale pubblicato: le email arrivano nei prossimi minuti."
+                if avvisa
+                else "Verbale pubblicato."
+            ),
         )
 
 

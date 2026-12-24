@@ -35,6 +35,9 @@ completa resta disponibile con `git log`.
   documento Word e PDF sui modelli della Zona. Convocazione di Consiglio e
   Comitato. La Segreteria sostituisce i modelli dall'interfaccia. L'immagine
   Docker contiene LibreOffice e cresce di circa 390 MB.
+- Email facoltative di convocazione, promemoria e verbale pubblicato, con testi
+  modificabili. Nuovo servizio `pattuglie-periodico` in produzione.
+- I capi della Zona si registrano da soli con email e codice socio.
 
 ### Modificato
 

@@ -19,6 +19,7 @@ from apps.core.mixins import BreadcrumbExtraMixin
 
 from . import deleghe as deleghe_service
 from . import inviti as inviti_service
+from . import registrazione_capo
 from . import ruoli as ruoli_service
 from . import sessioni as sessioni_service
 from .forms import (
@@ -27,6 +28,7 @@ from .forms import (
     InvitoSingoloForm,
     PreferenzeUtenteForm,
     RecuperoOtpForm,
+    RegistrazioneCapoForm,
     RuoloAssegnaForm,
 )
 from .mixins import RuoloRequiredMixin
@@ -108,6 +110,37 @@ class RecuperoOtpView(FormView):
             "Se l'indirizzo è censito su Segreteria Hirpinia, riceverai a breve una nuova email "
             "con le istruzioni per l'attivazione.",
         )
+        return super().form_valid(form)
+
+
+@method_decorator(axes_dispatch, name="dispatch")
+class RegistrazioneCapoView(FormView):
+    """Email e codice socio (D-72): risposta sempre identica, che i due dati
+    corrispondano o meno (anti-enumerazione)."""
+
+    template_name = "accounts/registrazione_capo.html"
+    form_class = RegistrazioneCapoForm
+    success_url = reverse_lazy("accounts:registrazione_capo")
+
+    def form_valid(self, form):
+        try:
+            registrazione_capo.richiedi(
+                form.cleaned_data["email"], form.cleaned_data["codice_socio"]
+            )
+        except ValidationError:
+            logger.error("Registrazione non disponibile: template dell'invito incompleto")
+            messages.error(
+                self.request,
+                "Il servizio non è momentaneamente disponibile: riprova più tardi o "
+                "contatta la segreteria di Zona.",
+            )
+        else:
+            messages.info(
+                self.request,
+                "Se email e codice socio corrispondono a quelli del censimento, riceverai a "
+                "breve un'email con il codice per attivare l'account. Se non arriva, chiedi al "
+                "tuo capogruppo quale indirizzo risulta su BuonaStrada.",
+            )
         return super().form_valid(form)
 
 

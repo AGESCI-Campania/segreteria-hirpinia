@@ -1,0 +1,36 @@
+"""Lavori periodici del modulo Pattuglie (D-72), ogni ora da un container dedicato
+(`compose.prod.yaml`), mai da Celery (D-17). Ogni passo è idempotente e non
+impedisce i successivi."""
+
+import logging
+
+from django.core.management.base import BaseCommand
+from django.db import transaction
+
+from apps.pattuglie import avvisi_email, composizione, ruoli
+
+logger = logging.getLogger(__name__)
+
+
+class Command(BaseCommand):
+    help = "Composizione delle pattuglie, ruoli da nomina, promemoria ed email in sospeso."
+
+    def handle(self, *args, **options):
+        passi = {
+            "Composizioni aggiornate": transaction.atomic(composizione.ricalcola_tutto),
+            "Persone con ruoli riallineati": ruoli.allinea_tutti,
+            "Promemoria": avvisi_email.invia_promemoria,
+            "Email riprese": avvisi_email.invia_in_coda,
+        }
+        errori = 0
+        for nome, passo in passi.items():
+            try:
+                esito = passo()
+            except Exception:
+                logger.exception("Passo periodico non riuscito: %s", nome)
+                self.stderr.write(f"{nome}: errore, vedi il log")
+                errori += 1
+            else:
+                self.stdout.write(f"{nome}: {'fatto' if esito is None else esito}")
+        if errori:
+            raise SystemExit(1)

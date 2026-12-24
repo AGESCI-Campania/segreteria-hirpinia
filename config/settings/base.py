@@ -212,6 +212,10 @@ EMAIL_MAILPIT_PORT = int(os.environ.get("EMAIL_MAILPIT_PORT", "1025"))
 # (docs/plan_preparazione_assemblea.md, D28). Mai esposta pubblicamente.
 EMAIL_MAILPIT_API_URL = os.environ.get("EMAIL_MAILPIT_API_URL", "")
 
+# Gli invii del modulo Pattuglie partono in un thread, per non far attendere la
+# pagina (apps.pattuglie.avvisi_email, apps.accounts.registrazione_capo).
+EMAIL_IN_THREAD = True
+
 # --- Verbali di pattuglie, Consiglio e Comitato (apps.pattuglie.documenti) ----
 # LibreOffice converte in PDF i documenti Word. Se manca si scarica solo il Word.
 SOFFICE_BIN = os.environ.get("SOFFICE_BIN", "soffice")

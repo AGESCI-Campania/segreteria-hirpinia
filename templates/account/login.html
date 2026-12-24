@@ -1,0 +1,6 @@
+{% extends "account/login.html" %}
+
+{% block content %}
+  {{ block.super }}
+  <p class="mt-5">Sei un capo della Zona e non hai un account? <a href="{% url 'accounts:registrazione_capo' %}">Registrati con il codice socio</a>.</p>
+{% endblock %}

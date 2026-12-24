@@ -33,6 +33,17 @@ class RecuperoOtpForm(forms.Form):
     email = forms.EmailField(label="Indirizzo email")
 
 
+class RegistrazioneCapoForm(RecuperoOtpForm):
+    codice_socio = forms.CharField(
+        label="Codice socio",
+        max_length=20,
+        help_text="Lo trovi sulla tessera o su BuonaStrada.",
+    )
+
+    def clean_codice_socio(self) -> str:
+        return self.cleaned_data["codice_socio"].strip()
+
+
 class DelegaForm(forms.Form):
     ruolo = forms.ModelChoiceField(queryset=Ruolo.objects.none())
     email_delegato = forms.EmailField(label="Email della persona da delegare")

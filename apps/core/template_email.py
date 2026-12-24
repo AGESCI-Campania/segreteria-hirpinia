@@ -65,6 +65,35 @@ VARIABILI_PER_CODICE: dict[str, list[str]] = {
         "manuali",
         "link",
     ],
+    CodiceTemplateEmail.PATTUGLIE_CONVOCAZIONE: [
+        "nome",
+        "organo",
+        "titolo",
+        "quando",
+        "luogo",
+        "ordine_del_giorno",
+        "ordine_del_giorno_html",
+        "link",
+        "invito_registrazione",
+    ],
+    CodiceTemplateEmail.PATTUGLIE_PROMEMORIA: [
+        "nome",
+        "organo",
+        "titolo",
+        "quando",
+        "luogo",
+        "ordine_del_giorno",
+        "ordine_del_giorno_html",
+        "link",
+        "invito_registrazione",
+    ],
+    CodiceTemplateEmail.PATTUGLIE_VERBALE: [
+        "nome",
+        "organo",
+        "quando",
+        "accesso_verbale",
+        "invito_registrazione",
+    ],
     CodiceTemplateEmail.NOTA_SPESE_REPORT_GESTORI: [
         "numero_note",
         "elenco",
@@ -114,8 +143,25 @@ PLACEHOLDER_OBBLIGATORI: dict[str, list[tuple[str, ...]]] = {
     CodiceTemplateEmail.NOTA_SPESE_PROMEMORIA: [("elenco", "elenco_html"), ("link",)],
     CodiceTemplateEmail.NOTA_SPESE_REPORT_GESTORI: [("elenco", "elenco_html"), ("link",)],
     CodiceTemplateEmail.NOMINA_ASSEMBLEA: [("link",)],
+    CodiceTemplateEmail.PATTUGLIE_CONVOCAZIONE: [
+        ("quando",),
+        ("luogo",),
+        ("ordine_del_giorno", "ordine_del_giorno_html"),
+    ],
+    CodiceTemplateEmail.PATTUGLIE_PROMEMORIA: [("quando",), ("luogo",)],
+    CodiceTemplateEmail.PATTUGLIE_VERBALE: [("accesso_verbale",)],
 }
 
+
+_ESEMPIO_RIUNIONE = {
+    "nome": "Mario",
+    "organo": "Pattuglia E/G",
+    "titolo": "Riunione di pattuglia",
+    "quando": "mercoledì 9 dicembre 2026, 21:00-23:00",
+    "luogo": "Avellino, sede di Zona",
+    "ordine_del_giorno": "1. Verifica del Campo di Zona\n2. San Giorgio",
+    "ordine_del_giorno_html": "<ol><li>Verifica del Campo di Zona</li><li>San Giorgio</li></ol>",
+}
 
 _CONTESTO_ESEMPIO_STATICO: dict[str, dict[str, str]] = {
     CodiceTemplateEmail.CODICE_VOTO: {
@@ -123,6 +169,9 @@ _CONTESTO_ESEMPIO_STATICO: dict[str, dict[str, str]] = {
         "assemblea": "Assemblea primaverile 2026/2027",
         "codice": "K7QM-R4XP-2W",
     },
+    CodiceTemplateEmail.PATTUGLIE_CONVOCAZIONE: _ESEMPIO_RIUNIONE,
+    CodiceTemplateEmail.PATTUGLIE_PROMEMORIA: _ESEMPIO_RIUNIONE,
+    CodiceTemplateEmail.PATTUGLIE_VERBALE: _ESEMPIO_RIUNIONE,
     CodiceTemplateEmail.FINE_IMPERSONIFICAZIONE: {
         "amministratore": "Segreteria Zona",
         "quando": "31/12/2026 18:00",
@@ -210,6 +259,15 @@ _CODICI_CON_LINK_NOTA_SPESE_DETTAGLIO = frozenset(
 )
 
 
+_CODICI_PATTUGLIE = frozenset(
+    {
+        CodiceTemplateEmail.PATTUGLIE_CONVOCAZIONE,
+        CodiceTemplateEmail.PATTUGLIE_PROMEMORIA,
+        CodiceTemplateEmail.PATTUGLIE_VERBALE,
+    }
+)
+
+
 def contesto_esempio(codice: str) -> dict[str, str]:
     if codice == CodiceTemplateEmail.INVITO_ATTIVAZIONE:
         return _contesto_esempio_invito_attivazione()
@@ -235,6 +293,14 @@ def contesto_esempio(codice: str) -> dict[str, str]:
             data="22/11/2026",
             manuali=testo_manuali(COMITATO_ELETTORALE),
             link=f"{settings.SITE_URL}{reverse('assemblee:assemblea_lista')}",
+        )
+    elif codice in _CODICI_PATTUGLIE:
+        link = f"{settings.SITE_URL}{reverse('pattuglie:appuntamento', args=[1])}"
+        contesto["link"] = link
+        contesto["accesso_verbale"] = f"Lo leggi qui:\n{link}"
+        contesto["invito_registrazione"] = (
+            "Per vedere calendario e verbali registrati con questo indirizzo e il tuo\n"
+            f"codice socio: {settings.SITE_URL}{reverse('accounts:registrazione_capo')}"
         )
     elif codice == CodiceTemplateEmail.NOTA_SPESE_REPORT_GESTORI:
         contesto["link"] = f"{settings.SITE_URL}{reverse('note_spese:nota_verifica_lista')}"

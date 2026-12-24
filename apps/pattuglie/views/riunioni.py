@@ -12,10 +12,10 @@ from django.views import View
 from apps.core.messaggi import messaggio_utente
 from apps.organizzazione.models import anno_scout_corrente, anno_scout_del
 
-from .. import presenze, riunioni
+from .. import avvisi_email, presenze, riunioni
 from ..documenti import ha_convocazione
 from ..forms import AppuntamentoForm, EventoForm, RiunioneForm
-from ..models import Appuntamento, Organo, TipoAppuntamento
+from ..models import Appuntamento, Organo, StatoAppuntamento, TipoAppuntamento
 from ..permessi import organi_visibili, puo_gestire
 from ..verbali import puo_vedere_verbale, verbale_della
 from .comuni import AccedeAlModuloMixin, url_organo
@@ -212,6 +212,15 @@ class AppuntamentoView(SuAppuntamentoMixin, View):
             "verbale": verbale,
             # I nomi stanno nel verbale di pattuglia, che leggono tutti.
             "nel_verbale": tutte if verbale is not None and a.organo.e_pattuglia else [],
+            "email": avvisi_email.riepilogo(a) if gestisce else [],
+            "senza_email": avvisi_email.senza_email(a) if gestisce and a.e_riunione else [],
+            "si_convoca": gestisce
+            and a.e_riunione
+            and a.stato == StatoAppuntamento.CONVOCATA
+            and a.inizio > timezone.now(),
+            "capigruppo": (
+                avvisi_email.capigruppo_interessati(a) if gestisce and verbale is not None else []
+            ),
             "ha_convocazione": a.e_riunione and ha_convocazione(a.organo),
             "organo": a.organo,
             "url_organo": url_organo(a.organo),
@@ -254,6 +263,16 @@ class PresenzeSegnaView(SuAppuntamentoMixin, View):
             pk,
             lambda a: presenze.segna(self.utente, a, esiti),
             "Presenze registrate.",
+        )
+
+
+class ConvocazioneInviaView(SuAppuntamentoMixin, View):
+    def post(self, request, pk):
+        return self.esegui(
+            request,
+            pk,
+            lambda a: avvisi_email.invia_convocazione(self.utente, a),
+            "Convocazione in partenza: le email arrivano nei prossimi minuti.",
         )
 
 

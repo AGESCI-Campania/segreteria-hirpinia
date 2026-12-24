@@ -51,3 +51,11 @@ def allinea_ruoli(capo: Capo, *, assegnato_da: Utente | None = None) -> None:
     sincronizza_ruoli_nomina(
         utente=capo.utente, attesi=ruoli_attesi(capo), assegnato_da=assegnato_da
     )
+
+
+def allinea_tutti() -> int:
+    """Chiude i ruoli delle nomine finite e recupera quelli mancanti."""
+    capi = Capo.objects.filter(utente__isnull=False, nomine_zona__isnull=False).distinct()
+    for capo in capi.select_related("utente"):
+        allinea_ruoli(capo)
+    return capi.count()

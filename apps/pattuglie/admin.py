@@ -2,6 +2,7 @@ from django.contrib import admin
 
 from .models import (
     Appuntamento,
+    AvvisoEmail,
     ComponenteOrgano,
     IncaricoZona,
     ModelloDocumento,
@@ -89,3 +90,9 @@ class VerbaleAdmin(_SolaLettura):
 @admin.register(ModelloDocumento)
 class ModelloDocumentoAdmin(_SolaLettura):
     list_display = ["tipo", "caricato_da", "caricato_il"]
+
+
+@admin.register(AvvisoEmail)
+class AvvisoEmailAdmin(_SolaLettura):
+    list_display = ["tipo", "appuntamento", "capo", "stato", "tentativi", "inviato_il"]
+    list_filter = ["tipo", "stato"]

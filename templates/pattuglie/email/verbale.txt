@@ -1,0 +1,7 @@
+Ciao {{ nome }},
+
+è pubblicato il verbale della riunione di {{ quando }}: {{ organo }}.
+
+{{ accesso_verbale }}
+
+{{ invito_registrazione }}

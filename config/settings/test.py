@@ -23,3 +23,6 @@ PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 # (dove DOMINI_RUOLI_EFFETTIVI non è impostata). Hardcoded, non letto
 # dall'ambiente.
 DOMINI_RUOLI_EFFETTIVI = ["campania.agesci.it", "zonahirpinia.org"]
+
+# Un thread userebbe un'altra connessione, fuori dalla transazione del test.
+EMAIL_IN_THREAD = False

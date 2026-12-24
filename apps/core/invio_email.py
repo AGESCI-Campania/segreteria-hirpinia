@@ -145,6 +145,18 @@ _FALLBACK: dict[str, tuple[str, str]] = {
         "Segreteria Hirpinia — nomina per l'assemblea",
         "assemblee/email/nomina.txt",
     ),
+    CodiceTemplateEmail.PATTUGLIE_CONVOCAZIONE: (
+        "Segreteria Hirpinia — {{ organo }}: convocazione",
+        "pattuglie/email/convocazione.txt",
+    ),
+    CodiceTemplateEmail.PATTUGLIE_PROMEMORIA: (
+        "Segreteria Hirpinia — {{ organo }}: promemoria",
+        "pattuglie/email/promemoria.txt",
+    ),
+    CodiceTemplateEmail.PATTUGLIE_VERBALE: (
+        "Segreteria Hirpinia — {{ organo }}: verbale",
+        "pattuglie/email/verbale.txt",
+    ),
 }
 
 
@@ -274,6 +286,7 @@ def invia_email_template(
     fail_silently: bool = True,
     solo_mailpit: bool = False,
     etichette: Sequence[str] = (),
+    allegati: Sequence[tuple[str, bytes, str]] = (),
 ) -> None:
     """Sempre multipart: il corpo testo è sempre presente, l'HTML è
     un'alternativa solo se il corpo configura contenuto HTML (la firma HTML da
@@ -281,7 +294,8 @@ def invia_email_template(
     il record manca o è vuoto usa il fallback hardcoded (mai bloccare un
     invio critico come l'attivazione account). `solo_mailpit`: il messaggio
     va sempre su Mailpit in produzione (assemblee di prova, D26), mai al
-    provider reale; `etichette` lo ritrovano su Mailpit."""
+    provider reale; `etichette` lo ritrovano su Mailpit. `allegati`: nome,
+    contenuto e tipo MIME."""
     if not destinatari:
         return
 
@@ -302,6 +316,8 @@ def invia_email_template(
     )
 
     messaggio = EmailMultiAlternatives(subject=oggetto, body=corpo_testo, to=destinatari)
+    for nome, contenuto, tipo in allegati:
+        messaggio.attach(nome, contenuto, tipo)
     if solo_mailpit:
         # Solo un contrassegno: dove va il messaggio lo decide il backend di
         # produzione (apps/core/email/override.py), non chi invia. Le etichette

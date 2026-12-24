@@ -47,6 +47,11 @@ urlpatterns = [
         name="presenze_segna",
     ),
     path(
+        "calendario/<int:pk>/convoca/",
+        riunioni.ConvocazioneInviaView.as_view(),
+        name="convocazione_invia",
+    ),
+    path(
         "calendario/<int:pk>/annulla/",
         riunioni.AppuntamentoAnnullaView.as_view(),
         name="appuntamento_annulla",

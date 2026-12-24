@@ -21,7 +21,7 @@ class CodiceTemplateEmail(models.TextChoices):
     `apps/accounts/signals.py`, `apps/anagrafica/incarichi.py`,
     `apps/note_spese/transizioni.py`, `apps/note_spese/promemoria.py`,
     `apps/note_spese/report_gestori.py`, `apps/voto/codici.py`,
-    `apps/assemblee/nomina.py`. Vocabolario chiuso: nessun valore
+    `apps/assemblee/nomina.py`, `apps/pattuglie/avvisi_email.py`. Vocabolario chiuso: nessun valore
     va aggiunto senza collegarlo a un vero punto di invio."""
 
     INVITO_ATTIVAZIONE = "invito_attivazione", "Invito di attivazione"
@@ -38,6 +38,9 @@ class CodiceTemplateEmail(models.TextChoices):
     NOTA_SPESE_REPORT_GESTORI = "nota_spese_report_gestori", "Nota spese — report gestori"
     CODICE_VOTO = "codice_voto", "Assemblea — codice di voto"
     NOMINA_ASSEMBLEA = "nomina_assemblea", "Assemblea — nomina"
+    PATTUGLIE_CONVOCAZIONE = "pattuglie_convocazione", "Pattuglie e Consiglio — convocazione"
+    PATTUGLIE_PROMEMORIA = "pattuglie_promemoria", "Pattuglie e Consiglio — promemoria"
+    PATTUGLIE_VERBALE = "pattuglie_verbale", "Pattuglie e Consiglio — verbale pubblicato"
 
 
 class TemplateEmail(models.Model):

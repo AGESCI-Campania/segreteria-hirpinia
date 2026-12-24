@@ -1,0 +1,14 @@
+Ciao {{ nome }},
+
+è convocata una riunione: {{ organo }}.
+
+{{ titolo }}
+Quando: {{ quando }}
+Dove: {{ luogo }}
+
+Ordine del giorno:
+{{ ordine_del_giorno }}
+
+{{ link }}
+
+{{ invito_registrazione }}
