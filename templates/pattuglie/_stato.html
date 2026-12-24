@@ -1,0 +1,1 @@
+{% if a.annullata %}<span class="badge theme-danger">Annullat{{ a.e_riunione|yesno:"a,o" }}</span>{% elif not a.e_riunione %}<span class="badge theme-info">Evento</span>{% elif a.svolta %}<span class="badge theme-success">Svolta</span>{% else %}<span class="badge theme-primary">Convocata</span>{% endif %}

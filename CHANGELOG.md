@@ -27,6 +27,10 @@ completa resta disponibile con `git log`.
 - Pattuglie di incarico (Formatori, settori) con componenti scelti a mano;
   Consiglio e Comitato di Zona ricavati da organigramma e autorizzazioni, con
   l'indicazione di chi ha diritto di voto; segretari nominati dagli incaricati.
+- Riunioni ed eventi di pattuglie, Consiglio e Comitato nel Calendario di Zona,
+  con ordine del giorno, avviso di sovrapposizione e presenze. Un IABZ presente
+  alla propria pattuglia risulta presente anche a quella in cui fa servizio, se
+  si riuniscono in contemporanea. Ognuno vede solo le presenze che gli spettano.
 
 ### Modificato
 

@@ -21,8 +21,26 @@ from .organigramma import (
     Posto,
     RuoloInZona,
 )
+from .riunioni import (
+    PROMEMORIA_GIORNI,
+    Appuntamento,
+    EsitoPresenza,
+    Presenza,
+    PuntoOdG,
+    PuntoPredefinito,
+    StatoAppuntamento,
+    TipoAppuntamento,
+)
 
 __all__ = [
+    "PROMEMORIA_GIORNI",
+    "Appuntamento",
+    "EsitoPresenza",
+    "Presenza",
+    "PuntoOdG",
+    "PuntoPredefinito",
+    "StatoAppuntamento",
+    "TipoAppuntamento",
     "RUOLI_PER_AREA",
     "AreaIncarico",
     "ComponenteOrgano",

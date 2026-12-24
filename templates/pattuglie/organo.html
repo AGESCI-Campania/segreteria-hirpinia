@@ -5,13 +5,47 @@
 {% block content %}
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
     <h1 class="mb-0">{{ organo.nome }}</h1>
-    {% block azioni %}{% endblock %}
+    {% if puo_gestire %}
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'pattuglie:appuntamento_crea' organo.pk 'riunione' %}" class="btn-solid theme-primary">Nuova riunione</a>
+        <a href="{% url 'pattuglie:appuntamento_crea' organo.pk 'evento' %}" class="btn-outline theme-primary">Nuovo evento</a>
+      </div>
+    {% endif %}
   </div>
   {% if organo.e_pattuglia %}
     <p class="mb-1">{% if incaricati %}Incaricati: {% for c in incaricati %}{{ c.capo.nome }} {{ c.capo.cognome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}<span class="fg-2">Nessun incaricato</span>{% endif %}</p>
   {% endif %}
 
-  <section class="mb-9 mt-7" id="componenti">
+  <section class="mb-9 mt-7" id="prossimi">
+    <h2 class="fs-lg">Prossimi appuntamenti</h2>
+    {% if prossimi %}{% include "pattuglie/_appuntamenti.html" with elenco=prossimi %}
+    {% else %}<p class="fg-2">Nessun appuntamento in programma.</p>{% endif %}
+  </section>
+
+  <section class="mb-9" id="passate">
+    <h2 class="fs-lg">Riunioni passate</h2>
+    {% if anni|length > 1 %}
+      <div class="d-flex flex-wrap gap-3 mb-3" role="group" aria-label="Anno associativo">
+        {% for valore, etichetta in anni %}<a href="?anno={{ valore|stringformat:'d' }}#passate" class="{% if valore == anno %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %} btn-sm"{% if valore == anno %} aria-current="page"{% endif %}>{{ etichetta }}</a>{% endfor %}
+      </div>
+    {% endif %}
+    {% if passate %}
+      <ul class="list-group">
+        {% for a, mia in passate %}
+          <li class="list-group-item">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <a href="{% url 'pattuglie:appuntamento' a.pk %}">{{ a.titolo }}</a>
+              {% include "pattuglie/_stato.html" %}
+              {% if mia and not a.annullata %}<span class="fg-2">Tu: {{ mia.descrizione|lower }}</span>{% endif %}
+            </div>
+            <div class="fg-2 fs-sm">{{ a.quando }}{% if a.dove %} · {{ a.dove }}{% endif %}</div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="fg-2">Nessuna riunione passata in questo anno.</p>{% endif %}
+  </section>
+
+  <section class="mb-9" id="componenti">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
       <h2 class="fs-lg mb-0">Componenti ({{ componenti|length }})</h2>
       {% if puo_comporre %}<a href="{% url 'pattuglie:componenti' organo.pk %}" class="btn-outline theme-primary btn-sm">{% if organo.automatico %}Spostamenti di inizio anno{% else %}Modifica i componenti{% endif %}</a>{% endif %}

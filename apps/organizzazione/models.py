@@ -1,3 +1,5 @@
+from datetime import date
+
 from django.core.validators import RegexValidator
 from django.db import models
 
@@ -142,13 +144,16 @@ class AnnoAssociativo(models.Model):
         return datetime.date(self.anno, 9, 30)
 
 
+def anno_scout_del(giorno: date) -> int:
+    return giorno.year + 1 if giorno.month >= 10 else giorno.year
+
+
 def anno_scout_corrente() -> int:
     """Anno di chiusura dell'anno associativo in corso: dal 1° ottobre in poi vale
     l'anno solare successivo (es. 15 novembre 2026 → 2027)."""
     import datetime
 
-    oggi = datetime.date.today()
-    return oggi.year + 1 if oggi.month >= 10 else oggi.year
+    return anno_scout_del(datetime.date.today())
 
 
 class AllowlistGruppo(models.Model):

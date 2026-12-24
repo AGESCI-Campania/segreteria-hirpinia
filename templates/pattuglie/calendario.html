@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block page_title %}Calendario di Zona{% endblock %}
+
+{% block content %}
+  <h1 class="mb-5">Calendario di Zona</h1>
+  <form method="get" class="d-flex flex-wrap align-items-end gap-3 mb-7">
+    <div>
+      <label for="pattuglia" class="form-label">Mostra</label>
+      <select name="pattuglia" id="pattuglia" class="form-control">
+        <option value="">Tutti gli appuntamenti</option>
+        {% for o in organi %}<option value="{{ o.pk }}"{% if o == scelto %} selected{% endif %}>{{ o.nome }}</option>{% endfor %}
+      </select>
+    </div>
+    <div>
+      <label for="anno" class="form-label">Anno associativo</label>
+      <select name="anno" id="anno" class="form-control">
+        {% for valore, etichetta in anni %}<option value="{{ valore|stringformat:'d' }}"{% if valore == anno %} selected{% endif %}>{{ etichetta }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-outline theme-primary">Filtra</button>
+  </form>
+  {% for mese, elenco in mesi %}
+    <section class="mb-7">
+      <h2 class="fs-lg text-capitalize">{{ mese|date:"F Y" }}</h2>
+      {% include "pattuglie/_appuntamenti.html" with mostra_organo=True %}
+    </section>
+  {% empty %}
+    <p class="fg-2">Nessun appuntamento in questo anno.</p>
+  {% endfor %}
+{% endblock %}

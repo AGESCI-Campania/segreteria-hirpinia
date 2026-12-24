@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}{{ a.titolo }} — {{ organo.nome }}{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="mb-0">{{ a.titolo }}</h1>
+    {% if puo_gestire %}
+      <div class="d-flex flex-wrap gap-3">
+        {% if a.annullata %}
+          <form method="post" action="{% url 'pattuglie:appuntamento_ripristina' a.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-primary btn-sm">Ripristina</button></form>
+        {% else %}
+          <a href="{% url 'pattuglie:appuntamento_modifica' a.pk %}" class="btn-outline theme-primary btn-sm">Modifica</a>
+          <form method="post" action="{% url 'pattuglie:appuntamento_annulla' a.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger btn-sm">Annulla {{ a.e_riunione|yesno:"la riunione,l'evento" }}</button></form>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+  <p class="mb-1"><a href="{{ url_organo }}">{{ organo.nome }}</a> {% include "pattuglie/_stato.html" %}</p>
+  <p class="mb-1">{{ a.quando }}</p>
+  {% if a.luogo %}<p class="mb-1">{{ a.luogo }}</p>{% endif %}
+  {% if a.link %}<p class="mb-1"><a href="{{ a.link }}" target="_blank" rel="noopener noreferrer">Partecipa online</a></p>{% endif %}
+  {% if a.descrizione %}<div class="mt-5">{{ a.descrizione|linebreaks }}</div>{% endif %}
+
+  {% if a.e_riunione %}
+    <section class="mt-7 mb-7" id="odg">
+      <h2 class="fs-lg">Ordine del giorno</h2>
+      <ol>{% for p in a.punti.all %}<li>{{ p.titolo }}</li>{% endfor %}</ol>
+    </section>
+
+    {% if da_segnare %}
+      <section class="mb-7" id="presenze">
+        <h2 class="fs-lg">Presenze</h2>
+        <p class="fg-2">Convocati: i componenti al {{ a.giorno|date:"d/m/Y" }}.{% if a.svolta %} Presenti {{ quanti_presenti }} su {{ quanti_convocati }}.{% endif %}</p>
+        <form method="post" action="{% url 'pattuglie:presenze_segna' a.pk %}">
+          {% csrf_token %}
+          <button type="button" class="btn-outline theme-secondary btn-sm mb-3" data-tutti-presenti>Segna tutti presenti</button>
+          <div class="table-responsive">
+            <table class="table">
+              <thead><tr><th>Persona</th><th class="text-center">Presente</th><th class="text-center">Assente</th></tr></thead>
+              <tbody>
+                {% for capo, esito, effettiva in da_segnare %}
+                  <tr>
+                    <td>{{ capo.nome }} {{ capo.cognome }}{% if effettiva.come_incaricato_di %}<div class="fg-2 fs-sm">{{ effettiva.descrizione }}</div>{% endif %}</td>
+                    <td class="text-center"><input type="radio" class="radio" name="esito_{{ capo.pk }}" value="P" aria-label="{{ capo.nome }} {{ capo.cognome }}: presente"{% if esito == "P" %} checked{% endif %} required></td>
+                    <td class="text-center"><input type="radio" class="radio" name="esito_{{ capo.pk }}" value="A" aria-label="{{ capo.nome }} {{ capo.cognome }}: assente"{% if esito == "A" %} checked{% endif %}></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          <button type="submit" class="btn-solid theme-primary">{% if a.svolta %}Aggiorna le presenze{% else %}Salva: la riunione si è svolta{% endif %}</button>
+        </form>
+      </section>
+    {% elif presenze and not a.annullata %}
+      <section class="mb-7" id="presenze">
+        <h2 class="fs-lg">Presenze</h2>
+        <ul class="list-unstyled">{% for e in presenze %}<li>{{ e.presenza.capo.nome }} {{ e.presenza.capo.cognome }}: {{ e.descrizione }}</li>{% endfor %}</ul>
+      </section>
+    {% endif %}
+    {% block verbale %}{% endblock %}
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/pattuglie-presenze.js' %}" defer></script>
+{% endblock %}

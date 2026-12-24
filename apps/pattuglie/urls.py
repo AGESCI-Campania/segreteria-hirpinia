@@ -1,6 +1,6 @@
-from django.urls import path
+from django.urls import path, re_path
 
-from .views import organi, organigramma
+from .views import organi, organigramma, riunioni
 
 app_name = "pattuglie"
 
@@ -28,6 +28,33 @@ urlpatterns = [
         "segretari/<int:pk>/revoca/",
         organi.SegretarioRevocaView.as_view(),
         name="segretario_revoca",
+    ),
+    path("calendario/", riunioni.CalendarioView.as_view(), name="calendario"),
+    re_path(
+        r"^elenco/(?P<pk>\d+)/(?P<tipo>riunione|evento)/nuovo/$",
+        riunioni.AppuntamentoCreaView.as_view(),
+        name="appuntamento_crea",
+    ),
+    path("calendario/<int:pk>/", riunioni.AppuntamentoView.as_view(), name="appuntamento"),
+    path(
+        "calendario/<int:pk>/modifica/",
+        riunioni.AppuntamentoModificaView.as_view(),
+        name="appuntamento_modifica",
+    ),
+    path(
+        "calendario/<int:pk>/presenze/",
+        riunioni.PresenzeSegnaView.as_view(),
+        name="presenze_segna",
+    ),
+    path(
+        "calendario/<int:pk>/annulla/",
+        riunioni.AppuntamentoAnnullaView.as_view(),
+        name="appuntamento_annulla",
+    ),
+    path(
+        "calendario/<int:pk>/ripristina/",
+        riunioni.AppuntamentoRipristinaView.as_view(),
+        name="appuntamento_ripristina",
     ),
     path("consiglio/", organi.ConsiglioView.as_view(), name="consiglio"),
     path("comitato/", organi.ComitatoView.as_view(), name="comitato"),

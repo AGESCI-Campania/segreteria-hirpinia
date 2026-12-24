@@ -1,0 +1,12 @@
+<ul class="list-group">
+  {% for a in elenco %}
+    <li class="list-group-item">
+      <div class="d-flex flex-wrap align-items-center gap-3">
+        <a href="{% url 'pattuglie:appuntamento' a.pk %}">{{ a.titolo }}</a>
+        {% if mostra_organo %}<span>{{ a.organo.nome }}</span>{% endif %}
+        {% include "pattuglie/_stato.html" %}
+      </div>
+      <div class="fg-2 fs-sm">{{ a.quando }}{% if a.dove %} · {{ a.dove }}{% endif %}</div>
+    </li>
+  {% endfor %}
+</ul>

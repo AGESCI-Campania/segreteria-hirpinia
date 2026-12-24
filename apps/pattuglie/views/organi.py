@@ -13,16 +13,29 @@ from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from .. import composizione
 from ..forms import ComponenteForm, SpostamentoForm
-from ..models import Organo, SegretarioOrgano, TipoOrgano, VersoSpostamento
+from ..models import (
+    Appuntamento,
+    Organo,
+    Presenza,
+    SegretarioOrgano,
+    StatoAppuntamento,
+    TipoAppuntamento,
+    TipoOrgano,
+    VersoSpostamento,
+)
 from ..permessi import (
+    capo_collegato,
     organi_visibili,
     puo_gestire,
     puo_gestire_organigramma,
     puo_nominare_segretari,
     puo_vedere_organigramma,
 )
+from ..presenze import effettive
 from ..ricerca import cerca_capi
+from ..riunioni import appuntamenti_visibili, dell_anno
 from .comuni import AccedeAlModuloMixin, url_organo
+from .riunioni import anno_richiesto
 
 
 class PanoramicaView(AccedeAlModuloMixin, View):
@@ -32,6 +45,10 @@ class PanoramicaView(AccedeAlModuloMixin, View):
             request,
             "pattuglie/panoramica.html",
             {
+                "calendario": organi.exists(),
+                "prossimi": appuntamenti_visibili(self.utente)
+                .filter(fine__gte=timezone.now())
+                .exclude(stato=StatoAppuntamento.ANNULLATA)[:5],
                 "organigramma": puo_vedere_organigramma(self.utente),
                 "pattuglie": organi.filter(tipo__in=[TipoOrgano.BRANCA, TipoOrgano.INCARICO]),
                 "consiglio": organi.filter(tipo=TipoOrgano.CONSIGLIO).exists(),
@@ -74,12 +91,34 @@ class OrganoView(AccedeAlModuloMixin, View):
         componenti = composizione.componenti_al(organo, oggi)
         segretari = composizione.segretari_al(organo, oggi)
         gia_segretari = {s.capo_id for s in segretari}
+        appuntamenti = Appuntamento.objects.filter(organo=organo).select_related("organo")
+        anno, anni = anno_richiesto(request, appuntamenti)
+        passate = appuntamenti.filter(inizio__date__lt=oggi, tipo=TipoAppuntamento.RIUNIONE)
+        capo = capo_collegato(self.utente)
+        mie = (
+            {
+                e.presenza.appuntamento_id: e
+                for e in effettive(
+                    Presenza.objects.filter(capo=capo, appuntamento__organo=organo).select_related(
+                        "appuntamento__organo"
+                    )
+                )
+            }
+            if capo is not None
+            else {}
+        )
         nomina_segretari = puo_nominare_segretari(self.utente, organo)
         return render(
             request,
             "pattuglie/organo.html",
             {
                 "organo": organo,
+                "anno": anno,
+                "anni": anni,
+                "prossimi": appuntamenti.filter(fine__date__gte=oggi),
+                "passate": [
+                    (a, mie.get(a.pk)) for a in dell_anno(passate, anno).order_by("-inizio")
+                ],
                 "componenti": componenti,
                 "incaricati": [c for c in componenti if c.incaricato],
                 "segretari": segretari,

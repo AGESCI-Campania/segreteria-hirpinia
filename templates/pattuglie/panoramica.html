@@ -5,10 +5,20 @@
 
 {% block content %}
   <h1 class="mb-5">Pattuglie e Consiglio</h1>
+  {% if prossimi %}
+    <section class="mb-9">
+      <h2 class="fs-lg">Prossimi appuntamenti</h2>
+      {% include "pattuglie/_appuntamenti.html" with elenco=prossimi mostra_organo=True %}
+    </section>
+  {% endif %}
   <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 g-7">
     {% if organigramma %}
       {% url 'pattuglie:organigramma' as u %}
       {% include "pattuglie/_scheda.html" with icona="diagram-2" titolo="Organigramma" testo="Chi ricopre gli incarichi di Zona, anno per anno." url=u bottone="Vai all'organigramma" %}
+    {% endif %}
+    {% if calendario %}
+      {% url 'pattuglie:calendario' as u %}
+      {% include "pattuglie/_scheda.html" with icona="calendar3" titolo="Calendario di Zona" testo="Riunioni ed eventi di pattuglie e Consiglio." url=u bottone="Vai al calendario" %}
     {% endif %}
     {% if pattuglie %}
       {% url 'pattuglie:pattuglie' as u %}

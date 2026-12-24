@@ -1,10 +1,13 @@
 from django.contrib import admin
 
 from .models import (
+    Appuntamento,
     ComponenteOrgano,
     IncaricoZona,
     NominaZona,
     Organo,
+    Presenza,
+    PuntoPredefinito,
     SegretarioOrgano,
     SpostamentoManuale,
 )
@@ -56,3 +59,20 @@ class SpostamentoManualeAdmin(_SolaLettura):
 @admin.register(SegretarioOrgano)
 class SegretarioOrganoAdmin(_SolaLettura):
     list_display = ["organo", "capo", "dal", "al"]
+
+
+@admin.register(Appuntamento)
+class AppuntamentoAdmin(_SolaLettura):
+    list_display = ["titolo", "organo", "tipo", "inizio", "stato"]
+    list_filter = ["organo", "tipo", "stato"]
+
+
+@admin.register(Presenza)
+class PresenzaAdmin(_SolaLettura):
+    list_display = ["appuntamento", "capo", "esito"]
+    list_filter = ["appuntamento__organo"]
+
+
+@admin.register(PuntoPredefinito)
+class PuntoPredefinitoAdmin(_SolaLettura):
+    list_display = ["tipo_organo", "ordine", "titolo"]

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ organo.nome }}{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="lg:col-8">
+      <h1>{% if appuntamento.pk %}Modifica{% elif appuntamento.e_riunione %}Nuova riunione{% else %}Nuovo evento{% endif %}</h1>
+      <p class="fg-2">{{ organo.nome }}</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% if sovrapposti %}
+          <div class="alert theme-warning" role="alert">
+            <div>
+              <p class="mb-1">Negli stessi orari c'è già:</p>
+              <ul class="mb-3">{% for testo in sovrapposti %}<li>{{ testo }}</li>{% endfor %}</ul>
+              <button type="submit" name="conferma" value="1" class="btn-solid theme-warning btn-sm">Salva lo stesso</button>
+            </div>
+          </div>
+        {% endif %}
+        {% for campo in form %}
+          {% if campo.name == "punti_predefiniti" %}
+            <fieldset class="mb-5">
+              <legend class="fs-md">{{ campo.label }}</legend>
+              {% for scelta in campo %}
+                <div class="form-field mb-1">{{ scelta.tag }}<label for="{{ scelta.id_for_label }}">{{ scelta.choice_label }}</label></div>
+              {% endfor %}
+              {{ campo.errors }}
+            </fieldset>
+          {% else %}
+            <div class="form-field mb-5">
+              {% if campo.widget_type == "checkbox" %}{{ campo }}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+              {% else %}{{ campo.label_tag }}{{ campo }}{% endif %}
+              {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+              {{ campo.errors }}
+            </div>
+          {% endif %}
+        {% endfor %}
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn-solid theme-primary">Salva</button>
+          <a href="{% if appuntamento.pk %}{% url 'pattuglie:appuntamento' appuntamento.pk %}{% else %}{{ url_annulla }}{% endif %}" class="btn-outline theme-secondary">Annulla</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

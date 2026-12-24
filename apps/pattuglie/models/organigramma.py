@@ -254,6 +254,12 @@ class NominaZona(models.Model):
     def futura(self) -> bool:
         return self.data_inizio > timezone.localdate()
 
+    def in_carica_il(self, giorno: datetime.date) -> bool:
+        """Come `NominaQuerySet.alla()`, per una nomina già letta."""
+        return self.data_inizio <= giorno <= self.data_fine and (
+            self.cessata_il is None or self.cessata_il > giorno or self.cessata_il >= self.data_fine
+        )
+
     @property
     def mai_iniziata(self) -> bool:
         """Annullata prima del giorno in cui doveva partire."""

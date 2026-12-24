@@ -89,6 +89,8 @@ def _sottovoci_pattuglie(utente: Utente) -> list[VoceMenu]:
         _voce("Panoramica", "pattuglie:panoramica", "grid-3x3-gap"),
         _voce("Organigramma", "pattuglie:organigramma", "diagram-2"),
     ]
+    if tipi:
+        voci.append(_voce("Calendario di Zona", "pattuglie:calendario", "calendar3"))
     if tipi & {TipoOrgano.BRANCA, TipoOrgano.INCARICO}:
         voci.append(_voce("Pattuglie", "pattuglie:pattuglie", "people"))
     if TipoOrgano.CONSIGLIO in tipi:

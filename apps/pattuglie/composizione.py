@@ -21,6 +21,7 @@ from django.utils import timezone
 from apps.accounts.models import Utente
 from apps.anagrafica.models import (
     Capo,
+    CensimentoCapo,
     FunzioneIncarico,
     IncaricoUnita,
     OrigineIncarico,
@@ -172,6 +173,27 @@ def _incarichi_validi(anno: int, codici: list[str]) -> list[IncaricoUnita]:
             continue
         validi.append(i)
     return validi
+
+
+def capi_dei_gruppi(gruppi: Iterable[str]) -> dict[str, set[str]]:
+    """I capi «propri» di uno o più gruppi, con il perché: `censito`, `in servizio`
+    o entrambi. Vale l'ultimo censimento disponibile di ogni capo."""
+    codici = list(gruppi)
+    anno = anno_scout_corrente()
+    ultimi = (
+        CensimentoCapo.objects.filter(anno_scout__lte=anno, capo__attivo=True)
+        .order_by("capo_id", "-anno_scout")
+        .distinct("capo_id")
+        .values("pk")
+    )
+    perche: dict[str, set[str]] = {}
+    for capo_id in CensimentoCapo.objects.filter(pk__in=ultimi, gruppo_id__in=codici).values_list(
+        "capo_id", flat=True
+    ):
+        perche.setdefault(capo_id, set()).add("censito")
+    for incarico in _incarichi_validi(anno, codici):
+        perche.setdefault(incarico.capo_id, set()).add("in servizio")
+    return perche
 
 
 def _attesi(organo: Organo) -> set[Chiave]:
