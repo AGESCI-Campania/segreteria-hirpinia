@@ -1616,7 +1616,7 @@ sul server prima di qualunque prova reale.
 ### D-72 — Modulo Pattuglie e Consiglio di Zona
 
 Decisione del 2026-12-24, sull'analisi funzionale approvata il 19/12/2026
-(`docs/plan_pattuglie/analisi.md`). Porta nella piattaforma l'organigramma degli incarichi
+(`docs/ignored/plan_pattuglie/analisi.md`, non versionata). Porta nella piattaforma l'organigramma degli incarichi
 di Zona, le pattuglie, il Consiglio di Zona, le riunioni con presenze e verbali, il
 calendario e le statistiche. **Supera** la riga «fuori scope» di D-01: il modulo è scritto
 da zero, come le Assemblee (D-70), e nulla viene portato da `Dashboard_Zona`.

@@ -2,7 +2,7 @@
 
 Stato: **P1 Organigramma realizzata** il 24/12/2026, da provare. Le domande di P2, P3 e P4
 sono ancora aperte.
-Requisiti: `analisi.md` (19/12/2026). Regole già decise: D-72 in
+Requisiti: `docs/ignored/plan_pattuglie/analisi.md` (19/12/2026, non versionata). Regole già decise: D-72 in
 `docs/Catello_Progettazione.md`.
 
 Indice: [1. Stato del codice](#1-stato-del-codice-differenze-trovate) ·
@@ -388,9 +388,9 @@ quanto chi lo è stato dieci. Il gruppo L/C del mockup non darebbe più per forz
 
 ### Generali
 
-**17. Nomi reali nel repository.** `analisi.md` e `mockup/00-organigramma.png` contengono i
-nomi di chi è in Comitato, e il repository è pubblico. Non li ho committati.
-*Proposta*: versionare l'analisi senza nomi e tenere l'originale in `docs/ignored/`.
+**17. Nomi reali nel repository.** Deciso da Andrea il 24/12/2026: analisi, mockup e prompt
+contengono nomi reali, o il link a chi li contiene, e il repository è pubblico. Stanno in
+`docs/ignored/plan_pattuglie/`, mai versionati.
 
 **18. Riunioni del Comitato di Zona.** Prima versione o seconda fase? Da confermare con gli
 RdZ. Il modello è pronto per entrambe le scelte.
