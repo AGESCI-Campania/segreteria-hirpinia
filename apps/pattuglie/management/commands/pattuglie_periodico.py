@@ -7,13 +7,13 @@ import logging
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from apps.pattuglie import avvisi_email, composizione, ruoli
+from apps.pattuglie import avvisi_email, composizione, google_calendar, ruoli
 
 logger = logging.getLogger(__name__)
 
 
 class Command(BaseCommand):
-    help = "Composizione delle pattuglie, ruoli da nomina, promemoria ed email in sospeso."
+    help = "Composizione delle pattuglie, ruoli da nomina, promemoria, email in sospeso, Google."
 
     def handle(self, *args, **options):
         passi = {
@@ -21,6 +21,7 @@ class Command(BaseCommand):
             "Persone con ruoli riallineati": ruoli.allinea_tutti,
             "Promemoria": avvisi_email.invia_promemoria,
             "Email riprese": avvisi_email.invia_in_coda,
+            "Appuntamenti copiati su Google": google_calendar.sincronizza,
         }
         errori = 0
         for nome, passo in passi.items():

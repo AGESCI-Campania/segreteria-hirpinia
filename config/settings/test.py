@@ -26,3 +26,6 @@ DOMINI_RUOLI_EFFETTIVI = ["campania.agesci.it", "zonahirpinia.org"]
 
 # Un thread userebbe un'altra connessione, fuori dalla transazione del test.
 EMAIL_IN_THREAD = False
+
+# Nessun test scrive sul calendario vero, nemmeno con un .env locale.
+CALENDAR_ID = ""

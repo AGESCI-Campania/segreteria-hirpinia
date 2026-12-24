@@ -38,6 +38,8 @@ completa resta disponibile con `git log`.
 - Email facoltative di convocazione, promemoria e verbale pubblicato, con testi
   modificabili. Nuovo servizio `pattuglie-periodico` in produzione.
 - I capi della Zona si registrano da soli con email e codice socio.
+- Link personale per vedere gli appuntamenti nel calendario del telefono, e copia
+  facoltativa su un calendario Google della Zona (`docs/calendar/`).
 
 ### Modificato
 

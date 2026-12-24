@@ -49,6 +49,11 @@ drive = [
     "google-auth>=2.38",
     "requests>=2.32",
 ]
+# Copia degli appuntamenti su Google Calendar (D-72): --extra calendar.
+calendar = [
+    "google-auth>=2.38",
+    "requests>=2.32",
+]
 
 [dependency-groups]
 dev = [

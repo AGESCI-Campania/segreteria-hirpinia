@@ -29,14 +29,18 @@ ARG EMAIL_EXTRA=""
 # deve installare google-auth. Indipendente da EMAIL_EXTRA: un deploy smtp
 # con la replica attiva imposta solo DRIVE_EXTRA=drive.
 ARG DRIVE_EXTRA=""
+# Extra opzionale "calendar" per la copia su Google Calendar (D-72).
+ARG CALENDAR_EXTRA=""
 
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project \
-    ${EMAIL_EXTRA:+--extra "$EMAIL_EXTRA"} ${DRIVE_EXTRA:+--extra "$DRIVE_EXTRA"}
+    ${EMAIL_EXTRA:+--extra "$EMAIL_EXTRA"} ${DRIVE_EXTRA:+--extra "$DRIVE_EXTRA"} \
+    ${CALENDAR_EXTRA:+--extra "$CALENDAR_EXTRA"}
 
 COPY . .
 RUN uv sync --frozen --no-dev \
-    ${EMAIL_EXTRA:+--extra "$EMAIL_EXTRA"} ${DRIVE_EXTRA:+--extra "$DRIVE_EXTRA"}
+    ${EMAIL_EXTRA:+--extra "$EMAIL_EXTRA"} ${DRIVE_EXTRA:+--extra "$DRIVE_EXTRA"} \
+    ${CALENDAR_EXTRA:+--extra "$CALENDAR_EXTRA"}
 
 RUN chmod +x docker/entrypoint.sh
 ENTRYPOINT ["docker/entrypoint.sh"]

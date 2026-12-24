@@ -63,6 +63,13 @@ def sovrapposizioni(
     return altri.select_related("organo")
 
 
+def _aggiorna_google(appuntamento: Appuntamento) -> None:
+    # Import locale: `calendario`, da cui dipende, legge questo modulo.
+    from .google_calendar import segna_da_sincronizzare
+
+    segna_da_sincronizzare(appuntamento)
+
+
 def _senza_verbale_pubblicato(appuntamento: Appuntamento) -> None:
     # Import locale: `verbali` dipende da questo modulo.
     from .verbali import verifica_modificabile
@@ -120,6 +127,7 @@ def salva(utente: Utente, appuntamento: Appuntamento, punti: list[str]) -> Appun
     appuntamento.save()
     if appuntamento.e_riunione:
         _scrivi_punti(appuntamento, punti)
+    _aggiorna_google(appuntamento)
     return appuntamento
 
 
@@ -132,6 +140,7 @@ def annulla(utente: Utente, appuntamento: Appuntamento) -> None:
     _senza_verbale_pubblicato(appuntamento)
     appuntamento.stato = StatoAppuntamento.ANNULLATA
     appuntamento.save(update_fields=["stato"])
+    _aggiorna_google(appuntamento)
 
 
 @transaction.atomic
@@ -143,3 +152,4 @@ def ripristina(utente: Utente, appuntamento: Appuntamento) -> None:
         StatoAppuntamento.SVOLTA if appuntamento.presenze.exists() else StatoAppuntamento.CONVOCATA
     )
     appuntamento.save(update_fields=["stato"])
+    _aggiorna_google(appuntamento)

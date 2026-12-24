@@ -4,15 +4,17 @@ from itertools import groupby
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.cache import never_cache
 
 from apps.core.messaggi import messaggio_utente
 from apps.organizzazione.models import anno_scout_corrente, anno_scout_del
 
-from .. import avvisi_email, presenze, riunioni
+from .. import avvisi_email, calendario, presenze, riunioni
 from ..documenti import ha_convocazione
 from ..forms import AppuntamentoForm, EventoForm, RiunioneForm
 from ..models import Appuntamento, Organo, StatoAppuntamento, TipoAppuntamento
@@ -68,6 +70,53 @@ class CalendarioView(AccedeAlModuloMixin, View):
                 "oggi": timezone.localdate(),
             },
         )
+
+
+class LinkCalendarioView(AccedeAlModuloMixin, View):
+    """Crea o revoca il link personale. Il link si vede solo in questa risposta."""
+
+    titolo_breadcrumb = "Il tuo link al calendario"
+
+    @method_decorator(never_cache)
+    def dispatch(self, request, *args, **kwargs):
+        return super().dispatch(request, *args, **kwargs)
+
+    def _pagina(self, request, link: str = ""):
+        return render(
+            request,
+            "pattuglie/calendario_link.html",
+            {"link": link, "attivo": calendario.token_valido(self.utente)},
+        )
+
+    def get(self, request):
+        return self._pagina(request)
+
+    def post(self, request):
+        if "revoca" in request.POST:
+            calendario.revoca_token(self.utente)
+            messages.success(request, "Il link non funziona più.")
+            return redirect("pattuglie:calendario_link")
+        try:
+            link = calendario.crea_link(request)
+        except PermissionDenied:
+            messages.error(request, "Il link si crea solo dal proprio account.")
+            return redirect("pattuglie:calendario_link")
+        return self._pagina(request, link)
+
+
+class IcalView(View):
+    """Senza login: i calendari non sanno autenticarsi. Un token sconosciuto,
+    revocato o di chi non ha più accesso dà lo stesso 404."""
+
+    @method_decorator(never_cache)
+    def get(self, request, token):
+        utente = calendario.utente_del_token(token)
+        if utente is None:
+            raise Http404
+        risposta = HttpResponse(calendario.ical_per(utente), content_type="text/calendar")
+        risposta["Content-Disposition"] = 'inline; filename="zona-hirpinia.ics"'
+        risposta["X-Robots-Tag"] = "noindex"
+        return risposta
 
 
 def _intero(valore: str | None) -> int:

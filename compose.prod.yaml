@@ -45,6 +45,8 @@ services:
         # non installa google-auth. Impostare DRIVE_EXTRA=drive in .env solo
         # se DRIVE_SHARED_DRIVE_ID/DRIVE_FOLDER_ID sono configurati.
         DRIVE_EXTRA: ${DRIVE_EXTRA:-}
+        # Come sopra: CALENDAR_EXTRA=calendar solo se CALENDAR_ID è configurato.
+        CALENDAR_EXTRA: ${CALENDAR_EXTRA:-}
     container_name: catello_web
     restart: unless-stopped
     env_file: .env

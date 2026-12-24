@@ -3,7 +3,10 @@
 {% block page_title %}Calendario di Zona{% endblock %}
 
 {% block content %}
-  <h1 class="mb-5">Calendario di Zona</h1>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <h1 class="mb-0">Calendario di Zona</h1>
+    <a href="{% url 'pattuglie:calendario_link' %}" class="btn-outline theme-primary">Aggiungi al tuo calendario</a>
+  </div>
   <form method="get" class="d-flex flex-wrap align-items-end gap-3 mb-7">
     <div>
       <label for="pattuglia" class="form-label">Mostra</label>

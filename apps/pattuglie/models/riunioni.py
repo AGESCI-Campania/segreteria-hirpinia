@@ -57,6 +57,8 @@ class Appuntamento(models.Model):
     creato_da = models.ForeignKey(
         "accounts.Utente", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
     )
+    # Vero finché Google Calendar non riflette l'ultima modifica.
+    google_da_sincronizzare = models.BooleanField(default=True, editable=False)
 
     class Meta:
         verbose_name = "Appuntamento"

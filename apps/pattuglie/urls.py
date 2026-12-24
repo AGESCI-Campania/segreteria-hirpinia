@@ -30,6 +30,8 @@ urlpatterns = [
         name="segretario_revoca",
     ),
     path("calendario/", riunioni.CalendarioView.as_view(), name="calendario"),
+    path("calendario/link/", riunioni.LinkCalendarioView.as_view(), name="calendario_link"),
+    path("ical/<str:token>.ics", riunioni.IcalView.as_view(), name="ical"),
     re_path(
         r"^elenco/(?P<pk>\d+)/(?P<tipo>riunione|evento)/nuovo/$",
         riunioni.AppuntamentoCreaView.as_view(),

@@ -26,6 +26,7 @@ class PattuglieConfig(AppConfig):
             PuntoPredefinito,
             SegretarioOrgano,
             SpostamentoManuale,
+            TokenCalendario,
             Verbale,
         )
 
@@ -45,6 +46,7 @@ class PattuglieConfig(AppConfig):
             ModelloDocumento,
         ):
             auditlog.register(modello)
+        auditlog.register(TokenCalendario, exclude_fields=["token_hash"])
         post_save.connect(
             su_stato_gruppo, sender=StatoGruppoAnno, dispatch_uid="pattuglie_stato_gruppo"
         )

@@ -22,6 +22,7 @@ AZIONI_PRECLUSE_IN_HIJACK = frozenset(
         "campagna_liquida",
         "nomina_zona",
         "pubblicazione_verbale",
+        "link_calendario",
     }
 )
 

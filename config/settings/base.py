@@ -212,6 +212,12 @@ EMAIL_MAILPIT_PORT = int(os.environ.get("EMAIL_MAILPIT_PORT", "1025"))
 # (docs/plan_preparazione_assemblea.md, D28). Mai esposta pubblicamente.
 EMAIL_MAILPIT_API_URL = os.environ.get("EMAIL_MAILPIT_API_URL", "")
 
+# --- Google Calendar della Zona (D-72) ---------------------------------------
+# Vedi docs/calendar/service-account.md. CALENDAR_ID vuoto = nessuna copia.
+CALENDAR_ID = os.environ.get("CALENDAR_ID", "")
+CALENDAR_SERVICE_ACCOUNT_JSON = os.environ.get("CALENDAR_SERVICE_ACCOUNT_JSON", "")
+CALENDAR_SERVICE_ACCOUNT_FILE = os.environ.get("CALENDAR_SERVICE_ACCOUNT_FILE", "")
+
 # Gli invii del modulo Pattuglie partono in un thread, per non far attendere la
 # pagina (apps.pattuglie.avvisi_email, apps.accounts.registrazione_capo).
 EMAIL_IN_THREAD = True
