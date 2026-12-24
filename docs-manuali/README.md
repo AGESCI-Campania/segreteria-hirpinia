@@ -34,8 +34,8 @@ mise run manuali-schermate
 Lo script (`test_schermate.py`) crea un'assemblea di esempio, la apre in Chrome senza
 interfaccia (Selenium, già fra le dipendenze di sviluppo; serve Chrome installato) e salva
 le immagini in `voto/img/` e `gestione/img/`; prova anche nel browser alcune funzioni
-(accesso all'urna, voto, autocompletamento). Su macOS, per WeasyPrint, serve
-`DYLD_LIBRARY_PATH=/opt/homebrew/lib` (già nel task).
+(accesso all'urna, voto, autocompletamento). Su macOS, per WeasyPrint, va
+anteposto al comando `DYLD_LIBRARY_PATH=/opt/homebrew/lib`; su Linux non serve.
 
 ## PDF
 
