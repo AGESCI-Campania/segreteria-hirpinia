@@ -1677,6 +1677,10 @@ dall'organigramma, capigruppo e AE di gruppo dagli incarichi attivi, invitati se
 (IABZ e settori) dall'organigramma. Lo gestiscono gli RdZ, i segretari che nominano e la
 Segreteria. Le presenze degli invitati contano come le altre.
 
+**Comitato di Zona.** È un organo come il Consiglio, con componenti ricavati
+dall'organigramma. Le sue riunioni sono attive dalla prima versione (decisione del
+2026-12-24, prima rimandate); le vede solo chi ne fa parte, con Segreteria e RdZ.
+
 **Riunioni, eventi, verbali.**
 - Una riunione è convocata, poi svolta, oppure annullata (fuori dalle statistiche). Le
   presenze sono solo presente o assente, sui componenti alla data.
@@ -1690,7 +1694,9 @@ Segreteria. Le presenze degli invitati contano come le altre.
   che la Segreteria carica e sostituisce dall'interfaccia.
 
 **Visibilità.** Vale la somma dei permessi dei ruoli di ciascuno (D-28); la tabella completa
-è nell'analisi. Un componente vede solo le proprie presenze. Il capogruppo vede quelle dei
+è nell'analisi. Un componente vede solo le proprie presenze, ma il **verbale
+di pattuglia riporta i nomi di presenti e assenti** e lo leggono tutti, componenti e
+capigruppo, in un'unica versione (decisione del 2026-12-24). Il capogruppo vede quelle dei
 «propri capi»: censiti nel gruppo nell'anno, oppure con un incarico attivo nel gruppo.
 
 **Email e accesso.** Convocazione, promemoria e verbale pubblicato sono facoltativi, scelti
@@ -1702,8 +1708,11 @@ di D-20 e senza che nessuna risposta riveli se un indirizzo o un codice esiste.
 bloccante, link iCal personale con token revocabile, sincronizzazione in una sola direzione
 verso Google Calendar, come extra opzionale. Resta valido D-17: niente Celery.
 
-**Fuori dalla prima versione**: le riunioni del Comitato di Zona. Il modello dati deve
-permettere di aggiungere il Comitato come organo senza rifare le tabelle.
+Su Google vanno solo titolo, orario e luogo, mai le riunioni del Comitato.
+
+**Statistiche.** Una percentuale è sempre il totale delle presenze diviso il totale delle
+convocazioni, mai la media delle percentuali. Contano solo le riunioni svolte. Il capogruppo
+vede i propri capi e la media di Zona, mai i nomi degli altri gruppi.
 
 ---
 
@@ -1857,13 +1866,10 @@ import: aggiunge i valori nuovi, rimuove quelli non più presenti nel file corre
 `unique_together = ("capo", "anno_scout", "gruppo_servizio", "codice_unita", "funzione")`
 sui soli incarichi attivi (`UniqueConstraint` con `condition=Q(cessato_il__isnull=True)`).
 
-**`Pattuglia` / `MembroPattuglia`** — pattuglie di Zona per branca (`LC`, `EG`, `RS`),
-popolate a partire dagli `IncaricoUnita` con branca corrispondente.
-
 **`TrasferimentoCapo`** — registro dei passaggi fra gruppi, vedi D-29.
 
-**`Pattuglia` / `MembroPattuglia`** e **`IncaricoUnita`** fanno riferimento al
-`CensimentoCapo` dell'anno, non al `Capo`.
+**`IncaricoUnita`** fa riferimento al `CensimentoCapo` dell'anno, non al `Capo`. Le
+pattuglie sono nell'app `pattuglie` (`Organo`, `ComponenteOrgano`: D-72).
 
 **`ImportazioneCSV`** e **`ImportazioneAutorizzazioni`** — tracciano ogni esecuzione:
 file, anno, conteggi, anomalie in JSON, **capi disattivati**, utente, timestamp. Report

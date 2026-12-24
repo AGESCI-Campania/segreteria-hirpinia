@@ -418,8 +418,7 @@ deve violare:
 
 ### Pattuglie e Consiglio di Zona (D-72)
 
-Regole complete in D-72, piano e milestone in `docs/plan_pattuglie/piano.md`. Fatto finora:
-l'organigramma (P1).
+Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
 - **Nome e lessico nell'interfaccia del modulo**: «Segreteria Hirpinia», mai «Catello»;
   «incaricati», mai titolari o coordinatori; «Ruolo in Zona». Il livello Fo.Ca. si scrive
   sempre con `apps/anagrafica/foca.py::etichetta_livello()` («3 - CFM»).
@@ -443,6 +442,26 @@ l'organigramma (P1).
 - **`Capo.utente` si scrive solo in `apps/anagrafica/collegamento.py`**. Un account in attesa o
   un'email usata da più capi attivi non identificano nessuno: non allentare queste regole, da
   lì passano ruoli.
+
+- **Componenti solo da `composizione.py`** (`componenti_al()`, `ricalcola_tutto()`): si
+  ricavano, non si inseriscono, tranne le pattuglie di incarico. Righe chiuse, mai cancellate.
+  Chi cambia incarichi, ruoli diretti o nomine deve far ripartire `ricalcola_tutto()`.
+- **Presenze lette solo con `presenze.effettive()`**, che applica la regola degli IABZ: mai
+  contare `Presenza.presente` da solo. Le percentuali vengono solo da `statistiche.py`
+  (presenze totali su convocazioni totali); ogni quadro controlla da sé chi lo può vedere.
+- **`verbali` è l'unico punto di scrittura dei verbali**. I nomi di presenti e assenti nel
+  verbale di pattuglia li leggono tutti, per decisione di Andrea: non oscurarli.
+- **Documenti Word solo da `documenti.py`** (`docxtpl` in sandbox, PDF con LibreOffice). I
+  modelli di partenza in `modelli_word/` non devono contenere nomi o metadati di persone.
+- **Email solo da `avvisi_email.py`**: prima la coda (`AvvisoEmail`), poi l'invio in un thread;
+  ciò che resta lo riprende `pattuglie_periodico`. Il promemoria lo manda solo quel comando.
+- **Il link iCal è una superficie pubblica senza login**, oltre a `apps/voto`: token salvato
+  solo come hash, nel file solo titolo, orario e luogo. Lo stesso vale per Google Calendar
+  (extra `calendar`, mai obbligatorio), dove il Comitato non va mai.
+- **Registrazione con codice socio** (`accounts/registrazione_capo.py`): la risposta è sempre
+  la stessa, che codice ed email esistano o no.
+- **Manuale**: se cambi una pagina del modulo aggiorna `docs-manuali/pattuglie/` e, per i
+  capigruppo, `docs-utente/capogruppo/pattuglie.md`.
 
 ### Voto elettronico (D-71)
 

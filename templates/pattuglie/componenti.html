@@ -9,7 +9,7 @@
     <a href="{% url 'pattuglie:organo' organo.pk %}" class="btn-outline theme-secondary">{{ organo.nome }}</a>
   </div>
   {% if organo.automatico %}
-    <div class="alert theme-info" role="status">
+    <div class="alert theme-info mb-7" role="status">
       I componenti si ricavano dalle autorizzazioni. Qui puoi anticipare uno spostamento già noto:
       quando il gruppo importa la nuova autorizzazione, vale quella.
     </div>

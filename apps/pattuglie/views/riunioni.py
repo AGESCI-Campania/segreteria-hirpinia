@@ -260,7 +260,9 @@ class AppuntamentoView(SuAppuntamentoMixin, View):
             "a": a,
             "verbale": verbale,
             # I nomi stanno nel verbale di pattuglia, che leggono tutti.
-            "nel_verbale": tutte if verbale is not None and a.organo.e_pattuglia else [],
+            "nel_verbale": verbale is not None and a.organo.e_pattuglia and bool(tutte),
+            "presenti_nel_verbale": [e for e in tutte if e.presente],
+            "assenti_nel_verbale": [e for e in tutte if not e.presente],
             "email": avvisi_email.riepilogo(a) if gestisce else [],
             "senza_email": avvisi_email.senza_email(a) if gestisce and a.e_riunione else [],
             "si_convoca": gestisce

@@ -1,0 +1,273 @@
+"""Schermate del manuale di Pattuglie e Consiglio di Zona (D-72) e della pagina
+«Pattuglie e Consiglio» della guida dei capigruppo. Stesso impianto di
+`test_schermate.py`: persone e gruppi inventati, database usa e getta."""
+
+from __future__ import annotations
+
+import datetime
+import time
+from types import SimpleNamespace
+
+import pytest
+from django.urls import reverse
+from django.utils import timezone
+from test_schermate import TELEFONO, Fotografo, _persona, browser  # noqa: F401
+
+from apps.accounts.models import Ruolo
+from apps.anagrafica.models import (
+    BrancaUnita,
+    Capo,
+    CensimentoCapo,
+    FunzioneIncarico,
+    IncaricoUnita,
+    OrigineIncarico,
+)
+from apps.organizzazione.models import AnnoAssociativo, Gruppo, anno_scout_corrente
+from apps.pattuglie import (
+    avvisi_email,
+    composizione,
+    nomine,
+    organigramma,
+    presenze,
+    riunioni,
+    verbali,
+)
+from apps.pattuglie.models import Appuntamento, AreaIncarico, IncaricoZona, Organo, RuoloInZona
+from apps.pattuglie.verbali import ContenutoPunto
+
+pytestmark = pytest.mark.django_db(transaction=True)
+MANUALE = "pattuglie"
+GUIDA = "../docs-utente/capogruppo"
+
+GRUPPI = [("E9101", "BORGO ESEMPIO 1"), ("E9102", "VALLE ESEMPIO 2"), ("E9103", "COLLE ESEMPIO 1")]
+# cognome, nome, sesso, branca, gruppo di servizio, gruppo di censimento
+CAPI = [
+    ("Rossi", "Marco", "M", "EG", 0, 0),
+    ("Bianchi", "Giulia", "F", "EG", 0, 0),
+    ("Esposito", "Luca", "M", "EG", 1, 1),
+    ("Russo", "Chiara", "F", "EG", 2, 0),
+    ("Romano", "Paolo", "M", "LC", 0, 0),
+    ("Colombo", "Sara", "F", "LC", 1, 1),
+    ("Ricci", "Andrea", "M", "LC", 2, 2),
+    ("Marino", "Elena", "F", "RS", 0, 0),
+    ("Greco", "Davide", "M", "RS", 1, 1),
+    ("Gallo", "Stefano", "M", "ADULTI", 0, 0),
+    ("Conti", "Anna", "F", "ADULTI", 0, 0),
+    ("De Luca", "Matteo", "M", "ADULTI", 1, 1),
+    ("Costa", "Simone", "M", None, 0, 2),
+    ("Giordano", "Francesca", "F", None, 0, 1),
+    ("Ferri", "Nicola", "M", None, 0, 0),
+]
+
+
+def _richiesta(utente):
+    return SimpleNamespace(user=utente, session={})
+
+
+def _capi() -> dict[str, Capo]:
+    anno = anno_scout_corrente()
+    for codice, nome in GRUPPI:
+        Gruppo.objects.create(codice=codice, nome=nome)
+    capi = {}
+    for i, (cognome, nome, sesso, branca, servizio, censimento) in enumerate(CAPI):
+        capo = Capo.objects.create(
+            codice_socio=str(900001 + i),
+            nome=nome,
+            cognome=cognome,
+            sesso=sesso,
+            email=f"{nome}.{cognome}@example.org".lower().replace(" ", ""),
+        )
+        CensimentoCapo.objects.create(
+            capo=capo, anno_scout=anno, gruppo_id=GRUPPI[censimento][0], livello_foca=5
+        )
+        if branca:
+            IncaricoUnita.objects.create(
+                capo=capo,
+                anno_scout=anno,
+                gruppo_servizio_id=GRUPPI[servizio][0],
+                codice_unita=f"{branca}1",
+                nome_unita="UNITÀ",
+                branca=BrancaUnita(branca),
+                funzione=(
+                    FunzioneIncarico.CAPO_GRUPPO
+                    if branca == "ADULTI"
+                    else FunzioneIncarico.CAPO_UNITA
+                ),
+                origine=OrigineIncarico.IMPORT,
+            )
+        capi[cognome] = capo
+    composizione.ricalcola_tutto()
+    return capi
+
+
+def _organigramma(segreteria, capi) -> IncaricoZona:
+    anno = anno_scout_corrente()
+
+    def incarico(nome, area, ruolo, branca="", **kwargs) -> IncaricoZona:
+        dati = {
+            "anno_scout": anno,
+            "livello_foca_minimo": 5 if area == AreaIncarico.COMITATO else 3,
+            **kwargs,
+        }
+        return organigramma.salva_incarico(
+            _richiesta(segreteria),
+            IncaricoZona(nome=nome, area=area, ruolo_tipo=ruolo, ruolo_branca=branca, **dati),
+            [],
+        )
+
+    def nomina(i, cognome):
+        nomine.nomina(
+            _richiesta(segreteria),
+            incarico=i,
+            capo=capi[cognome],
+            posto=capi[cognome].sesso,
+            data_inizio=timezone.localdate() - datetime.timedelta(days=80),
+            data_fine=AnnoAssociativo(anno=anno).data_fine,
+        )
+
+    comitato, branche = AreaIncarico.COMITATO, AreaIncarico.BRANCHE
+    formazione = incarico(
+        "Formazione Capi", comitato, RuoloInZona.MCZ, pattuglia="MANUALE",
+        nome_pattuglia="Pattuglia Formatori",
+    )  # fmt: skip
+    nomina(formazione, "Giordano")
+    eg = incarico("Branca E/G", branche, RuoloInZona.IABZ, "EG", pattuglia="AUTORIZZAZIONI")
+    nomina(eg, "Costa")
+    incarico("Branca L/C", branche, RuoloInZona.IABZ, "LC", pattuglia="AUTORIZZAZIONI")
+    return eg
+
+
+def _riunione(segreteria, organo, giorni, titolo="Riunione di pattuglia", assenti=()):
+    giorno = timezone.localdate() + datetime.timedelta(days=giorni)
+
+    def alle(ora):
+        return timezone.make_aware(datetime.datetime.combine(giorno, datetime.time(ora)))
+
+    r = riunioni.salva(
+        segreteria,
+        Appuntamento(
+            organo=organo,
+            tipo="RIUNIONE",
+            titolo=titolo,
+            luogo="Sede di Zona",
+            inizio=alle(20),
+            fine=alle(22),
+            promemoria_giorni=3,
+        ),
+        ["Verifica del Campo di Zona", "San Giorgio: ambientazione"],
+    )
+    if giorni < 0:
+        presenze.segna(
+            segreteria,
+            r,
+            {c.pk: "A" if c.cognome in assenti else "P" for c in presenze.convocati(r)},
+        )
+        r.refresh_from_db()
+    return r
+
+
+def test_schermate_pattuglie(live_server, browser, settings, tmp_path, monkeypatch):  # noqa: F811
+    settings.MEDIA_ROOT = tmp_path
+    oggi = timezone.localdate()
+    monkeypatch.setattr(
+        composizione,
+        "_ingressi_convenzionali",
+        lambda: dict.fromkeys([g[0] for g in GRUPPI], oggi - datetime.timedelta(days=90)),
+    )
+    segreteria = _persona(
+        "segreteria", "segreteria@campania.agesci.it", "Segreteria", "di Zona", "SEGRETERIA"
+    )
+    capi = _capi()
+    incarico = _organigramma(segreteria, capi)
+    eg, lc = Organo.objects.get(branca="EG"), Organo.objects.get(branca="LC")
+    consiglio = Organo.objects.get(tipo="CONSIGLIO")
+    for organo, giorni, assenti in (
+        (eg, -70, ("Rossi", "Esposito")),
+        (lc, -70, ("Romano",)),
+        (eg, -42, ("Esposito",)),
+        (lc, -42, ("Ricci",)),
+        (lc, -14, ()),
+        (consiglio, -30, ("Conti",)),
+    ):
+        titolo = "Consiglio di Zona" if organo == consiglio else "Riunione di pattuglia"
+        _riunione(segreteria, organo, giorni, titolo, assenti=assenti)
+    svolta = _riunione(segreteria, eg, -14, assenti=("Russo",))
+    prossima = _riunione(segreteria, eg, 20, "Verso San Giorgio")
+    _riunione(segreteria, consiglio, 30, "Consiglio di Zona")
+    primo, secondo = svolta.punti.all()
+    verbale = verbali.salva_bozza(
+        segreteria,
+        svolta,
+        {
+            primo.pk: ContenutoPunto(
+                "Buona partecipazione. La logistica dei pasti va rivista.",
+                "Due turni per i pasti il prossimo anno.",
+                "",
+            ),
+            secondo.pk: ContenutoPunto(
+                "Due ambientazioni proposte.", "", "Marco Rossi organizza il sopralluogo."
+            ),
+        },
+        ora_apertura=datetime.time(20),
+        ora_chiusura=datetime.time(22),
+        varie_ed_eventuali="Prossima riunione online.",
+    )
+    avvisi_email.invia_convocazione(segreteria, prossima)
+
+    foto = Fotografo(browser, live_server.url)
+
+    def scatta(nome, vista=None, args=(), query="", cartella=MANUALE, **kwargs):
+        if vista:
+            foto.apri(reverse(f"pattuglie:{vista}", args=args) + query)
+            time.sleep(0.6)  # il menu finisce di aprirsi
+        foto.scatta(cartella, nome, **kwargs)
+        larghezza = browser.execute_script(
+            "return document.documentElement.scrollWidth - window.innerWidth"
+        )
+        assert larghezza <= 0, f"{nome}: la pagina esce dallo schermo di {larghezza}px"
+
+    foto.accedi(segreteria)
+    scatta("panoramica", "panoramica")
+    scatta("organigramma", "organigramma")
+    scatta("incarico", "incarico", [incarico.pk])
+    scatta("pattuglie", "pattuglie")
+    scatta("pattuglia", "organo", [eg.pk])
+    scatta("componenti", "componenti", [incarico.organo_id])
+    scatta("consiglio", "consiglio")
+    scatta("calendario", "calendario")
+    scatta("riunione-nuova", "appuntamento_crea", [consiglio.pk, "riunione"])
+    scatta("riunione-convocata", "appuntamento", [prossima.pk])
+    scatta("presenze-verbale", "appuntamento", [svolta.pk])
+    scatta("verbale-scrivi", "verbale", [svolta.pk])
+    scatta("cruscotto-zona", "cruscotto")
+    scatta("cruscotto-gruppo", "cruscotto", query="?gruppo=E9101")
+    scatta("modelli", "modelli")
+    scatta("calendario-link", "calendario_link")
+
+    # «Segna tutti presenti» riempie davvero il modulo.
+    foto.apri(reverse("pattuglie:appuntamento", args=[svolta.pk]))
+    browser.execute_script("document.querySelector('[data-tutti-presenti]').click()")
+    assenti = browser.execute_script(
+        "return document.querySelectorAll('input[type=radio][value=A]:checked').length"
+    )
+    assert assenti == 0
+
+    verbali.pubblica(_richiesta(segreteria), verbale)
+    account_gruppo = _persona("gruppo", "borgo1@campania.agesci.it", "Borgo", "Esempio 1")
+    Ruolo.objects.create(utente=account_gruppo, tipo=Ruolo.Tipo.CG, gruppo_id="E9101")
+    foto.accedi(account_gruppo)
+    scatta("pattuglie-cruscotto", "cruscotto", cartella=GUIDA)
+    scatta("pattuglie-verbale", "appuntamento", [svolta.pk], cartella=GUIDA)
+    scatta("pattuglie-calendario", "calendario", cartella=GUIDA)
+
+    componente = _persona("marco", "marco.rossi@example.org", "Marco", "Rossi")
+    capo = capi["Rossi"]
+    capo.utente = componente
+    capo.save()
+    foto.accedi(componente)
+    scatta("telefono-pattuglia", "organo", [eg.pk], dimensioni=TELEFONO)
+    scatta("telefono-presenze", "mie_presenze", dimensioni=TELEFONO)
+    scatta("telefono-verbale", "appuntamento", [svolta.pk], dimensioni=TELEFONO)
+    browser.delete_all_cookies()
+    foto.apri(reverse("accounts:registrazione_capo"))
+    scatta("registrazione")

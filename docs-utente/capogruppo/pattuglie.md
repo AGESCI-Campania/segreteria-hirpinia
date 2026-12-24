@@ -1,0 +1,36 @@
+# Pattuglie e Consiglio
+
+Dal menu **Moduli → Pattuglie e Consiglio** segui la partecipazione dei tuoi capi alle
+pattuglie di Zona e leggi i verbali.
+
+## Il cruscotto del gruppo
+
+![Cruscotto del gruppo](img/pattuglie-cruscotto.jpg)
+
+Trovi la presenza media dei tuoi capi in ogni pattuglia, a confronto con la media di Zona,
+l'andamento mese per mese e l'elenco delle riunioni.
+
+- I capi contati sono quelli **censiti** nel gruppo e quelli **in servizio** in una vostra
+  unità, anche se censiti altrove.
+- La percentuale è il totale delle presenze diviso il totale delle convocazioni. Un trattino
+  indica che il capo non era convocato.
+- Per il Consiglio di Zona vedi le presenze dei capigruppo del tuo gruppo.
+- **PDF** ed **Excel** scaricano gli stessi dati.
+
+Dei capi degli altri gruppi non vedi le presenze nel cruscotto, solo la media di Zona.
+
+## I verbali
+
+Apri una riunione dal cruscotto o dalla pagina della pattuglia. Quando il verbale è pubblicato
+lo leggi in pagina, con i nomi di presenti e assenti, e lo scarichi in PDF o in Word.
+
+![Il verbale di una riunione](img/pattuglie-verbale.jpg)
+
+## Il calendario di Zona
+
+![Calendario di Zona](img/pattuglie-calendario.jpg)
+
+Con **Aggiungi al tuo calendario** ricevi un link personale da inserire nel calendario del
+telefono: gli appuntamenti si aggiornano da soli.
+
+Per il resto delle funzioni c'è il manuale completo di Pattuglie e Consiglio di Zona.

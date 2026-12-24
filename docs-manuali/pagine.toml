@@ -58,3 +58,13 @@ pagine = [
     "templates/voto/nomi_scritti.html",
     "apps/voto/views.py",
 ]
+
+[pattuglie]
+cartella = "docs-manuali/pattuglie"
+pagine = [
+    "templates/pattuglie/*.html",
+    "templates/accounts/registrazione_capo.html",
+    "apps/pattuglie/views/*.py",
+    "apps/pattuglie/forms.py",
+    "apps/pattuglie/urls.py",
+]

@@ -22,6 +22,7 @@ nav:
       - IBAN e intestazione conto: capogruppo/iban-gruppo.md
       - Partecipazione al contributo Fo.Ca.: capogruppo/partecipazioni-foca.md
       - Riepilogo dei gruppi: capogruppo/riepilogo-contributi.md
+      - Pattuglie e Consiglio: capogruppo/pattuglie.md
   # Manuali dell'assemblea: siti a parte (docs-manuali/), generati da
   # .readthedocs.yaml nella sottocartella assemblea/ dello stesso sito.
   - Assemblea di Zona:
@@ -29,6 +30,8 @@ nav:
       - Manuale per il banco e i seggi: assemblea/banco/
       - Manuale di voto in app: assemblea/voto-app/
       - Manuale di voto al seggio: assemblea/voto-seggio/
+  - Pattuglie e Consiglio di Zona:
+      - Manuale completo: pattuglie/
 
 plugins:
   - search

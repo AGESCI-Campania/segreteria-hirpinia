@@ -1,7 +1,7 @@
 # Piano — modulo Pattuglie e Consiglio di Zona (D-72)
 
-Stato: **P1 Organigramma realizzata** il 24/12/2026, da provare. Le domande di P2, P3 e P4
-sono ancora aperte.
+Stato: **tutte le milestone (P1–P4) realizzate** il 24/12/2026, da provare. Andrea ha
+risposto a tutte le domande lo stesso giorno (§ 9).
 Requisiti: `docs/ignored/plan_pattuglie/analisi.md` (19/12/2026, non versionata). Regole già decise: D-72 in
 `docs/Catello_Progettazione.md`.
 
@@ -201,7 +201,7 @@ Una alla volta, ciascuna utilizzabile da sola e chiusa dalla checklist di `CLAUD
 | **P3d iCal e Google Calendar** | Token personale, sincronizzazione | P3a, domanda 15 |
 | **P4 Cruscotti e statistiche** | Capogruppo, Comitato e Segreteria, componente, grafici, PDF, Excel | P3a, domanda 16 |
 
-Il Comitato come organo è una fase successiva, non pianificata qui.
+Il Comitato come organo, con le sue riunioni, è stato aggiunto in P2b e P3 (domanda 18).
 
 ---
 
@@ -277,7 +277,12 @@ Il Comitato come organo è una fase successiva, non pianificata qui.
     `anagrafica/collegamento.py` e non in `accounts`, per la direzione delle dipendenze.
     Confermato da Andrea il 24/12/2026: ADMIN e Segreteria nominano dal proprio account, anche
     al posto degli RdZ; in impersonificazione la nomina resta preclusa.
-11. **Manuale rimandato a P2b**: con il solo organigramma avrebbe una pagina.
+11. **Manuale scritto alla fine**, con P4: con il solo organigramma avrebbe avuto una pagina.
+12. **Realizzando P3 e P4**: le riunioni del Comitato non vanno su Google, perché in
+    piattaforma le vede solo chi ne fa parte. La convocazione si invia con un pulsante, non
+    alla creazione. Il promemoria non parte se la convocazione è stata inviata quando era già
+    dovuto. Tahoma è reso con Open Sans, non con il Tahoma di Wine, che rendeva male. Le
+    statistiche di un anno passato usano i capi che il gruppo ha oggi.
 
 ---
 
@@ -305,7 +310,7 @@ disponibile, indicando di che anno è.
 
 **7. Posti senza diarchia.** Sempre **una persona**.
 
-### Prima di P2
+### Prima di P2 — proposte 4 e 8 confermate da Andrea il 24/12/2026
 
 **4. Trasferimenti (S5).** L'import CSV dovrebbe cessare gli incarichi nel gruppo lasciato,
 come dice D-32, e oggi non lo fa.
@@ -320,7 +325,11 @@ giorno dell'import.
 *Passaggio d'anno di `Pattuglia`*: risolto dal modello (§ 2.1). L'anno di riferimento si
 calcola gruppo per gruppo.
 
-### Prima di P3
+### Prima di P3 — decise da Andrea il 24/12/2026
+
+Proposte 10–15 e 20 confermate. **9: diversa dalla proposta**, tutti leggono i nomi di
+presenti e assenti, in un'unica versione del verbale; il PDF va in allegato a chi non ha un
+account, il link a chi ce l'ha.
 
 **9. Nomi dei presenti nel verbale.** La tabella dice che un componente vede solo le proprie
 presenze, ma il verbale di pattuglia elenca presenti e assenti e va a tutti i componenti,
@@ -378,7 +387,7 @@ generarla: parla solo dell'email.
 Consiglio. Il testo fisso dice «presso la sede legale sita a […]»: per una riunione altrove
 oppure online propongo di sostituire quella frase con il luogo della riunione.
 
-### Prima di P4
+### Prima di P4 — proposta 16 confermata da Andrea il 24/12/2026
 
 **16. Come si calcola la media.** I numeri inventati del mockup fanno la media delle
 percentuali dei singoli capi; le statistiche delle assemblee usano il totale delle presenze
@@ -392,8 +401,7 @@ quanto chi lo è stato dieci. Il gruppo L/C del mockup non darebbe più per forz
 contengono nomi reali, o il link a chi li contiene, e il repository è pubblico. Stanno in
 `docs/ignored/plan_pattuglie/`, mai versionati.
 
-**18. Riunioni del Comitato di Zona.** Prima versione o seconda fase? Da confermare con gli
-RdZ. Il modello è pronto per entrambe le scelte.
+**18. Riunioni del Comitato di Zona.** Attive dalla prima versione (Andrea, 24/12/2026).
 
 **19. «Catello» nelle pagine esistenti** (§ 1).
-*Proposta*: una correzione a parte, prima del rilascio di P1.
+Corretto ovunque lo legga un utente (Andrea, 24/12/2026).

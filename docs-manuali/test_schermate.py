@@ -72,10 +72,14 @@ GRUPPI = [("E9101", "BORGO ESEMPIO 1"), ("E9102", "VALLE ESEMPIO 2")]
 def browser():
     from selenium import webdriver
 
+    os.environ["LANGUAGE"] = "it"  # la lingua dell'interfaccia di Chrome su Linux
     opzioni = webdriver.ChromeOptions()
     opzioni.add_argument("--headless=new")
     opzioni.add_argument("--hide-scrollbars")
     opzioni.add_argument("--force-device-scale-factor=1")
+    # Campi data e «Scegli file» in italiano, qualunque sia la lingua del sistema.
+    opzioni.add_argument("--lang=it")
+    opzioni.add_experimental_option("prefs", {"intl.accept_languages": "it-IT,it"})
     driver = webdriver.Chrome(options=opzioni)
     yield driver
     driver.quit()

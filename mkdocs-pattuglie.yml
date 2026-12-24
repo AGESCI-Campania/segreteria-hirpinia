@@ -1,0 +1,46 @@
+# Manuale di Pattuglie e Consiglio di Zona (docs/plan_pattuglie/piano.md, § 7). Si rigenera solo se cambiano
+# le pagine descritte: vedi docs-manuali/README.md.
+site_name: Segreteria AGESCI Hirpinia — Manuale di Pattuglie e Consiglio di Zona
+site_description: >-
+  Organigramma, pattuglie, Consiglio e Comitato di Zona: riunioni, presenze, verbali, calendario e statistiche.
+site_author: AGESCI Zona Hirpinia
+docs_dir: docs-manuali/pattuglie
+site_dir: site-pattuglie
+
+theme:
+  name: material
+  language: it
+  palette:
+    primary: green
+    accent: light green
+  features:
+    - navigation.sections
+
+nav:
+  - Introduzione: index.md
+  - Organigramma e nomine: organigramma.md
+  - Pattuglie, Consiglio e Comitato: pattuglie.md
+  - Riunioni, presenze e verbali: riunioni.md
+  - Calendario di Zona: calendario.md
+  - Cruscotto e statistiche: statistiche.md
+  - Modelli dei documenti: modelli.md
+
+plugins:
+  - search
+  - with-pdf:
+      output_path: pdf/manuale-pattuglie.pdf
+      cover_title: Manuale di Pattuglie e Consiglio di Zona
+      cover_subtitle: Segreteria AGESCI Hirpinia
+      # Logo ufficiale della Zona, lo stesso della carta intestata dei PDF.
+      cover_logo: static/pdf/img/logo_zona.png
+      author: AGESCI Zona Hirpinia
+      copyright: AGESCI Zona Hirpinia
+      toc_title: Indice
+      custom_template_path: docs-manuali/pdf
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true

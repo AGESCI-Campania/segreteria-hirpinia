@@ -66,13 +66,14 @@ run = "uv run --group docs mkdocs build"
 
 [tasks.manuali-schermate]
 description = "Rifà le schermate dei manuali (dati inventati, Chrome senza interfaccia)"
-run = "uv run pytest docs-manuali/test_schermate.py -q -p no:cacheprovider"
+run = "uv run pytest docs-manuali/test_schermate.py docs-manuali/test_schermate_pattuglie.py -q -p no:cacheprovider"
 
 [tasks.manuali-build]
-description = "Genera in PDF i manuali di voto in app, di voto al seggio, per il banco e di gestione (site-*/)"
+description = "Genera in PDF i manuali di voto in app, di voto al seggio, per il banco, di gestione e delle pattuglie (site-*/)"
 run = [
     "uv run --group docs mkdocs build -f mkdocs-voto-app.yml",
     "uv run --group docs mkdocs build -f mkdocs-voto-seggio.yml",
     "uv run --group docs mkdocs build -f mkdocs-banco.yml",
     "uv run --group docs mkdocs build -f mkdocs-gestione.yml",
+    "uv run --group docs mkdocs build -f mkdocs-pattuglie.yml",
 ]

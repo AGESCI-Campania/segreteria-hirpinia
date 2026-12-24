@@ -43,6 +43,8 @@ completa resta disponibile con `git log`.
 - Cruscotto delle presenze per capigruppo, Comitato e Segreteria, con confronto
   con la Zona, grafici, PDF ed Excel. Statistiche della pattuglia per gli
   incaricati e pagina «Le mie presenze» per ogni capo.
+- Manuale di Pattuglie e Consiglio di Zona e pagina dedicata nella guida dei
+  capigruppo.
 
 ### Modificato
 

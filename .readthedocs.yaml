@@ -28,6 +28,8 @@ build:
       - $READTHEDOCS_VIRTUALENV_PATH/bin/python -m mkdocs build -f mkdocs-banco.yml --site-dir $READTHEDOCS_OUTPUT/html/assemblea/banco
       - $READTHEDOCS_VIRTUALENV_PATH/bin/python -m mkdocs build -f mkdocs-voto-app.yml --site-dir $READTHEDOCS_OUTPUT/html/assemblea/voto-app
       - $READTHEDOCS_VIRTUALENV_PATH/bin/python -m mkdocs build -f mkdocs-voto-seggio.yml --site-dir $READTHEDOCS_OUTPUT/html/assemblea/voto-seggio
+      # Manuale di Pattuglie e Consiglio di Zona, in pattuglie/.
+      - $READTHEDOCS_VIRTUALENV_PATH/bin/python -m mkdocs build -f mkdocs-pattuglie.yml --site-dir $READTHEDOCS_OUTPUT/html/pattuglie
       # Rimandi assemblea/<manuale>/ per i tre manuali di voto (vedi lo script).
       - sh docs-manuali/rimandi_rtd.sh $READTHEDOCS_OUTPUT/html
 

@@ -223,6 +223,15 @@ def _invia(avviso: AvvisoEmail, allegati: dict[int, tuple[str, bytes, str]]) -> 
     return True
 
 
+# Le etichette di `StatoAvviso` riferite alle email: singolare e plurale.
+_STATI_EMAIL = {
+    StatoAvviso.DA_INVIARE: ("da inviare", "da inviare"),
+    StatoAvviso.INVIATO: ("inviata", "inviate"),
+    StatoAvviso.SENZA_EMAIL: ("senza indirizzo", "senza indirizzo"),
+    StatoAvviso.NON_INVIATO: ("non inviata", "non inviate"),
+}
+
+
 def riepilogo(appuntamento: Appuntamento) -> list[dict]:
     """Quante email per tipo e stato, da mostrare a chi gestisce."""
     conteggi = (
@@ -236,7 +245,8 @@ def riepilogo(appuntamento: Appuntamento) -> list[dict]:
         voce = per_tipo.setdefault(
             riga["tipo"], {"tipo": TipoAvviso(riga["tipo"]).label, "stati": []}
         )
-        voce["stati"].append((StatoAvviso(riga["stato"]).label.lower(), riga["quanti"]))
+        quanti = riga["quanti"]
+        voce["stati"].append((_STATI_EMAIL[StatoAvviso(riga["stato"])][quanti != 1], quanti))
     return list(per_tipo.values())
 
 

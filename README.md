@@ -23,6 +23,7 @@ regionali AGESCI Campania, con autenticazione locale autonoma (non collegata a S
 | **Anagrafica** | Importazione dei capi dall'export CSV "Ricerca Soci" di Buona Caccia e degli incarichi in unità dai PDF di autorizzazione dei gruppi; esportazione in xlsx/csv con filtri per unità, branca, ruolo e livello FoCa |
 | **Contributo Formazione Capi** | Inserimento delle partecipazioni ai campi da parte dei gruppi (manuale o da file xlsx), valutazione del Comitato di Zona, calcolo automatico del contributo, generazione del file per i bonifici |
 | **Assemblee e voto elettronico** | Elenco degli aventi diritto, presenze, quorum, deleghe, votazioni con le soglie del regolamento e verbali in PDF; per le elezioni il voto con l'app del Nazionale o con il voto elettronico di Catello (codici personali, urna, seggi, scrutinio e bacheca pubblica) |
+| **Pattuglie e Consiglio di Zona** | Organigramma e nomine, pattuglie, Consiglio e Comitato, riunioni con presenze e verbali in Word e PDF, calendario di Zona con link iCal, cruscotto e statistiche |
 
 ## Requisiti
 
@@ -30,6 +31,8 @@ regionali AGESCI Campania, con autenticazione locale autonoma (non collegata a S
 - PostgreSQL ≥ 17
 - [`uv`](https://github.com/astral-sh/uv) e [`mise`](https://mise.jdx.dev/)
 - Docker e Docker Compose (per il database in sviluppo e per il deploy)
+- LibreOffice, solo per i PDF di verbali e convocazioni delle pattuglie (nell'immagine Docker
+  c'è già; in sviluppo `SOFFICE_BIN` indica un percorso diverso da `soffice`)
 
 ## Avvio in sviluppo
 
@@ -90,7 +93,7 @@ Riavviare `mise run dev`, poi leggere le email inviate su `http://localhost:8025
 | `mise run docs-serve` | Anteprima locale della documentazione utente (MkDocs) |
 | `mise run docs-build` | Genera la documentazione utente (HTML + PDF) in `site/` |
 | `mise run manuali-schermate` | Rifà le schermate dei manuali (dati inventati, Chrome) |
-| `mise run manuali-build` | Genera in PDF i manuali di voto in app, di voto al seggio, per il banco e di gestione |
+| `mise run manuali-build` | Genera in PDF i manuali di voto in app, di voto al seggio, per il banco, di gestione e delle pattuglie |
 
 ## Produzione
 
@@ -213,7 +216,8 @@ apps/
   seggio**, per il **banco e i seggi** e di **gestione dell'assemblea**, pubblicati con i
   loro PDF sullo stesso sito di Read the Docs (sezione «Assemblea di Zona», sotto
   `assemblea/`) e allegati in PDF alle sole release che li cambiano, come la guida dei
-  capigruppo; si aggiornano solo quando cambiano le pagine che descrivono
+  capigruppo. C'è anche il manuale di **Pattuglie e Consiglio di Zona** (sotto `pattuglie/`).
+  Si aggiornano solo quando cambiano le pagine che descrivono
 - [`docs/Catello_Progettazione.md`](docs/Catello_Progettazione.md) — documento di
   progettazione, fonte di verità per modello dati, regole di dominio e decisioni
   architetturali
@@ -221,6 +225,8 @@ apps/
   esecuzione con Docker, in sviluppo e in produzione
 - [`docs/email/`](docs/email/README.md) — guide passo-passo per configurare ciascun
   provider di invio email (SMTP, Gmail, Microsoft Graph)
+- [`docs/calendar/service-account.md`](docs/calendar/service-account.md) — copia facoltativa
+  del Calendario di Zona su Google Calendar
 - [`docs/plan_voto.md`](docs/plan_voto.md) — piano del voto elettronico (D-71); la prova
   di carico si prepara con `uv run python manage.py prova_carico_voto prepara` (solo con
   `DEBUG`) e si esegue con `scripts/carico_voto.py`

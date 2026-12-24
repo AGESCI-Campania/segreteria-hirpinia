@@ -31,8 +31,8 @@
     {% endif %}
     <p>Dalle {{ verbale.ora_apertura|time:"H:i" }} alle {{ verbale.ora_chiusura|time:"H:i" }}</p>
     {% if nel_verbale %}
-      <p class="mb-1"><strong>Presenti</strong>: {% for e in nel_verbale %}{% if e.presente %}<span class="d-inline-block me-3">{{ e.presenza.capo.nome }} {{ e.presenza.capo.cognome }}{% if e.come_incaricato_di %} ({{ e.descrizione|lower }}){% endif %}</span>{% endif %}{% endfor %}</p>
-      <p><strong>Assenti</strong>: {% for e in nel_verbale %}{% if not e.presente %}<span class="d-inline-block me-3">{{ e.presenza.capo.nome }} {{ e.presenza.capo.cognome }}</span>{% endif %}{% endfor %}</p>
+      <p class="mb-1"><strong>Presenti</strong>: {% for e in presenti_nel_verbale %}{{ e.presenza.capo.nome }} {{ e.presenza.capo.cognome }}{% if e.come_incaricato_di %} ({{ e.descrizione|lower }}){% endif %}{% if not forloop.last %}, {% endif %}{% empty %}nessuno{% endfor %}</p>
+      <p><strong>Assenti</strong>: {% for e in assenti_nel_verbale %}{{ e.presenza.capo.nome }} {{ e.presenza.capo.cognome }}{% if not forloop.last %}, {% endif %}{% empty %}nessuno{% endfor %}</p>
     {% endif %}
     {% if verbale.premessa %}{{ verbale.premessa|linebreaks }}{% endif %}
     {% for p in a.punti.all %}

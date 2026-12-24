@@ -1,4 +1,4 @@
-# Manuali dell'assemblea
+# Manuali
 
 Sorgenti dei manuali in PDF allegati a ogni release
 (docs/plan_preparazione_assemblea.md, R11, D30–D35):
@@ -9,6 +9,7 @@ Sorgenti dei manuali in PDF allegati a ogni release
 | **Manuale di voto al seggio** | `mkdocs-voto-seggio.yml` | `voto/` |
 | **Manuale per il banco e i seggi** | `mkdocs-banco.yml` | `voto/` |
 | **Manuale di gestione dell'assemblea** | `mkdocs-gestione.yml` | `gestione/` |
+| **Manuale di Pattuglie e Consiglio di Zona** | `mkdocs-pattuglie.yml` | `pattuglie/` |
 
 I tre manuali di voto condividono la cartella `voto/`: le pagine comuni (codice di voto,
 scheda, controllo del voto, problemi) esistono una volta sola e ogni manuale le sceglie
@@ -40,12 +41,12 @@ anteposto al comando `DYLD_LIBRARY_PATH=/opt/homebrew/lib`; su Linux non serve.
 ## PDF
 
 ```bash
-mise run manuali-build   # site-voto-app/, site-voto-seggio/, site-banco/, site-gestione/
+mise run manuali-build   # site-voto-app/, site-voto-seggio/, site-banco/, site-gestione/, site-pattuglie/
 ```
 
 ## Read the Docs
 
-I quattro manuali sono pubblicati sullo stesso sito della guida dei capigruppo, nella
+I manuali dell'assemblea sono pubblicati sullo stesso sito della guida dei capigruppo, nella
 sottocartella `assemblea/` (`.readthedocs.yaml`, passo `post_build`), e la guida li collega
 dal menu «Assemblea di Zona». La versione `stable` segue l'ultima release:
 
@@ -55,6 +56,10 @@ dal menu «Assemblea di Zona». La versione `stable` segue l'ultima release:
 | Banco e seggi | `…/it/stable/assemblea/banco/` | `…/assemblea/banco/pdf/manuale-banco.pdf` |
 | Voto in app | `…/it/stable/assemblea/voto-app/` | `…/assemblea/voto-app/pdf/manuale-voto-app.pdf` |
 | Voto al seggio | `…/it/stable/assemblea/voto-seggio/` | `…/assemblea/voto-seggio/pdf/manuale-voto-seggio.pdf` |
+
+Il manuale delle pattuglie sta in `…/it/stable/pattuglie/`, con il PDF in
+`…/pattuglie/pdf/manuale-pattuglie.pdf`; le sue schermate, e quelle della pagina «Pattuglie
+e Consiglio» della guida, le fa `test_schermate_pattuglie.py`.
 
 Lo stile comune dei PDF (palette verde della Zona, limiti delle immagini) è in
 `pdf/styles.scss`, usato anche dalla guida dei capigruppo. Alla pubblicazione di una

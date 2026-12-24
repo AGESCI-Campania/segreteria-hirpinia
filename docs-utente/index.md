@@ -5,7 +5,7 @@ di segreteria della Zona, con l'account email del tuo gruppo (ruolo **CG**).
 
 !!! info "A chi è rivolta"
     L'account email di gruppo ha accesso a un numero ristretto di funzionalità:
-    questa guida copre le due più importanti e più usate. Altre guide, per gli
+    questa guida copre le più usate. Altre guide, per gli
     altri ruoli della piattaforma, verranno pubblicate in seguito.
 
 ## Cosa puoi fare
@@ -17,6 +17,8 @@ di segreteria della Zona, con l'account email del tuo gruppo (ruolo **CG**).
 - [**Controllare il riepilogo dei gruppi**](capogruppo/riepilogo-contributi.md) —
   una tabella con la situazione di invio di tutti i gruppi della Zona per la
   campagna in corso.
+- [**Seguire pattuglie e Consiglio di Zona**](capogruppo/pattuglie.md) —
+  presenze dei tuoi capi, verbali e calendario.
 
 ## Come accedere
 
