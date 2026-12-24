@@ -238,6 +238,13 @@ def verifica_e_completa(*, email: str, codice: str, password: str) -> Utente:
 
                 sincronizza_cg_comitato_zona(utente=utente)
 
+        # D-30/D-72: l'invito prova il possesso dell'indirizzo, quindi l'account
+        # si può collegare al suo capo e ricevere i ruoli che ne dipendono.
+        # Import locale: `anagrafica` dipende da `accounts`, non il contrario.
+        from apps.anagrafica.collegamento import collega_da_account
+
+        collega_da_account(utente)
+
         invito.stato = StatoInvito.USATO
         invito.usato_il = timezone.now()
         invito.save(update_fields=["stato", "usato_il", "tentativi"])

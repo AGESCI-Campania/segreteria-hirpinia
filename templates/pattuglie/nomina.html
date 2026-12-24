@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Nomina — {{ incarico.nome }}{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="lg:col-8">
+      <h1>{{ incarico.nome }}</h1>
+      <p class="fg-2">{{ posto.label }}</p>
+      {{ form.non_field_errors }}
+
+      {% if esito %}
+        <div class="card mb-5">
+          <div class="card-body">
+            <p class="fw-bold mb-1">{{ capo.nome }} {{ capo.cognome }}</p>
+            <p class="mb-1">{% if esito.censimento %}{{ esito.censimento.gruppo.nome }} · {% endif %}Livello Fo.Ca.: {{ esito.livello_esteso }}</p>
+            <p class="fg-2 mb-0">Dal {{ form.cleaned_data.data_inizio|date:"d/m/Y" }} al {{ form.cleaned_data.data_fine|date:"d/m/Y" }}</p>
+          </div>
+        </div>
+        {% for testo in esito.blocchi %}<div class="alert theme-danger" role="alert">{{ testo }}</div>{% endfor %}
+        {% for testo in esito.avvisi %}<div class="alert theme-warning" role="status">{{ testo }}</div>{% endfor %}
+
+        {% if not esito.blocchi and incarico.ruolo_tipo %}
+          <h2 class="fs-lg mt-5">Ruolo in Zona: {{ incarico.get_ruolo_tipo_display }}</h2>
+          <p>
+            {% if esito.account %}Si apre sull'account {{ esito.account.email }} il giorno di inizio e scade con l'incarico.
+            {% else %}Nessun account riconosciuto: il ruolo si aprirà quando ne avrà uno.{% endif %}
+          </p>
+          <ul>{% for testo in esito.accessi %}<li>{{ testo }}</li>{% endfor %}</ul>
+        {% endif %}
+
+        <form method="post">
+          {% csrf_token %}
+          {{ form.codice_socio.as_hidden }}{{ form.data_inizio.as_hidden }}{{ form.data_fine.as_hidden }}
+          {% if esito.serve_motivo and not esito.blocchi %}
+            <div class="form-field mb-5">
+              <label for="id_motivo" class="form-label">Motivo della nomina sotto il livello minimo</label>
+              <input type="text" name="motivo" id="id_motivo" class="form-control" maxlength="300" value="{{ form.motivo.value|default:'' }}" required>
+            </div>
+          {% endif %}
+          <div class="d-flex flex-wrap gap-3">
+            {% if not esito.blocchi %}<button type="submit" name="conferma" value="1" class="btn-solid theme-primary">Conferma la nomina</button>{% endif %}
+            <button type="submit" name="cambia" value="1" class="btn-outline theme-secondary" formnovalidate>Cambia persona o date</button>
+          </div>
+        </form>
+      {% else %}
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-5 position-relative">
+            <label for="ricerca-socio" class="form-label">Cerca per nome, cognome, gruppo o codice socio</label>
+            <input type="text" id="ricerca-socio" class="form-control" autocomplete="off" placeholder="Digita almeno 2 caratteri…">
+            <ul class="list-group position-absolute w-100" id="ricerca-socio-risultati" style="z-index: 1000; display: none;"></ul>
+            <div class="form-text" id="ricerca-socio-selezionato"></div>
+            {{ form.codice_socio.errors }}
+          </div>
+          {{ form.codice_socio }}
+          <div class="form-field mb-5">{{ form.data_inizio.label_tag }}{{ form.data_inizio }}{{ form.data_inizio.errors }}</div>
+          <div class="form-field mb-5">{{ form.data_fine.label_tag }}{{ form.data_fine }}{{ form.data_fine.errors }}</div>
+          <div class="d-flex gap-3">
+            <button type="submit" class="btn-solid theme-primary">Continua</button>
+            <a href="{% url 'pattuglie:incarico' incarico.pk %}" class="btn-outline theme-secondary">Annulla</a>
+          </div>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/ricerca-autocomplete-comune.js' %}" defer></script>
+  <script src="{% static 'js/ricerca-socio-autocomplete.js' %}" defer data-url-autocomplete="{% url 'pattuglie:cerca_capi' incarico.pk %}"></script>
+{% endblock %}

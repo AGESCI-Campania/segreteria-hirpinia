@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block page_title %}{% if incarico %}Modifica {{ incarico.nome }}{% else %}Nuovo incarico{% endif %}{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="lg:col-8">
+      <h1>{% if incarico %}Modifica incarico{% else %}Nuovo incarico{% endif %}</h1>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for campo in form %}
+          <div class="form-field mb-5">
+            {% if campo.widget_type == "checkbox" %}{{ campo }}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+            {% else %}{{ campo.label_tag }}{{ campo }}{% endif %}
+            {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+            {{ campo.errors }}
+          </div>
+        {% endfor %}
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn-solid theme-primary">Salva</button>
+          <a href="{{ url_annulla }}" class="btn-outline theme-secondary">Annulla</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

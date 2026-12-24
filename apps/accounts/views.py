@@ -9,6 +9,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.generic import FormView, ListView, TemplateView
@@ -208,7 +209,9 @@ class DelegaCreaView(RuoloRequiredMixin, FormView):
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["ruoli_delegabili"] = Ruolo.objects.filter(utente=self.request.user, attivo=True)
+        kwargs["ruoli_delegabili"] = Ruolo.objects.filter(
+            utente=self.request.user, attivo=True, data_inizio__lte=timezone.localdate()
+        )
         return kwargs
 
     def form_valid(self, form):

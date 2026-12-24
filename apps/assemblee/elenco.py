@@ -17,6 +17,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Utente
 from apps.anagrafica.models import Capo, CensimentoCapo
+from apps.anagrafica.sesso import sesso_da_capo
 from apps.organizzazione.models import Gruppo
 
 from .models import (
@@ -71,14 +72,6 @@ def calcola_vota_in_app(avente: AventeDiritto) -> bool:
     return CensimentoCapo.objects.filter(
         anno_scout=avente.anno_censimento, capo_id=avente.codice_socio
     ).exists()
-
-
-def sesso_da_capo(capo: Capo | None) -> str:
-    """Sesso dell'anagrafica, solo se è un valore atteso («M»/«F»): un altro
-    valore non si normalizza per somiglianza, resta non noto."""
-    if capo is not None and capo.sesso in Sesso.values:
-        return capo.sesso
-    return ""
 
 
 def _aggiorna_voto(avente: AventeDiritto) -> None:

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% load bootstrap_icons %}
+
+{% block page_title %}Organigramma di Zona {{ etichetta_anno }}{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <h1 class="mb-0">Organigramma di Zona {{ etichetta_anno }}</h1>
+    {% if puo_gestire %}
+      <a href="{% url 'pattuglie:incarico_crea' %}?anno={{ anno }}" class="btn-solid theme-primary">Nuovo incarico</a>
+    {% endif %}
+  </div>
+
+  <div class="d-flex flex-wrap gap-3 mb-7" role="group" aria-label="Anno associativo">
+    {% for valore, etichetta in anni %}
+      <a href="?anno={{ valore|stringformat:'d' }}" class="{% if valore == anno %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %} btn-sm"{% if valore == anno %} aria-current="page"{% endif %}>{{ etichetta }}</a>
+    {% endfor %}
+  </div>
+
+  {% if anno_da_copiare %}
+    <div class="alert theme-info" role="status">
+      <div>
+        <p>
+          L'organigramma di questo anno è vuoto. Puoi copiare gli incarichi dell'ultimo anno e poi
+          nominare le persone; chi ha un mandato ancora in corso viene riportato.
+        </p>
+        <form method="post" action="{% url 'pattuglie:anno_duplica' %}">
+          {% csrf_token %}
+          <input type="hidden" name="anno" value="{{ anno|stringformat:'d' }}">
+          <button type="submit" class="btn-solid theme-primary btn-sm">Copia gli incarichi</button>
+        </form>
+      </div>
+    </div>
+  {% endif %}
+
+  {% for area in aree %}
+    {% if area.caselle or puo_gestire %}
+      <section class="mb-9">
+        <h2 class="fs-lg">{{ area.area.label }}</h2>
+        <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 g-5">
+          {% for casella in area.caselle %}
+            {% with incarico=casella.incarico %}
+              <div class="col">
+                <div class="card h-100">
+                  <div class="card-body">
+                    <h3 class="fs-md">
+                      {% if puo_gestire %}<a href="{% url 'pattuglie:incarico' incarico.pk %}">{{ incarico.nome }}</a>{% else %}{{ incarico.nome }}{% endif %}
+                    </h3>
+                    <ul class="list-unstyled mb-3">
+                      {% for p in casella.posti %}
+                        <li>
+                          {% if p.nomina %}{{ p.nomina.capo.nome }} {{ p.nomina.capo.cognome }}
+                          {% else %}<span class="fg-2">{{ p.posto.label }}: vacante</span>{% endif %}
+                          {% for n in p.prossime %}<div class="fg-2 fs-sm">Dal {{ n.data_inizio|date:"d/m/Y" }}: {{ n.capo.nome }} {{ n.capo.cognome }}</div>{% endfor %}
+                        </li>
+                      {% endfor %}
+                    </ul>
+                    {% if incarico.delega_tematica %}<p class="fg-2 mb-1">{{ incarico.delega_tematica }}</p>{% endif %}
+                    {% if incarico.gruppi_tutoraggio.all %}
+                      <p class="fg-2 mb-1">Tutoraggio: {% for g in incarico.gruppi_tutoraggio.all %}{{ g.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+                    {% endif %}
+                    {% if incarico.pattuglia != "NESSUNA" %}<span class="badge theme-primary align-self-start">{% bs_icon "people" %} Pattuglia</span>{% endif %}
+                  </div>
+                </div>
+              </div>
+            {% endwith %}
+          {% empty %}
+            <div class="col"><p class="fg-2">Nessun incarico.</p></div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+  {% endfor %}
+{% endblock %}

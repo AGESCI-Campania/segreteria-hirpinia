@@ -192,6 +192,11 @@ Punti da non confondere:
   contributo, A-8): non è un caso che gli altri due non lo facciano, dato che la ricerca
   capo/incarico non ha lo stesso vincolo.
 
+Un **quinto perimetro**, anch'esso da non unificare: `apps/pattuglie/ricerca.py::cerca_capi()`
+(nomina nell'organigramma), solo per chi gestisce l'organigramma, tutti i capi attivi della
+Zona, Comitato compreso, con l'ultimo censimento disponibile; match parziale su nome,
+cognome, gruppo e codice socio, mai recapiti.
+
 Un **quarto perimetro**, anch'esso distinto e da non unificare:
 `AggiungiDaAnagraficaCercaView` (`apps/assemblee/views.py`, «Aggiungi dall'anagrafica»
 nell'elenco di un'assemblea): solo gestori, solo i censiti che
@@ -215,7 +220,7 @@ codice socio, restituisce nome, cognome, gruppo e codice socio, mai recapiti.
   che fa la cascata sulle deleghe e, per RDZ, sul `CG` derivato di E9001
   (`sincronizza_cg_comitato_zona`). Un `Ruolo(origine=DERIVATO)` non si revoca mai da
   qui: si chiude da solo quando cessa la condizione che lo genera
-  (`sincronizza_ruoli_cg`/`sincronizza_cg_comitato_zona`).
+  (`sincronizza_ruoli_cg`/`sincronizza_cg_comitato_zona`/`sincronizza_ruoli_nomina`).
 - **Un CG ha ruolo attivo su un solo gruppo reale** (D-35); l'unica eccezione è il `CG`
   derivato su `E9001` per chi ha ruolo `RDZ` diretto, che può coesistere col `CG` del
   proprio gruppo di censimento. Non scrivere codice che assuma un CG possa avere più di
@@ -410,6 +415,34 @@ deve violare:
   posizionati su quelli, quindi **un template non deve ridefinire i margini di `@page`**
   (solo aggiungere, per esempio, il numero di pagina). Non ricopiarla in un nuovo
   template.
+
+### Pattuglie e Consiglio di Zona (D-72)
+
+Regole complete in D-72, piano e milestone in `docs/plan_pattuglie/piano.md`. Fatto finora:
+l'organigramma (P1).
+- **Nome e lessico nell'interfaccia del modulo**: «Segreteria Hirpinia», mai «Catello»;
+  «incaricati», mai titolari o coordinatori; «Ruolo in Zona». Il livello Fo.Ca. si scrive
+  sempre con `apps/anagrafica/foca.py::etichetta_livello()` («3 - CFM»).
+- **Incarichi solo da `apps/pattuglie/organigramma.py`, nomine solo da `nomine.py`**: Django
+  admin è in sola lettura. Nominano solo ruoli **diretti** (mai per delega) e mai in
+  impersonificazione, perché una nomina assegna un ruolo. Le nomine si cessano, non si
+  cancellano.
+- **Livello 5 nel Comitato senza deroghe**, tranne l'incarico con ruolo AEZ
+  (`IncaricoZona.controlla_foca`). I ruoli di Comitato si danno solo ad incarichi di quell'area
+  (`RUOLI_PER_AREA`): altrimenti la regola si aggirerebbe.
+- **Ruoli da nomina**: solo `accounts/ruoli_derivati.py::sincronizza_ruoli_nomina()`, chiamata
+  da `pattuglie/ruoli.py::allinea_ruoli()`. Sono `DERIVATO`, hanno sempre una scadenza e
+  valgono con qualsiasi email (`Ruolo.da_nomina`); il vincolo di dominio resta per i ruoli a
+  mano e per il CG da incarico. Se cambiano gli accessi di RDZ, MCZ, AEZ, IABZ o ISZ in un
+  modulo, aggiorna `ACCESSI_PER_RUOLO`, mostrato prima della conferma.
+- **Nomine future**: il ruolo si crea subito con `data_inizio` futura e nessun processo lo
+  attiva. Chi legge `Ruolo` senza passare da `ruoli_effettivi()`/`utenti_con_ruoli()` deve
+  filtrare anche `data_inizio`, o aprirebbe accessi in anticipo. Che i periodi sullo stesso
+  posto non si sovrappongano lo garantisce solo `nomine.nomina()`, con il blocco
+  sull'incarico.
+- **`Capo.utente` si scrive solo in `apps/anagrafica/collegamento.py`**. Un account in attesa o
+  un'email usata da più capi attivi non identificano nessuno: non allentare queste regole, da
+  lì passano ruoli.
 
 ### Voto elettronico (D-71)
 
@@ -645,8 +678,8 @@ Docker/deploy non deve violare:
 ## Cosa NON fare
 
 - Non portare nulla da `Dashboard_Zona` per assemblee, riunioni di pattuglia, verbali o
-  `templates_verbali/`: le riunioni di pattuglia sono fuori scope, il modulo Assemblee
-  (D-70) è scritto da zero.
+  `templates_verbali/`: i moduli Assemblee (D-70) e Pattuglie e Consiglio di Zona (D-72,
+  piano in `docs/plan_pattuglie/piano.md`) sono in perimetro ma scritti da zero.
 - Non introdurre Celery, Redis o un broker (D-17).
 - Non reintrodurre `autorizzazioni-agesci` come dipendenza esterna: il codice è
   internalizzato per scelta (D-07).

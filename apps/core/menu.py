@@ -26,6 +26,7 @@ from apps.note_spese.permessi import (
     puo_modificare_impostazioni as puo_modificare_impostazioni_note_spese,
 )
 from apps.organizzazione.gruppi import RUOLI_GESTIONE_GRUPPI
+from apps.pattuglie.permessi import puo_vedere_organigramma
 
 RUOLI_GESTIONE_DELEGHE_ZONA = frozenset({Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA})
 
@@ -198,6 +199,10 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
                 sottovoci=sottovoci_assemblee,
             )
         )
+    if puo_vedere_organigramma(utente):
+        # Con le pattuglie diventerà la voce unica del modulo, con le funzioni
+        # come sottovoci (docs/plan_pattuglie/piano.md § 4).
+        voci_contributi.append(_voce("Organigramma", "pattuglie:organigramma", "diagram-2"))
     if voci_contributi:
         sezioni.append(SezioneMenu("Moduli", "cash-coin", voci_contributi))
 

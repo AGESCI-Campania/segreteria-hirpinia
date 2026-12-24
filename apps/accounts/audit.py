@@ -20,6 +20,7 @@ AZIONI_PRECLUSE_IN_HIJACK = frozenset(
         "cancellazione",
         "campagna_chiudi",
         "campagna_liquida",
+        "nomina_zona",
     }
 )
 

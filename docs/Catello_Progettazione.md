@@ -31,9 +31,9 @@ Catello nasce da un audit di due progetti preesistenti:
 | `autorizzazioni-agesci` v1.0.1 | Parser dei PDF di autorizzazione. Il codice è **incorporato** in Catello (D-07). |
 
 `Dashboard_Zona` contiene anche i moduli `assemblee` e `pattuglie/riunioni` (verbali,
-presenze, statistiche). Le riunioni di pattuglia **non rientrano** in Catello e non vanno
-portate. Le assemblee di Zona sono invece in scope dal 2026-11 (D-70), ma con un modulo
-**scritto da zero**: nulla viene portato da `Dashboard_Zona`.
+presenze, statistiche). Entrambi gli ambiti sono in scope, le assemblee dal 2026-11 (D-70)
+e le pattuglie con il Consiglio di Zona dal 2026-12 (D-72), ma con moduli **scritti da
+zero**: nulla viene portato da `Dashboard_Zona`.
 
 ---
 
@@ -58,7 +58,7 @@ soggetto dell'applicazione, che è cambiato.
 | `accounts.backends.EmailOrCodiceBackend`, login/reset custom | **Riscrittura** con allauth (D-05) |
 | View, form, template, CSS custom (`bg-zona`, `card-header-zona`) | **Riscrittura** sul tema regionale (D-15) |
 | `assemblee` | **Non portato**: modulo Assemblee riscritto da zero (D-70) |
-| riunioni pattuglia, relativi verbali, `templates_verbali/` | **Fuori scope** |
+| riunioni pattuglia, relativi verbali, `templates_verbali/` | **Non portato**: modulo Pattuglie e Consiglio di Zona scritto da zero (D-72) |
 
 ### D-02 — `Gruppo` ha per chiave primaria il codice ordinale
 
@@ -1610,6 +1610,100 @@ rete della sala: è il motivo dell'interruttore «solo seggi».
 **Prerequisito bloccante: HTTPS.** Le configurazioni generate da `configure-prod.sh` non
 includono TLS; codici e cookie del seggio non devono mai viaggiare in chiaro. Va verificato
 sul server prima di qualunque prova reale.
+
+---
+
+### D-72 — Modulo Pattuglie e Consiglio di Zona
+
+Decisione del 2026-12-24, sull'analisi funzionale approvata il 19/12/2026
+(`docs/plan_pattuglie/analisi.md`). Porta nella piattaforma l'organigramma degli incarichi
+di Zona, le pattuglie, il Consiglio di Zona, le riunioni con presenze e verbali, il
+calendario e le statistiche. **Supera** la riga «fuori scope» di D-01: il modulo è scritto
+da zero, come le Assemblee (D-70), e nulla viene portato da `Dashboard_Zona`.
+
+Modello dati, milestone e domande aperte sono in `docs/plan_pattuglie/piano.md`. Qui
+stanno solo le regole già decise.
+
+**Nome e lessico.** Nell'interfaccia, nelle email e nei documenti del modulo la piattaforma
+si chiama «Segreteria Hirpinia», mai «Catello». Si scrive «incaricati» (mai «titolari» né
+«coordinatori»), «Ruolo in Zona», e il livello Fo.Ca. sempre come «3 - CFM», con la scala
+`1 - Nulla`, `2 - Tirocinio`, `3 - CFM`, `4 - CFA`, `5 - Brevetto Nomina a Capo`.
+
+**Organigramma**, per anno associativo, gestito da Segreteria, RdZ e ADMIN.
+- Un incarico ha area (Comitato, Branche, Settori, Supporto tecnico), livello Fo.Ca.
+  minimo, diarchia, eventuale pattuglia, delega tematica, gruppi in tutoraggio e Ruolo in
+  Zona. La partecipazione al Comitato e quella al Consiglio sono due campi separati (no,
+  con voto, senza voto): il Consigliere Generale non vota in Comitato ma vota in Consiglio.
+- Con la diarchia i posti sono uno maschile e uno femminile, e uno può restare vacante. Due
+  incaricati dello stesso sesso sono un blocco; il sesso non noto è un avviso.
+- Sotto il livello minimo si nomina solo con conferma e motivo, tracciati. Nell'area
+  Comitato serve `5 - Brevetto Nomina a Capo`; l'unica eccezione è l'Assistente
+  Ecclesiastico di Zona, per cui il livello non si controlla. Un livello non noto vale come
+  sotto soglia. Senza il censimento dell'anno si usa l'ultimo disponibile.
+- Senza diarchia l'incarico ha sempre una sola persona.
+- **La nomina assegna il Ruolo in Zona**, come ruolo `DERIVATO` che scade con l'incarico e
+  alla cessazione si chiude da solo, con revoca a cascata delle deleghe (D-26). Integra
+  D-30: `RDZ`, `AEZ`, `MCZ`, `IABZ` e `ISZ` possono nascere anche da una nomina, oltre che
+  da un'assegnazione esplicita. L'import continua a non toccarli. Il ruolo da nomina vale
+  con **qualsiasi email** (eccezione al vincolo di dominio di D-04, che resta per i ruoli
+  assegnati a mano e per il CG da incarico) e apre gli stessi accessi del ruolo assegnato a
+  mano. `RDZ` si apre sull'account personale di chi è nominato, oltre a quello degli account
+  funzionali di E9001 (integra D-33), con il CG derivato di D-35 e la stessa scadenza.
+- **Una nomina si può preparare per una data futura**, anche nell'organigramma dell'anno
+  successivo. Il ruolo nasce subito con quella data di inizio e fino ad allora non apre
+  nulla, nemmeno per delega: `ruoli_effettivi()` conta solo i ruoli già iniziati. Sullo
+  stesso posto i periodi non si sovrappongono; di chi è in carica si può fissare in
+  anticipo l'ultimo giorno. Le nomine preparate le vede solo chi gestisce l'organigramma.
+- Il ruolo si apre quando il capo ha un account collegato (`Capo.utente`): all'attivazione
+  dell'invito, alla nomina o dalla scheda dell'incarico. L'email identifica un capo solo se
+  nessun altro capo attivo la usa.
+
+**Pattuglie.**
+- *Di branca*: tutti i capi con un incarico attivo in un'unità di quella branca, in
+  qualsiasi gruppo; chi serve in due branche è in entrambe. Gli IABZ della branca ne fanno
+  sempre parte. Questa regola non passa più da `CensimentoCapo.branca`, che resta la branca
+  principale (§ 6.2).
+- *Di incarico*: i componenti li scelgono Segreteria e RdZ fra i capi censiti in Zona.
+- La composizione ha uno storico: ingresso, uscita e origine. Si chiude, non si cancella.
+  Le presenze puntano a capo e riunione, mai alla riga di composizione.
+- A inizio anno restano i capi dell'anno prima, gruppo per gruppo, finché quel gruppo non
+  importa la nuova autorizzazione. Gli spostamenti registrati a mano sono un ponte: l'import
+  li sostituisce, con un avviso nell'anteprima (come D-32).
+- Gestiscono una pattuglia i suoi incaricati e i segretari che nominano fra i componenti;
+  Segreteria e RdZ sempre.
+
+**Consiglio di Zona.** La composizione si ricava, non si inserisce: Comitato
+dall'organigramma, capigruppo e AE di gruppo dagli incarichi attivi, invitati senza voto
+(IABZ e settori) dall'organigramma. Lo gestiscono gli RdZ, i segretari che nominano e la
+Segreteria. Le presenze degli invitati contano come le altre.
+
+**Riunioni, eventi, verbali.**
+- Una riunione è convocata, poi svolta, oppure annullata (fuori dalle statistiche). Le
+  presenze sono solo presente o assente, sui componenti alla data.
+- *Regola IABZ*: se due riunioni si sovrappongono nello stesso giorno, la presenza di un
+  IABZ alla pattuglia di cui è incaricato vale anche per l'altra pattuglia di cui è
+  componente. È derivata e mostrata con una nota, mai inserita a mano.
+- Un evento sta solo in calendario: niente presenze né verbale.
+- Il verbale ha un campo per punto dell'ordine del giorno, un testo libero e gli allegati.
+  In bozza lo vedono solo i gestori; lo pubblica chi lo scrive, anche per il Consiglio.
+  Nessun limite di conservazione (A-4). Si scarica in Word e PDF sui modelli della Zona,
+  che la Segreteria carica e sostituisce dall'interfaccia.
+
+**Visibilità.** Vale la somma dei permessi dei ruoli di ciascuno (D-28); la tabella completa
+è nell'analisi. Un componente vede solo le proprie presenze. Il capogruppo vede quelle dei
+«propri capi»: censiti nel gruppo nell'anno, oppure con un incarico attivo nel gruppo.
+
+**Email e accesso.** Convocazione, promemoria e verbale pubblicato sono facoltativi, scelti
+riunione per riunione. Li riceve anche chi non ha un account, con l'invito a registrarsi
+con lo stesso indirizzo e il codice socio: solo per i capi importati, con il codice monouso
+di D-20 e senza che nessuna risposta riveli se un indirizzo o un codice esiste.
+
+**Calendario Unico di Zona.** Vista unica con filtro e avviso di sovrapposizione non
+bloccante, link iCal personale con token revocabile, sincronizzazione in una sola direzione
+verso Google Calendar, come extra opzionale. Resta valido D-17: niente Celery.
+
+**Fuori dalla prima versione**: le riunioni del Comitato di Zona. Il modello dati deve
+permettere di aggiungere il Comitato come organo senza rifare le tabelle.
 
 ---
 

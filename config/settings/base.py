@@ -83,6 +83,7 @@ INSTALLED_APPS = [
     "apps.note_spese",
     "apps.assemblee",
     "apps.voto",
+    "apps.pattuglie",
 ]
 
 MIDDLEWARE = [

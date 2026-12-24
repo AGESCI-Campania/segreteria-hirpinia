@@ -194,14 +194,30 @@ class Ruolo(models.Model):
         elif self.gruppo_id or self.branca or self.settore:
             raise ValidationError(f"Il ruolo {self.tipo} non usa gruppo, branca né settore.")
 
-        if self.tipo != self.Tipo.ADMIN and self.utente_id and not self._email_su_dominio_ammesso():
+        if (
+            self.tipo != self.Tipo.ADMIN
+            and self.utente_id
+            and not self.da_nomina
+            and not self.email_su_dominio_ammesso()
+        ):
             raise ValidationError(
                 "Un ruolo effettivo può essere assegnato solo a un utente con "
                 f"email sui domini ammessi ({', '.join(settings.DOMINI_RUOLI_EFFETTIVI)}), "
                 "D-04. Eccezione: ADMIN, assegnabile su qualunque dominio."
             )
 
-    def _email_su_dominio_ammesso(self) -> bool:
+    @property
+    def da_nomina(self) -> bool:
+        """Ruolo nato da una nomina nell'organigramma di Zona (D-72), compreso il
+        CG di E9001 che segue l'RdZ: vale con qualsiasi email, a differenza dei
+        ruoli assegnati a mano (D-04) e del CG da incarico (D-30)."""
+        if self.origine != self.Origine.DERIVATO:
+            return False
+        if self.tipo == self.Tipo.CG:
+            return self.gruppo is not None and self.gruppo.is_comitato_zona
+        return True
+
+    def email_su_dominio_ammesso(self) -> bool:
         email = (self.utente.email or "").lower()
         return any(
             email.endswith(f"@{dominio.lower()}") for dominio in settings.DOMINI_RUOLI_EFFETTIVI

@@ -1,0 +1,53 @@
+"""Dalle nomine, in corso o già preparate, ai ruoli in piattaforma (D-72). La scrittura dei ruoli
+resta in `accounts.ruoli_derivati.sincronizza_ruoli_nomina()`."""
+
+from __future__ import annotations
+
+from apps.accounts.models import Utente
+from apps.accounts.ruoli_derivati import ChiaveRuolo, Periodo, sincronizza_ruoli_nomina
+from apps.anagrafica.models import Capo
+
+from .models import NominaZona, RuoloInZona
+
+# Solo ciò che il codice apre davvero fuori da questo modulo: da rivedere se
+# cambiano gli insiemi `RUOLI_*` degli altri moduli.
+ACCESSI_PER_RUOLO: dict[str, list[str]] = {
+    RuoloInZona.RDZ: [
+        "Gestione completa di anagrafica, gruppi, contributo Fo.Ca., note spese e assemblee.",
+        "Assegnazione dei ruoli, inviti, impostazioni e modifica di questo organigramma.",
+        "Deve configurare il secondo fattore (app di autenticazione) per poter entrare.",
+    ],
+    RuoloInZona.MCZ: [
+        "Valutazione delle partecipazioni al contributo Fo.Ca. di tutti i gruppi: "
+        "approvazione, respingimento e richiesta di documenti.",
+    ],
+}
+
+
+def accessi_del_ruolo(ruolo_tipo: str) -> list[str]:
+    if not ruolo_tipo:
+        return []
+    return ACCESSI_PER_RUOLO.get(
+        ruolo_tipo, ["Nessun accesso in più rispetto a questo modulo, per ora."]
+    )
+
+
+def ruoli_attesi(capo: Capo) -> dict[ChiaveRuolo, list[Periodo]]:
+    """Per ogni ruolo previsto dagli incarichi del capo, in corso o futuri, i
+    loro periodi."""
+    attesi: dict[ChiaveRuolo, list[Periodo]] = {}
+    for nomina in NominaZona.objects.aperte().filter(capo=capo).select_related("incarico"):
+        chiave = nomina.incarico.chiave_ruolo
+        if chiave is not None:
+            attesi.setdefault(chiave, []).append(Periodo(nomina.data_inizio, nomina.data_fine))
+    return attesi
+
+
+def allinea_ruoli(capo: Capo, *, assegnato_da: Utente | None = None) -> None:
+    """Senza account collegato non c'è nulla da aprire: si richiama al
+    collegamento (`anagrafica.collegamento.collega_capo()`)."""
+    if capo.utente is None:
+        return
+    sincronizza_ruoli_nomina(
+        utente=capo.utente, attesi=ruoli_attesi(capo), assegnato_da=assegnato_da
+    )

@@ -1,0 +1,232 @@
+"""Organigramma di Zona (D-72): gli incarichi di un anno associativo e chi li
+ricopre. Si scrivono solo da `organigramma.py` e `nomine.py`."""
+
+from __future__ import annotations
+
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.utils import timezone
+
+from apps.accounts.models import Ruolo
+from apps.accounts.ruoli_derivati import ChiaveRuolo
+from apps.anagrafica.foca import BREVETTO, SCELTE_LIVELLO_FOCA
+
+
+class AreaIncarico(models.TextChoices):
+    COMITATO = "COMITATO", "Comitato di Zona"
+    BRANCHE = "BRANCHE", "Branche"
+    SETTORI = "SETTORI", "Settori"
+    SUPPORTO = "SUPPORTO", "Supporto tecnico"
+
+
+class Partecipazione(models.TextChoices):
+    NO = "NO", "Non partecipa"
+    CON_VOTO = "CON_VOTO", "Con diritto di voto"
+    SENZA_VOTO = "SENZA_VOTO", "Senza diritto di voto"
+
+
+class PattugliaIncarico(models.TextChoices):
+    NESSUNA = "NESSUNA", "Nessuna pattuglia"
+    AUTORIZZAZIONI = "AUTORIZZAZIONI", "Componenti dalle autorizzazioni (branca)"
+    MANUALE = "MANUALE", "Componenti scelti da Segreteria e RdZ"
+
+
+class Posto(models.TextChoices):
+    MASCHILE = "M", "Posto maschile"
+    FEMMINILE = "F", "Posto femminile"
+    UNICO = "UNICO", "Posto unico"
+
+
+class RuoloInZona(models.TextChoices):
+    """Sottoinsieme di `Ruolo.Tipo` assegnabile da una nomina: mai ADMIN,
+    SEGRETERIA o CG (`ruoli_derivati.TIPI_RUOLO_DA_NOMINA`)."""
+
+    RDZ = Ruolo.Tipo.RDZ.value, "Responsabile di Zona"
+    AEZ = Ruolo.Tipo.AEZ.value, "Assistente Ecclesiastico di Zona"
+    MCZ = Ruolo.Tipo.MCZ.value, "Membro Comitato di Zona"
+    IABZ = Ruolo.Tipo.IABZ.value, "Incaricato alla Branca di Zona"
+    ISZ = Ruolo.Tipo.ISZ.value, "Incaricato ai Settori di Zona"
+
+
+# Un ruolo di Comitato fuori dall'area Comitato aggirerebbe il livello 5.
+RUOLI_PER_AREA: dict[str, frozenset[str]] = {
+    AreaIncarico.COMITATO: frozenset({RuoloInZona.RDZ, RuoloInZona.AEZ, RuoloInZona.MCZ}),
+    AreaIncarico.BRANCHE: frozenset({RuoloInZona.IABZ}),
+    AreaIncarico.SETTORI: frozenset({RuoloInZona.ISZ}),
+    AreaIncarico.SUPPORTO: frozenset(),
+}
+
+
+class IncaricoZona(models.Model):
+    """Una casella dell'organigramma, per un anno associativo."""
+
+    anno_scout = models.IntegerField("Anno associativo")
+    nome = models.CharField("Nome dell'incarico", max_length=120)
+    area = models.CharField(max_length=10, choices=AreaIncarico.choices)
+    livello_foca_minimo = models.PositiveSmallIntegerField(
+        "Livello Fo.Ca. minimo",
+        choices=SCELTE_LIVELLO_FOCA,
+        default=3,
+        help_text="Nell'area Comitato vale sempre 5 - Brevetto Nomina a Capo.",
+    )
+    diarchia = models.BooleanField(
+        "Diarchia: un uomo e una donna",
+        default=True,
+        help_text="Senza diarchia l'incarico ha una sola persona.",
+    )
+    pattuglia = models.CharField(
+        max_length=15, choices=PattugliaIncarico.choices, default=PattugliaIncarico.NESSUNA
+    )
+    partecipa_comitato = models.CharField(
+        "Comitato di Zona",
+        max_length=10,
+        choices=Partecipazione.choices,
+        default=Partecipazione.NO,
+    )
+    partecipa_consiglio = models.CharField(
+        "Consiglio di Zona",
+        max_length=10,
+        choices=Partecipazione.choices,
+        default=Partecipazione.NO,
+    )
+    delega_tematica = models.CharField("Delega tematica", max_length=200, blank=True)
+    gruppi_tutoraggio = models.ManyToManyField(
+        "organizzazione.Gruppo",
+        blank=True,
+        related_name="incarichi_tutoraggio",
+        verbose_name="Gruppi in tutoraggio",
+    )
+    ruolo_tipo = models.CharField(
+        "Ruolo in Zona",
+        max_length=10,
+        choices=RuoloInZona.choices,
+        blank=True,
+        help_text="Si assegna da solo a chi viene nominato e scade con l'incarico.",
+    )
+    ruolo_branca = models.CharField(
+        "Branca", max_length=5, choices=Ruolo.Branca.choices, blank=True
+    )
+    ruolo_settore = models.CharField("Settore", max_length=100, blank=True)
+    ordine = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        verbose_name = "Incarico di Zona"
+        verbose_name_plural = "Incarichi di Zona"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["anno_scout", "nome"],
+                name="uniq_incarico_zona_anno_nome",
+                violation_error_message="In questo anno c'è già un incarico con questo nome.",
+            )
+        ]
+        ordering = ["anno_scout", "area", "ordine", "nome"]
+
+    def __str__(self) -> str:
+        return f"{self.nome} ({self.anno_scout - 1}/{self.anno_scout})"
+
+    @property
+    def posti(self) -> list[Posto]:
+        return [Posto.MASCHILE, Posto.FEMMINILE] if self.diarchia else [Posto.UNICO]
+
+    @property
+    def controlla_foca(self) -> bool:
+        """L'Assistente Ecclesiastico è l'unica eccezione (decisione di Andrea
+        del 24/12/2026)."""
+        return self.ruolo_tipo != RuoloInZona.AEZ
+
+    @property
+    def chiave_ruolo(self) -> ChiaveRuolo | None:
+        if not self.ruolo_tipo:
+            return None
+        return ChiaveRuolo(self.ruolo_tipo, self.ruolo_branca, self.ruolo_settore)
+
+    def clean(self):
+        super().clean()
+        errori = {}
+        if self.ruolo_tipo and self.ruolo_tipo not in RUOLI_PER_AREA.get(self.area, frozenset()):
+            errori["ruolo_tipo"] = "Questo ruolo non è previsto per l'area scelta."
+        if self.ruolo_tipo == RuoloInZona.IABZ and not self.ruolo_branca:
+            errori["ruolo_branca"] = "Obbligatoria per un incaricato alla branca."
+        if self.ruolo_tipo != RuoloInZona.IABZ and self.ruolo_branca:
+            errori["ruolo_branca"] = "Si indica solo per un incaricato alla branca."
+        if self.ruolo_tipo == RuoloInZona.ISZ and not self.ruolo_settore:
+            errori["ruolo_settore"] = "Obbligatorio per un incaricato ai settori."
+        if self.ruolo_tipo != RuoloInZona.ISZ and self.ruolo_settore:
+            errori["ruolo_settore"] = "Si indica solo per un incaricato ai settori."
+        if (
+            self.pattuglia == PattugliaIncarico.AUTORIZZAZIONI
+            and self.ruolo_tipo != RuoloInZona.IABZ
+        ):
+            errori["pattuglia"] = (
+                "I componenti dalle autorizzazioni valgono solo per un incaricato alla branca."
+            )
+        if self.area == AreaIncarico.COMITATO and self.livello_foca_minimo != BREVETTO:
+            errori["livello_foca_minimo"] = "Nell'area Comitato serve 5 - Brevetto Nomina a Capo."
+        if errori:
+            raise ValidationError(errori)
+
+
+class NominaQuerySet(models.QuerySet["NominaZona"]):
+    def aperte(self) -> NominaQuerySet:
+        """In corso o preparate per una data futura."""
+        return self.filter(cessata_il__isnull=True, data_fine__gte=timezone.localdate())
+
+
+class NominaZona(models.Model):
+    """Chi ricopre un posto, da quando a quando. Non si cancella: si cessa."""
+
+    incarico = models.ForeignKey(IncaricoZona, on_delete=models.PROTECT, related_name="nomine")
+    capo = models.ForeignKey(
+        "anagrafica.Capo", on_delete=models.PROTECT, related_name="nomine_zona"
+    )
+    posto = models.CharField(max_length=5, choices=Posto.choices)
+    data_inizio = models.DateField("Dal")
+    data_fine = models.DateField("Al", help_text="Fine prevista dell'incarico.")
+    cessata_il = models.DateField(null=True, blank=True, help_text="Attiva se vuoto.")
+    livello_foca_alla_nomina = models.IntegerField(null=True, blank=True)
+    motivo_deroga = models.CharField("Motivo", max_length=300, blank=True)
+    nominato_da = models.ForeignKey(
+        "accounts.Utente", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    riportata_da = models.OneToOneField(
+        "self",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="riportata_in",
+        help_text="Nomina dell'anno prima di cui questa è il seguito.",
+    )
+    creata_il = models.DateTimeField(auto_now_add=True)
+
+    objects = NominaQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "Nomina di Zona"
+        verbose_name_plural = "Nomine di Zona"
+        # Che i periodi non si sovrappongano lo garantisce `nomine.nomina()`, con
+        # un blocco sull'incarico: qui solo l'ultima difesa.
+        constraints = [
+            models.UniqueConstraint(
+                fields=["incarico", "posto", "data_inizio"],
+                condition=models.Q(cessata_il__isnull=True),
+                name="uniq_nomina_zona_posto_attivo",
+            ),
+            models.UniqueConstraint(
+                fields=["incarico", "capo", "data_inizio"],
+                condition=models.Q(cessata_il__isnull=True),
+                name="uniq_nomina_zona_capo_attivo",
+            ),
+        ]
+        ordering = ["incarico", "posto", "-data_inizio"]
+
+    def __str__(self) -> str:
+        return f"{self.capo} — {self.incarico}"
+
+    @property
+    def futura(self) -> bool:
+        return self.data_inizio > timezone.localdate()
+
+    @property
+    def mai_iniziata(self) -> bool:
+        """Annullata prima del giorno in cui doveva partire."""
+        return self.cessata_il is not None and self.cessata_il < self.data_inizio

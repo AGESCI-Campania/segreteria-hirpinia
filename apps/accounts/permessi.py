@@ -41,8 +41,17 @@ def _non_scaduto(campo_data_fine: str, alla_data: date):
     return Q(**{f"{campo_data_fine}__isnull": True}) | Q(**{f"{campo_data_fine}__gte": alla_data})
 
 
+def _in_vigore(ruolo: str, alla_data: date) -> Q:
+    """Ruolo già iniziato e non scaduto: una nomina preparata in anticipo (D-72)
+    crea un ruolo con `data_inizio` futura, che fino ad allora non conta.
+    `ruolo` è il prefisso della relazione, vuoto su `Ruolo` stesso."""
+    return Q(**{f"{ruolo}data_inizio__lte": alla_data}) & _non_scaduto(
+        f"{ruolo}data_fine", alla_data
+    )
+
+
 def ruoli_effettivi(utente: Utente, *, alla_data: date | None = None) -> list[RuoloEffettivo]:
-    """Unione dei ruoli diretti attivi e non scaduti e dei ruoli detenuti tramite
+    """Unione dei ruoli diretti attivi, già iniziati e non scaduti e dei ruoli detenuti tramite
     delega attiva e non scaduta (D-04, D-28). La condizione sul ruolo di origine
     della delega realizza la revoca a cascata "lazy": se quel ruolo scade per
     data, la delega derivata smette di contare da sola, senza bisogno di
@@ -50,16 +59,14 @@ def ruoli_effettivi(utente: Utente, *, alla_data: date | None = None) -> list[Ru
     necessaria per la revoca anticipata, vedi apps/accounts/deleghe.py)."""
     alla_data = alla_data or timezone.localdate()
 
-    diretti = Ruolo.objects.filter(utente=utente, attivo=True).filter(
-        _non_scaduto("data_fine", alla_data)
-    )
+    diretti = Ruolo.objects.filter(utente=utente, attivo=True).filter(_in_vigore("", alla_data))
     effettivi = [RuoloEffettivo(r.tipo, r.gruppo, r.branca, r.settore, False, r) for r in diretti]
 
     deleghe = (
         Delega.objects.filter(delegato=utente, attiva=True, data_fine__gte=alla_data)
         .select_related("ruolo", "ruolo__gruppo")
         .filter(ruolo__attivo=True)
-        .filter(_non_scaduto("ruolo__data_fine", alla_data))
+        .filter(_in_vigore("ruolo__", alla_data))
     )
     effettivi += [
         RuoloEffettivo(d.ruolo.tipo, d.ruolo.gruppo, d.ruolo.branca, d.ruolo.settore, True, d.ruolo)
@@ -99,7 +106,7 @@ def _e_admin_diretto(utente: Utente) -> bool:
     oggi = timezone.localdate()
     return (
         Ruolo.objects.filter(utente=utente, tipo=Ruolo.Tipo.ADMIN, attivo=True)
-        .filter(_non_scaduto("data_fine", oggi))
+        .filter(_in_vigore("", oggi))
         .exists()
     )
 
@@ -130,9 +137,7 @@ def utenti_con_ruoli(tipi, *, alla_data: date | None = None) -> QuerySet[Utente]
     utente per utente. Usata da `apps/note_spese/report_gestori.py` (D-64)
     per i destinatari selezionati per categoria di ruolo."""
     alla_data = alla_data or timezone.localdate()
-    diretti = Q(ruoli__tipo__in=tipi, ruoli__attivo=True) & _non_scaduto(
-        "ruoli__data_fine", alla_data
-    )
+    diretti = Q(ruoli__tipo__in=tipi, ruoli__attivo=True) & _in_vigore("ruoli__", alla_data)
     per_delega = (
         Q(
             deleghe_ricevute__ruolo__tipo__in=tipi,
@@ -140,5 +145,5 @@ def utenti_con_ruoli(tipi, *, alla_data: date | None = None) -> QuerySet[Utente]
             deleghe_ricevute__data_fine__gte=alla_data,
             deleghe_ricevute__ruolo__attivo=True,
         )
-    ) & _non_scaduto("deleghe_ricevute__ruolo__data_fine", alla_data)
+    ) & _in_vigore("deleghe_ricevute__ruolo__", alla_data)
     return Utente.objects.filter(diretti | per_delega).distinct()

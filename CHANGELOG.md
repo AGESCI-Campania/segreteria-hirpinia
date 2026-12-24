@@ -8,6 +8,24 @@ progetto aderisce a [Semantic Versioning](https://semver.org/lang/it/).
 Le versioni precedenti alla 1.1.16 non sono documentate qui: la cronologia
 completa resta disponibile con `git log`.
 
+## [Non rilasciato]
+
+### Aggiunto
+
+- Organigramma di Zona per anno associativo: incarichi di Comitato, branche,
+  settori e supporto tecnico, con diarchia, livello Fo.Ca. minimo, delega
+  tematica e gruppi in tutoraggio. La nomina assegna da sola il Ruolo in Zona,
+  che scade con l'incarico e si chiude alla cessazione, deleghe comprese. Una
+  nomina si può preparare per una data futura: il ruolo si apre quel giorno.
+- L'account di un capo si collega da solo alla sua anagrafica quando viene
+  attivato, se codice socio o email lo identificano senza dubbi. Se il capo è
+  capogruppo e l'email è su un dominio ammesso, riceve anche il ruolo.
+
+### Corretto
+
+- Il ruolo di capogruppo sul Comitato di Zona, legato al Responsabile di Zona,
+  ora scade insieme a quello. Prima restava attivo.
+
 ## [1.20.0] - 2026-11-25
 
 ### Aggiunto
