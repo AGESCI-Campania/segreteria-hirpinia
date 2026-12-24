@@ -167,9 +167,9 @@ class TestVerbale:
         dati.save()
 
         contenuto = verbale.genera_verbale_pdf(seduta, segreteria)
-        testo = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(contenuto)).pages).replace(
-            "\n", " "
-        )
+        estratto = " ".join(p.extract_text() for p in PdfReader(io.BytesIO(contenuto)).pages)
+        # Il testo giustificato può dare spazi doppi, a seconda del font di sistema.
+        testo = " ".join(estratto.split())
         assert "Verbale dell'Assemblea di Zona" in testo
         assert "Mario Rossi" in testo and "Anna Bianchi" in testo
         assert "4 presenti su 5 aventi diritto" in testo
