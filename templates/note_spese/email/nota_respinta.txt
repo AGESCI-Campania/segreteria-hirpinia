@@ -6,4 +6,4 @@ Motivo: {{ causale }}
 
 Dettagli: {{ link }}
 
-— Catello, AGESCI Zona Hirpinia
+— Segreteria Hirpinia, AGESCI Zona Hirpinia

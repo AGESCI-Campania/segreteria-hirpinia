@@ -21,6 +21,12 @@ completa resta disponibile con `git log`.
   attivato, se codice socio o email lo identificano senza dubbi. Se il capo è
   capogruppo e l'email è su un dominio ammesso, riceve anche il ruolo.
 
+### Modificato
+
+- La piattaforma si presenta ovunque come «Segreteria Hirpinia»: pagine, PDF,
+  messaggi ed email, compresi i modelli email già salvati, di cui cambia solo
+  il nome.
+
 ### Corretto
 
 - Il ruolo di capogruppo sul Comitato di Zona, legato al Responsabile di Zona,

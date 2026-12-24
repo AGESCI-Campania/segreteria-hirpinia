@@ -185,7 +185,7 @@ def leggi_excel(contenuto: bytes) -> LetturaExcel:
     cartella.close()
     if intestazione is None:
         lettura.errore = (
-            "Intestazione non trovata: usa il file scaricato da Catello, senza modificarne "
+            "Intestazione non trovata: usa il file scaricato da Segreteria Hirpinia, senza modificarne "
             "le prime righe."
         )
     elif not lettura.codice_gruppo:

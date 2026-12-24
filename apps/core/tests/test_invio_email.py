@@ -412,19 +412,19 @@ class TestNonRegressioneTemplateSeminati:
     ATTESI = {
         CodiceTemplateEmail.DELEGA_CREATA: (
             "<p>Ciao,</p><p>hai concesso una delega per il ruolo {{ ruolo }} a "
-            "{{ delegato }}, con scadenza {{ scadenza }}.</p><p>— Catello, AGESCI "
+            "{{ delegato }}, con scadenza {{ scadenza }}.</p><p>— Segreteria Hirpinia, AGESCI "
             "Zona Hirpinia</p>"
         ),
         CodiceTemplateEmail.DELEGA_REVOCATA: (
             "<p>Ciao,</p><p>la delega che avevi concesso per il ruolo {{ ruolo }} a "
-            "{{ delegato }} è stata revocata{{ revocata_da_frase }}.</p><p>— Catello, "
+            "{{ delegato }} è stata revocata{{ revocata_da_frase }}.</p><p>— Segreteria Hirpinia, "
             "AGESCI Zona Hirpinia</p>"
         ),
         CodiceTemplateEmail.FINE_IMPERSONIFICAZIONE: (
             "<p>Ciao,</p><p>ti informiamo che il {{ quando }} {{ amministratore }} "
-            "ha concluso una sessione di assistenza sul tuo account Catello "
+            "ha concluso una sessione di assistenza sul tuo account Segreteria Hirpinia "
             "(impersonificazione).</p><p>Se non eri a conoscenza di questa richiesta "
-            "di assistenza, contatta la segreteria di Zona.</p><p>— Catello, AGESCI "
+            "di assistenza, contatta la segreteria di Zona.</p><p>— Segreteria Hirpinia, AGESCI "
             "Zona Hirpinia</p>"
         ),
         CodiceTemplateEmail.INCARICO_ASSEGNATO: (
@@ -432,24 +432,24 @@ class TestNonRegressioneTemplateSeminati:
             "<ul><li>Capo: {{ capo }}</li><li>Gruppo di servizio: "
             "{{ gruppo_servizio }}</li><li>Unità: {{ unita }}</li>"
             "<li>Funzione: {{ funzione }}</li><li>Assegnato da: "
-            "{{ assegnato_da }}</li></ul><p>— Catello, AGESCI Zona Hirpinia</p>"
+            "{{ assegnato_da }}</li></ul><p>— Segreteria Hirpinia, AGESCI Zona Hirpinia</p>"
         ),
         CodiceTemplateEmail.INCARICO_CESSATO: (
             "<p>Ciao,</p><p>è stato cessato un incarico assegnato manualmente:</p>"
             "<ul><li>Capo: {{ capo }}</li><li>Gruppo di servizio: "
             "{{ gruppo_servizio }}</li><li>Unità: {{ unita }}</li>"
-            "<li>Funzione: {{ funzione }}</li></ul><p>— Catello, AGESCI Zona "
+            "<li>Funzione: {{ funzione }}</li></ul><p>— Segreteria Hirpinia, AGESCI Zona "
             "Hirpinia</p>"
         ),
         CodiceTemplateEmail.INVITO_ATTIVAZIONE: (
             "<p>Ciao,</p><p>la segreteria della Zona Hirpinia ti invita ad attivare "
-            "il tuo account su Catello.</p><p>Codice di attivazione: "
+            "il tuo account su Segreteria Hirpinia.</p><p>Codice di attivazione: "
             "<strong>{{ codice }}</strong></p><p>Per attivare l'account: "
             '<a href="{{ link_attivazione }}">{{ link_attivazione }}</a></p>'
             "<p>Il codice scade il {{ scadenza }}. Se nel frattempo scade, puoi "
             'richiederne uno nuovo dalla <a href="{{ link_recupero }}">pagina di '
             "recupero</a>.</p>{{ paragrafo_gruppo }}<p>Se non hai richiesto tu "
-            "questo invito, ignora questa email.</p><p>— Catello, AGESCI Zona "
+            "questo invito, ignora questa email.</p><p>— Segreteria Hirpinia, AGESCI Zona "
             "Hirpinia</p>"
         ),
     }
@@ -468,7 +468,7 @@ def test_template_codice_voto_seminato_uguale_al_fallback():
     template = TemplateEmail.objects.get(codice=CodiceTemplateEmail.CODICE_VOTO)
     sorgente = get_template("voto/email/codice_voto.txt").template.source
 
-    assert template.oggetto == "Catello — il tuo codice di voto"
+    assert template.oggetto == "Segreteria Hirpinia — il tuo codice di voto"
     assert template.corpo_testo == sorgente
     assert template.corpo_html == ""
 
@@ -590,3 +590,16 @@ class TestPlaceholderObbligatoriTuttiITemplate:
         )
         with pytest.raises(ValidationError, match="«Nota spese — respinta»"):
             verifica_template(CodiceTemplateEmail.NOTA_SPESE_RESPINTA, cosa="Non si può")
+
+
+@pytest.mark.django_db
+def test_nessun_template_email_mostra_il_nome_interno():
+    from django.template.loader import get_template
+
+    from apps.core.invio_email import _FALLBACK
+
+    for template in TemplateEmail.objects.all():
+        testo = template.oggetto + template.corpo_testo + template.corpo_html
+        assert "Catello" not in testo, template.codice
+    for oggetto, percorso in _FALLBACK.values():
+        assert "Catello" not in oggetto + get_template(percorso).template.source, percorso

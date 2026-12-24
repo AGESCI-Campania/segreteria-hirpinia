@@ -170,7 +170,7 @@ class AventeInserisciForm(forms.Form):
     codice_socio = forms.CharField(
         max_length=20,
         required=False,
-        help_text="Facoltativo. Se è fra i censiti già in Catello, il capo vota in app.",
+        help_text="Facoltativo. Se è fra i censiti già in Segreteria Hirpinia, il capo vota in app.",
     )
     email = forms.EmailField(
         required=False,

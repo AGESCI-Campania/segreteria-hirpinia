@@ -64,7 +64,7 @@ palese».
 
 Nella **revoca di un mandato**, a scrutinio segreto, per la carta si inseriscono
 favorevoli, contrari, **astenuti e schede bianche** (le schede bianche contano come
-astenuti) e **schede nulle**; con il voto di Catello la revoca si vota solo su carta.
+astenuti) e **schede nulle**; con il voto in app della Zona la revoca si vota solo su carta.
 
 ![Esito della votazione](img/votazione-esito.jpg)
 

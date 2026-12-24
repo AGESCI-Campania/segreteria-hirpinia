@@ -6,4 +6,4 @@ report periodico delle note spese non ancora liquidate ({{ numero_note }}):
 
 Elenco completo con evidenza delle eccezioni: {{ link }}
 
-— Catello, AGESCI Zona Hirpinia
+— Segreteria Hirpinia, AGESCI Zona Hirpinia

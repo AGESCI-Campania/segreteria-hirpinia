@@ -6,4 +6,4 @@ hai delle note spese che richiedono un'azione da parte tua:
 
 Puoi visualizzarle qui: {{ link }}
 
-— Catello, AGESCI Zona Hirpinia
+— Segreteria Hirpinia, AGESCI Zona Hirpinia

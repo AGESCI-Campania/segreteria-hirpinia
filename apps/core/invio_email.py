@@ -114,35 +114,35 @@ _FALLBACK: dict[str, tuple[str, str]] = {
         "anagrafica/email/incarico_cessato.txt",
     ),
     CodiceTemplateEmail.NOTA_SPESE_RILIEVO: (
-        "Catello — la tua nota spese ha un rilievo",
+        "Segreteria Hirpinia — la tua nota spese ha un rilievo",
         "note_spese/email/nota_rilievo.txt",
     ),
     CodiceTemplateEmail.NOTA_SPESE_APPROVATA: (
-        "Catello — nota spese approvata",
+        "Segreteria Hirpinia — nota spese approvata",
         "note_spese/email/nota_approvata.txt",
     ),
     CodiceTemplateEmail.NOTA_SPESE_RESPINTA: (
-        "Catello — nota spese respinta",
+        "Segreteria Hirpinia — nota spese respinta",
         "note_spese/email/nota_respinta.txt",
     ),
     CodiceTemplateEmail.NOTA_SPESE_LIQUIDATA: (
-        "Catello — nota spese liquidata",
+        "Segreteria Hirpinia — nota spese liquidata",
         "note_spese/email/nota_liquidata.txt",
     ),
     CodiceTemplateEmail.NOTA_SPESE_PROMEMORIA: (
-        "Catello — hai note spese in sospeso",
+        "Segreteria Hirpinia — hai note spese in sospeso",
         "note_spese/email/nota_promemoria.txt",
     ),
     CodiceTemplateEmail.NOTA_SPESE_REPORT_GESTORI: (
-        "Catello — report note spese in sospeso",
+        "Segreteria Hirpinia — report note spese in sospeso",
         "note_spese/email/nota_report_gestori.txt",
     ),
     CodiceTemplateEmail.CODICE_VOTO: (
-        "Catello — il tuo codice di voto",
+        "Segreteria Hirpinia — il tuo codice di voto",
         "voto/email/codice_voto.txt",
     ),
     CodiceTemplateEmail.NOMINA_ASSEMBLEA: (
-        "Catello — nomina per l'assemblea",
+        "Segreteria Hirpinia — nomina per l'assemblea",
         "assemblee/email/nomina.txt",
     ),
 }

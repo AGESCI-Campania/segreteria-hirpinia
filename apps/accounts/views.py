@@ -77,7 +77,7 @@ class AttivazioneView(FormView):
             return self.form_invalid(form)
 
         login(self.request, utente, backend="django.contrib.auth.backends.ModelBackend")
-        messages.success(self.request, "Account attivato: benvenuto/a su Catello.")
+        messages.success(self.request, "Account attivato: benvenuto/a su Segreteria Hirpinia.")
         return super().form_valid(form)
 
 
@@ -105,7 +105,7 @@ class RecuperoOtpView(FormView):
             return super().form_valid(form)
         messages.info(
             self.request,
-            "Se l'indirizzo è censito su Catello, riceverai a breve una nuova email "
+            "Se l'indirizzo è censito su Segreteria Hirpinia, riceverai a breve una nuova email "
             "con le istruzioni per l'attivazione.",
         )
         return super().form_valid(form)

@@ -47,6 +47,6 @@
   {% for riga in p.gruppi %}{% include "assemblee/_partecipazione_pdf_nomi.html" %}{% endfor %}
   {% if p.comitato %}{% include "assemblee/_partecipazione_pdf_nomi.html" with riga=p.comitato %}{% endif %}
 
-  <p class="piccolo">Generato da Catello il {{ generato_il|date:"d/m/Y H:i" }}.</p>
+  <p class="piccolo">Generato da Segreteria Hirpinia il {{ generato_il|date:"d/m/Y H:i" }}.</p>
 </body>
 </html>

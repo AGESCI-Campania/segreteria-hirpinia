@@ -12,7 +12,7 @@ class UtenteAdmin(UserAdmin):
     search_fields = ["email", "username", "codice_socio"]
     fieldsets = (
         *(UserAdmin.fieldsets or ()),
-        ("Catello", {"fields": ("tipo", "gruppo", "codice_socio", "stato")}),
+        ("Segreteria Hirpinia", {"fields": ("tipo", "gruppo", "codice_socio", "stato")}),
     )
     ordering = ["email"]
 

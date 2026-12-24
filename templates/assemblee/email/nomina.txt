@@ -7,6 +7,6 @@ all'ultima versione:
 
 {{ manuali }}
 
-La pagina dell'assemblea è questa (serve l'accesso a Catello: se ti è stato dato,
+La pagina dell'assemblea è questa (serve l'accesso a Segreteria Hirpinia: se ti è stato dato,
 ricevi un'email a parte per attivare l'account):
 {{ link }}
