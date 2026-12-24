@@ -25,6 +25,11 @@ completa resta disponibile con `git log`.
 
 - Il ruolo di capogruppo sul Comitato di Zona, legato al Responsabile di Zona,
   ora scade insieme a quello. Prima restava attivo.
+- L'import dell'anagrafica, quando rileva un trasferimento, chiude gli incarichi
+  dell'anno nel gruppo lasciato, con il ruolo di capogruppo. L'anteprima li
+  elenca prima della conferma.
+- Reimportare l'anagrafica non riporta più tutti i capi «a disposizione» e non
+  cancella branca e segno di capogruppo di chi ha un incarico.
 
 ## [1.20.0] - 2026-11-25
 

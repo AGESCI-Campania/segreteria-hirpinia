@@ -70,6 +70,19 @@ def ricalcola_derivati_capo(capo_id: str, anno_scout: int) -> CensimentoCapo | N
     return censimento
 
 
+def gruppi_capogruppo(capo_id: str, anno_scout: int) -> frozenset[str]:
+    """Gruppi in cui il capo ha un incarico attivo di capogruppo nell'anno: è
+    ciò da cui discende il suo ruolo CG (D-30)."""
+    return frozenset(
+        IncaricoUnita.objects.filter(
+            capo_id=capo_id,
+            anno_scout=anno_scout,
+            funzione=FunzioneIncarico.CAPO_GRUPPO,
+            cessato_il__isnull=True,
+        ).values_list("gruppo_servizio_id", flat=True)
+    )
+
+
 def ricalcola_pattuglia(branca: str, anno_scout: int) -> None:
     """Ricostruisce da zero l'appartenenza alla pattuglia di (branca, anno)
     dai CensimentoCapo correnti. Applicabile solo per LC/EG/RS: le altre

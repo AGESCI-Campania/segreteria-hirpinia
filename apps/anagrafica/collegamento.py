@@ -11,7 +11,8 @@ from apps.accounts.models import StatoUtente, TipoUtente, Utente
 from apps.accounts.ruoli_derivati import sincronizza_ruoli_cg
 from apps.organizzazione.models import anno_scout_corrente
 
-from .models import Capo, FunzioneIncarico, IncaricoUnita
+from .derivazioni import gruppi_capogruppo
+from .models import Capo
 
 
 def _capi_con_email(email: str) -> list[Capo]:
@@ -56,14 +57,7 @@ def collega_capo(capo: Capo, utente: Utente, *, assegnato_da: Utente | None = No
 
     sincronizza_ruoli_cg(
         utente=utente,
-        gruppi_capogruppo=frozenset(
-            IncaricoUnita.objects.filter(
-                capo=capo,
-                anno_scout=anno_scout_corrente(),
-                funzione=FunzioneIncarico.CAPO_GRUPPO,
-                cessato_il__isnull=True,
-            ).values_list("gruppo_servizio_id", flat=True)
-        ),
+        gruppi_capogruppo=gruppi_capogruppo(capo.pk, anno_scout_corrente()),
         assegnato_da=assegnato_da,
     )
     # Import locale: `pattuglie` dipende da `anagrafica`, non il contrario.

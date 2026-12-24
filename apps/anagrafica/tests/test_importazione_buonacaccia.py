@@ -6,11 +6,16 @@ import io
 import pytest
 from django.core.files.base import ContentFile
 
+from apps.accounts.models import Ruolo, Utente
 from apps.anagrafica.importazione import applica_piano, costruisci_piano
 from apps.anagrafica.models import (
+    BrancaUnita,
     Capo,
     CensimentoCapo,
+    FunzioneIncarico,
     ImportazioneCSV,
+    IncaricoUnita,
+    OrigineIncarico,
     RecapitoCapo,
     TipoRecapito,
     TrasferimentoCapo,
@@ -219,6 +224,70 @@ class TestTrasferimento:
         assert trasferimento.anno_scout == 2026
         assert trasferimento.importazione_id == importazione.pk
         assert importazione.conteggi["trasferimenti_rilevati"] == 1
+
+
+class TestIncarichiAlTrasferimento:
+    """D-32: il trasferimento chiude gli incarichi nel gruppo lasciato."""
+
+    @pytest.fixture
+    def capo(self):
+        capo = Capo.objects.create(codice_socio="10001", nome="MARIO", cognome="ROSSI")
+        for codice in ("E0133", "E0134", "E0135"):
+            Gruppo.objects.create(codice=codice, nome=codice)
+        CensimentoCapo.objects.create(capo=capo, anno_scout=2026, gruppo_id="E0133")
+        return capo
+
+    def _incarico(self, capo, gruppo, *, anno=2026, funzione=FunzioneIncarico.CAPO_UNITA):
+        return IncaricoUnita.objects.create(
+            capo=capo,
+            anno_scout=anno,
+            gruppo_servizio_id=gruppo,
+            codice_unita="R1",
+            branca=BrancaUnita.EG,
+            funzione=funzione,
+            origine=OrigineIncarico.IMPORT,
+        )
+
+    def test_chiude_solo_quelli_dell_anno_nel_gruppo_lasciato(self, capo):
+        lasciato = self._incarico(capo, "E0133")
+        restano = [self._incarico(capo, "E0135"), self._incarico(capo, "E0133", anno=2025)]
+        riga = _csv_testo(_riga(ordinale="E0134", gruppo_nome="AVELLINO 2"))
+
+        avvisi = costruisci_piano(parse_csv(io.StringIO(riga))).anomalie
+        assert [a.codice_socio for a in avvisi if a.campo == "Trasferimento"] == ["10001"]
+        assert IncaricoUnita.objects.filter(cessato_il__isnull=True).count() == 3
+
+        importazione = _importa(riga)
+        lasciato.refresh_from_db()
+        assert lasciato.cessato_il is not None
+        for incarico in restano:
+            incarico.refresh_from_db()
+            assert incarico.cessato_il is None
+        assert importazione.conteggi["incarichi_cessati"] == 1
+        assert CensimentoCapo.objects.get(capo=capo, anno_scout=2026).a_disposizione is False
+        assert _importa(riga).conteggi["incarichi_cessati"] == 0
+
+    def test_il_reimport_non_azzera_branca_e_incarico(self, capo):
+        self._incarico(capo, "E0133")
+        riga = _csv_testo(_riga(ordinale="E0133"))
+        for _ in range(2):
+            _importa(riga)
+            censimento = CensimentoCapo.objects.get(capo=capo, anno_scout=2026)
+            assert (censimento.a_disposizione, censimento.branca) == (False, "EG")
+
+    def test_chiude_anche_il_ruolo_di_capogruppo(self, capo):
+        self._incarico(capo, "E0133", funzione=FunzioneIncarico.CAPO_GRUPPO)
+        utente = Utente.objects.create_user(
+            username="m", email="mario@campania.agesci.it", password="prova-prova"
+        )
+        capo.utente = utente
+        capo.save()
+        ruolo = Ruolo.objects.create(
+            utente=utente, tipo="CG", gruppo_id="E0133", origine=Ruolo.Origine.DERIVATO
+        )
+        _importa(_csv_testo(_riga(ordinale="E0134", gruppo_nome="AVELLINO 2")))
+        ruolo.refresh_from_db()
+        assert ruolo.attivo is False
 
 
 class TestAllowlist:

@@ -10,20 +10,26 @@ from datetime import date
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.utils import timezone
 
 from apps.accounts.models import Ruolo, Utente
+from apps.accounts.ruoli_derivati import sincronizza_ruoli_cg
 from apps.organizzazione.models import AllowlistGruppo, Gruppo
 from apps.organizzazione.models import Origine as OrigineGruppo
 
+from .derivazioni import gruppi_capogruppo, ricalcola_derivati_capo
 from .models import (
     Capo,
     CensimentoCapo,
     ImportazioneCSV,
+    IncaricoUnita,
     RecapitoCapo,
     TipoRecapito,
     TrasferimentoCapo,
 )
 from .parser.buonacaccia import AVVISO, ERRORE, AnomaliaRiga, RisultatoParsing
+
+CAMPI_DERIVATI = frozenset({"branca", "is_capogruppo", "a_disposizione"})
 
 RUOLI_IMPORT_ANAGRAFICA = frozenset({Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA, Ruolo.Tipo.RDZ})
 
@@ -202,6 +208,8 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
             continue
         allowlist.append(OperazioneAllowlist(ordinale=ordinale, email=email))
 
+    anomalie.extend(_avvisi_incarichi_da_cessare(censimenti))
+
     capi_da_disattivare = [
         capo_id
         for capo_id, c in censimento_piu_recente.items()
@@ -218,6 +226,48 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
         gruppi_nel_file=ordinali_nel_file,
         anomalie=anomalie,
     )
+
+
+def _incarichi_lasciati(op: OperazioneCensimento):
+    """Incarichi dell'anno nel gruppo da cui il capo si è trasferito (D-32): sono
+    di quella Comunità Capi, non della persona. Quelli in altri gruppi restano
+    (D-34), e anche quelli degli anni precedenti, che sono storia."""
+    return IncaricoUnita.objects.filter(
+        capo_id=op.codice_socio,
+        anno_scout=op.anno_scout,
+        gruppo_servizio_id=op.trasferimento_da,
+        cessato_il__isnull=True,
+    )
+
+
+def _avvisi_incarichi_da_cessare(censimenti: list[OperazioneCensimento]) -> list[AnomaliaRiga]:
+    return [
+        AnomaliaRiga(
+            0,
+            AVVISO,
+            "Trasferimento",
+            f"Passa da {op.trasferimento_da} a {op.ordinale}: l'incarico di "
+            f"{incarico.get_funzione_display()} in {incarico.codice_unita} "
+            f"{incarico.nome_unita} ({op.trasferimento_da}) verrà chiuso.",
+            op.codice_socio,
+        )
+        for op in censimenti
+        if op.trasferimento_da
+        for incarico in _incarichi_lasciati(op)
+    ]
+
+
+def _cessa_incarichi_lasciati(op: OperazioneCensimento, utente: Utente | None) -> int:
+    cessati = _incarichi_lasciati(op).update(cessato_il=timezone.now())
+    if cessati:
+        ricalcola_derivati_capo(op.codice_socio, op.anno_scout)
+        capo = Capo.objects.select_related("utente").get(pk=op.codice_socio)
+        sincronizza_ruoli_cg(
+            utente=capo.utente,
+            gruppi_capogruppo=gruppi_capogruppo(op.codice_socio, op.anno_scout),
+            assegnato_da=utente,
+        )
+    return cessati
 
 
 def _anomalia(anomalie: list[AnomaliaRiga], campo: str, dettaglio: str, codice_socio: str) -> None:
@@ -251,6 +301,7 @@ def applica_piano(
             "censimenti_creati": 0,
             "censimenti_aggiornati": 0,
             "trasferimenti_rilevati": 0,
+            "incarichi_cessati": 0,
             "allowlist_aggiornate": 0,
             "capi_disattivati": 0,
         }
@@ -318,6 +369,20 @@ def applica_piano(
                     importazione=importazione,
                 )
                 conteggi["trasferimenti_rilevati"] += 1
+                conteggi["incarichi_cessati"] += _cessa_incarichi_lasciati(op_censimento, utente)
+
+        # D-31: a ogni import i derivati si ricalcolano dagli incarichi attivi.
+        for capo_id in (
+            IncaricoUnita.objects.filter(
+                capo_id__in=[op.codice_socio for op in piano.censimenti],
+                anno_scout=piano.anno_scout,
+                cessato_il__isnull=True,
+            )
+            .order_by()
+            .values_list("capo_id", flat=True)
+            .distinct()
+        ):
+            ricalcola_derivati_capo(capo_id, piano.anno_scout)
 
         for op_allow in piano.allowlist:
             if op_allow.ordinale in gruppi_falliti:
@@ -426,6 +491,10 @@ def _upsert_censimento(
                 )
                 creato = False
                 for campo, valore in op.defaults.items():
+                    # Sono derivati dagli incarichi, il CSV non li conosce: si
+                    # azzerano solo se il capo ha cambiato gruppo (D-29).
+                    if campo in CAMPI_DERIVATI and not op.trasferimento_da:
+                        continue
                     setattr(censimento, campo, valore)
                 censimento.gruppo = gruppo
             except CensimentoCapo.DoesNotExist:
