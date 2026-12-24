@@ -2,17 +2,17 @@
 
 import datetime
 import io
-import shutil
 
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from docx import Document
+from pypdf import PdfReader
 
 from apps.accounts.models import Ruolo
 from apps.pattuglie import documenti, presenze, riunioni, verbali
-from apps.pattuglie.models import ModelloDocumento, Organo, TipoDocumento
+from apps.pattuglie.models import ModelloDocumento, Organo, TipoDocumento, Verbale
 from apps.pattuglie.verbali import ContenutoPunto
 
 from .conftest import persona, richiesta
@@ -30,6 +30,12 @@ ORE = {"ora_apertura": datetime.time(21), "ora_chiusura": datetime.time(23)}
 
 def leggi(word: bytes) -> str:
     return "\n".join(p.text for p in Document(io.BytesIO(word)).paragraphs)
+
+
+def leggi_pdf(pdf: bytes) -> str:
+    """Il testo su una riga sola: gli a capo dipendono dall'impaginazione."""
+    pagine = PdfReader(io.BytesIO(pdf)).pages
+    return " ".join(" ".join(p.extract_text() for p in pagine).split())
 
 
 def modello(*paragrafi: str) -> bytes:
@@ -181,9 +187,27 @@ class TestDocumenti:
                 modello("{{ quando }} {{ dove }} {{ punti }}"),
             )
 
-    @pytest.mark.skipif(shutil.which("soffice") is None, reason="LibreOffice non installato")
-    def test_pdf(self, bozza):
-        assert documenti.in_pdf(documenti.verbale_word(bozza)).startswith(b"%PDF")
+    def test_verbale_di_pattuglia_in_pdf(self, bozza):
+        contenuto = leggi_pdf(documenti.verbale_pdf(bozza))
+        assert "Verbale Pattuglia E/G" in contenuto and "Presenti (1 su 2)" in contenuto
+        assert "Parlato <di> tutto & altro" in contenuto and "Ada: prenota" in contenuto
+        assert "Bea Prova" in contenuto and "Responsabile di Zona" not in contenuto
+
+    @pytest.mark.parametrize("tipo", ["CONSIGLIO", "COMITATO"])
+    def test_pdf_con_gli_stessi_testi_del_modello_word(self, segreteria, tipo):
+        """I testi fissi stanno nel modello Word e nel template: non divergano."""
+        r = crea_riunione(segreteria, Organo.objects.get(tipo=tipo))
+        verbale = Verbale.objects.create(appuntamento=r, **ORE)
+        for word, pdf in (
+            (documenti.verbale_word(verbale), documenti.verbale_pdf(verbale)),
+            (documenti.convocazione_word(r), documenti.convocazione_pdf(r)),
+        ):
+            nel_pdf = leggi_pdf(pdf).lower()
+            # I paragrafi lunghi sono i testi di legge; le firme sono impaginate a parte.
+            lunghi = [p for p in leggi(word).lower().split("\n") if len(p) > 60 and "__" not in p]
+            assert lunghi
+            for paragrafo in lunghi:
+                assert " ".join(paragrafo.split()) in nel_pdf
 
 
 class TestPagine:
@@ -221,11 +245,10 @@ class TestPagine:
         assert client.get(word).status_code == 200
         assert b"".join(client.get(allegato)) == b"ciao"
 
-    def test_senza_libreoffice_si_offre_il_word(self, client, segreteria, svolta, bozza, settings):
-        settings.SOFFICE_BIN = "programma-che-non-esiste"
+    def test_verbale_in_pdf(self, client, segreteria, svolta, bozza):
         client.force_login(segreteria)
-        r = client.get(reverse("pattuglie:verbale_scarica", args=[svolta.pk, "pdf"]), follow=True)
-        assert "scarica il documento Word" in r.content.decode()
+        r = client.get(reverse("pattuglie:verbale_scarica", args=[svolta.pk, "pdf"]))
+        assert r.content.startswith(b"%PDF") and ".pdf" in r["Content-Disposition"]
 
     def test_modelli(self, client, segreteria):
         client.force_login(segreteria)

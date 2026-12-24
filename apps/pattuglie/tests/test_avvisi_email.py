@@ -13,7 +13,7 @@ from django.utils import timezone
 from apps.accounts.models import Ruolo, StatoUtente
 from apps.anagrafica.models import BrancaUnita, FunzioneIncarico
 from apps.core.models import TemplateEmail
-from apps.pattuglie import avvisi_email, composizione, documenti, presenze, riunioni, verbali
+from apps.pattuglie import avvisi_email, composizione, presenze, riunioni, verbali
 from apps.pattuglie.models import AvvisoEmail
 from apps.pattuglie.verbali import ContenutoPunto
 
@@ -30,11 +30,6 @@ from .test_riunioni import (  # noqa: F401  (fixture)
 from .test_verbali import ORE
 
 pytestmark = pytest.mark.django_db
-
-
-@pytest.fixture(autouse=True)
-def senza_libreoffice(monkeypatch):
-    monkeypatch.setattr(documenti, "in_pdf", lambda word: b"%PDF-finto")
 
 
 @pytest.fixture
@@ -202,6 +197,7 @@ class TestVerbale:
         for senza_account in ("bea@example.org", "gina@example.org"):
             (allegato,) = messaggi[senza_account].attachments
             assert allegato.filename.endswith(".pdf")
+            assert allegato.content.startswith(b"%PDF")
             assert "in allegato" in messaggi[senza_account].body
 
     def test_senza_avvisi(self, client, segreteria, bozza):

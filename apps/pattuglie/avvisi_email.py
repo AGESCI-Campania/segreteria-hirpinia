@@ -120,13 +120,8 @@ def _contesto(avviso: AvvisoEmail) -> tuple[dict[str, str], bool]:
 
 
 def _documento(verbale: Verbale) -> tuple[str, bytes, str]:
-    """Il PDF; il Word se il PDF non si può preparare."""
-    word = documenti.verbale_word(verbale)
     nome = documenti.nome_file(verbale.appuntamento, "verbale")
-    try:
-        return f"{nome}.pdf", documenti.in_pdf(word), documenti.TIPO_PDF
-    except documenti.PdfNonDisponibile:
-        return f"{nome}.docx", word, documenti.TIPO_WORD
+    return f"{nome}.pdf", documenti.verbale_pdf(verbale), documenti.TIPO_PDF
 
 
 # --- Coda ------------------------------------------------------------------

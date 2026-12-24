@@ -33,8 +33,8 @@ completa resta disponibile con `git log`.
   si riuniscono in contemporanea. Ognuno vede solo le presenze che gli spettano.
 - Verbali di pattuglie, Consiglio e Comitato: bozza, allegati, pubblicazione,
   documento Word e PDF sui modelli della Zona. Convocazione di Consiglio e
-  Comitato. La Segreteria sostituisce i modelli dall'interfaccia. L'immagine
-  Docker contiene LibreOffice e cresce di circa 390 MB.
+  Comitato. La Segreteria sostituisce i modelli dall'interfaccia. I PDF usano
+  la carta intestata comune, come i verbali dell'Assemblea.
 - Email facoltative di convocazione, promemoria e verbale pubblicato, con testi
   modificabili. Nuovo servizio `pattuglie-periodico` in produzione.
 - I capi della Zona si registrano da soli con email e codice socio.

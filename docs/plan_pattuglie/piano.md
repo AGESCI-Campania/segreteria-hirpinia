@@ -281,7 +281,7 @@ Il Comitato come organo, con le sue riunioni, è stato aggiunto in P2b e P3 (dom
 12. **Realizzando P3 e P4**: le riunioni del Comitato non vanno su Google, perché in
     piattaforma le vede solo chi ne fa parte. La convocazione si invia con un pulsante, non
     alla creazione. Il promemoria non parte se la convocazione è stata inviata quando era già
-    dovuto. Tahoma è reso con Open Sans, non con il Tahoma di Wine, che rendeva male. Le
+    dovuto. Le
     statistiche di un anno passato usano i capi che il gruppo ha oggi.
 
 ---
@@ -327,7 +327,7 @@ calcola gruppo per gruppo.
 
 ### Prima di P3 — decise da Andrea il 24/12/2026
 
-Proposte 10–15 e 20 confermate. **9: diversa dalla proposta**, tutti leggono i nomi di
+Proposte 10–15 e 20 confermate (la 12 poi superata, vedi sotto). **9: diversa dalla proposta**, tutti leggono i nomi di
 presenti e assenti, in un'unica versione del verbale; il PDF va in allegato a chi non ha un
 account, il link a chi ce l'ha.
 
@@ -351,7 +351,9 @@ adegua al loro numero e dal titolo cade la parola «MODELLO». Tutto il resto no
 segnaposto e mostra un'anteprima. *Provato*: su Python 3.14 il modello del Consiglio si
 compila, dopo aver convertito in memoria il tipo del file da modello a documento.
 
-**12. Generazione del PDF.**
+**12. Generazione del PDF.** *Superata il 24/12/2026 da Andrea*: PDF con WeasyPrint, come i
+verbali dell'Assemblea, senza LibreOffice. L'immagine Docker passa da 1,48 GB a 988 MB; un
+modello Word sostituito non cambia il PDF, e va bene perché i modelli durano anni.
 *Proposta*: dal Word compilato, con LibreOffice nell'immagine Docker, così i due formati non
 divergono. Il partial HTML resta per gli altri PDF. *Provato qui*: i due modelli insieme si
 convertono in meno di 2 secondi. Due difetti da risolvere:

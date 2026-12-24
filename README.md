@@ -31,8 +31,6 @@ regionali AGESCI Campania, con autenticazione locale autonoma (non collegata a S
 - PostgreSQL ≥ 17
 - [`uv`](https://github.com/astral-sh/uv) e [`mise`](https://mise.jdx.dev/)
 - Docker e Docker Compose (per il database in sviluppo e per il deploy)
-- LibreOffice, solo per i PDF di verbali e convocazioni delle pattuglie (nell'immagine Docker
-  c'è già; in sviluppo `SOFFICE_BIN` indica un percorso diverso da `soffice`)
 
 ## Avvio in sviluppo
 

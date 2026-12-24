@@ -1,0 +1,24 @@
+<!doctype html>
+{# Convocazione di Consiglio e Comitato in PDF: testi dei modelli ufficiali della Zona, gli stessi di apps/pattuglie/modelli_word/. #}
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Convocazione {{ organo.nome }}</title>
+<style>{% include "pattuglie/_documento_pdf_stile.html" %}</style>
+</head>
+<body>
+  {% include "pdf/carta_intestata.html" %}
+
+  <h1>Convocazione {{ organo.nome }}</h1>
+  <p class="a-destra" style="margin-top: 0.6cm">Ai componenti del {{ organo.nome }}</p>
+  <p>Data {{ data_convocazione }}</p>
+  <p><strong>Oggetto</strong>: Convocazione {{ organo.nome }}</p>
+
+  <p style="margin-top: 0.6cm">
+    {% if organo.tipo == "COMITATO" %}Con la presente si comunica che il Comitato di Zona di AGESCI Zona {{ nome_zona }} (codice fiscale {{ codice_fiscale }}) è convocato {{ quando }} {{ dove }} per discutere e deliberare sul seguente ordine del giorno (art. 23 e art. 34 Statuto, art. 36 del Regolamento associativo):{% else %}Con la presente si comunica che il Consiglio di Zona è convocato {{ quando }} {{ dove }} per discutere e deliberare sul seguente ordine del giorno (art. 22 e art. 33 Statuto):{% endif %}
+  </p>
+  <ol class="odg">{% for p in punti %}<li>{{ p.titolo }};</li>{% endfor %}<li>varie ed eventuali.</li></ol>
+
+  <p class="a-destra" style="margin-top: 1.2cm">I Responsabili di Zona</p>
+</body>
+</html>

@@ -1,24 +1,21 @@
-"""Verbali e convocazioni in Word e PDF, sui modelli della Zona (D-72). Il PDF si
-ricava dal Word compilato, con LibreOffice: così i due formati non divergono.
+"""Verbali e convocazioni in Word e PDF, sui modelli della Zona (D-72). Il Word si
+compila dal modello, che la Segreteria può sostituire; il PDF ha i testi ufficiali
+nei template, con la carta intestata comune. Stesso contenuto, due impaginazioni.
 
-I modelli possono arrivare dall'interfaccia, quindi si compilano in un ambiente
+I modelli Word possono arrivare dall'interfaccia, quindi si compilano in un ambiente
 Jinja protetto (sandbox) e con i soli segnaposto di `SEGNAPOSTO`."""
 
 from __future__ import annotations
 
 import io
-import logging
 import re
-import shutil
-import subprocess
-import tempfile
 import zipfile
 from pathlib import Path
 from typing import Any
 
-from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
+from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.text import slugify
@@ -26,7 +23,7 @@ from docxtpl import DocxTemplate
 from jinja2.sandbox import SandboxedEnvironment
 
 from apps.accounts.models import Utente
-from apps.core.pdf import ZONA
+from apps.core.pdf import ZONA, contesto_carta_intestata
 
 from . import presenze
 from .models import (
@@ -41,11 +38,8 @@ from .models import (
     Verbale,
 )
 
-logger = logging.getLogger(__name__)
-
 CARTELLA_MODELLI = Path(__file__).parent / "modelli_word"
 DIMENSIONE_MASSIMA = 5 * 1024 * 1024
-TEMPO_MASSIMO_PDF = 60
 
 TIPO_WORD = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 TIPO_PDF = "application/pdf"
@@ -124,10 +118,6 @@ _TIPO_CONVOCAZIONE = {
     TipoOrgano.CONSIGLIO: TipoDocumento.CONVOCAZIONE_CONSIGLIO,
     TipoOrgano.COMITATO: TipoDocumento.CONVOCAZIONE_COMITATO,
 }
-
-
-class PdfNonDisponibile(Exception):
-    """LibreOffice manca o non è riuscito a convertire il documento."""
 
 
 # --- Contenuto -------------------------------------------------------------
@@ -336,34 +326,33 @@ def convocazione_word(riunione: Appuntamento) -> bytes:
     return compila(modello_corrente(tipo), contesto_convocazione(riunione))
 
 
-def in_pdf(word: bytes) -> bytes:
-    programma = shutil.which(settings.SOFFICE_BIN)
-    if programma is None:
-        raise PdfNonDisponibile("LibreOffice non è installato.")
-    with tempfile.TemporaryDirectory() as cartella:
-        origine = Path(cartella) / "documento.docx"
-        origine.write_bytes(word)
-        try:
-            # Un profilo per conversione: due contemporanee non si bloccano.
-            subprocess.run(
-                [
-                    programma,
-                    f"-env:UserInstallation=file://{cartella}/profilo",
-                    "--headless",
-                    "--convert-to",
-                    "pdf",
-                    "--outdir",
-                    cartella,
-                    str(origine),
-                ],
-                check=True,
-                capture_output=True,
-                timeout=TEMPO_MASSIMO_PDF,
-            )
-            return (Path(cartella) / "documento.pdf").read_bytes()
-        except (subprocess.SubprocessError, OSError) as exc:
-            logger.exception("Conversione in PDF non riuscita")
-            raise PdfNonDisponibile("La conversione in PDF non è riuscita.") from exc
+def _pdf(template: str, organo: Organo, contesto: dict[str, Any]) -> bytes:
+    """PDF con WeasyPrint sulla carta intestata, come i verbali dell'Assemblea.
+    I testi fissi stanno nel template: un modello Word caricato non li cambia."""
+    from weasyprint import HTML
+
+    html = render_to_string(
+        template,
+        {
+            **_pulito(contesto),
+            "organo": organo,
+            # `zona`, nella carta intestata, sono tutti i dati della Zona.
+            "nome_zona": contesto.get("zona", ""),
+            **contesto_carta_intestata(),
+        },
+    )
+    return HTML(string=html).write_pdf()
+
+
+def verbale_pdf(verbale: Verbale) -> bytes:
+    contesto = contesto_verbale(verbale)
+    for elenco in ("presenti", "assenti"):
+        contesto[f"elenco_{elenco}"] = contesto.get(elenco, "").splitlines()
+    return _pdf("pattuglie/verbale_pdf.html", verbale.appuntamento.organo, contesto)
+
+
+def convocazione_pdf(riunione: Appuntamento) -> bytes:
+    return _pdf("pattuglie/convocazione_pdf.html", riunione.organo, contesto_convocazione(riunione))
 
 
 def nome_file(appuntamento: Appuntamento, prefisso: str) -> str:

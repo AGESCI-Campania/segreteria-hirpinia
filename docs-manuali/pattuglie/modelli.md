@@ -1,6 +1,6 @@
 # Modelli dei documenti
 
-Verbali e convocazioni si generano da modelli Word, che Segreteria, amministratori e
+I verbali e le convocazioni in **Word** si generano da modelli che Segreteria, amministratori e
 Responsabili di Zona possono sostituire dal menu **Modelli**.
 
 ![Modelli dei documenti](img/modelli.jpg)
@@ -11,6 +11,10 @@ Responsabili di Zona possono sostituire dal menu **Modelli**.
    sotto *Segnaposto che si possono usare*.
 3. Carica il file. Se manca un segnaposto necessario, la piattaforma lo segnala e tiene il
    modello precedente.
-4. Controlla il risultato con **Anteprima**.
+4. Controlla il risultato con **Anteprima**, che scarica un documento di esempio.
+
+!!! note "I PDF non cambiano"
+    I PDF hanno un'impaginazione fissa, sulla carta intestata della Zona: un nuovo modello
+    cambia solo i documenti Word.
 
 Nella stessa pagina si cambiano i punti proposti per l'ordine del giorno di Consiglio e Comitato.

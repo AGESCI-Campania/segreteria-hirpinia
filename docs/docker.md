@@ -253,7 +253,6 @@ assenti da `.env.example` (aggiungerle solo se serve cambiare il default):
 | `DJANGO_ADMINS` | Vuoto | Destinatari della mail di errore 500 (`AdminEmailHandler` su `django.request`, livello `ERROR`), formato `Nome:email`, più voci separate da virgola (es. `Segreteria:segreteria@zonahirpinia.org,RDZ:rdz@zonahirpinia.org`). Vuoto = nessuna mail di errore inviata. Se "Invia le email su Mailpit" è attivo in Impostazioni, anche questa mail finisce su Mailpit come tutte le altre |
 | `CALENDAR_ID`, `CALENDAR_SERVICE_ACCOUNT_JSON` / `CALENDAR_SERVICE_ACCOUNT_FILE` | Vuoto | Copia del Calendario di Zona su Google Calendar — vedi [`docs/calendar/service-account.md`](calendar/service-account.md). `CALENDAR_ID` vuoto = nessuna copia |
 | `CALENDAR_EXTRA` | Vuoto | **Build-time**: `calendar` per installare le librerie di Google Calendar. Stesso meccanismo di `EMAIL_EXTRA` |
-| `SOFFICE_BIN` | `soffice` | Percorso di LibreOffice, se non è nel `PATH` |
 | `EMAIL_EXTRA` | Vuoto | **Build-time**, non basta un `restart`/`up -d`: extra `uv` da installare nell'immagine in base a `EMAIL_PROVIDER` (`gmail` per `gmail_service_account`/`gmail_oauth`, `microsoft` per `microsoft_graph`). Vuoto per `console`/`locmem`/`smtp`: un deploy SMTP non deve installare `google-auth`/`msal`. Cambiarlo richiede `docker compose -f compose.prod.yaml up -d --build` |
 
 ### 3. Scegli il reverse proxy
@@ -379,10 +378,6 @@ dei log:
 ```bash
 docker compose -f compose.prod.yaml logs pattuglie-periodico
 ```
-
-L'immagine contiene **LibreOffice** (solo Writer), che converte in PDF i verbali e le
-convocazioni in Word: pesa circa 390 MB in più, per un totale di circa 1,5 GB. Il Tahoma dei
-modelli è reso con Open Sans (`docker/fontconfig-tahoma.conf`).
 
 ### 5. Passi manuali del primo deploy
 

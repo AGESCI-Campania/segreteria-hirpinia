@@ -1690,8 +1690,8 @@ dall'organigramma. Le sue riunioni sono attive dalla prima versione (decisione d
 - Un evento sta solo in calendario: niente presenze né verbale.
 - Il verbale ha un campo per punto dell'ordine del giorno, un testo libero e gli allegati.
   In bozza lo vedono solo i gestori; lo pubblica chi lo scrive, anche per il Consiglio.
-  Nessun limite di conservazione (A-4). Si scarica in Word e PDF sui modelli della Zona,
-  che la Segreteria carica e sostituisce dall'interfaccia.
+  Nessun limite di conservazione (A-4). Si scarica in Word, sui modelli della Zona che
+  la Segreteria può sostituire dall'interfaccia, e in PDF sulla carta intestata comune.
 
 **Visibilità.** Vale la somma dei permessi dei ruoli di ciascuno (D-28); la tabella completa
 è nell'analisi. Un componente vede solo le proprie presenze, ma il **verbale

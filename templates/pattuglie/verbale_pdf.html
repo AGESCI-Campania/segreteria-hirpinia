@@ -1,0 +1,65 @@
+<!doctype html>
+{# Verbale di pattuglia, Consiglio e Comitato in PDF: testi dei modelli ufficiali della Zona, gli stessi di apps/pattuglie/modelli_word/. #}
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Verbale {{ organo.nome }}, {{ data_riunione }}</title>
+<style>{% include "pattuglie/_documento_pdf_stile.html" %}</style>
+</head>
+<body>
+  {% include "pdf/carta_intestata.html" %}
+
+  <h1>Verbale {{ organo.nome }}</h1>
+  <p class="sottotitolo">{{ titolo }}, {{ data_riunione }}</p>
+
+  {% if organo.e_pattuglia %}
+    <p class="a-sinistra">
+      <strong>Orario</strong>: dalle {{ ora_apertura }} alle {{ ora_chiusura }}<br>
+      <strong>Luogo</strong>: {{ luogo }}<br>
+      <strong>Presenti ({{ numero_presenti }} su {{ numero_convocati }})</strong>: {{ elenco_presenti|join:", " }}<br>
+      <strong>Assenti</strong>: {{ elenco_assenti|join:", " }}
+    </p>
+    <h2>Ordine del giorno</h2>
+    <ol class="odg">{% for p in punti %}<li>{{ p.titolo }}</li>{% endfor %}</ol>
+  {% else %}
+    <p>
+      In data odierna alle ore {{ ora_apertura }} in/presso {{ luogo }} si è riunito,
+      {% if organo.tipo == "COMITATO" %}ai sensi dell’art. 23 e 34 dello Statuto e dell’art. 36 del Regolamento associativo, il Comitato di Zona di AGESCI Zona {{ nome_zona }} (codice fiscale {{ codice_fiscale }}),{% else %}ai sensi dell’art. 22 e 33 dello Statuto, il Consiglio di Zona,{% endif %}
+      per deliberare sul seguente ordine del giorno:
+    </p>
+    <ol class="odg">{% for p in punti %}<li>{{ p.titolo }};</li>{% endfor %}<li>varie ed eventuali.</li></ol>
+    {% if organo.tipo == "COMITATO" %}
+      <p>Il Comitato di Zona è validamente costituito con la presenza dei due terzi degli aventi diritto al voto e deliberano con la maggioranza semplice degli aventi diritto al voto presenti (art. 23, comma 6 dello Statuto).</p>
+    {% else %}
+      <p>Il Consiglio di Zona è validamente costituito con la presenza della maggioranza degli aventi diritto ovvero per il livello di Zona con la maggioranza dei Gruppi. Il Consiglio di Zona delibera con la maggioranza semplice degli aventi diritto al voto presenti. Il Consiglio per il suo funzionamento può dotarsi di un proprio Regolamento (art. 22, comma 4, 5 e 6 dello Statuto).</p>
+    {% endif %}
+    <p>Quella che segue è la sintesi di quanto emerso dal confronto sui vari punti ({{ intervallo_punti }}).</p>
+  {% endif %}
+
+  <div class="a-sinistra">
+    {% if premessa %}{{ premessa|linebreaks }}{% endif %}
+    {% for p in punti %}
+      <h2>{{ forloop.counter }}. {{ p.titolo }}</h2>
+      {% if p.testo %}{{ p.testo|linebreaks }}{% endif %}
+      {% if p.decisioni %}<p><strong>Decisioni</strong>: {{ p.decisioni|linebreaksbr }}</p>{% endif %}
+      {% if p.compiti %}<p><strong>Compiti</strong>: {{ p.compiti|linebreaksbr }}</p>{% endif %}
+    {% endfor %}
+    <h2>Varie ed eventuali</h2>
+    {{ varie_ed_eventuali|linebreaks }}
+    {% if allegati %}<h2>Allegati</h2>{{ allegati|linebreaks }}{% endif %}
+  </div>
+
+  {% if not organo.e_pattuglia %}
+    <div class="chiusura">
+      <p>Null'altro essendovi da deliberare e nessuno chiedendo ulteriormente la parola, la riunione di {{ organo.nome }} viene chiusa alle ore {{ ora_chiusura }}.</p>
+      <p>Li {{ luogo_e_data }}</p>
+      <table class="firme">
+        <tr>
+          <td>La Responsabile di Zona<br>{% if "__" not in responsabile_donna %}{{ responsabile_donna }}{% endif %}<div class="linea"></div></td>
+          <td>Il Responsabile di Zona<br>{% if "__" not in responsabile_uomo %}{{ responsabile_uomo }}{% endif %}<div class="linea"></div></td>
+        </tr>
+      </table>
+    </div>
+  {% endif %}
+</body>
+</html>

@@ -451,8 +451,11 @@ Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
   (presenze totali su convocazioni totali); ogni quadro controlla da sé chi lo può vedere.
 - **`verbali` è l'unico punto di scrittura dei verbali**. I nomi di presenti e assenti nel
   verbale di pattuglia li leggono tutti, per decisione di Andrea: non oscurarli.
-- **Documenti Word solo da `documenti.py`** (`docxtpl` in sandbox, PDF con LibreOffice). I
-  modelli di partenza in `modelli_word/` non devono contenere nomi o metadati di persone.
+- **Verbali e convocazioni solo da `documenti.py`**: Word con `docxtpl` in sandbox, PDF con
+  WeasyPrint sulla carta intestata comune (niente LibreOffice, per decisione di Andrea). I
+  testi ufficiali stanno quindi in due posti, `modelli_word/` e `templates/pattuglie/
+  {verbale,convocazione}_pdf.html`: se cambiano vanno aggiornati entrambi (un test li
+  confronta). I modelli di partenza non devono contenere nomi o metadati di persone.
 - **Email solo da `avvisi_email.py`**: prima la coda (`AvvisoEmail`), poi l'invio in un thread;
   ciò che resta lo riprende `pattuglie_periodico`. Il promemoria lo manda solo quel comando.
 - **Il link iCal è una superficie pubblica senza login**, oltre a `apps/voto`: token salvato

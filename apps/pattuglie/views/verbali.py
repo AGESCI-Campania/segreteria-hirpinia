@@ -26,18 +26,14 @@ from .comuni import AccedeAlModuloMixin
 from .riunioni import SuAppuntamentoMixin
 
 
-def risposta_documento(word: bytes, formato: str, nome: str) -> HttpResponse:
-    """`nome` senza estensione. Solleva `PdfNonDisponibile`."""
-    if formato == "pdf":
-        contenuto, tipo, estensione = documenti.in_pdf(word), documenti.TIPO_PDF, "pdf"
-    else:
-        contenuto, tipo, estensione = word, documenti.TIPO_WORD, "docx"
+def risposta_documento(contenuto: bytes, formato: str, nome: str) -> HttpResponse:
+    """`nome` senza estensione."""
+    tipo, estensione = (
+        (documenti.TIPO_PDF, "pdf") if formato == "pdf" else (documenti.TIPO_WORD, "docx")
+    )
     risposta = HttpResponse(contenuto, content_type=tipo)
     risposta["Content-Disposition"] = f'attachment; filename="{nome}.{estensione}"'
     return risposta
-
-
-AVVISO_PDF = "Non riesco a preparare il PDF in questo momento: scarica il documento Word."
 
 
 class VerbaleScriviView(SuAppuntamentoMixin, View):
@@ -143,11 +139,8 @@ class VerbaleScaricaView(SuVerbaleMixin, View):
         nome = documenti.nome_file(verbale.appuntamento, "verbale")
         if not verbale.pubblicato:
             nome = f"bozza-{nome}"
-        try:
-            return risposta_documento(documenti.verbale_word(verbale), formato, nome)
-        except documenti.PdfNonDisponibile:
-            messages.error(request, AVVISO_PDF)
-            return redirect("pattuglie:appuntamento", pk=pk)
+        genera = documenti.verbale_pdf if formato == "pdf" else documenti.verbale_word
+        return risposta_documento(genera(verbale), formato, nome)
 
 
 class ConvocazioneScaricaView(SuAppuntamentoMixin, View):
@@ -156,11 +149,8 @@ class ConvocazioneScaricaView(SuAppuntamentoMixin, View):
         if not riunione.e_riunione or not documenti.ha_convocazione(riunione.organo):
             raise Http404
         nome = documenti.nome_file(riunione, "convocazione")
-        try:
-            return risposta_documento(documenti.convocazione_word(riunione), formato, nome)
-        except documenti.PdfNonDisponibile:
-            messages.error(request, AVVISO_PDF)
-            return redirect("pattuglie:appuntamento", pk=pk)
+        genera = documenti.convocazione_pdf if formato == "pdf" else documenti.convocazione_word
+        return risposta_documento(genera(riunione), formato, nome)
 
 
 class AllegatoAggiungiView(SuVerbaleMixin, View):
@@ -265,10 +255,7 @@ class ModelloView(ModelliMixin, View):
         tipo = self._tipo(tipo)
         nome = tipo.lower().replace("_", "-")
         if azione == "anteprima":
-            try:
-                return risposta_documento(documenti.anteprima(tipo), "pdf", f"anteprima-{nome}")
-            except documenti.PdfNonDisponibile:
-                return risposta_documento(documenti.anteprima(tipo), "word", f"anteprima-{nome}")
+            return risposta_documento(documenti.anteprima(tipo), "word", f"anteprima-{nome}")
         contenuto = (
             documenti.modello_corrente(tipo)
             if azione == "word"
