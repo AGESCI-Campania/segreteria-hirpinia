@@ -23,7 +23,10 @@
   </section>
 
   <section class="mb-9" id="passate">
-    <h2 class="fs-lg">Riunioni passate</h2>
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+      <h2 class="fs-lg mb-0">Riunioni passate</h2>
+      {% if vede_statistiche %}<a href="{% url 'pattuglie:statistiche_organo' organo.pk %}" class="btn-outline theme-secondary btn-sm">Statistiche di presenza</a>{% endif %}
+    </div>
     {% if anni|length > 1 %}
       <div class="d-flex flex-wrap gap-3 mb-3" role="group" aria-label="Anno associativo">
         {% for valore, etichetta in anni %}<a href="?anno={{ valore|stringformat:'d' }}#passate" class="{% if valore == anno %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %} btn-sm"{% if valore == anno %} aria-current="page"{% endif %}>{{ etichetta }}</a>{% endfor %}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Presenze alle pattuglie — {{ q.titolo }}</title>
+<style>
+  {% include "pdf/carta_intestata_stile.html" %}
+  {% include "assemblee/_partecipazione_pdf_stile.html" %}
+</style>
+</head>
+<body>
+  {% include "pdf/carta_intestata.html" %}
+  <h1>Presenze alle pattuglie</h1>
+  <p class="sottotitolo">{{ q.titolo }}, anno associativo {{ q.etichetta_anno }}</p>
+  <div class="sintesi">
+    <div>Presenza media<strong>{% include "pattuglie/_percentuale.html" with c=q.totale %}</strong></div>
+    {% if q.confronto %}<div>Media di Zona<strong>{% include "pattuglie/_percentuale.html" with c=q.totale_zona %}</strong></div>{% endif %}
+    <div>Riunioni svolte<strong>{{ q.riunioni|length }}</strong></div>
+  </div>
+  {% include "pattuglie/_statistiche.html" %}
+  <p class="piccolo">Generato da Segreteria Hirpinia il {{ generato_il|date:"d/m/Y H:i" }}.</p>
+</body>
+</html>

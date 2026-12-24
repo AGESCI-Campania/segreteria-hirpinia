@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block page_title %}Le mie presenze{% endblock %}
+
+{% block content %}
+  <h1 class="mb-5">Le mie presenze</h1>
+  {% if anni|length > 1 %}
+    <div class="d-flex flex-wrap gap-3 mb-5" role="group" aria-label="Anno associativo">
+      {% for valore, etichetta in anni %}<a href="?anno={{ valore|stringformat:'d' }}" class="{% if valore == anno %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %} btn-sm"{% if valore == anno %} aria-current="page"{% endif %}>{{ etichetta }}</a>{% endfor %}
+    </div>
+  {% endif %}
+  {% for m in mie %}
+    <section class="mb-7">
+      <h2 class="fs-lg">{{ m.organo }}: {{ m.conteggio.presenti }} su {{ m.conteggio.convocati }} ({% include "pattuglie/_percentuale.html" with c=m.conteggio %})</h2>
+      <ul class="list-group">
+        {% for e in m.riunioni %}
+          <li class="list-group-item d-flex flex-wrap justify-content-between gap-3">
+            <span>{% if m.organo in visibili %}<a href="{% url 'pattuglie:appuntamento' e.presenza.appuntamento_id %}">{{ e.presenza.appuntamento.titolo }}</a>{% else %}{{ e.presenza.appuntamento.titolo }}{% endif %} <span class="fg-2">{{ e.presenza.appuntamento.giorno|date:"d/m/Y" }}</span></span>
+            <span>{{ e.descrizione }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% empty %}
+    <p class="fg-2">Nessuna presenza registrata in questo anno.</p>
+  {% endfor %}
+{% endblock %}

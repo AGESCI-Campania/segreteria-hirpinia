@@ -20,6 +20,10 @@
       {% url 'pattuglie:calendario' as u %}
       {% include "pattuglie/_scheda.html" with icona="calendar3" titolo="Calendario di Zona" testo="Riunioni ed eventi di pattuglie e Consiglio." url=u bottone="Vai al calendario" %}
     {% endif %}
+    {% if cruscotto %}
+      {% url 'pattuglie:cruscotto' as u %}
+      {% include "pattuglie/_scheda.html" with icona="bar-chart" titolo="Cruscotto" testo="Presenze alle riunioni, confronto con la Zona e andamento." url=u bottone="Apri il cruscotto" %}
+    {% endif %}
     {% if pattuglie %}
       {% url 'pattuglie:pattuglie' as u %}
       {% include "pattuglie/_scheda.html" with icona="people" titolo="Pattuglie" testo="Componenti, riunioni e verbali delle pattuglie." url=u bottone="Vai alle pattuglie" %}

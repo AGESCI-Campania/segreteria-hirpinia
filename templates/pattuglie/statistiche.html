@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block page_title %}Presenze — {{ q.titolo }}{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <h1 class="mb-0">{{ q.titolo }}</h1>
+    <div class="d-flex gap-3">
+      <a class="btn-outline theme-secondary btn-sm" href="?anno={{ anno|stringformat:'d' }}{% if gruppo %}&amp;gruppo={{ gruppo.codice }}{% endif %}&amp;formato=pdf">PDF</a>
+      <a class="btn-outline theme-secondary btn-sm" href="?anno={{ anno|stringformat:'d' }}{% if gruppo %}&amp;gruppo={{ gruppo.codice }}{% endif %}&amp;formato=excel">Excel</a>
+    </div>
+  </div>
+  {% if organo %}<p><a href="{% url 'pattuglie:organo' organo.pk %}">Torna a {{ organo }}</a></p>{% endif %}
+  <form method="get" class="d-flex flex-wrap align-items-end gap-3 mb-7">
+    {% if gruppi %}
+      <div>
+        <label for="gruppo" class="form-label">Gruppo</label>
+        <select name="gruppo" id="gruppo" class="form-control">
+          {% if tutta %}<option value="">Tutta la Zona</option>{% endif %}
+          {% for g in gruppi %}<option value="{{ g.codice }}"{% if g == gruppo %} selected{% endif %}>{{ g.nome }}</option>{% endfor %}
+        </select>
+      </div>
+    {% endif %}
+    <div>
+      <label for="anno" class="form-label">Anno associativo</label>
+      <select name="anno" id="anno" class="form-control">
+        {% for valore, etichetta in anni %}<option value="{{ valore|stringformat:'d' }}"{% if valore == anno %} selected{% endif %}>{{ etichetta }}</option>{% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-outline theme-primary">Mostra</button>
+  </form>
+  <div class="row row-cols-1 md:row-cols-3 gy-5 mb-7">
+    <div class="col"><div class="card h-100"><div class="card-body"><div class="fg-2">Presenza media</div><div class="fs-2xl">{% include "pattuglie/_percentuale.html" with c=q.totale %}</div>{% if q.confronto %}<div class="fg-2">Zona {% include "pattuglie/_percentuale.html" with c=q.totale_zona %}</div>{% endif %}</div></div></div>
+    {% if q.quanti_capi is not None %}<div class="col"><div class="card h-100"><div class="card-body"><div class="fg-2">Capi del gruppo in pattuglia</div><div class="fs-2xl">{{ q.in_pattuglia }} su {{ q.quanti_capi }}</div><div class="fg-2">oggi</div></div></div></div>{% endif %}
+    <div class="col"><div class="card h-100"><div class="card-body"><div class="fg-2">Riunioni svolte</div><div class="fs-2xl">{{ q.riunioni|length }}</div>{% if q.confronto %}<div class="fg-2">con capi del gruppo convocati</div>{% endif %}</div></div></div>
+  </div>
+  {% include "pattuglie/_statistiche.html" with sezione="mb-7" tabella="table" in_pagina=True %}
+{% endblock %}

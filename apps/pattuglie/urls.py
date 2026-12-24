@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from .views import organi, organigramma, riunioni, verbali
+from .views import organi, organigramma, riunioni, statistiche, verbali
 
 app_name = "pattuglie"
 
@@ -93,6 +93,13 @@ urlpatterns = [
         "calendario/<int:pk>/allegati/<int:allegato_pk>/",
         verbali.AllegatoView.as_view(),
         name="allegato",
+    ),
+    path("cruscotto/", statistiche.CruscottoView.as_view(), name="cruscotto"),
+    path("le-mie-presenze/", statistiche.MiePresenzeView.as_view(), name="mie_presenze"),
+    path(
+        "elenco/<int:pk>/statistiche/",
+        statistiche.StatisticheOrganoView.as_view(),
+        name="statistiche_organo",
     ),
     path("modelli/", verbali.ModelliView.as_view(), name="modelli"),
     re_path(

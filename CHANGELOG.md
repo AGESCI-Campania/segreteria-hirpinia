@@ -40,6 +40,9 @@ completa resta disponibile con `git log`.
 - I capi della Zona si registrano da soli con email e codice socio.
 - Link personale per vedere gli appuntamenti nel calendario del telefono, e copia
   facoltativa su un calendario Google della Zona (`docs/calendar/`).
+- Cruscotto delle presenze per capigruppo, Comitato e Segreteria, con confronto
+  con la Zona, grafici, PDF ed Excel. Statistiche della pattuglia per gli
+  incaricati e pagina «Le mie presenze» per ogni capo.
 
 ### Modificato
 

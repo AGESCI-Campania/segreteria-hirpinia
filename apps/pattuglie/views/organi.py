@@ -25,11 +25,13 @@ from ..models import (
 )
 from ..permessi import (
     capo_collegato,
+    gruppi_da_capogruppo,
     organi_visibili,
     puo_gestire,
     puo_gestire_organigramma,
     puo_nominare_segretari,
     puo_vedere_organigramma,
+    vede_tutta_la_zona,
 )
 from ..presenze import effettive
 from ..ricerca import cerca_capi
@@ -46,6 +48,8 @@ class PanoramicaView(AccedeAlModuloMixin, View):
             "pattuglie/panoramica.html",
             {
                 "calendario": organi.exists(),
+                "cruscotto": vede_tutta_la_zona(self.utente)
+                or bool(gruppi_da_capogruppo(self.utente)),
                 "prossimi": appuntamenti_visibili(self.utente)
                 .filter(fine__gte=timezone.now())
                 .exclude(stato=StatoAppuntamento.ANNULLATA)[:5],
@@ -114,6 +118,8 @@ class OrganoView(AccedeAlModuloMixin, View):
             {
                 "organo": organo,
                 "anno": anno,
+                "vede_statistiche": vede_tutta_la_zona(self.utente)
+                or puo_gestire(self.utente, organo),
                 "anni": anni,
                 "prossimi": appuntamenti.filter(fine__date__gte=oggi),
                 "passate": [
