@@ -31,6 +31,10 @@ completa resta disponibile con `git log`.
   con ordine del giorno, avviso di sovrapposizione e presenze. Un IABZ presente
   alla propria pattuglia risulta presente anche a quella in cui fa servizio, se
   si riuniscono in contemporanea. Ognuno vede solo le presenze che gli spettano.
+- Verbali di pattuglie, Consiglio e Comitato: bozza, allegati, pubblicazione,
+  documento Word e PDF sui modelli della Zona. Convocazione di Consiglio e
+  Comitato. La Segreteria sostituisce i modelli dall'interfaccia. L'immagine
+  Docker contiene LibreOffice e cresce di circa 390 MB.
 
 ### Modificato
 

@@ -13,9 +13,11 @@ from apps.core.messaggi import messaggio_utente
 from apps.organizzazione.models import anno_scout_corrente, anno_scout_del
 
 from .. import presenze, riunioni
+from ..documenti import ha_convocazione
 from ..forms import AppuntamentoForm, EventoForm, RiunioneForm
 from ..models import Appuntamento, Organo, TipoAppuntamento
 from ..permessi import organi_visibili, puo_gestire
+from ..verbali import puo_vedere_verbale, verbale_della
 from .comuni import AccedeAlModuloMixin, url_organo
 
 
@@ -201,14 +203,22 @@ class AppuntamentoView(SuAppuntamentoMixin, View):
             presenze.presenze_visibili(self.utente).filter(appuntamento=a)
         )
         esiti = {e.presenza.capo_id: e for e in visibili}
+        verbale = verbale_della(a) if a.e_riunione else None
+        if verbale is not None and not puo_vedere_verbale(self.utente, verbale):
+            verbale = None
+        tutte = presenze.effettive(a.presenze.select_related("capo", "appuntamento__organo"))
         return {
             "a": a,
+            "verbale": verbale,
+            # I nomi stanno nel verbale di pattuglia, che leggono tutti.
+            "nel_verbale": tutte if verbale is not None and a.organo.e_pattuglia else [],
+            "ha_convocazione": a.e_riunione and ha_convocazione(a.organo),
             "organo": a.organo,
             "url_organo": url_organo(a.organo),
             "puo_gestire": gestisce,
             "presenze": visibili,
             "quanti_convocati": a.presenze.count(),
-            "quanti_presenti": sum(1 for e in presenze.effettive(a.presenze.all()) if e.presente),
+            "quanti_presenti": sum(e.presente for e in tutte),
             "da_segnare": (
                 [
                     (

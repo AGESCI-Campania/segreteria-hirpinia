@@ -31,8 +31,20 @@ from .riunioni import (
     StatoAppuntamento,
     TipoAppuntamento,
 )
+from .verbali import (
+    AllegatoVerbale,
+    ModelloDocumento,
+    StatoVerbale,
+    TipoDocumento,
+    Verbale,
+)
 
 __all__ = [
+    "AllegatoVerbale",
+    "ModelloDocumento",
+    "StatoVerbale",
+    "TipoDocumento",
+    "Verbale",
     "PROMEMORIA_GIORNI",
     "Appuntamento",
     "EsitoPresenza",

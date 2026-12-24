@@ -212,6 +212,10 @@ EMAIL_MAILPIT_PORT = int(os.environ.get("EMAIL_MAILPIT_PORT", "1025"))
 # (docs/plan_preparazione_assemblea.md, D28). Mai esposta pubblicamente.
 EMAIL_MAILPIT_API_URL = os.environ.get("EMAIL_MAILPIT_API_URL", "")
 
+# --- Verbali di pattuglie, Consiglio e Comitato (apps.pattuglie.documenti) ----
+# LibreOffice converte in PDF i documenti Word. Se manca si scarica solo il Word.
+SOFFICE_BIN = os.environ.get("SOFFICE_BIN", "soffice")
+
 # --- gmail_service_account / gmail_oauth (apps.core.email.gmail) -------------
 # Vedi docs/email/gmail-service-account.md e docs/email/gmail-oauth.md.
 GMAIL_SERVICE_ACCOUNT_JSON = os.environ.get("GMAIL_SERVICE_ACCOUNT_JSON", "")

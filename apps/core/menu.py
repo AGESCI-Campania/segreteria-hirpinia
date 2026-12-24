@@ -27,7 +27,7 @@ from apps.note_spese.permessi import (
 )
 from apps.organizzazione.gruppi import RUOLI_GESTIONE_GRUPPI
 from apps.pattuglie.models import TipoOrgano
-from apps.pattuglie.permessi import accede_al_modulo, organi_visibili
+from apps.pattuglie.permessi import accede_al_modulo, gestisce_tutto, organi_visibili
 
 RUOLI_GESTIONE_DELEGHE_ZONA = frozenset({Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA})
 
@@ -97,6 +97,8 @@ def _sottovoci_pattuglie(utente: Utente) -> list[VoceMenu]:
         voci.append(_voce("Consiglio di Zona", "pattuglie:consiglio", "bank"))
     if TipoOrgano.COMITATO in tipi:
         voci.append(_voce("Comitato di Zona", "pattuglie:comitato", "person-workspace"))
+    if gestisce_tutto(utente):
+        voci.append(_voce("Modelli dei documenti", "pattuglie:modelli", "file-earmark-word"))
     return voci
 
 

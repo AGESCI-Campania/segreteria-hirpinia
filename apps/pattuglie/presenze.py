@@ -49,6 +49,10 @@ def segna(utente: Utente, riunione: Appuntamento, esiti: dict[str, str]) -> None
         raise ValidationError("La riunione è annullata.")
     if riunione.giorno > timezone.localdate():
         raise ValidationError("La riunione non si è ancora svolta.")
+    # Import locale: `verbali` serve a questa sola regola.
+    from .verbali import verifica_modificabile
+
+    verifica_modificabile(riunione)
     attesi = convocati(riunione)
     if not attesi:
         raise ValidationError("Nessun componente risulta convocato a questa riunione.")

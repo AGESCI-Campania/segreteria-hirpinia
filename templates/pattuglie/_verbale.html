@@ -1,0 +1,60 @@
+<section class="mb-7" id="verbale">
+  <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+    <h2 class="fs-lg mb-0">Verbale</h2>
+    {% if verbale %}<span class="badge {% if verbale.pubblicato %}theme-success{% else %}theme-warning{% endif %}">{{ verbale.get_stato_display }}</span>{% endif %}
+  </div>
+  {% if not verbale %}
+    {% if puo_gestire %}<a href="{% url 'pattuglie:verbale' a.pk %}" class="btn-solid theme-primary">Scrivi il verbale</a>
+    {% else %}<p class="fg-2">Il verbale non è ancora pubblicato.</p>{% endif %}
+  {% else %}
+    <div class="d-flex flex-wrap gap-3 mb-5">
+      {% if puo_gestire %}
+        {% if verbale.pubblicato %}
+          <form method="post" action="{% url 'pattuglie:verbale_in_bozza' a.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-secondary btn-sm">Riporta in bozza</button></form>
+        {% else %}
+          <a href="{% url 'pattuglie:verbale' a.pk %}" class="btn-outline theme-primary btn-sm">Modifica</a>
+          <form method="post" action="{% url 'pattuglie:verbale_pubblica' a.pk %}">{% csrf_token %}<button type="submit" class="btn-solid theme-primary btn-sm">Pubblica il verbale</button></form>
+        {% endif %}
+      {% endif %}
+      <a href="{% url 'pattuglie:verbale_scarica' a.pk 'pdf' %}" class="btn-outline theme-secondary btn-sm">PDF</a>
+      <a href="{% url 'pattuglie:verbale_scarica' a.pk 'word' %}" class="btn-outline theme-secondary btn-sm">Word</a>
+    </div>
+    {% if puo_gestire and not verbale.pubblicato %}<p class="fg-2">Finché è in bozza lo vede solo chi gestisce le riunioni.</p>{% endif %}
+    <p>Dalle {{ verbale.ora_apertura|time:"H:i" }} alle {{ verbale.ora_chiusura|time:"H:i" }}</p>
+    {% if nel_verbale %}
+      <p class="mb-1"><strong>Presenti</strong>: {% for e in nel_verbale %}{% if e.presente %}<span class="d-inline-block me-3">{{ e.presenza.capo.nome }} {{ e.presenza.capo.cognome }}{% if e.come_incaricato_di %} ({{ e.descrizione|lower }}){% endif %}</span>{% endif %}{% endfor %}</p>
+      <p><strong>Assenti</strong>: {% for e in nel_verbale %}{% if not e.presente %}<span class="d-inline-block me-3">{{ e.presenza.capo.nome }} {{ e.presenza.capo.cognome }}</span>{% endif %}{% endfor %}</p>
+    {% endif %}
+    {% if verbale.premessa %}{{ verbale.premessa|linebreaks }}{% endif %}
+    {% for p in a.punti.all %}
+      <h3 class="fs-md">{{ forloop.counter }}. {{ p.titolo }}</h3>
+      {{ p.testo|linebreaks }}
+      {% if p.decisioni %}<p class="mb-1"><strong>Decisioni</strong></p>{{ p.decisioni|linebreaks }}{% endif %}
+      {% if p.compiti %}<p class="mb-1"><strong>Compiti</strong></p>{{ p.compiti|linebreaks }}{% endif %}
+    {% endfor %}
+    {% if verbale.varie_ed_eventuali %}<h3 class="fs-md">Varie ed eventuali</h3>{{ verbale.varie_ed_eventuali|linebreaks }}{% endif %}
+    {% with allegati=verbale.allegati.all %}
+      {% if allegati or puo_gestire and not verbale.pubblicato %}
+        <h3 class="fs-md">Allegati</h3>
+        <ul class="list-unstyled">
+          {% for f in allegati %}
+            <li class="d-flex flex-wrap align-items-center gap-3 mb-3">
+              <a href="{% url 'pattuglie:allegato' a.pk f.pk %}">{{ f.nome }}</a>
+              {% if puo_gestire and not verbale.pubblicato %}<form method="post" action="{% url 'pattuglie:allegato' a.pk f.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger btn-sm" aria-label="Elimina {{ f.nome }}">Elimina</button></form>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+        {% if puo_gestire and not verbale.pubblicato %}
+          <form method="post" enctype="multipart/form-data" action="{% url 'pattuglie:allegato_aggiungi' a.pk %}">
+            {% csrf_token %}
+            <label for="file" class="form-label">Aggiungi un file (massimo 10 MB)</label>
+            <div class="d-flex flex-wrap gap-3">
+              <input type="file" name="file" id="file" class="form-control w-auto" required>
+              <button type="submit" class="btn-outline theme-primary">Allega</button>
+            </div>
+          </form>
+        {% endif %}
+      {% endif %}
+    {% endwith %}
+  {% endif %}
+</section>

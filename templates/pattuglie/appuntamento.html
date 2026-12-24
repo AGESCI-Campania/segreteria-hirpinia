@@ -27,9 +27,15 @@
     <section class="mt-7 mb-7" id="odg">
       <h2 class="fs-lg">Ordine del giorno</h2>
       <ol>{% for p in a.punti.all %}<li>{{ p.titolo }}</li>{% endfor %}</ol>
+      {% if ha_convocazione and not a.annullata %}
+        <p class="d-flex flex-wrap align-items-center gap-3">Convocazione:
+          <a class="btn-outline theme-secondary btn-sm" href="{% url 'pattuglie:convocazione_scarica' a.pk 'pdf' %}">PDF</a>
+          <a class="btn-outline theme-secondary btn-sm" href="{% url 'pattuglie:convocazione_scarica' a.pk 'word' %}">Word</a>
+        </p>
+      {% endif %}
     </section>
 
-    {% if da_segnare %}
+    {% if da_segnare and not verbale.pubblicato %}
       <section class="mb-7" id="presenze">
         <h2 class="fs-lg">Presenze</h2>
         <p class="fg-2">Convocati: i componenti al {{ a.giorno|date:"d/m/Y" }}.{% if a.svolta %} Presenti {{ quanti_presenti }} su {{ quanti_convocati }}.{% endif %}</p>
@@ -59,7 +65,7 @@
         <ul class="list-unstyled">{% for e in presenze %}<li>{{ e.presenza.capo.nome }} {{ e.presenza.capo.cognome }}: {{ e.descrizione }}</li>{% endfor %}</ul>
       </section>
     {% endif %}
-    {% block verbale %}{% endblock %}
+    {% if a.svolta or verbale %}{% include "pattuglie/_verbale.html" %}{% endif %}
   {% endif %}
 {% endblock %}
 

@@ -4,12 +4,14 @@ from .models import (
     Appuntamento,
     ComponenteOrgano,
     IncaricoZona,
+    ModelloDocumento,
     NominaZona,
     Organo,
     Presenza,
     PuntoPredefinito,
     SegretarioOrgano,
     SpostamentoManuale,
+    Verbale,
 )
 
 
@@ -76,3 +78,14 @@ class PresenzaAdmin(_SolaLettura):
 @admin.register(PuntoPredefinito)
 class PuntoPredefinitoAdmin(_SolaLettura):
     list_display = ["tipo_organo", "ordine", "titolo"]
+
+
+@admin.register(Verbale)
+class VerbaleAdmin(_SolaLettura):
+    list_display = ["appuntamento", "stato", "pubblicato_da", "pubblicato_il"]
+    list_filter = ["stato"]
+
+
+@admin.register(ModelloDocumento)
+class ModelloDocumentoAdmin(_SolaLettura):
+    list_display = ["tipo", "caricato_da", "caricato_il"]

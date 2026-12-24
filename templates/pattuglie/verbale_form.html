@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block page_title %}Verbale — {{ a.titolo }}{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="lg:col-9">
+      <h1>Verbale</h1>
+      <p class="fg-2">{{ a.titolo }}, {{ a.organo.nome }}, {{ a.quando }}</p>
+      <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="row">
+          <div class="col-6">{% include "pattuglie/_campo.html" with campo=form.ora_apertura %}</div>
+          <div class="col-6">{% include "pattuglie/_campo.html" with campo=form.ora_chiusura %}</div>
+        </div>
+        {% include "pattuglie/_campo.html" with campo=form.premessa %}
+        {% for punto, campi in form.campi_dei_punti %}
+          <fieldset class="mb-7">
+            <legend class="fs-lg">{{ forloop.counter }}. {{ punto.titolo }}</legend>
+            {% for campo in campi %}{% include "pattuglie/_campo.html" %}{% endfor %}
+          </fieldset>
+        {% endfor %}
+        {% include "pattuglie/_campo.html" with campo=form.varie_ed_eventuali %}
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn-solid theme-primary">Salva la bozza</button>
+          <a href="{% url 'pattuglie:appuntamento' a.pk %}" class="btn-outline theme-secondary">Annulla</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

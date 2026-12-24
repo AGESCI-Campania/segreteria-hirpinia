@@ -5,11 +5,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy
 
-# WeasyPrint richiede le librerie di rendering
+# WeasyPrint richiede le librerie di rendering. LibreOffice converte in PDF i
+# verbali e le convocazioni compilati in Word (circa 390 MB in più); Open Sans
+# sostituisce Tahoma, il carattere dei modelli, che non è libero.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libpango-1.0-0 libpangoft2-1.0-0 libcairo2 libgdk-pixbuf-2.0-0 \
         libffi-dev shared-mime-info \
+        libreoffice-writer-nogui fonts-open-sans \
     && rm -rf /var/lib/apt/lists/*
+
+COPY docker/fontconfig-tahoma.conf /etc/fonts/conf.d/60-tahoma.conf
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /usr/local/bin/uv
 

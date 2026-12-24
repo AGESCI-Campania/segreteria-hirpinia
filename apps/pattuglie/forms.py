@@ -15,6 +15,7 @@ from .models import (
     IncaricoZona,
     TipoAppuntamento,
 )
+from .verbali import ContenutoPunto
 
 
 class IncaricoZonaForm(forms.ModelForm):
@@ -264,3 +265,47 @@ class EventoForm(AppuntamentoForm):
             "luogo": appuntamento.luogo,
             "descrizione": appuntamento.descrizione,
         }
+
+
+def _testo(rows: int = 3, **kwargs) -> forms.CharField:
+    return forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": rows}), **kwargs)
+
+
+class VerbaleForm(forms.Form):
+    """Il verbale, con testo, decisioni e compiti di ogni punto."""
+
+    ora_apertura = _ora(label="Ora di apertura")
+    ora_chiusura = _ora(label="Ora di chiusura")
+    premessa = _testo(label="Premessa")
+    varie_ed_eventuali = _testo(label="Varie ed eventuali")
+
+    def __init__(self, *args, punti, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.punti = list(punti)
+        for punto in self.punti:
+            for nome, etichetta, righe_campo in (
+                ("testo", "Discussione", 4),
+                ("decisioni", "Decisioni", 2),
+                ("compiti", "Compiti: chi fa che cosa", 2),
+            ):
+                self.fields[f"{nome}_{punto.pk}"] = _testo(
+                    righe_campo, label=etichetta, initial=getattr(punto, nome)
+                )
+
+    def campi_dei_punti(self):
+        return [
+            (p, [self[f"{nome}_{p.pk}"] for nome in ("testo", "decisioni", "compiti")])
+            for p in self.punti
+        ]
+
+    def testi(self) -> dict[int, ContenutoPunto]:
+        return {
+            p.pk: ContenutoPunto(
+                *(self.cleaned_data[f"{nome}_{p.pk}"] for nome in ("testo", "decisioni", "compiti"))
+            )
+            for p in self.punti
+        }
+
+    def valori(self) -> dict:
+        campi = ("ora_apertura", "ora_chiusura", "premessa", "varie_ed_eventuali")
+        return {campo: self.cleaned_data[campo] for campo in campi}

@@ -14,9 +14,11 @@ class PattuglieConfig(AppConfig):
 
         from .composizione import su_stato_gruppo
         from .models import (
+            AllegatoVerbale,
             Appuntamento,
             ComponenteOrgano,
             IncaricoZona,
+            ModelloDocumento,
             NominaZona,
             Organo,
             Presenza,
@@ -24,6 +26,7 @@ class PattuglieConfig(AppConfig):
             PuntoPredefinito,
             SegretarioOrgano,
             SpostamentoManuale,
+            Verbale,
         )
 
         auditlog.register(IncaricoZona, m2m_fields={"gruppi_tutoraggio"})
@@ -37,6 +40,9 @@ class PattuglieConfig(AppConfig):
             PuntoOdG,
             PuntoPredefinito,
             Presenza,
+            Verbale,
+            AllegatoVerbale,
+            ModelloDocumento,
         ):
             auditlog.register(modello)
         post_save.connect(

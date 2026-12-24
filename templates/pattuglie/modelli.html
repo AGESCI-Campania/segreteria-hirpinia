@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block page_title %}Modelli dei documenti{% endblock %}
+
+{% block content %}
+  <h1 class="mb-5">Modelli dei documenti</h1>
+  <p>Per cambiare un documento scarica il modello, modificalo con Word e ricaricalo. I segnaposto fra doppie parentesi graffe vengono sostituiti con i dati della riunione.</p>
+  {% for m in modelli %}
+    <section class="card mb-7">
+      <div class="card-body">
+        <h2 class="fs-lg">{{ m.nome }}</h2>
+        <p class="fg-2">{% if m.caricato %}Caricato il {{ m.caricato.caricato_il|date:"d/m/Y H:i" }}{% if m.caricato.caricato_da %} da {{ m.caricato.caricato_da }}{% endif %}{% else %}Modello di partenza{% endif %}</p>
+        <div class="d-flex flex-wrap gap-3 mb-5">
+          <a class="btn-outline theme-primary btn-sm" href="{% url 'pattuglie:modello' m.tipo 'anteprima' %}">Anteprima</a>
+          <a class="btn-outline theme-secondary btn-sm" href="{% url 'pattuglie:modello' m.tipo 'word' %}">Scarica il modello</a>
+          {% if m.caricato %}<a class="btn-outline theme-secondary btn-sm" href="{% url 'pattuglie:modello' m.tipo 'fornito' %}">Scarica quello di partenza</a>{% endif %}
+        </div>
+        <details class="mb-5">
+          <summary>Segnaposto che si possono usare</summary>
+          <ul class="mt-3">
+            {% for nome, spiegazione, obbligatorio in m.segnaposto %}<li><code>{% templatetag openvariable %} {{ nome }} {% templatetag closevariable %}</code> {{ spiegazione }}{% if obbligatorio %} <strong>(obbligatorio)</strong>{% endif %}</li>{% endfor %}
+          </ul>
+        </details>
+        <form method="post" enctype="multipart/form-data" action="{% url 'pattuglie:modello' m.tipo 'word' %}">
+          {% csrf_token %}
+          <label for="file-{{ m.tipo }}" class="form-label">Sostituisci con un file .docx o .dotx</label>
+          <div class="d-flex flex-wrap gap-3">
+            <input type="file" id="file-{{ m.tipo }}" name="file" accept=".docx,.dotx" class="form-control w-auto" required>
+            <button type="submit" class="btn-outline theme-primary">Carica</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  {% endfor %}
+  <h2>Punti predefiniti dell'ordine del giorno</h2>
+  <p>Sono proposti quando si convoca una riunione. Un punto per riga; le modifiche valgono per le prossime riunioni.</p>
+  {% for organo, testo in punti %}
+    <form method="post" class="mb-7">
+      {% csrf_token %}
+      <input type="hidden" name="tipo" value="{{ organo.tipo }}">
+      <div class="form-field mb-3">
+        <label for="punti-{{ organo.tipo }}">{{ organo.nome }}</label>
+        <textarea id="punti-{{ organo.tipo }}" name="punti" rows="10" class="form-control">{{ testo }}</textarea>
+      </div>
+      <button type="submit" class="btn-solid theme-primary">Salva i punti</button>
+    </form>
+  {% endfor %}
+{% endblock %}

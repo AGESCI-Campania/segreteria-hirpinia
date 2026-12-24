@@ -63,6 +63,13 @@ def sovrapposizioni(
     return altri.select_related("organo")
 
 
+def _senza_verbale_pubblicato(appuntamento: Appuntamento) -> None:
+    # Import locale: `verbali` dipende da questo modulo.
+    from .verbali import verifica_modificabile
+
+    verifica_modificabile(appuntamento)
+
+
 def _scrivi_punti(appuntamento: Appuntamento, titoli: list[str]) -> None:
     """Un punto già presente resta lo stesso, con quanto già verbalizzato."""
     esistenti: dict[str, list[PuntoOdG]] = {}
@@ -96,6 +103,7 @@ def salva(utente: Utente, appuntamento: Appuntamento, punti: list[str]) -> Appun
         precedente = Appuntamento.objects.select_for_update().get(pk=appuntamento.pk)
         if precedente.annullata:
             raise ValidationError("È annullato: ripristinalo prima di modificarlo.")
+        _senza_verbale_pubblicato(precedente)
         if precedente.svolta and precedente.giorno != appuntamento.giorno:
             raise ValidationError(
                 "La riunione si è già svolta: il giorno non si cambia, perché da quello "
@@ -121,6 +129,7 @@ def annulla(utente: Utente, appuntamento: Appuntamento) -> None:
     verifica_gestore(utente, appuntamento.organo)
     if appuntamento.annullata:
         raise ValidationError("È già annullato.")
+    _senza_verbale_pubblicato(appuntamento)
     appuntamento.stato = StatoAppuntamento.ANNULLATA
     appuntamento.save(update_fields=["stato"])
 

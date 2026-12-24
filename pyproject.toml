@@ -28,6 +28,7 @@ dependencies = [
     "django-storages>=1.14.6",
     "pypdf>=6.19.0",
     "segno>=1.6.6",
+    "docxtpl>=0.20.2",
 ]
 
 [project.optional-dependencies]

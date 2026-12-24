@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from .views import organi, organigramma, riunioni
+from .views import organi, organigramma, riunioni, verbali
 
 app_name = "pattuglie"
 
@@ -55,6 +55,43 @@ urlpatterns = [
         "calendario/<int:pk>/ripristina/",
         riunioni.AppuntamentoRipristinaView.as_view(),
         name="appuntamento_ripristina",
+    ),
+    path("calendario/<int:pk>/verbale/", verbali.VerbaleScriviView.as_view(), name="verbale"),
+    path(
+        "calendario/<int:pk>/verbale/pubblica/",
+        verbali.VerbalePubblicaView.as_view(),
+        name="verbale_pubblica",
+    ),
+    path(
+        "calendario/<int:pk>/verbale/bozza/",
+        verbali.VerbaleInBozzaView.as_view(),
+        name="verbale_in_bozza",
+    ),
+    re_path(
+        r"^calendario/(?P<pk>\d+)/verbale/(?P<formato>word|pdf)/$",
+        verbali.VerbaleScaricaView.as_view(),
+        name="verbale_scarica",
+    ),
+    re_path(
+        r"^calendario/(?P<pk>\d+)/convocazione/(?P<formato>word|pdf)/$",
+        verbali.ConvocazioneScaricaView.as_view(),
+        name="convocazione_scarica",
+    ),
+    path(
+        "calendario/<int:pk>/allegati/",
+        verbali.AllegatoAggiungiView.as_view(),
+        name="allegato_aggiungi",
+    ),
+    path(
+        "calendario/<int:pk>/allegati/<int:allegato_pk>/",
+        verbali.AllegatoView.as_view(),
+        name="allegato",
+    ),
+    path("modelli/", verbali.ModelliView.as_view(), name="modelli"),
+    re_path(
+        r"^modelli/(?P<tipo>[A-Z_]+)/(?P<azione>word|fornito|anteprima)/$",
+        verbali.ModelloView.as_view(),
+        name="modello",
     ),
     path("consiglio/", organi.ConsiglioView.as_view(), name="consiglio"),
     path("comitato/", organi.ComitatoView.as_view(), name="comitato"),
