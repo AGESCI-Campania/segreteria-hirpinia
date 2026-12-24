@@ -20,7 +20,7 @@ from apps.accounts.models import Utente
 from apps.accounts.ruoli_derivati import sincronizza_ruoli_cg
 from apps.organizzazione.models import Gruppo
 
-from .derivazioni import ricalcola_derivati_capo, ricalcola_pattuglia
+from .derivazioni import ricalcola_derivati_capo
 from .models import (
     BrancaUnita,
     Capo,
@@ -30,7 +30,6 @@ from .models import (
     ImportazioneAutorizzazioni,
     IncaricoUnita,
     OrigineIncarico,
-    Pattuglia,
 )
 from .parser.autorizzazioni import ParseResult, parse_pdf
 from .parser.buonacaccia import AVVISO, ERRORE, AnomaliaRiga
@@ -294,6 +293,10 @@ def costruisci_piano_autorizzazioni(pdf_caricati: list[PdfCaricato]) -> PianoAut
             )
 
     anomalie.extend(_anomalie_incarichi_manuali_sovrascritti(incarichi))
+    # Import locale: `pattuglie` dipende da `anagrafica`, non il contrario.
+    from apps.pattuglie.composizione import avvisi_spostamenti
+
+    anomalie.extend(avvisi_spostamenti(_anni_dei_pdf(pdf_vincitori)))
 
     return PianoAutorizzazioni(
         incarichi=incarichi,
@@ -301,6 +304,10 @@ def costruisci_piano_autorizzazioni(pdf_caricati: list[PdfCaricato]) -> PianoAut
         anomalie=anomalie,
         pdf_processati=len(validi),
     )
+
+
+def _anni_dei_pdf(pdf_vincitori) -> dict[str, int]:
+    return {codice: pdf.risultato.anno for codice, pdf in pdf_vincitori.items()}
 
 
 def _anomalie_incarichi_manuali_sovrascritti(
@@ -525,10 +532,10 @@ def applica_piano_autorizzazioni(
                     utente=capo.utente, gruppi_capogruppo=gruppi_capogruppo, assegnato_da=utente
                 )
 
-        anni_impattati = {anno for _capo_id, anno in capi_impattati}
-        for anno in anni_impattati:
-            for branca in Pattuglia.BRANCHE_AMMESSE:
-                ricalcola_pattuglia(branca, anno)
+        # Import locale: `pattuglie` dipende da `anagrafica`, non il contrario.
+        from apps.pattuglie.composizione import dopo_import_autorizzazioni
+
+        dopo_import_autorizzazioni(_anni_dei_pdf(piano.pdf_vincitori))
 
         for codice in piano.pdf_vincitori:
             Gruppo.objects.filter(codice=codice).update(

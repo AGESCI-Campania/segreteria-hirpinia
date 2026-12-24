@@ -10,8 +10,6 @@ from .models import (
     CensimentoCapo,
     FunzioneIncarico,
     IncaricoUnita,
-    MembroPattuglia,
-    Pattuglia,
 )
 
 # Priorità dichiarata come inferenza (non specificata letteralmente dal
@@ -81,29 +79,3 @@ def gruppi_capogruppo(capo_id: str, anno_scout: int) -> frozenset[str]:
             cessato_il__isnull=True,
         ).values_list("gruppo_servizio_id", flat=True)
     )
-
-
-def ricalcola_pattuglia(branca: str, anno_scout: int) -> None:
-    """Ricostruisce da zero l'appartenenza alla pattuglia di (branca, anno)
-    dai CensimentoCapo correnti. Applicabile solo per LC/EG/RS: le altre
-    branche non generano pattuglia."""
-    if branca not in Pattuglia.BRANCHE_AMMESSE:
-        return
-
-    pattuglia, _creata = Pattuglia.objects.get_or_create(branca=branca, anno_scout=anno_scout)
-    capi_attesi = set(
-        CensimentoCapo.objects.filter(anno_scout=anno_scout, branca=branca).values_list(
-            "capo_id", flat=True
-        )
-    )
-    capi_attuali = set(pattuglia.membri.values_list("capo_id", flat=True))
-
-    da_rimuovere = capi_attuali - capi_attesi
-    if da_rimuovere:
-        MembroPattuglia.objects.filter(pattuglia=pattuglia, capo_id__in=da_rimuovere).delete()
-
-    da_aggiungere = capi_attesi - capi_attuali
-    if da_aggiungere:
-        MembroPattuglia.objects.bulk_create(
-            [MembroPattuglia(pattuglia=pattuglia, capo_id=capo_id) for capo_id in da_aggiungere]
-        )

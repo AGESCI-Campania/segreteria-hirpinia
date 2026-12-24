@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load bootstrap_icons %}
+
+{% block page_title %}Pattuglie e Consiglio{% endblock %}
+
+{% block content %}
+  <h1 class="mb-5">Pattuglie e Consiglio</h1>
+  <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 g-7">
+    {% if organigramma %}
+      {% url 'pattuglie:organigramma' as u %}
+      {% include "pattuglie/_scheda.html" with icona="diagram-2" titolo="Organigramma" testo="Chi ricopre gli incarichi di Zona, anno per anno." url=u bottone="Vai all'organigramma" %}
+    {% endif %}
+    {% if pattuglie %}
+      {% url 'pattuglie:pattuglie' as u %}
+      {% include "pattuglie/_scheda.html" with icona="people" titolo="Pattuglie" testo="Componenti, riunioni e verbali delle pattuglie." url=u bottone="Vai alle pattuglie" %}
+    {% endif %}
+    {% if consiglio %}
+      {% url 'pattuglie:consiglio' as u %}
+      {% include "pattuglie/_scheda.html" with icona="bank" titolo="Consiglio di Zona" testo="Componenti, convocazioni e verbali del Consiglio." url=u bottone="Vai al Consiglio" %}
+    {% endif %}
+    {% if comitato %}
+      {% url 'pattuglie:comitato' as u %}
+      {% include "pattuglie/_scheda.html" with icona="person-workspace" titolo="Comitato di Zona" testo="Componenti, convocazioni e verbali del Comitato." url=u bottone="Vai al Comitato" %}
+    {% endif %}
+  </div>
+{% endblock %}

@@ -400,6 +400,12 @@ def applica_piano(
             )
             conteggi["capi_disattivati"] = len(capi_disattivati_ids)
 
+        # Trasferimenti e disattivazioni cambiano anche pattuglie e Consiglio.
+        # Import locale: `pattuglie` dipende da `anagrafica`, non il contrario.
+        from apps.pattuglie.composizione import ricalcola_tutto
+
+        ricalcola_tutto()
+
         conteggi["anomalie_bloccanti"] = sum(1 for a in anomalie if a.livello == ERRORE)
         conteggi["avvisi"] = sum(1 for a in anomalie if a.livello == AVVISO)
 

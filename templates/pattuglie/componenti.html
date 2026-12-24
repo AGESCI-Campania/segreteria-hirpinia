@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}Componenti — {{ organo.nome }}{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <h1 class="mb-0">{% if organo.automatico %}Spostamenti di inizio anno{% else %}Componenti{% endif %}</h1>
+    <a href="{% url 'pattuglie:organo' organo.pk %}" class="btn-outline theme-secondary">{{ organo.nome }}</a>
+  </div>
+  {% if organo.automatico %}
+    <div class="alert theme-info" role="status">
+      I componenti si ricavano dalle autorizzazioni. Qui puoi anticipare uno spostamento già noto:
+      quando il gruppo importa la nuova autorizzazione, vale quella.
+    </div>
+  {% endif %}
+
+  <div class="row justify-content-center">
+    <div class="lg:col-8">
+      <h2 class="fs-lg">Aggiungi una persona</h2>
+      <form method="post" class="mb-9">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="mb-5 position-relative">
+          <label for="ricerca-socio" class="form-label">Cerca per nome, cognome, gruppo o codice socio</label>
+          <input type="text" id="ricerca-socio" class="form-control" autocomplete="off" placeholder="Digita almeno 2 caratteri…">
+          <ul class="list-group position-absolute w-100" id="ricerca-socio-risultati" style="z-index: 1000; display: none;"></ul>
+          <div class="form-text" id="ricerca-socio-selezionato"></div>
+          {{ form.codice_socio.errors }}
+        </div>
+        {{ form.codice_socio }}
+        {% if form.gruppo_servizio %}
+          <div class="form-field mb-5">{{ form.gruppo_servizio.label_tag }}{{ form.gruppo_servizio }}{{ form.gruppo_servizio.errors }}</div>
+        {% endif %}
+        <button type="submit" class="btn-solid theme-primary">Aggiungi</button>
+      </form>
+
+      {% if spostamenti %}
+        <h2 class="fs-lg">Spostamenti in attesa dell'autorizzazione</h2>
+        <ul>{% for s in spostamenti %}<li>{{ s.capo.nome }} {{ s.capo.cognome }} — {{ s.gruppo_servizio.nome }}: {{ s.get_verso_display|lower }}</li>{% endfor %}</ul>
+      {% endif %}
+
+      <h2 class="fs-lg">In pattuglia</h2>
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Persona</th><th>{% if organo.automatico %}Gruppo{% endif %}</th><th>Dal</th><th></th></tr></thead>
+          <tbody>
+            {% for r in righe %}
+              <tr>
+                <td>{{ r.capo.nome }} {{ r.capo.cognome }}</td>
+                <td>{{ r.gruppo_servizio.nome|default:"" }}</td>
+                <td>{{ r.dal|date:"d/m/Y" }}</td>
+                <td class="text-end">
+                  <form method="post" action="{% url 'pattuglie:componente_esce' organo.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="codice_socio" value="{{ r.capo_id }}">
+                    <input type="hidden" name="gruppo" value="{{ r.gruppo_servizio_id|default:'' }}">
+                    <button type="submit" class="btn-outline theme-danger btn-sm">Esce</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="fg-2">Nessuna persona, oltre agli incaricati.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/ricerca-autocomplete-comune.js' %}" defer></script>
+  <script src="{% static 'js/ricerca-socio-autocomplete.js' %}" defer data-url-autocomplete="{% url 'pattuglie:componenti_cerca' organo.pk %}"></script>
+{% endblock %}

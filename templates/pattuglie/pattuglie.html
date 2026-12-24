@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block page_title %}Pattuglie{% endblock %}
+
+{% block content %}
+  <h1 class="mb-5">Pattuglie</h1>
+  <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 g-5">
+    {% for s in schede %}
+      <div class="col">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="fs-lg"><a href="{% url 'pattuglie:organo' s.organo.pk %}">{{ s.organo.nome }}</a></h2>
+            <p class="mb-1">{% if s.incaricati %}Incaricati: {% for c in s.incaricati %}{{ c.capo.nome }} {{ c.capo.cognome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}<span class="fg-2">Nessun incaricato</span>{% endif %}</p>
+            <p class="fg-2 mb-0">{{ s.quanti }} component{{ s.quanti|pluralize:"e,i" }}</p>
+            {% if not s.organo.attivo %}<span class="badge theme-secondary mt-3">Non più in attività</span>{% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col"><p class="fg-2">Non fai parte di nessuna pattuglia.</p></div>
+    {% endfor %}
+  </div>
+{% endblock %}

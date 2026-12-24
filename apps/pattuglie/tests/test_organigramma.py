@@ -121,7 +121,13 @@ class TestRicerca:
 
         risultati = cerca_capi("luc", ANNO)
         assert [r["codice_socio"] for r in risultati] == ["1", "2"]
-        assert set(risultati[0]) == {"codice_socio", "nome", "cognome", "gruppo"}
+        assert set(risultati[0]) == {
+            "codice_socio",
+            "nome",
+            "cognome",
+            "gruppo",
+            "gruppo_codice",
+        }
         assert cerca_capi("l", ANNO) == []
 
 

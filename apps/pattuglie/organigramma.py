@@ -15,7 +15,15 @@ from apps.accounts.audit import vieta_in_impersonificazione
 from apps.anagrafica.foca import BREVETTO
 from apps.organizzazione.models import AnnoAssociativo, Gruppo
 
-from .models import AreaIncarico, IncaricoZona, NominaZona, Posto
+from .models import (
+    AreaIncarico,
+    IncaricoZona,
+    NominaZona,
+    Organo,
+    PattugliaIncarico,
+    Posto,
+    TipoOrgano,
+)
 from .nomine import controlla_livello, verifica_gestore
 from .ruoli import allinea_ruoli
 
@@ -81,6 +89,33 @@ def organigramma(anno: int, *, anche_future: bool = False) -> list[AreaOrganigra
     ]
 
 
+def _pattuglia_dell_incarico(incarico: IncaricoZona, attuale: Organo | None) -> Organo | None:
+    """La pattuglia che spetta all'incarico. Quella di branca è una sola e
+    permanente; quella di incarico nasce qui e si riconosce dal nome, così chi
+    ricrea l'incarico in un altro anno ritrova la stessa, con le sue riunioni."""
+    if incarico.pattuglia == PattugliaIncarico.AUTORIZZAZIONI:
+        return Organo.objects.get(tipo=TipoOrgano.BRANCA, branca=incarico.ruolo_branca)
+    if incarico.pattuglia == PattugliaIncarico.NESSUNA:
+        return None
+    nome = incarico.nome_pattuglia
+    omonima = Organo.objects.filter(tipo=TipoOrgano.INCARICO, nome=nome).first()
+    if attuale is None or attuale.tipo != TipoOrgano.INCARICO or attuale == omonima:
+        return omonima or Organo.objects.create(tipo=TipoOrgano.INCARICO, nome=nome)
+    if omonima is not None:
+        raise ValidationError({"nome_pattuglia": "C'è già una pattuglia con questo nome."})
+    attuale.nome = nome
+    attuale.save(update_fields=["nome"])
+    return attuale
+
+
+def _aggiorna_pattuglie_attive() -> None:
+    """Una pattuglia di incarico senza più incarichi resta consultabile, ma non
+    si propone più fra quelle in attività."""
+    pattuglie = Organo.objects.filter(tipo=TipoOrgano.INCARICO)
+    pattuglie.filter(incarichi__isnull=False).update(attivo=True)
+    pattuglie.filter(incarichi__isnull=True).update(attivo=False)
+
+
 @vieta_in_impersonificazione("nomina_zona")
 @transaction.atomic
 def salva_incarico(
@@ -91,11 +126,17 @@ def salva_incarico(
     verifica_gestore(request.user)
     if incarico.area == AreaIncarico.COMITATO:
         incarico.livello_foca_minimo = BREVETTO
+    if incarico.pattuglia != PattugliaIncarico.MANUALE:
+        incarico.nome_pattuglia = ""
+    elif not incarico.nome_pattuglia:
+        incarico.nome_pattuglia = f"Pattuglia {incarico.nome}"[:120]
     incarico.full_clean()
 
+    attuale: Organo | None = None
     in_carica: list[NominaZona] = []
     if incarico.pk:
         precedente = IncaricoZona.objects.select_for_update().get(pk=incarico.pk)
+        attuale = precedente.organo
         if incarico.anno_scout != precedente.anno_scout:
             raise ValidationError("L'anno di un incarico non si cambia.")
         in_carica = list(
@@ -110,7 +151,9 @@ def salva_incarico(
             if blocca:
                 raise ValidationError(f"{n.capo.nome} {n.capo.cognome}: {messaggio}")
 
+    incarico.organo = _pattuglia_dell_incarico(incarico, attuale)
     incarico.save()
+    _aggiorna_pattuglie_attive()
     incarico.gruppi_tutoraggio.set(gruppi_tutoraggio)
     for n in in_carica:
         allinea_ruoli(n.capo, assegnato_da=request.user)
@@ -126,6 +169,7 @@ def elimina_incarico(request, incarico: IncaricoZona) -> None:
     if incarico.nomine.exists():
         raise ValidationError("L'incarico ha già avuto una nomina: non si può eliminare.")
     incarico.delete()
+    _aggiorna_pattuglie_attive()
 
 
 def anno_da_copiare(anno: int) -> int | None:

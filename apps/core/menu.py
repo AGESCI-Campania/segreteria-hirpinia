@@ -26,7 +26,8 @@ from apps.note_spese.permessi import (
     puo_modificare_impostazioni as puo_modificare_impostazioni_note_spese,
 )
 from apps.organizzazione.gruppi import RUOLI_GESTIONE_GRUPPI
-from apps.pattuglie.permessi import puo_vedere_organigramma
+from apps.pattuglie.models import TipoOrgano
+from apps.pattuglie.permessi import accede_al_modulo, organi_visibili
 
 RUOLI_GESTIONE_DELEGHE_ZONA = frozenset({Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA})
 
@@ -80,6 +81,21 @@ def voce_della_pagina(
                     if migliore is None or len(url) > migliore[0]:
                         migliore = (len(url), sezione, voce)
     return (migliore[1], migliore[2]) if migliore else None
+
+
+def _sottovoci_pattuglie(utente: Utente) -> list[VoceMenu]:
+    tipi = set(organi_visibili(utente).order_by().values_list("tipo", flat=True).distinct())
+    voci = [
+        _voce("Panoramica", "pattuglie:panoramica", "grid-3x3-gap"),
+        _voce("Organigramma", "pattuglie:organigramma", "diagram-2"),
+    ]
+    if tipi & {TipoOrgano.BRANCA, TipoOrgano.INCARICO}:
+        voci.append(_voce("Pattuglie", "pattuglie:pattuglie", "people"))
+    if TipoOrgano.CONSIGLIO in tipi:
+        voci.append(_voce("Consiglio di Zona", "pattuglie:consiglio", "bank"))
+    if TipoOrgano.COMITATO in tipi:
+        voci.append(_voce("Comitato di Zona", "pattuglie:comitato", "person-workspace"))
+    return voci
 
 
 def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
@@ -199,10 +215,15 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
                 sottovoci=sottovoci_assemblee,
             )
         )
-    if puo_vedere_organigramma(utente):
-        # Con le pattuglie diventerà la voce unica del modulo, con le funzioni
-        # come sottovoci (docs/plan_pattuglie/piano.md § 4).
-        voci_contributi.append(_voce("Organigramma", "pattuglie:organigramma", "diagram-2"))
+    if accede_al_modulo(utente):
+        voci_contributi.append(
+            _voce(
+                "Pattuglie e Consiglio",
+                "pattuglie:panoramica",
+                "people",
+                sottovoci=tuple(_sottovoci_pattuglie(utente)),
+            )
+        )
     if voci_contributi:
         sezioni.append(SezioneMenu("Moduli", "cash-coin", voci_contributi))
 

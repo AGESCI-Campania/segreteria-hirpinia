@@ -41,6 +41,7 @@ def cerca_capi(testo: str, anno: int) -> list[dict[str, str]]:
             "nome": c.nome,
             "cognome": c.cognome,
             "gruppo": c.gruppo.nome,
+            "gruppo_codice": c.gruppo_id,
         }
         for c in censimenti
     ]

@@ -20,6 +20,13 @@ completa resta disponibile con `git log`.
 - L'account di un capo si collega da solo alla sua anagrafica quando viene
   attivato, se codice socio o email lo identificano senza dubbi. Se il capo è
   capogruppo e l'email è su un dominio ammesso, riceve anche il ruolo.
+- Pattuglie di branca composte da sole dalle autorizzazioni: chi serve in due
+  branche è in entrambe, resta traccia di quando si entra e si esce, e a inizio
+  anno vale l'anno prima finché il gruppo non importa la nuova autorizzazione.
+  Segreteria e RdZ possono anticipare gli spostamenti già noti.
+- Pattuglie di incarico (Formatori, settori) con componenti scelti a mano;
+  Consiglio e Comitato di Zona ricavati da organigramma e autorizzazioni, con
+  l'indicazione di chi ha diritto di voto; segretari nominati dagli incaricati.
 
 ### Modificato
 

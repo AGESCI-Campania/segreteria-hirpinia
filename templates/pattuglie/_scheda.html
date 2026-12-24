@@ -1,0 +1,10 @@
+{% load bootstrap_icons %}
+<div class="col">
+  <div class="card h-100">
+    <div class="card-body d-flex flex-column">
+      <h2 class="fs-lg">{% bs_icon icona %} {{ titolo }}</h2>
+      <p class="fg-2 flex-grow-1">{{ testo }}</p>
+      <a href="{{ url }}" class="btn-solid theme-primary align-self-start">{{ bottone }}</a>
+    </div>
+  </div>
+</div>

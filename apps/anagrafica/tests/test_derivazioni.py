@@ -3,7 +3,7 @@
 import pytest
 from django.utils import timezone
 
-from apps.anagrafica.derivazioni import ricalcola_derivati_capo, ricalcola_pattuglia
+from apps.anagrafica.derivazioni import ricalcola_derivati_capo
 from apps.anagrafica.models import (
     Branca,
     BrancaUnita,
@@ -11,9 +11,7 @@ from apps.anagrafica.models import (
     CensimentoCapo,
     FunzioneIncarico,
     IncaricoUnita,
-    MembroPattuglia,
     OrigineIncarico,
-    Pattuglia,
 )
 from apps.organizzazione.models import Gruppo
 
@@ -162,28 +160,3 @@ class TestRicalcolaDerivatiCapo:
         censimento = ricalcola_derivati_capo(capo.codice_socio, 2026)
 
         assert censimento.branca == Branca.LC
-
-
-class TestRicalcolaPattuglia:
-    def test_ignora_branche_non_ammesse(self):
-        ricalcola_pattuglia(Branca.SG, 2026)
-        ricalcola_pattuglia(Branca.AE, 2026)
-        assert Pattuglia.objects.count() == 0
-
-    def test_popola_pattuglia_da_censimenti(self, capo, gruppo):
-        CensimentoCapo.objects.filter(capo=capo, anno_scout=2026).update(branca=Branca.LC)
-
-        ricalcola_pattuglia(Branca.LC, 2026)
-
-        pattuglia = Pattuglia.objects.get(branca=Branca.LC, anno_scout=2026)
-        assert MembroPattuglia.objects.filter(pattuglia=pattuglia, capo=capo).exists()
-
-    def test_rimuove_membri_non_piu_di_quella_branca(self, capo, gruppo):
-        CensimentoCapo.objects.filter(capo=capo, anno_scout=2026).update(branca=Branca.LC)
-        ricalcola_pattuglia(Branca.LC, 2026)
-
-        CensimentoCapo.objects.filter(capo=capo, anno_scout=2026).update(branca=Branca.EG)
-        ricalcola_pattuglia(Branca.LC, 2026)
-
-        pattuglia = Pattuglia.objects.get(branca=Branca.LC, anno_scout=2026)
-        assert not MembroPattuglia.objects.filter(pattuglia=pattuglia, capo=capo).exists()

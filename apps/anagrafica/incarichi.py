@@ -18,7 +18,7 @@ from apps.core.invio_email import invia_email_template
 from apps.core.models import CodiceTemplateEmail
 from apps.organizzazione.models import Gruppo
 
-from .derivazioni import ricalcola_derivati_capo, ricalcola_pattuglia
+from .derivazioni import ricalcola_derivati_capo
 from .models import (
     BrancaUnita,
     Capo,
@@ -100,6 +100,13 @@ def _verifica_perimetro(
         )
 
 
+def _aggiorna_pattuglie() -> None:
+    # Import locale: `pattuglie` dipende da `anagrafica`, non il contrario.
+    from apps.pattuglie.composizione import ricalcola_tutto
+
+    ricalcola_tutto()
+
+
 def _notifica_incarico(
     incarico: IncaricoUnita, censimento: CensimentoCapo, *, codice_template: str
 ) -> None:
@@ -176,10 +183,8 @@ def assegna_incarico_manuale(
     incarico.full_clean()
     incarico.save()
 
-    branca_prima = censimento.branca
-    censimento_dopo = ricalcola_derivati_capo(codice_socio, anno_scout)
-    for b in {branca_prima, censimento_dopo.branca if censimento_dopo else branca_prima}:
-        ricalcola_pattuglia(b, anno_scout)
+    ricalcola_derivati_capo(codice_socio, anno_scout)
+    _aggiorna_pattuglie()
 
     if funzione == FunzioneIncarico.CAPO_GRUPPO and censimento.capo.utente_id:
         gruppi_capogruppo = frozenset(
@@ -221,13 +226,11 @@ def cessa_incarico_manuale(*, utente: Utente, incarico: IncaricoUnita) -> None:
         gruppo_censimento=censimento.gruppo if censimento else None,
     )
 
-    branca_prima = censimento.branca if censimento else ""
     incarico.cessato_il = timezone.now()
     incarico.save(update_fields=["cessato_il"])
 
-    censimento_dopo = ricalcola_derivati_capo(incarico.capo_id, incarico.anno_scout)
-    for b in {branca_prima, censimento_dopo.branca if censimento_dopo else branca_prima}:
-        ricalcola_pattuglia(b, incarico.anno_scout)
+    ricalcola_derivati_capo(incarico.capo_id, incarico.anno_scout)
+    _aggiorna_pattuglie()
 
     if incarico.funzione == FunzioneIncarico.CAPO_GRUPPO:
         capo = Capo.objects.filter(pk=incarico.capo_id).select_related("utente").first()

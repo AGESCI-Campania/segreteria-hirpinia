@@ -3,6 +3,8 @@ ricopre. Si scrivono solo da `organigramma.py` e `nomine.py`."""
 
 from __future__ import annotations
 
+import datetime
+
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
@@ -76,6 +78,22 @@ class IncaricoZona(models.Model):
     )
     pattuglia = models.CharField(
         max_length=15, choices=PattugliaIncarico.choices, default=PattugliaIncarico.NESSUNA
+    )
+    nome_pattuglia = models.CharField(
+        "Nome della pattuglia",
+        max_length=120,
+        blank=True,
+        help_text="Solo con i componenti scelti a mano. Se vuoto: «Pattuglia» e il nome "
+        "dell'incarico.",
+    )
+    organo = models.ForeignKey(
+        "pattuglie.Organo",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="incarichi",
+        help_text="La pattuglia dell'incarico: la imposta `organigramma.salva_incarico()`.",
     )
     partecipa_comitato = models.CharField(
         "Comitato di Zona",
@@ -170,6 +188,16 @@ class NominaQuerySet(models.QuerySet["NominaZona"]):
     def aperte(self) -> NominaQuerySet:
         """In corso o preparate per una data futura."""
         return self.filter(cessata_il__isnull=True, data_fine__gte=timezone.localdate())
+
+    def alla(self, giorno: datetime.date) -> NominaQuerySet:
+        """In carica in quel giorno, anche passato. Il giorno della cessazione
+        l'incarico è già chiuso, come il suo ruolo; una nomina arrivata alla sua
+        fine naturale vale invece fino all'ultimo giorno compreso."""
+        return self.filter(data_inizio__lte=giorno, data_fine__gte=giorno).filter(
+            models.Q(cessata_il__isnull=True)
+            | models.Q(cessata_il__gt=giorno)
+            | models.Q(cessata_il__gte=models.F("data_fine"))
+        )
 
 
 class NominaZona(models.Model):

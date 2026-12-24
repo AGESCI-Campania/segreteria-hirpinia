@@ -8,8 +8,29 @@ class PattuglieConfig(AppConfig):
 
     def ready(self):
         from auditlog.registry import auditlog
+        from django.db.models.signals import post_save
 
-        from .models import IncaricoZona, NominaZona
+        from apps.organizzazione.models import StatoGruppoAnno
+
+        from .composizione import su_stato_gruppo
+        from .models import (
+            ComponenteOrgano,
+            IncaricoZona,
+            NominaZona,
+            Organo,
+            SegretarioOrgano,
+            SpostamentoManuale,
+        )
 
         auditlog.register(IncaricoZona, m2m_fields={"gruppi_tutoraggio"})
-        auditlog.register(NominaZona)
+        for modello in (
+            NominaZona,
+            Organo,
+            ComponenteOrgano,
+            SpostamentoManuale,
+            SegretarioOrgano,
+        ):
+            auditlog.register(modello)
+        post_save.connect(
+            su_stato_gruppo, sender=StatoGruppoAnno, dispatch_uid="pattuglie_stato_gruppo"
+        )

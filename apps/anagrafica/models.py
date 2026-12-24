@@ -288,47 +288,6 @@ class IncaricoUnita(models.Model):
         return f"{self.capo_id}: {self.get_funzione_display()} — {self.gruppo_servizio_id} ({self.anno_scout})"
 
 
-class Pattuglia(models.Model):
-    """Pattuglia di Zona per branca (D-08/§5.3), ricalcolata da zero a ogni
-    import/assegnazione come i derivati su CensimentoCapo. Solo LC/EG/RS: SG e
-    AE non generano pattuglia."""
-
-    BRANCHE_AMMESSE = (Branca.LC, Branca.EG, Branca.RS)
-
-    branca = models.CharField(
-        max_length=5, choices=[(b, b.label) for b in (Branca.LC, Branca.EG, Branca.RS)]
-    )
-    anno_scout = models.IntegerField()
-
-    class Meta:
-        verbose_name = "Pattuglia"
-        verbose_name_plural = "Pattuglie"
-        constraints = [
-            models.UniqueConstraint(
-                fields=["branca", "anno_scout"], name="uniq_pattuglia_branca_anno"
-            )
-        ]
-        ordering = ["-anno_scout", "branca"]
-
-    def __str__(self) -> str:
-        return f"Pattuglia {self.get_branca_display()} {self.anno_scout}"
-
-
-class MembroPattuglia(models.Model):
-    pattuglia = models.ForeignKey(Pattuglia, on_delete=models.CASCADE, related_name="membri")
-    capo = models.ForeignKey(Capo, on_delete=models.CASCADE, related_name="pattuglie")
-
-    class Meta:
-        verbose_name = "Membro pattuglia"
-        verbose_name_plural = "Membri pattuglia"
-        constraints = [
-            models.UniqueConstraint(fields=["pattuglia", "capo"], name="uniq_membro_pattuglia")
-        ]
-
-    def __str__(self) -> str:
-        return f"{self.capo_id} — {self.pattuglia}"
-
-
 class ImportazioneAutorizzazioni(models.Model):
     """Traccia di ogni esecuzione completata dell'import PDF di autorizzazione
     (§6.2, D-09). Nessun campo di stato: il record si crea solo a conferma
@@ -444,8 +403,6 @@ __all__ = [
     "TrasferimentoCapo",
     "ImportazioneCSV",
     "IncaricoUnita",
-    "Pattuglia",
-    "MembroPattuglia",
     "ImportazioneAutorizzazioni",
     "FileAutorizzazionePDF",
     "ProfiloColonneEsportazione",

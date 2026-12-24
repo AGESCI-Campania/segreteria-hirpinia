@@ -4,7 +4,7 @@ from django import forms
 
 from apps.anagrafica.foca import BREVETTO
 from apps.anagrafica.models import Capo
-from apps.organizzazione.models import Gruppo
+from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from .models import AreaIncarico, IncaricoZona
 
@@ -21,6 +21,7 @@ class IncaricoZonaForm(forms.ModelForm):
             "ruolo_branca",
             "ruolo_settore",
             "pattuglia",
+            "nome_pattuglia",
             "partecipa_comitato",
             "partecipa_consiglio",
             "delega_tematica",
@@ -55,10 +56,33 @@ class IncaricoZonaForm(forms.ModelForm):
         super()._post_clean()
 
 
-class NominaForm(forms.Form):
+class ComponenteForm(forms.Form):
     codice_socio = forms.CharField(
         widget=forms.HiddenInput, error_messages={"required": "Scegli una persona dall'elenco."}
     )
+
+    def clean_codice_socio(self) -> Capo:
+        capo = Capo.objects.filter(pk=self.cleaned_data["codice_socio"]).first()
+        if capo is None:
+            raise forms.ValidationError("Scegli una persona dall'elenco.")
+        return capo
+
+
+class SpostamentoForm(ComponenteForm):
+    gruppo_servizio = forms.ModelChoiceField(
+        label="Gruppo in cui farà servizio", queryset=Gruppo.objects.none()
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["gruppo_servizio"].queryset = Gruppo.objects.attivi(  # type: ignore[attr-defined]
+            anno_scout_corrente()
+        ).filter(
+            is_comitato_zona=False
+        )
+
+
+class NominaForm(ComponenteForm):
     data_inizio = forms.DateField(
         label="Dal", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
     )
@@ -66,12 +90,6 @@ class NominaForm(forms.Form):
         label="Al", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
     )
     motivo = forms.CharField(label="Motivo", max_length=300, required=False)
-
-    def clean_codice_socio(self) -> Capo:
-        capo = Capo.objects.filter(pk=self.cleaned_data["codice_socio"]).first()
-        if capo is None:
-            raise forms.ValidationError("Scegli una persona dall'elenco.")
-        return capo
 
 
 class CessaForm(forms.Form):

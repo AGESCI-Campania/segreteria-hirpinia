@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ organo.nome }}{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="mb-0">{{ organo.nome }}</h1>
+    {% block azioni %}{% endblock %}
+  </div>
+  {% if organo.e_pattuglia %}
+    <p class="mb-1">{% if incaricati %}Incaricati: {% for c in incaricati %}{{ c.capo.nome }} {{ c.capo.cognome }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}<span class="fg-2">Nessun incaricato</span>{% endif %}</p>
+  {% endif %}
+
+  <section class="mb-9 mt-7" id="componenti">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+      <h2 class="fs-lg mb-0">Componenti ({{ componenti|length }})</h2>
+      {% if puo_comporre %}<a href="{% url 'pattuglie:componenti' organo.pk %}" class="btn-outline theme-primary btn-sm">{% if organo.automatico %}Spostamenti di inizio anno{% else %}Modifica i componenti{% endif %}</a>{% endif %}
+    </div>
+    {% if organo.tipo == "BRANCA" %}<p class="fg-2">Si aggiornano da soli con le autorizzazioni dei gruppi.</p>
+    {% elif not organo.e_pattuglia %}<p class="fg-2">Si aggiornano da soli con l'organigramma{% if organo.tipo == "CONSIGLIO" %} e le autorizzazioni dei gruppi{% endif %}.</p>{% endif %}
+    {% if componenti %}
+      <details{% if componenti|length <= 12 %} open{% endif %}>
+        <summary class="mb-3">Mostra i componenti</summary>
+        <div class="table-responsive">
+          <table class="table">
+            <thead><tr><th>Persona</th><th>Ne fa parte come</th>{% if not organo.e_pattuglia %}<th>Voto</th>{% endif %}</tr></thead>
+            <tbody>
+              {% for c in componenti %}
+                <tr>
+                  <td>{{ c.capo.nome }} {{ c.capo.cognome }}</td>
+                  <td>{{ c.motivi|join:", " }}</td>
+                  {% if not organo.e_pattuglia %}<td>{{ c.con_voto|yesno:"Sì,No" }}</td>{% endif %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    {% else %}
+      <p class="fg-2">Nessun componente.</p>
+    {% endif %}
+  </section>
+
+  <section class="mb-9" id="segretari">
+    <h2 class="fs-lg">Segretari</h2>
+    {% if segretari %}
+      <ul class="list-unstyled">
+        {% for s in segretari %}
+          <li class="d-flex flex-wrap align-items-center gap-3 mb-3">
+            {{ s.capo.nome }} {{ s.capo.cognome }}
+            {% if puo_nominare_segretari %}
+              <form method="post" action="{% url 'pattuglie:segretario_revoca' s.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger btn-sm">Revoca</button></form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="fg-2">Nessun segretario.</p>
+    {% endif %}
+    {% if puo_nominare_segretari and candidati_segretari %}
+      <form method="post" action="{% url 'pattuglie:segretario_nomina' organo.pk %}">
+        {% csrf_token %}
+        <div class="form-field mb-3">
+          <label for="segretario" class="form-label">Nomina un segretario fra i componenti</label>
+          <select name="codice_socio" id="segretario" class="form-control" required>
+            <option value="">Scegli…</option>
+            {% for c in candidati_segretari %}<option value="{{ c.capo.pk }}">{{ c.capo.cognome }} {{ c.capo.nome }}</option>{% endfor %}
+          </select>
+          <div class="form-text">Potrà creare riunioni, segnare le presenze e pubblicare i verbali.</div>
+        </div>
+        <button type="submit" class="btn-outline theme-primary btn-sm">Nomina segretario</button>
+      </form>
+    {% endif %}
+  </section>
+{% endblock %}

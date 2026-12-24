@@ -8,8 +8,6 @@ from .models import (
     ImportazioneAutorizzazioni,
     ImportazioneCSV,
     IncaricoUnita,
-    MembroPattuglia,
-    Pattuglia,
     RecapitoCapo,
     TrasferimentoCapo,
 )
@@ -135,21 +133,6 @@ class IncaricoUnitaAdmin(admin.ModelAdmin):
         return False
 
 
-@admin.register(Pattuglia)
-class PattugliaAdmin(admin.ModelAdmin):
-    list_display = ["branca", "anno_scout"]
-    list_filter = ["anno_scout", "branca"]
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-
 @admin.register(EsportazioneAnagrafica)
 class EsportazioneAnagraficaAdmin(admin.ModelAdmin):
     # Traccia di sola lettura (D-23): mai un modulo di editing.
@@ -171,22 +154,6 @@ class EsportazioneAnagraficaAdmin(admin.ModelAdmin):
         "numero_capi",
         "eseguita_il",
     ]
-
-    def has_add_permission(self, request):
-        return False
-
-    def has_change_permission(self, request, obj=None):
-        return False
-
-    def has_delete_permission(self, request, obj=None):
-        return False
-
-
-@admin.register(MembroPattuglia)
-class MembroPattugliaAdmin(admin.ModelAdmin):
-    list_display = ["pattuglia", "capo"]
-    list_filter = ["pattuglia__anno_scout", "pattuglia__branca"]
-    search_fields = ["capo__codice_socio", "capo__cognome", "capo__nome"]
 
     def has_add_permission(self, request):
         return False

@@ -14,11 +14,11 @@ from apps.core.messaggi import messaggio_utente
 from apps.core.mixins import BreadcrumbExtraMixin
 from apps.organizzazione.models import anno_scout_corrente
 
-from . import nomine, organigramma
-from .forms import CessaForm, IncaricoZonaForm, NominaForm
-from .models import IncaricoZona, NominaZona, Posto
-from .permessi import puo_gestire_organigramma, puo_vedere_organigramma
-from .ricerca import cerca_capi
+from .. import nomine, organigramma
+from ..forms import CessaForm, IncaricoZonaForm, NominaForm
+from ..models import IncaricoZona, NominaZona, Posto
+from ..permessi import puo_gestire_organigramma, puo_vedere_organigramma
+from ..ricerca import cerca_capi
 
 
 class VedeOrganigrammaMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -41,6 +41,7 @@ class GestisceOrganigrammaMixin(BreadcrumbExtraMixin, LoginRequiredMixin, UserPa
     def breadcrumb_extra(cls, request):
         return [
             {"label": "Moduli"},
+            {"label": "Pattuglie e Consiglio", "url": reverse("pattuglie:panoramica")},
             {"label": "Organigramma", "url": reverse("pattuglie:organigramma")},
             {"label": cls.titolo_breadcrumb},
         ]
