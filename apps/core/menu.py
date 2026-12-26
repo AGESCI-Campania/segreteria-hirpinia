@@ -26,6 +26,7 @@ from apps.note_spese.permessi import (
     puo_modificare_impostazioni as puo_modificare_impostazioni_note_spese,
 )
 from apps.organizzazione.gruppi import RUOLI_GESTIONE_GRUPPI
+from apps.pattuglie import modulo as modulo_pattuglie
 from apps.pattuglie.models import TipoOrgano
 from apps.pattuglie.permessi import (
     accede_al_modulo,
@@ -230,7 +231,7 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
                 sottovoci=sottovoci_assemblee,
             )
         )
-    if accede_al_modulo(utente):
+    if modulo_pattuglie.attivo() and accede_al_modulo(utente):
         voci_contributi.append(
             _voce(
                 "Pattuglie e Consiglio",

@@ -30,6 +30,7 @@ from apps.anagrafica.models import (
 from apps.anagrafica.parser.buonacaccia import AVVISO, AnomaliaRiga
 from apps.organizzazione.models import AnnoAssociativo, Gruppo, anno_scout_corrente
 
+from . import modulo
 from .models import (
     ComponenteOrgano,
     NominaZona,
@@ -279,7 +280,10 @@ def ricalcola(organo: Organo, ingressi: dict[str, datetime.date] | None = None) 
 def ricalcola_tutto() -> int:
     """Da chiamare dopo ogni modifica a incarichi, capi attivi o stato dei gruppi,
     nella stessa transazione. Lo rifà anche il comando periodico: l'inizio
-    dell'anno associativo cambia la composizione senza che nessuno scriva."""
+    dell'anno associativo cambia la composizione senza che nessuno scriva. A
+    modulo spento non fa nulla: si riparte da qui quando lo si accende."""
+    if not modulo.attivo():
+        return 0
     ingressi = _ingressi_convenzionali()
     return sum(
         ricalcola(o, ingressi)
@@ -358,6 +362,8 @@ def _spostamenti_sostituiti(anni_per_gruppo: dict[str, int]) -> list[Spostamento
 
 def avvisi_spostamenti(anni_per_gruppo: dict[str, int]) -> list[AnomaliaRiga]:
     """Per l'anteprima dell'import: che cosa verrà sostituito (come D-32)."""
+    if not modulo.attivo():
+        return []
     return [
         AnomaliaRiga(
             0,

@@ -11,9 +11,15 @@ from django.utils import timezone
 from apps.accounts.inviti import crea_invito
 from apps.accounts.models import InvitoAttivazione, Ruolo, StatoUtente, TipoUtente, Utente
 from apps.anagrafica.models import Capo
+from apps.core.models import ImpostazioniPiattaforma
 
 pytestmark = pytest.mark.django_db
 URL = reverse("accounts:registrazione_capo")
+
+
+@pytest.fixture(autouse=True)
+def modulo_acceso(db):
+    ImpostazioniPiattaforma.objects.create(modulo_pattuglie_attivo=True)
 
 
 @pytest.fixture

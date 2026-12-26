@@ -21,6 +21,7 @@ class ImpostazioniPiattaformaForm(forms.ModelForm):
             "email_su_mailpit",
             "branca_tema_default",
             "durata_inattivita_minuti",
+            "modulo_pattuglie_attivo",
         ]
         widgets = {
             "firma_html": forms.Textarea(attrs={"id": "id_firma_html", "rows": 8}),

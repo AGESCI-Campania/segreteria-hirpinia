@@ -7,6 +7,7 @@ from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -121,6 +122,14 @@ class RegistrazioneCapoView(FormView):
     template_name = "accounts/registrazione_capo.html"
     form_class = RegistrazioneCapoForm
     success_url = reverse_lazy("accounts:registrazione_capo")
+
+    def dispatch(self, request, *args, **kwargs):
+        # Import locale: `pattuglie` dipende da `accounts`, non il contrario.
+        from apps.pattuglie import modulo
+
+        if not modulo.attivo():
+            raise Http404("Modulo non attivo.")
+        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         try:

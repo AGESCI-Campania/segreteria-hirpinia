@@ -47,6 +47,21 @@
             disconnesso automaticamente e deve accedere di nuovo.
           </div>
         {% endif %}
+        {% if field.name == "modulo_pattuglie_attivo" %}
+          <div class="form-text">
+            Organigramma e nomine, pattuglie, Consiglio e Comitato, riunioni, verbali e calendario.
+            Quando è spento nessuno vede il modulo, non partono email né promemoria, i link al
+            calendario e la registrazione con codice socio non funzionano. I dati restano: li
+            ritrovi riaccendendolo.
+          </div>
+          {% if form.instance.modulo_pattuglie_attivo and ruoli_da_nomina %}
+            <div class="form-text fg-warning">
+              Attenzione: spegnendolo, chi ha un Ruolo in Zona ricevuto con una nomina
+              (ora {{ ruoli_da_nomina }}) lo perde subito, con le deleghe che ha dato.
+              Riaccendendolo i ruoli tornano, le deleghe vanno rifatte.
+            </div>
+          {% endif %}
+        {% endif %}
         {{ field.errors }}
       </div>
     {% endfor %}

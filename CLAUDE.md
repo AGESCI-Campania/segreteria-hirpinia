@@ -419,6 +419,11 @@ deve violare:
 ### Pattuglie e Consiglio di Zona (D-72)
 
 Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
+- **Il modulo è spento di default e si accende in Impostazioni**, solo con
+  `pattuglie/modulo.py::imposta()` (in Django admin il campo è in sola lettura). Da spento gli
+  URL danno 404 (`middleware.py`), i ruoli da nomina si chiudono e composizioni e comando
+  periodico si fermano; i dati restano. Un nuovo punto di contatto del modulo con il resto della
+  piattaforma (menu, import, pagine pubbliche) deve controllare `modulo.attivo()`.
 - **Nome e lessico nell'interfaccia del modulo**: «Segreteria Hirpinia», mai «Catello»;
   «incaricati», mai titolari o coordinatori; «Ruolo in Zona». Il livello Fo.Ca. si scrive
   sempre con `apps/anagrafica/foca.py::etichetta_livello()` («3 - CFM»).

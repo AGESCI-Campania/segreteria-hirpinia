@@ -1624,6 +1624,12 @@ da zero, come le Assemblee (D-70), e nulla viene portato da `Dashboard_Zona`.
 Modello dati, milestone e domande aperte sono in `docs/plan_pattuglie/piano.md`. Qui
 stanno solo le regole già decise.
 
+**Interruttore** (2026-12-26). Il modulo è spento in una nuova installazione e si accende da
+Impostazioni (ADMIN, Segreteria e RdZ con ruolo diretto, mai in impersonificazione). Da
+spento non esiste per nessuno: pagine e link iCal rispondono 404, non partono email, la
+registrazione con codice socio è chiusa e i ruoli da nomina si chiudono con le loro deleghe
+(D-26). I dati restano; alla riaccensione composizioni e ruoli si riallineano.
+
 **Nome e lessico.** Nell'interfaccia, nelle email e nei documenti del modulo la piattaforma
 si chiama «Segreteria Hirpinia», mai «Catello». Si scrive «incaricati» (mai «titolari» né
 «coordinatori»), «Ruolo in Zona», e il livello Fo.Ca. sempre come «3 - CFM», con la scala

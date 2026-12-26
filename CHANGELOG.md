@@ -12,6 +12,9 @@ completa resta disponibile con `git log`.
 
 ### Aggiunto
 
+- Il modulo Pattuglie e Consiglio di Zona parte spento e si accende in
+  Impostazioni. Da spento non è visibile a nessuno, non invia email e i ruoli
+  da nomina sono sospesi; i dati restano.
 - Organigramma di Zona per anno associativo: incarichi di Comitato, branche,
   settori e supporto tecnico, con diarchia, livello Fo.Ca. minimo, delega
   tematica e gruppi in tutoraggio. La nomina assegna da sola il Ruolo in Zona,

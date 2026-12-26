@@ -407,3 +407,9 @@ contengono nomi reali, o il link a chi li contiene, e il repository è pubblico.
 
 **19. «Catello» nelle pagine esistenti** (§ 1).
 Corretto ovunque lo legga un utente (Andrea, 24/12/2026).
+
+**21. Interruttore del modulo.** Chiesto da Andrea il 26/12/2026: il modulo si disattiva del
+tutto da Impostazioni e parte spento in una nuova installazione. Scelte di realizzazione: da
+spento i ruoli da nomina si chiudono, perché nessuno potrebbe più cessare la nomina, e tornano
+alla riaccensione; anche la registrazione con codice socio è chiusa; chi ha solo un ruolo da
+nomina non può spegnerlo.

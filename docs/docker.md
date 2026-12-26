@@ -372,7 +372,8 @@ Stesso comando avvia anche `pattuglie-periodico` (D-72): ogni ora esegue `manage
 pattuglie_periodico`, che aggiorna i componenti di pattuglie e Consiglio, chiude i ruoli
 delle nomine finite, invia i promemoria delle riunioni (fra le 8 e le 20) e le email
 rimaste in coda, e riprova la copia su Google Calendar. **Senza questo servizio i
-promemoria non partono.** Ogni passo è idempotente: si può lanciare anche a mano. Verifica
+promemoria non partono.** Finché il modulo è spento in Impostazioni (è così in una nuova
+installazione) il comando non fa nulla. Ogni passo è idempotente: si può lanciare anche a mano. Verifica
 dei log:
 
 ```bash

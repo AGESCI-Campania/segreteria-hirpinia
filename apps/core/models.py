@@ -67,6 +67,15 @@ class TemplateEmail(models.Model):
         return self.get_codice_display()
 
 
+CODICI_PATTUGLIE = frozenset(
+    {
+        CodiceTemplateEmail.PATTUGLIE_CONVOCAZIONE,
+        CodiceTemplateEmail.PATTUGLIE_PROMEMORIA,
+        CodiceTemplateEmail.PATTUGLIE_VERBALE,
+    }
+)
+
+
 class ImmagineTemplateEmail(models.Model):
     """Libreria di immagini caricabili dall'editor Rich Text dei template
     email: a differenza delle altre `FileField` del progetto (import CSV/PDF,
@@ -138,6 +147,10 @@ class ImpostazioniPiattaforma(models.Model):
         verbose_name="Durata inattività prima della scadenza sessione (minuti)",
         help_text="Trascorsi questi minuti senza richieste, l'utente autenticato viene disconnesso.",
     )
+    # Si cambia solo da `apps.pattuglie.modulo.imposta()`.
+    modulo_pattuglie_attivo = models.BooleanField(
+        default=False, verbose_name="Modulo Pattuglie e Consiglio di Zona attivo"
+    )
 
     class Meta:
         verbose_name = "Impostazioni piattaforma"
@@ -156,6 +169,7 @@ class ImpostazioniPiattaforma(models.Model):
 
 
 __all__ = [
+    "CODICI_PATTUGLIE",
     "CodiceTemplateEmail",
     "ImmagineTemplateEmail",
     "ImpostazioniPiattaforma",

@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from apps.accounts.models import Ruolo, StatoUtente, TipoUtente, Utente
 from apps.anagrafica.models import Capo, CensimentoCapo
+from apps.core.models import ImpostazioniPiattaforma
 from apps.organizzazione.models import AnnoAssociativo, Gruppo, anno_scout_corrente
 from apps.pattuglie import nomine
 from apps.pattuglie.models import AreaIncarico, IncaricoZona, RuoloInZona
@@ -92,3 +93,10 @@ def nomina(segreteria):
 
 
 IERI = timezone.localdate() - datetime.timedelta(days=1)
+
+
+@pytest.fixture(autouse=True)
+def modulo_acceso(db):
+    ImpostazioniPiattaforma.objects.update_or_create(
+        pk=1, defaults={"modulo_pattuglie_attivo": True}
+    )

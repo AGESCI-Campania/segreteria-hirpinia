@@ -7,6 +7,7 @@ from apps.accounts.models import Utente
 from apps.accounts.ruoli_derivati import ChiaveRuolo, Periodo, sincronizza_ruoli_nomina
 from apps.anagrafica.models import Capo
 
+from . import modulo
 from .models import NominaZona, RuoloInZona
 
 # Solo ciò che il codice apre davvero fuori da questo modulo: da rivedere se
@@ -34,7 +35,9 @@ def accessi_del_ruolo(ruolo_tipo: str) -> list[str]:
 
 def ruoli_attesi(capo: Capo) -> dict[ChiaveRuolo, list[Periodo]]:
     """Per ogni ruolo previsto dagli incarichi del capo, in corso o futuri, i
-    loro periodi."""
+    loro periodi. Nessuno a modulo spento."""
+    if not modulo.attivo():
+        return {}
     attesi: dict[ChiaveRuolo, list[Periodo]] = {}
     for nomina in NominaZona.objects.aperte().filter(capo=capo).select_related("incarico"):
         chiave = nomina.incarico.chiave_ruolo

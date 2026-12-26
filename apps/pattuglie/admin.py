@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from . import modulo
 from .models import (
     Appuntamento,
     AvvisoEmail,
@@ -18,7 +19,13 @@ from .models import (
 
 class _SolaLettura(admin.ModelAdmin):
     """Consultazione: si scrive solo dal service layer, che applica le regole e
-    allinea i ruoli."""
+    allinea i ruoli. A modulo spento non compare."""
+
+    def has_module_permission(self, request):
+        return modulo.attivo() and super().has_module_permission(request)
+
+    def has_view_permission(self, request, obj=None):
+        return modulo.attivo() and super().has_view_permission(request, obj)
 
     def has_add_permission(self, request):
         return False

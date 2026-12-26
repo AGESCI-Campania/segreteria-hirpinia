@@ -7,7 +7,7 @@ import logging
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from apps.pattuglie import avvisi_email, composizione, google_calendar, ruoli
+from apps.pattuglie import avvisi_email, composizione, google_calendar, modulo, ruoli
 
 logger = logging.getLogger(__name__)
 
@@ -16,6 +16,9 @@ class Command(BaseCommand):
     help = "Composizione delle pattuglie, ruoli da nomina, promemoria, email in sospeso, Google."
 
     def handle(self, *args, **options):
+        if not modulo.attivo():
+            self.stdout.write("Modulo Pattuglie spento: niente da fare.")
+            return
         passi = {
             "Composizioni aggiornate": transaction.atomic(composizione.ricalcola_tutto),
             "Persone con ruoli riallineati": ruoli.allinea_tutti,

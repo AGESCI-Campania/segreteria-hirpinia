@@ -22,6 +22,7 @@ from apps.anagrafica.models import (
     IncaricoUnita,
     OrigineIncarico,
 )
+from apps.core.models import ImpostazioniPiattaforma
 from apps.organizzazione.models import AnnoAssociativo, Gruppo, anno_scout_corrente
 from apps.pattuglie import (
     avvisi_email,
@@ -168,6 +169,9 @@ def _riunione(segreteria, organo, giorni, titolo="Riunione di pattuglia", assent
 
 def test_schermate_pattuglie(live_server, browser, settings, tmp_path, monkeypatch):  # noqa: F811
     settings.MEDIA_ROOT = tmp_path
+    ImpostazioniPiattaforma.objects.update_or_create(
+        pk=1, defaults={"modulo_pattuglie_attivo": True}
+    )
     oggi = timezone.localdate()
     monkeypatch.setattr(
         composizione,

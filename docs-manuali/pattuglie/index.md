@@ -6,6 +6,24 @@ fa parte, le riunioni, le presenze, i verbali e il calendario. Si apre dal menu
 
 ![La panoramica del modulo](img/panoramica.jpg)
 
+## Accendere il modulo
+
+All'inizio il modulo è spento e nessuno lo vede. Lo accendono la Segreteria, gli amministratori
+o un Responsabile di Zona in **Amministrazione → Impostazioni**, con la casella
+**Modulo Pattuglie e Consiglio di Zona attivo**.
+
+Si può spegnere in qualunque momento dalla stessa casella:
+
+- spariscono il menu e tutte le pagine, non partono più email e promemoria, e non funzionano
+  i link personali al calendario né la registrazione con codice socio;
+- chi ha un Ruolo in Zona ricevuto con una nomina lo perde subito, con le deleghe che ha dato;
+- gli appuntamenti già copiati su Google Calendar restano lì;
+- nomine, riunioni e verbali non si cancellano. Riaccendendo il modulo si ritrovano, e i ruoli
+  tornano. Le deleghe vanno invece rifatte.
+
+Chi entra solo grazie a una nomina non può spegnere il modulo, perché perderebbe l'accesso:
+lo fa la Segreteria.
+
 ## Chi fa cosa
 
 | Chi | Cosa può fare |

@@ -23,6 +23,7 @@ AZIONI_PRECLUSE_IN_HIJACK = frozenset(
         "nomina_zona",
         "pubblicazione_verbale",
         "link_calendario",
+        "attivazione_modulo",
     }
 )
 

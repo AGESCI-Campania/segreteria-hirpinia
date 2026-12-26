@@ -1,6 +1,10 @@
 {% extends "account/login.html" %}
+{% load modulo_pattuglie %}
 
 {% block content %}
   {{ block.super }}
-  <p class="mt-5">Sei un capo della Zona e non hai un account? <a href="{% url 'accounts:registrazione_capo' %}">Registrati con il codice socio</a>.</p>
+  {% modulo_pattuglie_attivo as registrazione_aperta %}
+  {% if registrazione_aperta %}
+    <p class="mt-5">Sei un capo della Zona e non hai un account? <a href="{% url 'accounts:registrazione_capo' %}">Registrati con il codice socio</a>.</p>
+  {% endif %}
 {% endblock %}

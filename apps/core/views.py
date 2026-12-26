@@ -1,6 +1,8 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -9,6 +11,7 @@ from django.views.generic import ListView, TemplateView
 
 from apps.accounts.mixins import RuoloRequiredMixin
 from apps.accounts.models import Ruolo
+from apps.pattuglie import modulo as modulo_pattuglie
 
 from .forms import (
     CaricaImmagineTemplateEmailForm,
@@ -17,12 +20,24 @@ from .forms import (
 )
 from .invio_email import comporre_contenuto, invia_email_template, sanifica_html
 from .mixins import BreadcrumbExtraMixin
-from .models import ImmagineTemplateEmail, ImpostazioniPiattaforma, TemplateEmail
+from .models import (
+    CODICI_PATTUGLIE,
+    ImmagineTemplateEmail,
+    ImpostazioniPiattaforma,
+    TemplateEmail,
+)
 from .template_email import VARIABILI_GLOBALI, VARIABILI_PER_CODICE, contesto_esempio
 
 RUOLI_GESTIONE_IMPOSTAZIONI = frozenset({Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA, Ruolo.Tipo.RDZ})
 
 DIMENSIONE_MASSIMA_IMMAGINE_BYTES = 5 * 1024 * 1024
+
+
+def template_email_in_uso():
+    """Senza quelli del modulo Pattuglie quando è spento."""
+    if modulo_pattuglie.attivo():
+        return TemplateEmail.objects.all()
+    return TemplateEmail.objects.exclude(codice__in=CODICI_PATTUGLIE)
 
 
 class HomeView(LoginRequiredMixin, TemplateView):
@@ -41,16 +56,30 @@ class ImpostazioniPiattaformaView(RuoloRequiredMixin, View):
     ruoli_ammessi_solo_diretti = True
     template_name = "core/impostazioni.html"
 
-    def get(self, request):
-        form = ImpostazioniPiattaformaForm(instance=ImpostazioniPiattaforma.corrente())
-        return render(request, self.template_name, {"form": form})
+    def _pagina(self, request, form):
+        contesto = {"form": form, "ruoli_da_nomina": modulo_pattuglie.persone_con_ruolo_da_nomina()}
+        return render(request, self.template_name, contesto)
 
+    def get(self, request):
+        return self._pagina(
+            request, ImpostazioniPiattaformaForm(instance=ImpostazioniPiattaforma.corrente())
+        )
+
+    @transaction.atomic
     def post(self, request):
         form = ImpostazioniPiattaformaForm(
             request.POST, instance=ImpostazioniPiattaforma.corrente()
         )
         if not form.is_valid():
-            return render(request, self.template_name, {"form": form})
+            return self._pagina(request, form)
+        if "modulo_pattuglie_attivo" in form.changed_data:
+            try:
+                modulo_pattuglie.imposta(
+                    request, acceso=form.cleaned_data["modulo_pattuglie_attivo"]
+                )
+            except ValidationError as errore:
+                form.add_error("modulo_pattuglie_attivo", errore)
+                return self._pagina(request, form)
         form.save()
         messages.success(request, "Impostazioni aggiornate.")
         return redirect(reverse("core:impostazioni"))
@@ -71,7 +100,7 @@ class TemplateEmailListaView(BreadcrumbExtraMixin, RuoloRequiredMixin, ListView)
         ]
 
     def get_queryset(self):
-        return TemplateEmail.objects.all()
+        return template_email_in_uso()
 
 
 class TemplateEmailModificaView(BreadcrumbExtraMixin, RuoloRequiredMixin, View):
@@ -103,12 +132,12 @@ class TemplateEmailModificaView(BreadcrumbExtraMixin, RuoloRequiredMixin, View):
         return contesto
 
     def get(self, request, pk):
-        template = get_object_or_404(TemplateEmail, pk=pk)
+        template = get_object_or_404(template_email_in_uso(), pk=pk)
         form = TemplateEmailForm(instance=template)
         return render(request, self.template_name, self._contesto_pagina(template, form))
 
     def post(self, request, pk):
-        template = get_object_or_404(TemplateEmail, pk=pk)
+        template = get_object_or_404(template_email_in_uso(), pk=pk)
         form = TemplateEmailForm(request.POST, instance=template)
         azione = request.POST.get("azione", "salva")
 
