@@ -589,8 +589,7 @@ class TestPlaceholderObbligatoriTuttiITemplate:
         codice = CodiceTemplateEmail.PATTUGLIE_MAILING_LIST
         assert problemi_corpi(codice, "{{ lista }}: {{ link }}", "") == []
         assert problemi_corpi(codice, "{{ motivo }}", "") == [
-            "il testo dell'email non contiene {{ lista }}",
-            "il testo dell'email non contiene {{ link }}",
+            "il testo dell'email non contiene {{ lista }}, {{ link }}"
         ]
 
     def test_verifica_template_nomina_il_template(self):
