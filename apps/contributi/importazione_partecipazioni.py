@@ -21,7 +21,7 @@ from apps.anagrafica.models import Capo
 from apps.anagrafica.parser.buonacaccia import AVVISO, ERRORE, AnomaliaRiga
 from apps.organizzazione.models import Gruppo
 
-from .inserimento import risolvi_gruppo_competente
+from .inserimento import risolvi_gruppo_competente, verifica_gestione_partecipazioni
 from .models import (
     Campagna,
     ImportazionePartecipazioni,
@@ -138,6 +138,7 @@ def costruisci_piano_partecipazioni(
     righe: list[dict[str, Any]], *, campagna: Campagna, utente: Utente
 ) -> PianoPartecipazioni:
     """Sola lettura: nessuna scrittura sul database."""
+    verifica_gestione_partecipazioni(utente)
     piano = PianoPartecipazioni(campagna=campagna)
     if not piano.valido:
         piano.anomalie.append(

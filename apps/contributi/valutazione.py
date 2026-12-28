@@ -13,6 +13,7 @@ from django.utils import timezone
 from apps.accounts.models import Ruolo, Utente
 from apps.accounts.permessi import gruppi_visibili, ruoli_effettivi
 
+from .inserimento import verifica_gestione_partecipazioni
 from .models import AllegatoPartecipazione, Partecipazione, StatoCampagna, StatoPartecipazione
 
 RUOLI_VALUTAZIONE_PARTECIPAZIONI = frozenset(
@@ -99,6 +100,7 @@ def carica_allegato(
     richiesta di documentazione (D-11): non obbligatorio nel flusso ordinario,
     esiste solo per il ramo DOCUMENTI_RICHIESTI. Non fa avanzare lo stato: la
     valutazione successiva resta un'azione separata del Comitato."""
+    verifica_gestione_partecipazioni(utente)
     visibili = {g.codice for g in gruppi_visibili(utente, partecipazione.campagna.anno)}
     if partecipazione.gruppo_id not in visibili:
         raise PermissionDenied(f"{partecipazione.gruppo_id} non è nel perimetro di {utente}.")

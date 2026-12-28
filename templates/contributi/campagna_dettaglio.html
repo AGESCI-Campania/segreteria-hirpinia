@@ -10,6 +10,15 @@
     <li>Finestra di inserimento: {{ campagna.data_inizio_inserimento }} – {{ campagna.data_fine_inserimento }}</li>
   </ul>
 
+  {% if ruoli_per_inserire %}
+    <div class="alert theme-info">
+      <div>
+        <p>Con il ruolo che stai usando non puoi inserire partecipazioni. Per farlo passa a un altro dei tuoi ruoli.</p>
+        {% include "partials/passa_a_ruolo.html" with scelte=ruoli_per_inserire %}
+      </div>
+    </div>
+  {% endif %}
+
   <div class="mb-5">
     <a href="{% url 'contributi:campagna_riepilogo_gruppi' campagna.pk %}" class="btn-outline theme-primary">
       Riepilogo gruppi

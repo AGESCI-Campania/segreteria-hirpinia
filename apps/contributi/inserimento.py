@@ -34,6 +34,13 @@ def puo_gestire_partecipazioni(utente: Utente) -> bool:
     return any(r.tipo in RUOLI_GESTIONE_PARTECIPAZIONI for r in ruoli_effettivi(utente))
 
 
+def verifica_gestione_partecipazioni(utente: Utente) -> None:
+    """Il perimetro (`gruppi_visibili()`) da solo non basta: un ruolo di Zona come
+    il Consigliere Generale vede tutti i gruppi ma non inserisce per nessuno."""
+    if not puo_gestire_partecipazioni(utente):
+        raise PermissionDenied("Il ruolo in uso non permette di inserire partecipazioni.")
+
+
 def risolvi_gruppo_competente(utente: Utente, codice_socio: str, *, anno_scout: int) -> Gruppo:
     """Condivisa da inserimento manuale e da D-21. Il perimetro è quello del
     CENSIMENTO (D-34), mai del servizio. Esclude esplicitamente i censiti in
@@ -72,6 +79,7 @@ def inserisci_partecipazione_manuale(
     descrizione_altro: str = "",
     note: str = "",
 ) -> Partecipazione:
+    verifica_gestione_partecipazioni(utente)
     if campagna.stato != StatoCampagna.APERTA or not campagna.in_finestra_inserimento():
         raise ValidationError("La campagna non è aperta all'inserimento o è fuori finestra.")
 

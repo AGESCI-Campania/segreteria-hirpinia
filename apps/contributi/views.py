@@ -21,6 +21,7 @@ from openpyxl import Workbook
 
 from apps.accounts.mixins import RuoloRequiredMixin
 from apps.accounts.permessi import gruppi_visibili, ruoli_effettivi
+from apps.accounts.ruolo_in_uso import altre_scelte_che
 from apps.anagrafica.models import CensimentoCapo
 from apps.core.messaggi import messaggi_per_campo, messaggio_utente
 from apps.core.mixins import BreadcrumbExtraMixin
@@ -61,7 +62,13 @@ from .inserimento import (
     inserisci_partecipazione_manuale,
     puo_gestire_partecipazioni,
 )
-from .models import Campagna, ImportazionePartecipazioni, Partecipazione, TipologiaCampo
+from .models import (
+    Campagna,
+    ImportazionePartecipazioni,
+    Partecipazione,
+    StatoCampagna,
+    TipologiaCampo,
+)
 from .riepilogo import calcola_riepilogo
 from .riepilogo_gruppi import (
     dichiara_nessun_rimborso,
@@ -176,6 +183,10 @@ class CampagnaDettaglioView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
             "puo_gestire_partecipazioni": puo_gestire_partecipazioni(request.user),
             "puo_valutare_partecipazioni": puo_valutare_partecipazioni(request.user),
         }
+        if campagna.stato == StatoCampagna.APERTA and not contesto["puo_gestire_partecipazioni"]:
+            contesto["ruoli_per_inserire"] = altre_scelte_che(
+                request, lambda u: bool(gruppi_azionabili(u, campagna))
+            )
         if campagna.stato in STATI_CON_VISIBILITA_CROSS_GRUPPO:
             contesto["riepilogo"] = calcola_riepilogo(campagna)
             contesto["totali_altri_gruppi"] = totali_altri_gruppi(request.user, campagna)
