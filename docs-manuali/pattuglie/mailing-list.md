@@ -8,6 +8,8 @@ Le gestiscono Segreteria, amministratori e Responsabili di Zona dal menu
 **Pattuglie e Consiglio → Mailing list**. All'inizio sono tutte spente e si accendono una alla
 volta.
 
+![Le mailing list](img/mailing-list.jpg)
+
 ## Chi riceve e chi scrive
 
 | Lista | Iscritti | Approva i messaggi degli esterni |
@@ -36,6 +38,8 @@ volta.
 
 Se nel frattempo l'elenco è cambiato, la piattaforma chiede di ricontrollarlo.
 
+![Chi entra nella lista, prima di confermare](img/mailing-list-conferma.jpg)
+
 !!! note "Se il pulsante non c'è"
     Manca qualcosa per collegarsi a Google: la pagina dice che cosa. **Controlla il
     collegamento** verifica tutto senza modificare nulla.
@@ -55,6 +59,8 @@ nomine e autorizzazioni.
 
 In fondo alla pagina, **Ultimi aggiornamenti** riporta quante persone sono entrate e uscite.
 **Aggiorna adesso** controlla subito, senza aspettare la notte.
+
+![Una lista accesa, con iscritti e ultimi aggiornamenti](img/mailing-list-accesa.jpg)
 
 «Rifiutato da Google» accanto a una persona vuol dire che il suo indirizzo non è valido: va
 corretto in anagrafica. Gli altri ricevono regolarmente.
