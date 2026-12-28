@@ -19,8 +19,12 @@ ACCESSI_PER_RUOLO: dict[str, list[str]] = {
         "Deve configurare il secondo fattore (app di autenticazione) per poter entrare.",
     ],
     RuoloInZona.MCZ: [
-        "Valutazione delle partecipazioni al contributo Fo.Ca. di tutti i gruppi: "
-        "approvazione, respingimento e richiesta di documenti.",
+        "Consultazione delle campagne e delle richieste di contributo Fo.Ca. di tutti i gruppi.",
+        "Valutazione delle partecipazioni: approvazione, respingimento e richiesta di documenti.",
+    ],
+    RuoloInZona.CGZ: [
+        "Consultazione delle campagne e delle richieste di contributo Fo.Ca. di tutti i "
+        "gruppi, senza poterle valutare.",
     ],
 }
 

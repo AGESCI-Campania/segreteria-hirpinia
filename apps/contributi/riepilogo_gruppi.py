@@ -19,6 +19,7 @@ from apps.accounts.models import TipoUtente, Utente
 from apps.accounts.permessi import gruppi_visibili
 from apps.organizzazione.models import Gruppo
 
+from .inserimento import puo_gestire_partecipazioni
 from .models import (
     Campagna,
     ContributoPartecipazione,
@@ -124,9 +125,15 @@ def riepilogo_gruppi(campagna: Campagna) -> list[RiepilogoGruppo]:
     return righe
 
 
+def gruppi_azionabili(utente: Utente, campagna: Campagna) -> set[str]:
+    """Gruppi per cui l'utente può dichiarare o revocare: nessuno per chi legge soltanto."""
+    if not puo_gestire_partecipazioni(utente):
+        return set()
+    return {g.codice for g in gruppi_visibili(utente, campagna.anno)}
+
+
 def _verifica_permesso_gruppo(utente: Utente, campagna: Campagna, gruppo: Gruppo) -> None:
-    visibili = {g.codice for g in gruppi_visibili(utente, campagna.anno)}
-    if gruppo.codice not in visibili:
+    if gruppo.codice not in gruppi_azionabili(utente, campagna):
         raise PermissionDenied(f"{gruppo.codice} non è nel perimetro di {utente}.")
 
 

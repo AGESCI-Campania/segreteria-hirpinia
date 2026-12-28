@@ -14,7 +14,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 
 from apps.accounts.models import Ruolo, Utente
-from apps.accounts.permessi import gruppi_visibili
+from apps.accounts.permessi import gruppi_visibili, ruoli_effettivi
 from apps.anagrafica.models import CensimentoCapo
 from apps.organizzazione.models import Gruppo
 
@@ -25,6 +25,13 @@ from .models import Campagna, Partecipazione, StatoCampagna, TipologiaCampo
 RUOLI_GESTIONE_PARTECIPAZIONI = frozenset(
     {Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA, Ruolo.Tipo.RDZ, Ruolo.Tipo.CG}
 )
+# Chi apre le pagine delle campagne: anche il Comitato di Zona, che vede le richieste
+# senza gestirle (D-72). Chi le valuta è in `valutazione.RUOLI_VALUTAZIONE_PARTECIPAZIONI`.
+RUOLI_LETTURA_PARTECIPAZIONI = RUOLI_GESTIONE_PARTECIPAZIONI | {Ruolo.Tipo.MCZ, Ruolo.Tipo.CGZ}
+
+
+def puo_gestire_partecipazioni(utente: Utente) -> bool:
+    return any(r.tipo in RUOLI_GESTIONE_PARTECIPAZIONI for r in ruoli_effettivi(utente))
 
 
 def risolvi_gruppo_competente(utente: Utente, codice_socio: str, *, anno_scout: int) -> Gruppo:

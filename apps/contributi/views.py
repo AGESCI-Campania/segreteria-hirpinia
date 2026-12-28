@@ -55,11 +55,17 @@ from .importazione_partecipazioni import (
     leggi_righe_csv,
     leggi_righe_xlsx,
 )
-from .inserimento import RUOLI_GESTIONE_PARTECIPAZIONI, inserisci_partecipazione_manuale
+from .inserimento import (
+    RUOLI_GESTIONE_PARTECIPAZIONI,
+    RUOLI_LETTURA_PARTECIPAZIONI,
+    inserisci_partecipazione_manuale,
+    puo_gestire_partecipazioni,
+)
 from .models import Campagna, ImportazionePartecipazioni, Partecipazione, TipologiaCampo
 from .riepilogo import calcola_riepilogo
 from .riepilogo_gruppi import (
     dichiara_nessun_rimborso,
+    gruppi_azionabili,
     revoca_dichiarazione_nessun_rimborso,
     riepilogo_gruppi,
 )
@@ -95,7 +101,7 @@ def _etichetta_campagna(pk) -> str:
 
 
 class CampagnaListaView(RuoloRequiredMixin, ListView):
-    ruoli_ammessi = RUOLI_GESTIONE_PARTECIPAZIONI
+    ruoli_ammessi = RUOLI_LETTURA_PARTECIPAZIONI
     template_name = "contributi/campagna_lista.html"
     context_object_name = "campagne"
 
@@ -148,7 +154,7 @@ class CampagnaCreaView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
 
 
 class CampagnaDettaglioView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
-    ruoli_ammessi = RUOLI_GESTIONE_PARTECIPAZIONI
+    ruoli_ammessi = RUOLI_LETTURA_PARTECIPAZIONI
     template_name = "contributi/campagna_dettaglio.html"
 
     @classmethod
@@ -167,6 +173,7 @@ class CampagnaDettaglioView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
             "campagna": campagna,
             "partecipazioni": partecipazioni,
             "puo_gestire_campagna": puo_gestire_campagna(request.user),
+            "puo_gestire_partecipazioni": puo_gestire_partecipazioni(request.user),
             "puo_valutare_partecipazioni": puo_valutare_partecipazioni(request.user),
         }
         if campagna.stato in STATI_CON_VISIBILITA_CROSS_GRUPPO:
@@ -176,7 +183,7 @@ class CampagnaDettaglioView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
 
 
 class CampagnaRiepilogoGruppiView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
-    ruoli_ammessi = RUOLI_GESTIONE_PARTECIPAZIONI
+    ruoli_ammessi = RUOLI_LETTURA_PARTECIPAZIONI
     template_name = "contributi/campagna_riepilogo_gruppi.html"
 
     @classmethod
@@ -190,18 +197,19 @@ class CampagnaRiepilogoGruppiView(RuoloRequiredMixin, BreadcrumbExtraMixin, View
 
     def get(self, request, pk):
         campagna = get_object_or_404(Campagna, pk=pk)
-        gruppi_azionabili = {g.codice for g in gruppi_visibili(request.user, campagna.anno)}
         return render(
             request,
             self.template_name,
             {
                 "campagna": campagna,
                 "righe": riepilogo_gruppi(campagna),
-                "gruppi_azionabili": gruppi_azionabili,
+                "gruppi_azionabili": gruppi_azionabili(request.user, campagna),
             },
         )
 
     def post(self, request, pk):
+        if not puo_gestire_partecipazioni(request.user):
+            raise PermissionDenied
         campagna = get_object_or_404(Campagna, pk=pk)
         gruppo = get_object_or_404(Gruppo, pk=request.POST.get("gruppo"))
         azione = request.POST.get("azione")

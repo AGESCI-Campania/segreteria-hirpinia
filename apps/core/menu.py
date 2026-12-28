@@ -19,7 +19,7 @@ from apps.anagrafica.esportazione import RUOLI_EXPORT_ANAGRAFICA, RUOLI_VISUALIZ
 from apps.anagrafica.importazione import RUOLI_IMPORT_ANAGRAFICA
 from apps.anagrafica.incarichi import RUOLI_RICERCA_CAPO
 from apps.assemblee.permessi import accede_assemblee, puo_gestire_assemblee
-from apps.contributi.inserimento import RUOLI_GESTIONE_PARTECIPAZIONI
+from apps.contributi.inserimento import RUOLI_LETTURA_PARTECIPAZIONI
 from apps.core.views import RUOLI_GESTIONE_IMPOSTAZIONI
 from apps.note_spese.permessi import accede_note_spese, puo_gestire_note
 from apps.note_spese.permessi import (
@@ -178,7 +178,7 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
         sezioni.append(SezioneMenu("Anagrafica", "people-fill", voci_anagrafica))
 
     voci_contributi = []
-    if consentito(RUOLI_GESTIONE_PARTECIPAZIONI):
+    if consentito(RUOLI_LETTURA_PARTECIPAZIONI):
         voci_contributi.append(
             _voce("Contributo Fo.Ca.", "contributi:campagna_lista", "calendar2-check")
         )

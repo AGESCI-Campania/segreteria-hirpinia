@@ -15,6 +15,7 @@
       Riepilogo gruppi
     </a>
     {% if campagna.stato == "APERTA" %}
+      {% if puo_gestire_partecipazioni %}
       <a href="{% url 'contributi:partecipazione_inserisci' campagna.pk %}" class="btn-solid theme-primary">
         Inserisci partecipazione
       </a>
@@ -24,6 +25,7 @@
       <a href="{% url 'contributi:partecipazioni_modello_xlsx' campagna.pk %}" class="btn-outline theme-secondary">
         Scarica modello
       </a>
+      {% endif %}
       {% if puo_gestire_campagna %}
         <form method="post" action="{% url 'contributi:campagna_avvia_valutazione' campagna.pk %}" class="d-inline">
           {% csrf_token %}
@@ -161,7 +163,7 @@
                     </form>
                   {% endif %}
                 {% endif %}
-                {% if p.stato == "DOCUMENTI_RICHIESTI" %}
+                {% if p.stato == "DOCUMENTI_RICHIESTI" and puo_gestire_partecipazioni %}
                   <a href="{% url 'contributi:partecipazione_allegato_carica' campagna.pk p.pk %}" class="btn-sm btn-outline theme-secondary">Carica allegato</a>
                 {% endif %}
               {% endif %}
