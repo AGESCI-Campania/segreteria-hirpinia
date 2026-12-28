@@ -19,6 +19,8 @@ di segreteria della Zona, con l'account email del tuo gruppo (ruolo **CG**).
   campagna in corso.
 - [**Seguire pattuglie e Consiglio di Zona**](capogruppo/pattuglie.md) —
   presenze dei tuoi capi, verbali e calendario.
+- [**Cambiare ruolo**](capogruppo/cambia-ruolo.md) —
+  solo se, oltre che capogruppo, hai un altro ruolo o una delega.
 
 ## Come accedere
 

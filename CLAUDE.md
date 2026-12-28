@@ -206,6 +206,19 @@ codice socio, restituisce nome, cognome, gruppo e codice socio, mai recapiti.
 
 ### Ruoli, perimetro, impersonificazione
 
+- **Un ruolo alla volta (D-73).** Un permesso si chiede sempre a `ruoli_effettivi()` (o a
+  `tipi_ruolo_effettivi()`/`gruppi_visibili()`), che nelle pagine restituisce solo il ruolo in
+  uso. `tutti_i_ruoli()` serve solo a ciò che non dipende dalla scelta: secondo fattore, elenco
+  delle scelte, ruoli delegabili. Usarla per un permesso riapre la somma dei ruoli. Ordine,
+  elenco e scelta stanno solo in `apps/accounts/ruolo_in_uso.py`; le viste non controllano mai il
+  ruolo in uso da sole.
+- **Mai leggere `is_superuser`** fuori da `permessi.vale_da_superutente()`: la scorciatoia vale
+  solo senza un ruolo in uso o operando da `ADMIN` diretto (un test lo verifica). Django admin fa
+  eccezione: dipende da `is_staff`, non dal ruolo in uso.
+- Un accesso che nasce da una **nomina** passa da `pattuglie/permessi.py::
+  _nomine_che_contano()`: conta se l'incarico non dà un ruolo, se è quello in uso, o se l'utente
+  non lo possiede. Una query diretta su `NominaZona` per un permesso riaprirebbe il Comitato a
+  chi opera da capogruppo.
 - **Mai ricavare il perimetro da `utente.gruppo`.** Quel campo identifica l'account
   funzionale, non i gruppi su cui l'utente può operare: si usa sempre
   `gruppi_visibili(utente, anno)`. Un utente può avere più ruoli e più deleghe (D-28).

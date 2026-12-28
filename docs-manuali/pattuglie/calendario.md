@@ -17,6 +17,9 @@ calendario, e si possono usare tutti o solo quelli che servono:
 
 ![I link personali](img/calendario-link.jpg)
 
+Chi ha più ruoli trova qui i calendari del ruolo che sta usando: per quello del Comitato bisogna
+operare con il ruolo che lo vede. I link già creati continuano a funzionare con qualunque ruolo.
+
 Scegli **Crea il link**, poi:
 
 - **Aggiungi a iPhone**, dal telefono, apre l'app Calendario e chiede conferma;

@@ -123,8 +123,8 @@ delega a iniziativa del titolare del ruolo. In sintesi la delega:
 - può essere assegnata a un utente con email su **qualsiasi** dominio.
 
 Il calcolo dei permessi effettivi è centralizzato in `apps/accounts/permessi.py`:
-`Utente.ruoli_effettivi()` restituisce l'unione di ruoli attivi non scaduti e deleghe
-attive non scadute. **Nessuna view deve interrogare direttamente `Ruolo` o `Delega`.**
+`tutti_i_ruoli()` restituisce l'unione di ruoli attivi non scaduti e deleghe attive non
+scadute, `ruoli_effettivi()` quello con cui l'utente sta operando (D-73). **Nessuna view deve interrogare direttamente `Ruolo` o `Delega`.**
 
 ### D-05 — Autenticazione con django-allauth
 
@@ -803,6 +803,10 @@ utile per verificare i permessi senza toccare l'account di nessuno.
 Un utente può detenere **più ruoli contemporaneamente**, effettivi o per delega, anche
 su perimetri diversi: una persona può essere CG del gruppo E0133, delegata al ruolo del
 gruppo E0134 e membro del Comitato di Zona.
+
+> **Superata in parte da D-73 (2026-12-28).** Si possono ancora detenere più ruoli, ma si
+> opera con **uno solo alla volta**: «unione» e «più permissivo», qui sotto, valgono solo dove
+> non c'è un ruolo in uso (comandi di gestione, link iCal).
 
 - Nessun vincolo di unicità su `Ruolo.utente`: il modello lo consente già.
 - I permessi sono l'**unione** dei ruoli attivi non scaduti e delle deleghe attive non
@@ -1731,8 +1735,9 @@ allegati e dichiarazioni restano a `RUOLI_GESTIONE_PARTECIPAZIONI`.
   Nessun limite di conservazione (A-4). Si scarica in Word, sui modelli della Zona che
   la Segreteria può sostituire dall'interfaccia, e in PDF sulla carta intestata comune.
 
-**Visibilità.** Vale la somma dei permessi dei ruoli di ciascuno (D-28); la tabella completa
-è nell'analisi. Un componente vede solo le proprie presenze, ma il **verbale
+**Visibilità.** Valgono i permessi del ruolo in uso, più quelli degli incarichi senza ruolo e
+delle segreterie (D-73, che supera la somma decisa all'inizio); la tabella completa è
+nell'analisi. Un componente vede solo le proprie presenze, ma il **verbale
 di pattuglia riporta i nomi di presenti e assenti** e lo leggono tutti, componenti e
 capigruppo, in un'unica versione (decisione del 2026-12-24). Il capogruppo vede quelle dei
 «propri capi»: censiti nel gruppo nell'anno, oppure con un incarico attivo nel gruppo.
@@ -1756,6 +1761,61 @@ Su Google vanno solo titolo, orario e luogo, mai le riunioni di Comitato e Comit
 **Statistiche.** Una percentuale è sempre il totale delle presenze diviso il totale delle
 convocazioni, mai la media delle percentuali. Contano solo le riunioni svolte. Il capogruppo
 vede i propri capi e la media di Zona, mai i nomi degli altri gruppi.
+
+### D-73 — «Cambia ruolo»: un ruolo alla volta
+
+Decisione di Andrea (2026-12-28), che supera l'unione dei permessi di D-28. Un capogruppo
+che è anche Consigliere Generale, con la somma dei ruoli, poteva inserire richieste Fo.Ca.
+per tutta la Zona: né il capogruppo né il Consigliere Generale possono farlo. Quindi **chi
+ha più ruoli opera con uno solo alla volta**, in tutta la piattaforma.
+
+**La scelta.**
+- All'accesso si parte dal ruolo **più ampio**: `ADMIN`, `SEGRETERIA`, `RDZ`, `AEZ`, `MCZ`,
+  `CGZ`, `IABZ`, `ISZ`, `CG`. A parità di tipo il ruolo diretto precede la delega.
+- Dal menu del profilo, «Cambia ruolo» elenca i propri ruoli, deleghe comprese. Lo stesso
+  ruolo diretto e per delega sono due scelte, perché danno permessi diversi. Il ruolo in uso
+  è sempre visibile sotto il nome. Chi ha un solo ruolo non nota nulla.
+- Il `CG` di `E9001` derivato dall'RdZ (D-35) resta unito all'RdZ e non è una scelta.
+- Un superutente ha scelte solo se ha un `Ruolo` `ADMIN` diretto; altrimenti resta
+  amministratore come prima.
+
+**Che cosa ne dipende.** Tutto ciò che passa da `ruoli_effettivi()`: menu, gruppi, azioni,
+riunioni e verbali. **Non ne dipendono**: secondo fattore obbligatorio, durata della
+sessione, email e convocazioni ricevute, link iCal già creati, ruoli che si possono
+delegare, comandi di gestione. Restano sempre validi anche gli accessi che non nascono da un
+ruolo: proprie note spese, segretari di pattuglia, comitato elettorale, presidenza e
+segretario di un'assemblea, incarichi di Zona senza ruolo.
+
+**Come funziona.**
+- `accounts/ruolo_in_uso.py` contiene ordine, elenco e scelta; `RuoloInUsoMiddleware` indica
+  il ruolo sull'oggetto utente (`Utente.ruolo_in_uso`, non un campo). In sessione sta solo un
+  identificativo, verificato a ogni richiesta contro i ruoli attuali.
+- `tutti_i_ruoli()` restituisce ciò che l'utente possiede, `ruoli_effettivi()` ciò con cui sta
+  operando. Fuori da una pagina (comandi, thread, iCal) non c'è un ruolo in uso e valgono
+  tutti.
+- Se il ruolo scelto non c'è più si torna al più ampio con un messaggio; se sparisce durante
+  la richiesta non resta **nessun** permesso, mai la somma degli altri.
+- Sulle pagine senza login (urna, link iCal) chi è autenticato non ha alcun ruolo in uso.
+- La scorciatoia `is_superuser` sta solo in `permessi.vale_da_superutente()`: vale senza un
+  ruolo in uso o operando da `ADMIN` diretto. Così impersonare richiede di operare da `ADMIN`.
+- **Django admin non cambia**: dipende da `is_staff` e dai permessi di Django, non dal ruolo
+  in uso. Un superutente che opera da capogruppo può ancora aprirlo.
+- In impersonificazione (D-27) si parte dal ruolo più ampio dell'impersonato e si può
+  cambiare fra i suoi; alla fine l'amministratore torna al proprio più ampio.
+
+**Pattuglie e Consiglio (D-72).** Molti accessi nascono da una nomina. Una nomina conta se il
+suo incarico non dà un ruolo, se quel ruolo è quello in uso, o se l'utente non lo possiede (non
+potrebbe mai sceglierlo). La regola è solo in `pattuglie/permessi.py::_nomine_che_contano()`.
+Da capogruppo quindi non si vedono riunioni, verbali e presenze di Comitato e Comitato
+Allargato, nemmeno da loro segretario. Le proprie presenze nelle pattuglie lasciate restano
+visibili.
+
+**Avvisi.** Le pagine 403 e 404 propongono gli altri ruoli, senza dire quale servirebbe né se
+la pagina esiste. A campagna aperta, chi non può inserire partecipazioni ma potrebbe con un
+altro suo ruolo trova il pulsante per passarci.
+
+**Registro.** Ogni voce di audit scritta da una pagina riporta in `con_ruolo` l'etichetta del
+ruolo in uso, accanto a `eseguito_da_reale` quando si impersona.
 
 ---
 
@@ -1855,7 +1915,7 @@ risolve con `Gruppo.e_attivo(anno)` (D-24).
 delegati (D-26): `delega_pendente` FK opzionale.
 
 Nessun vincolo di unicità su `Ruolo.utente` né su `Delega.delegato`: un utente può
-detenere più ruoli e più deleghe (D-28).
+detenere più ruoli e più deleghe (D-28), usandone uno alla volta (D-73).
 
 ### 5.3 `anagrafica`
 

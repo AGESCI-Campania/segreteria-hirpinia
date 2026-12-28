@@ -65,9 +65,18 @@ completa resta disponibile con `git log`.
   incaricati e pagina «Le mie presenze» per ogni capo.
 - Manuale di Pattuglie e Consiglio di Zona e pagina dedicata nella guida dei
   capigruppo.
+- «Cambia ruolo» nel menu del profilo, per chi ha più ruoli o deleghe. Il ruolo
+  in uso è scritto sotto il nome. Dove ne serve un altro che si possiede,
+  un avviso ha il pulsante per passarci.
+- Il registro delle operazioni riporta anche il ruolo con cui l'azione è stata
+  fatta.
 
 ### Modificato
 
+- Chi ha più ruoli opera con uno solo alla volta, non più con la somma. Si entra
+  con il più ampio. Un capogruppo che è anche in Comitato inserisce le richieste
+  Fo.Ca. solo da capogruppo e solo per il suo gruppo. Secondo fattore, email
+  ricevute e link al calendario non dipendono dal ruolo scelto.
 - La piattaforma si presenta ovunque come «Segreteria Hirpinia»: pagine, PDF,
   messaggi ed email, compresi i modelli email già salvati, di cui cambia solo
   il nome.

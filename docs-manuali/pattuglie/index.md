@@ -36,7 +36,23 @@ lo fa la Segreteria.
 | **Capigruppo** | Vedono i verbali pubblicati e le presenze dei propri capi. |
 | **Capi in pattuglia** | Vedono la propria pattuglia, i verbali pubblicati e le proprie presenze. |
 
-Chi ha più incarichi vede la somma di quanto permette ciascuno.
+### Chi ha più ruoli
+
+Chi ha più ruoli ne usa **uno alla volta**. Si entra con il più ampio; per cambiarlo si apre il
+menu con il proprio nome, in fondo alla barra laterale, e si sceglie sotto **Cambia ruolo**. Il
+ruolo in uso è scritto sotto il nome.
+
+Il ruolo scelto decide che cosa si vede. Per esempio, un capogruppo che è anche membro del Comitato
+vede riunioni e verbali del Comitato solo quando opera da membro del Comitato. Se il link di una
+convocazione apre «Pagina non trovata», prova a passare a un altro ruolo: i pulsanti sono in quella
+stessa pagina.
+
+Non dipendono dal ruolo scelto:
+
+- la nomina a **segretario** di una pattuglia e gli incarichi senza un Ruolo in Zona, per esempio
+  «Formatori», che valgono sempre;
+- le convocazioni e le altre email ricevute;
+- i link già aggiunti al calendario del telefono.
 
 ## Come accede un capo
 
