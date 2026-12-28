@@ -1647,8 +1647,8 @@ si chiama «Segreteria Hirpinia», mai «Catello». Si scrive «incaricati» (ma
 - **Incarichi fissi** (2026-12-28). Ogni anno ci sono sempre, anche vacanti: Responsabili di
   Zona, Assistente Ecclesiastico di Zona, Membri eletti del Comitato, Consigliere Generale,
   Incaricati L/C, E/G e R/S. Nascono da soli per l'anno in corso e il successivo e non si
-  eliminano; si cambiano per esempio nome e voto in Consiglio, non area, posti, ruolo, voto in Comitato e
-  livello. Nell'area Comitato non si creano altri incarichi.
+  eliminano; si cambiano per esempio nome e voto in Consiglio, non area, posti, ruolo, voto
+  in Comitato e livello. Nell'area Comitato non si creano altri incarichi.
 - **Nel Comitato stanno tutti gli eletti**, anche senza un incarico specifico: Membri eletti
   e Consigliere Generale accettano un numero libero di persone, senza regole sul sesso.
 - **Deleghe**. Un'area a parte, per esempio per la formazione capi. Le può ricevere

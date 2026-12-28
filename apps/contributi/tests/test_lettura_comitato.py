@@ -8,7 +8,7 @@ from decimal import Decimal
 import pytest
 from allauth.mfa.models import Authenticator
 from django.core.exceptions import PermissionDenied
-from django.urls import get_resolver, reverse
+from django.urls import URLPattern, get_resolver, reverse
 
 from apps.accounts.models import Ruolo, StatoUtente, TipoUtente, Utente
 from apps.anagrafica.models import Capo, CensimentoCapo
@@ -120,7 +120,11 @@ def indirizzo(nome, p) -> str:
         "campagna_id": p.campagna_id,
         "pk": p.pk if nome in (*VALUTAZIONE, "partecipazione_allegato_carica") else p.campagna_id,
     }
-    (schema,) = [u for u in get_resolver("apps.contributi.urls").url_patterns if u.name == nome]
+    (schema,) = (
+        u
+        for u in get_resolver("apps.contributi.urls").url_patterns
+        if isinstance(u, URLPattern) and u.name == nome
+    )
     usati = {k: argomenti[k] for k in schema.pattern.converters}
     return reverse(f"contributi:{nome}", kwargs=usati)
 
