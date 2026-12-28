@@ -101,7 +101,8 @@ governato da `Gruppo.account_consentiti` (default 1, `E9001` vale 2): vedi **D-3
 Si porta il modello di `Dashboard_Zona`, che già implementa il requisito.
 
 **Ruoli effettivi** (`Ruolo`): `ADMIN`, `SEGRETERIA`, `RDZ` (Responsabile di Zona),
-`AEZ`, `MCZ` (Membro Comitato), `CG` (Capogruppo), `IABZ`, `ISZ`. Hanno `data_inizio`,
+`AEZ`, `MCZ` (Membro Comitato), `CGZ` (Consigliere Generale, D-72), `CG` (Capogruppo),
+`IABZ`, `ISZ`. Hanno `data_inizio`,
 `data_fine` opzionale, flag `attivo`, e `assegnato_da`.
 
 **Vincolo di dominio:** un ruolo effettivo può essere assegnato solo a un utente con
@@ -899,7 +900,7 @@ produce disallineamenti.
 | Natura | Ruoli | Origine | Revoca |
 | --- | --- | --- | --- |
 | **Derivato** | `CG` | L'incarico `CAPO GRUPPO` nell'autorizzazione del gruppo | Automatica, quando il fatto che lo genera cessa |
-| **Amministrativo** | `ADMIN`, `SEGRETERIA`, `RDZ`, `AEZ`, `MCZ`, `IABZ`, `ISZ` | Assegnazione esplicita da interfaccia | Solo manuale |
+| **Amministrativo** | `ADMIN`, `SEGRETERIA`, `RDZ`, `AEZ`, `MCZ`, `CGZ`, `IABZ`, `ISZ` | Assegnazione esplicita da interfaccia | Solo manuale |
 
 Essere capogruppo è un **fatto della Comunità Capi**, non una concessione della
 piattaforma: risulta dal PDF di autorizzazione. Quando il fatto cambia, il ruolo deve
@@ -926,7 +927,7 @@ che si trasferisce lascerebbe dietro di sé persone con accesso attivo a un grup
 nessuno dei due appartiene più.
 
 **Perimetro della revoca.** Si chiudono **solo** i ruoli il cui perimetro è il gruppo
-lasciato. I ruoli di Zona — `SEGRETERIA`, `RDZ`, `MCZ`, `IABZ`, `AEZ`, `ISZ` — non
+lasciato. I ruoli di Zona — `SEGRETERIA`, `RDZ`, `MCZ`, `CGZ`, `IABZ`, `AEZ`, `ISZ` — non
 dipendono dal gruppo di appartenenza e **non** vengono toccati da un trasferimento: un
 membro del Comitato di Zona che cambia gruppo resta membro del Comitato.
 
@@ -1639,20 +1640,35 @@ si chiama «Segreteria Hirpinia», mai «Catello». Si scrive «incaricati» (ma
 `1 - Nulla`, `2 - Tirocinio`, `3 - CFM`, `4 - CFA`, `5 - Brevetto Nomina a Capo`.
 
 **Organigramma**, per anno associativo, gestito da Segreteria, RdZ e ADMIN.
-- Un incarico ha area (Comitato, Branche, Settori, Supporto tecnico), livello Fo.Ca.
-  minimo, diarchia, eventuale pattuglia, delega tematica, gruppi in tutoraggio e Ruolo in
-  Zona. La partecipazione al Comitato e quella al Consiglio sono due campi separati (no,
-  con voto, senza voto): il Consigliere Generale non vota in Comitato ma vota in Consiglio.
+- Un incarico ha area (Comitato, Branche, Settori, Deleghe, Supporto tecnico), livello
+  Fo.Ca. minimo, diarchia o più persone, eventuale pattuglia, delega tematica, gruppi in
+  tutoraggio e Ruolo in Zona. La partecipazione al Comitato e quella al Consiglio sono due
+  campi separati (no, con voto, senza voto).
+- **Incarichi fissi** (2026-12-28). Ogni anno ci sono sempre, anche vacanti: Responsabili di
+  Zona, Assistente Ecclesiastico di Zona, Membri eletti del Comitato, Consigliere Generale,
+  Incaricati L/C, E/G e R/S. Nascono da soli per l'anno in corso e il successivo e non si
+  eliminano; si cambiano per esempio nome e voto in Consiglio, non area, posti, ruolo, voto in Comitato e
+  livello. Nell'area Comitato non si creano altri incarichi.
+- **Nel Comitato stanno tutti gli eletti**, anche senza un incarico specifico: Membri eletti
+  e Consigliere Generale accettano un numero libero di persone, senza regole sul sesso.
+- **Deleghe**. Un'area a parte, per esempio per la formazione capi. Le può ricevere
+  chiunque, non solo chi è in Comitato; non danno ruoli né posti in Comitato e possono
+  guidare una pattuglia. Nell'organigramma compaiono anche accanto al nome di chi è in
+  Comitato.
+- **Consigliere Generale**. In Comitato senza diritto di voto, in Consiglio con voto. Può
+  essercene più di uno. Livello 5 sempre, senza deroga. Ruolo `CGZ`: vede ciò che vede il
+  Comitato e le richieste di contributo Fo.Ca., che non valuta. I suoi impegni nazionali
+  restano fuori dalla piattaforma.
 - Con la diarchia i posti sono uno maschile e uno femminile, e uno può restare vacante. Due
   incaricati dello stesso sesso sono un blocco; il sesso non noto è un avviso.
 - Sotto il livello minimo si nomina solo con conferma e motivo, tracciati. Nell'area
   Comitato serve `5 - Brevetto Nomina a Capo`; l'unica eccezione è l'Assistente
   Ecclesiastico di Zona, per cui il livello non si controlla. Un livello non noto vale come
   sotto soglia. Senza il censimento dell'anno si usa l'ultimo disponibile.
-- Senza diarchia l'incarico ha sempre una sola persona.
+- Senza diarchia l'incarico ha una sola persona, salvo quelli segnati «più persone».
 - **La nomina assegna il Ruolo in Zona**, come ruolo `DERIVATO` che scade con l'incarico e
   alla cessazione si chiude da solo, con revoca a cascata delle deleghe (D-26). Integra
-  D-30: `RDZ`, `AEZ`, `MCZ`, `IABZ` e `ISZ` possono nascere anche da una nomina, oltre che
+  D-30: `RDZ`, `AEZ`, `MCZ`, `CGZ`, `IABZ` e `ISZ` possono nascere anche da una nomina, oltre che
   da un'assegnazione esplicita. L'import continua a non toccarli. Il ruolo da nomina vale
   con **qualsiasi email** (eccezione al vincolo di dominio di D-04, che resta per i ruoli
   assegnati a mano e per il CG da incarico) e apre gli stessi accessi del ruolo assegnato a
@@ -1690,6 +1706,19 @@ Segreteria. Le presenze degli invitati contano come le altre.
 dall'organigramma. Le sue riunioni sono attive dalla prima versione (decisione del
 2026-12-24, prima rimandate); le vede solo chi ne fa parte, con Segreteria e RdZ.
 
+**Comitato di Zona Allargato** (2026-12-28). Un organo a parte, unico, con riunioni,
+presenze e verbali propri. Ne fanno parte i componenti del Comitato, con il voto che hanno
+lì, e come invitati senza diritto di voto gli incaricati di Branche e Settori. Per deleghe e
+supporto tecnico si sceglie quando si crea l'incarico. Lo vede solo chi ne fa parte, con
+Segreteria e RdZ; chi è solo invitato non vede per questo il Comitato. Verbale e convocazione
+sono quelli del Comitato, riferimenti a Statuto e Regolamento compresi, con in più la frase
+sugli incaricati alle Branche e ai Settori invitati senza diritto di voto.
+
+**Contributo Fo.Ca.** (2026-12-28). Membri eletti e Consigliere Generale aprono campagne,
+dettaglio e riepilogo dei gruppi in sola lettura. I membri eletti (`MCZ`) conservano la
+valutazione che avevano già; il Consigliere Generale (`CGZ`) non valuta. Inserimento, import,
+allegati e dichiarazioni restano a `RUOLI_GESTIONE_PARTECIPAZIONI`.
+
 **Riunioni, eventi, verbali.**
 - Una riunione è convocata, poi svolta, oppure annullata (fuori dalle statistiche). Le
   presenze sono solo presente o assente, sui componenti alla data.
@@ -1714,10 +1743,15 @@ con lo stesso indirizzo e il codice socio: solo per i capi importati, con il cod
 di D-20 e senza che nessuna risposta riveli se un indirizzo o un codice esiste.
 
 **Calendario Unico di Zona.** Vista unica con filtro e avviso di sovrapposizione non
-bloccante, link iCal personale con token revocabile, sincronizzazione in una sola direzione
+bloccante, link iCal personali con token revocabile, sincronizzazione in una sola direzione
 verso Google Calendar, come extra opzionale. Resta valido D-17: niente Celery.
 
-Su Google vanno solo titolo, orario e luogo, mai le riunioni del Comitato.
+I link iCal sono tre, separati (2026-12-28): Zona, Comitato e Comitato Allargato. Ognuno si
+crea e si revoca da solo e nessun appuntamento sta in due calendari. Chi esce dal Comitato
+ma accede ancora al modulo riceve un calendario vuoto, così il telefono toglie gli
+appuntamenti; il 404 resta per i link revocati e per chi non accede più.
+
+Su Google vanno solo titolo, orario e luogo, mai le riunioni di Comitato e Comitato Allargato.
 
 **Statistiche.** Una percentuale è sempre il totale delle presenze diviso il totale delle
 convocazioni, mai la media delle percentuali. Contano solo le riunioni svolte. Il capogruppo

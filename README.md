@@ -23,7 +23,7 @@ regionali AGESCI Campania, con autenticazione locale autonoma (non collegata a S
 | **Anagrafica** | Importazione dei capi dall'export CSV "Ricerca Soci" di Buona Caccia e degli incarichi in unità dai PDF di autorizzazione dei gruppi; esportazione in xlsx/csv con filtri per unità, branca, ruolo e livello FoCa |
 | **Contributo Formazione Capi** | Inserimento delle partecipazioni ai campi da parte dei gruppi (manuale o da file xlsx), valutazione del Comitato di Zona, calcolo automatico del contributo, generazione del file per i bonifici |
 | **Assemblee e voto elettronico** | Elenco degli aventi diritto, presenze, quorum, deleghe, votazioni con le soglie del regolamento e verbali in PDF; per le elezioni il voto con l'app del Nazionale o con il voto elettronico di Catello (codici personali, urna, seggi, scrutinio e bacheca pubblica) |
-| **Pattuglie e Consiglio di Zona** | Organigramma e nomine, pattuglie, Consiglio e Comitato, riunioni con presenze e verbali in Word e PDF, calendario di Zona con link iCal, cruscotto e statistiche. Spento di default: si accende in Impostazioni |
+| **Pattuglie e Consiglio di Zona** | Organigramma e nomine, pattuglie, Consiglio, Comitato e Comitato Allargato, riunioni con presenze e verbali in Word e PDF, calendario di Zona con link iCal personali, cruscotto e statistiche. Spento di default: si accende in Impostazioni |
 
 ## Requisiti
 

@@ -33,7 +33,7 @@ from apps.pattuglie import (
     riunioni,
     verbali,
 )
-from apps.pattuglie.models import Appuntamento, AreaIncarico, IncaricoZona, Organo, RuoloInZona
+from apps.pattuglie.models import Appuntamento, AreaIncarico, IncaricoZona, Organo, Posto
 from apps.pattuglie.verbali import ContenutoPunto
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -102,39 +102,41 @@ def _capi() -> dict[str, Capo]:
 
 
 def _organigramma(segreteria, capi) -> IncaricoZona:
+    """Gli incarichi di ogni anno, più una delega con la sua pattuglia."""
     anno = anno_scout_corrente()
+    organigramma.assicura_incarichi_fissi(anno)
 
-    def incarico(nome, area, ruolo, branca="", **kwargs) -> IncaricoZona:
-        dati = {
-            "anno_scout": anno,
-            "livello_foca_minimo": 5 if area == AreaIncarico.COMITATO else 3,
-            **kwargs,
-        }
-        return organigramma.salva_incarico(
-            _richiesta(segreteria),
-            IncaricoZona(nome=nome, area=area, ruolo_tipo=ruolo, ruolo_branca=branca, **dati),
-            [],
-        )
+    def fisso(codice) -> IncaricoZona:
+        return IncaricoZona.objects.get(anno_scout=anno, fisso=codice)
 
-    def nomina(i, cognome):
+    def nomina(i, cognome, posto=""):
         nomine.nomina(
             _richiesta(segreteria),
             incarico=i,
             capo=capi[cognome],
-            posto=capi[cognome].sesso,
+            posto=posto or capi[cognome].sesso,
             data_inizio=timezone.localdate() - datetime.timedelta(days=80),
             data_fine=AnnoAssociativo(anno=anno).data_fine,
         )
 
-    comitato, branche = AreaIncarico.COMITATO, AreaIncarico.BRANCHE
-    formazione = incarico(
-        "Formazione Capi", comitato, RuoloInZona.MCZ, pattuglia="MANUALE",
-        nome_pattuglia="Pattuglia Formatori",
-    )  # fmt: skip
-    nomina(formazione, "Giordano")
-    eg = incarico("Branca E/G", branche, RuoloInZona.IABZ, "EG", pattuglia="AUTORIZZAZIONI")
+    formazione = organigramma.salva_incarico(
+        _richiesta(segreteria),
+        IncaricoZona(
+            anno_scout=anno,
+            nome="Formazione Capi",
+            area=AreaIncarico.DELEGHE,
+            livello_foca_minimo=3,
+            diarchia=False,
+            pattuglia="MANUALE",
+            nome_pattuglia="Pattuglia Formatori",
+            invitato_allargato=True,
+        ),
+        [],
+    )
+    nomina(fisso("MEMBRI"), "Giordano", Posto.VARI)
+    nomina(formazione, "Giordano", Posto.UNICO)
+    eg = fisso("IABZ_EG")
     nomina(eg, "Costa")
-    incarico("Branca L/C", branche, RuoloInZona.IABZ, "LC", pattuglia="AUTORIZZAZIONI")
     return eg
 
 

@@ -30,7 +30,8 @@ lo leggi in pagina, con i nomi di presenti e assenti, e lo scarichi in PDF o in 
 
 ![Calendario di Zona](img/pattuglie-calendario.jpg)
 
-Con **Aggiungi al tuo calendario** ricevi un link personale da inserire nel calendario del
-telefono: gli appuntamenti si aggiornano da soli.
+Con **Aggiungi al tuo calendario** crei un link personale: i pulsanti lo aggiungono all'iPhone o
+a Google Calendar, da aprire dal computer. Gli appuntamenti si aggiornano da soli, anche se può
+servire qualche ora.
 
 Per il resto delle funzioni c'è il manuale completo di Pattuglie e Consiglio di Zona.

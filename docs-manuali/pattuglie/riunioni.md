@@ -3,8 +3,8 @@
 ## Creare una riunione
 
 Dalla pagina della pattuglia scegli **Nuova riunione**. Servono giorno, ora di inizio e di fine,
-luogo o link, e l'ordine del giorno, un punto per riga. Per Consiglio e Comitato i punti previsti
-si scelgono da un elenco e se ne possono aggiungere altri.
+luogo o link, e l'ordine del giorno, un punto per riga. Per Consiglio, Comitato e Comitato Allargato i
+punti previsti si scelgono da un elenco e se ne possono aggiungere altri.
 
 ![Nuova riunione del Consiglio](img/riunione-nuova.jpg)
 
@@ -46,4 +46,6 @@ convocati e i capigruppo.
   e i capigruppo.
 - Chi ha un account riceve il link, chi non ce l'ha riceve il PDF in allegato.
 - Si scarica in PDF e in Word. Si possono aggiungere allegati fino a 10 MB.
+- Verbale e convocazione del Comitato Allargato sono quelli del Comitato, con in più la frase
+  sugli incaricati alle Branche e ai Settori, invitati senza diritto di voto.
 - Per correggere un verbale pubblicato va prima riportato in bozza.

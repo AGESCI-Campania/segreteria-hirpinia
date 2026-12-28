@@ -69,7 +69,7 @@ d'anno: «la pattuglia E/G il 9/12» è una selezione per data.
 `cessata_il`, `livello_foca_alla_nomina`, `motivo_deroga`, `nominato_da`. Mai cancellata.
 
 **`Organo`** — ciò che si riunisce. `tipo` (`BRANCA`/`INCARICO`/`CONSIGLIO`), `nome`,
-`branca`, `attivo`. Il Comitato si aggiungerà come quarto tipo, senza nuove tabelle. Il nome
+`branca`, `attivo`. Comitato e Comitato Allargato (§ 10) sono altri due tipi, senza nuove tabelle. Il nome
 «organo» resta interno al codice.
 
 **`ComponenteOrgano`** — la composizione con storico. `organo`, `capo` (`PROTECT`), `dal`,
@@ -106,7 +106,7 @@ con i controlli di permesso, mai da un URL pubblico.
 
 **`ModelloDocumento`** — `tipo` (verbale e convocazione del Consiglio, carta intestata), `file`, `caricato_da`,
 `caricato_il`. Le versioni precedenti restano.
-**`TokenCalendario`** — `utente`, `token_hash`, `creato_il`, `revocato_il`. Il link si mostra
+**`TokenCalendario`** — `utente`, `calendario` (§ 10), `token_hash`, `creato_il`, `revocato_il`. Il link si mostra
 una volta sola, come i codici monouso.
 
 Tutti registrati in auditlog; `token_hash` escluso.
@@ -180,7 +180,7 @@ verbale.
 - **Account di gruppo**: un capogruppo può accedere con l'account funzionale, che non è una
   persona. Le presenze al Consiglio «proprie e dell'altro capogruppo» si ricavano quindi dai
   capigruppo in carica del gruppo, non dall'utente collegato.
-- **Comitato**, per la visibilità: chi ha ruolo RdZ, AEZ o MCZ, oppure una nomina in un
+- **Comitato**, per la visibilità: chi ha ruolo RdZ, AEZ, MCZ o CGZ, oppure una nomina in un
   incarico di area Comitato. Gli incarichi tecnici «su invito» non vedono le presenze altrui.
 - Nessun CSS nuovo. I grafici usano le utility e le variabili del tema.
 
@@ -413,3 +413,42 @@ tutto da Impostazioni e parte spento in una nuova installazione. Scelte di reali
 spento i ruoli da nomina si chiudono, perché nessuno potrebbe più cessare la nomina, e tornano
 alla riaccensione; anche la registrazione con codice socio è chiusa; chi ha solo un ruolo da
 nomina non può spegnerlo.
+
+---
+
+## 10. Decisioni del 28/12/2026: Comitato, deleghe, Allargato, calendari
+
+Prese da Andrea. Dove dicono altro rispetto alle sezioni precedenti valgono queste.
+
+- **Incarichi sempre presenti**, anche vacanti: Responsabili di Zona, Assistente
+  Ecclesiastico, Consigliere Generale, Incaricati L/C, E/G e R/S, e i Membri eletti del
+  Comitato, che sono in numero libero e senza obbligo di avere un incarico.
+- **Deleghe** in un'area propria, senza regole su chi le riceve. Possono guidare una pattuglia.
+- **Consigliere Generale**: più di uno, livello 5 senza deroga, in Comitato senza voto. I suoi
+  impegni nazionali restano fuori dalla piattaforma.
+- **Comitato Allargato**: Comitato più incaricati di Branche e Settori, invitati senza voto. Per
+  chi ha una delega si sceglie creando l'incarico. Riunioni e verbali li vede solo chi ne fa
+  parte. Il verbale è quello del Comitato più la frase sugli invitati.
+- **Calendari**: un link personale per Zona, Comitato e Allargato, con pulsanti diretti. Nessun
+  calendario Google per gli ultimi due.
+- **Contributo Fo.Ca.**: il Consigliere Generale vede le richieste e non le valuta.
+
+**Dati.** Su `IncaricoZona`: `piu_persone`, `fisso` (uno per anno e tipo) e
+`invitato_allargato`. Posto `VARI` per le nomine negli incarichi con più persone. Area
+`DELEGHE`, ruolo `CGZ`, organo `ALLARGATO`, modelli di verbale e convocazione dell'Allargato,
+`TokenCalendario.calendario`.
+
+**Migrazioni.** `0011` riconosce come fissi gli incarichi esistenti per ruolo e branca, senza
+toccarne nome e nomine: fra più candidati vince chi ha nomine, poi il più vecchio. Gli
+incarichi `MCZ` non si convertono e quelli mancanti nascono dal service layer. `0014` crea
+l'organo e invita Branche e Settori. `0015` assegna i link esistenti al calendario di Zona.
+
+**Interpretazioni, da confermare.**
+- Anche i componenti con delega o supporto tecnico invitati all'Allargato non votano; la frase
+  del verbale cita solo Branche e Settori, come l'ha scritta Andrea.
+- La convocazione dell'Allargato segue il verbale: quella del Comitato più la stessa frase.
+- Segreteria, RdZ e amministratori vedono e gestiscono l'Allargato, come il Comitato.
+- Assistente Ecclesiastico e Membri eletti votano in Comitato e in Consiglio; il Consigliere
+  Generale solo in Consiglio.
+- **Non deciso**: se i Membri eletti debbano davvero valutare le richieste Fo.Ca. Conservano il
+  permesso che avevano. Per l'Assistente Ecclesiastico non è cambiato nulla.

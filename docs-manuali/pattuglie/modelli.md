@@ -17,4 +17,5 @@ Responsabili di Zona possono sostituire dal menu **Modelli**.
     I PDF hanno un'impaginazione fissa, sulla carta intestata della Zona: un nuovo modello
     cambia solo i documenti Word.
 
-Nella stessa pagina si cambiano i punti proposti per l'ordine del giorno di Consiglio e Comitato.
+Nella stessa pagina si cambiano i punti proposti per l'ordine del giorno di Consiglio,
+Comitato e Comitato Allargato. Quelli dell'Allargato all'inizio sono vuoti.

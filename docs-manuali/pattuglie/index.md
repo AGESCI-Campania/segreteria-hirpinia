@@ -1,7 +1,7 @@
 # Manuale di Pattuglie e Consiglio di Zona
 
-Il modulo raccoglie l'organigramma di Zona, le pattuglie, il Consiglio e il Comitato: chi ne
-fa parte, le riunioni, le presenze, i verbali e il calendario. Si apre dal menu
+Il modulo raccoglie l'organigramma di Zona, le pattuglie, il Consiglio, il Comitato e il
+Comitato Allargato: chi ne fa parte, le riunioni, le presenze, i verbali e il calendario. Si apre dal menu
 **Moduli → Pattuglie e Consiglio**.
 
 ![La panoramica del modulo](img/panoramica.jpg)
@@ -31,7 +31,8 @@ lo fa la Segreteria.
 | **Segreteria, amministratori e Responsabili di Zona** | Tutto: organigramma e nomine, componenti, riunioni, verbali, statistiche, modelli dei documenti. |
 | **Incaricati di una pattuglia** | Riunioni, presenze e verbali della propria pattuglia. Nominano i segretari. |
 | **Segretari** | Riunioni, presenze e verbali della pattuglia o del Consiglio per cui sono nominati. |
-| **Comitato di Zona** | Vede tutte le pattuglie, il Consiglio e le statistiche di Zona. |
+| **Comitato di Zona**, compreso il Consigliere Generale | Vede tutte le pattuglie, il Consiglio, il Comitato, il Comitato Allargato e le statistiche di Zona. Consulta le richieste di contributo Fo.Ca.; il Consigliere Generale non le valuta. |
+| **Invitati al Comitato Allargato** | Vedono le riunioni e i verbali pubblicati del Comitato Allargato, non quelli del Comitato. |
 | **Capigruppo** | Vedono i verbali pubblicati e le presenze dei propri capi. |
 | **Capi in pattuglia** | Vedono la propria pattuglia, i verbali pubblicati e le proprie presenze. |
 

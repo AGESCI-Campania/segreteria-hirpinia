@@ -22,6 +22,19 @@ completa resta disponibile con `git log`.
   tematica e gruppi in tutoraggio. La nomina assegna da sola il Ruolo in Zona,
   che scade con l'incarico e si chiude alla cessazione, deleghe comprese. Una
   nomina si può preparare per una data futura: il ruolo si apre quel giorno.
+- Incarichi sempre presenti ogni anno, anche vacanti: Responsabili di Zona,
+  Assistente Ecclesiastico, Membri eletti del Comitato, Consigliere Generale e
+  Incaricati L/C, E/G e R/S. Membri eletti e Consigliere Generale accettano più
+  persone, e così ogni incarico per cui lo si sceglie.
+- Deleghe come area a parte dell'organigramma: si danno a qualunque capo, anche
+  fuori dal Comitato, e possono guidare una pattuglia.
+- Ruolo di Consigliere Generale: in Comitato senza diritto di voto, con il
+  livello 5 sempre obbligatorio.
+- Comitato di Zona Allargato, con riunioni, presenze, verbali e convocazioni
+  propri. Gli incaricati di Branche e Settori sono invitati senza diritto di
+  voto; per deleghe e supporto tecnico si sceglie creando l'incarico.
+- Membri eletti del Comitato e Consigliere Generale vedono le campagne e le
+  richieste di contributo Fo.Ca. Il Consigliere Generale non le valuta.
 - L'account di un capo si collega da solo alla sua anagrafica quando viene
   attivato, se codice socio o email lo identificano senza dubbi. Se il capo è
   capogruppo e l'email è su un dominio ammesso, riceve anche il ruolo.
@@ -43,8 +56,10 @@ completa resta disponibile con `git log`.
 - Email facoltative di convocazione, promemoria e verbale pubblicato, con testi
   modificabili. Nuovo servizio `pattuglie-periodico` in produzione.
 - I capi della Zona si registrano da soli con email e codice socio.
-- Link personale per vedere gli appuntamenti nel calendario del telefono, e copia
-  facoltativa su un calendario Google della Zona (`docs/calendar/`).
+- Link personali per vedere gli appuntamenti nel calendario del telefono, uno
+  ciascuno per Zona, Comitato e Comitato Allargato, con pulsanti per iPhone e
+  Google Calendar. Copia facoltativa del calendario di Zona su Google
+  (`docs/calendar/`).
 - Cruscotto delle presenze per capigruppo, Comitato e Segreteria, con confronto
   con la Zona, grafici, PDF ed Excel. Statistiche della pattuglia per gli
   incaricati e pagina «Le mie presenze» per ogni capo.
@@ -56,6 +71,9 @@ completa resta disponibile con `git log`.
 - La piattaforma si presenta ovunque come «Segreteria Hirpinia»: pagine, PDF,
   messaggi ed email, compresi i modelli email già salvati, di cui cambia solo
   il nome.
+- Anche le email di accesso (conferma dell'indirizzo, recupero della password)
+  dicono «Segreteria Hirpinia» in saluto, chiusura e oggetto, non più il nome
+  del server.
 
 ### Corretto
 

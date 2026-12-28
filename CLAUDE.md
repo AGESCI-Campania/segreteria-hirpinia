@@ -138,7 +138,7 @@ nel service layer.
   chiusura sul gruppo di provenienza in caso di trasferimento, e revoca a cascata delle
   deleghe che ne discendono. Chiusura significa `data_fine` valorizzata, **mai** delete.
 - L'import **non tocca** i ruoli amministrativi (`ADMIN`, `SEGRETERIA`, `RDZ`, `MCZ`,
-  `AEZ`, `IABZ`, `ISZ`): non dipendono dal gruppo di appartenenza.
+  `CGZ`, `AEZ`, `IABZ`, `ISZ`): non dipendono dal gruppo di appartenenza.
 - «A disposizione» (D-31) è un flag **derivato** su `CensimentoCapo`, ricalcolato da zero
   a ogni import, a ogni assegnazione manuale e a ogni trasferimento rilevato. Non creare
   record sintetici in `IncaricoUnita` con funzione `A_DISPOSIZIONE`. Nell'export anagrafica
@@ -433,12 +433,23 @@ Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
   cancellano.
 - **Livello 5 nel Comitato senza deroghe**, tranne l'incarico con ruolo AEZ
   (`IncaricoZona.controlla_foca`). I ruoli di Comitato si danno solo ad incarichi di quell'area
-  (`RUOLI_PER_AREA`): altrimenti la regola si aggirerebbe.
+  (`RUOLI_PER_AREA`): altrimenti la regola si aggirerebbe. Per il Consigliere Generale (`CGZ`)
+  non c'è alcuna deroga.
+- **Incarichi fissi** (Responsabili, Assistente Ecclesiastico, Membri eletti, Consigliere
+  Generale, L/C, E/G, R/S): definiti solo in `INCARICHI_FISSI` e creati solo da
+  `organigramma.assicura_incarichi_fissi()`. Non si eliminano, i `CAMPI_BLOCCATI_FISSI` non si
+  cambiano e nell'area Comitato non se ne creano altri. Le nomine con posto `VARI` non hanno
+  limiti di numero: non assumere una sola persona per posto.
+- **Una delega non dà mai posto in Comitato né un ruolo**: chi è eletto si nomina fra i Membri
+  eletti, la delega è un incarico a parte (area `DELEGHE`), aperta a tutti i capi.
+- **Comitato Allargato** (`TipoOrgano.ALLARGATO`): riservato come il Comitato. Un controllo sul
+  Comitato che nasconde o esclude deve usare `RISERVATI`, non il solo tipo `COMITATO`. Chi è
+  invitato (`invitato_allargato`, normalizzato in `salva_incarico()`) non vota mai.
 - **Ruoli da nomina**: solo `accounts/ruoli_derivati.py::sincronizza_ruoli_nomina()`, chiamata
   da `pattuglie/ruoli.py::allinea_ruoli()`. Sono `DERIVATO`, hanno sempre una scadenza e
   valgono con qualsiasi email (`Ruolo.da_nomina`); il vincolo di dominio resta per i ruoli a
-  mano e per il CG da incarico. Se cambiano gli accessi di RDZ, MCZ, AEZ, IABZ o ISZ in un
-  modulo, aggiorna `ACCESSI_PER_RUOLO`, mostrato prima della conferma.
+  mano e per il CG da incarico. Se cambiano gli accessi di RDZ, MCZ, CGZ, AEZ, IABZ o ISZ in
+  un modulo, aggiorna `ACCESSI_PER_RUOLO`, mostrato prima della conferma.
 - **Nomine future**: il ruolo si crea subito con `data_inizio` futura e nessun processo lo
   attiva. Chi legge `Ruolo` senza passare da `ruoli_effettivi()`/`utenti_con_ruoli()` deve
   filtrare anche `data_inizio`, o aprirebbe accessi in anticipo. Che i periodi sullo stesso
@@ -465,7 +476,13 @@ Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
   ciò che resta lo riprende `pattuglie_periodico`. Il promemoria lo manda solo quel comando.
 - **Il link iCal è una superficie pubblica senza login**, oltre a `apps/voto`: token salvato
   solo come hash, nel file solo titolo, orario e luogo. Lo stesso vale per Google Calendar
-  (extra `calendar`, mai obbligatorio), dove il Comitato non va mai.
+  (extra `calendar`, mai obbligatorio), dove Comitato e Comitato Allargato non vanno mai. I link
+  sono tre (`TipoCalendario`), indipendenti e senza appuntamenti in comune: il filtro parte
+  sempre da `appuntamenti_visibili()`. A chi esce dall'organo si risponde con un calendario
+  vuoto, non con un 404: altrimenti il telefono terrebbe gli appuntamenti già scaricati.
+- **Il Comitato legge il contributo Fo.Ca. con `RUOLI_LETTURA_PARTECIPAZIONI`** (MCZ e CGZ in
+  più): non aggiungerli a `RUOLI_GESTIONE_PARTECIPAZIONI`, che apre inserimento e import, né
+  `CGZ` a `RUOLI_VALUTAZIONE_PARTECIPAZIONI`.
 - **Registrazione con codice socio** (`accounts/registrazione_capo.py`): la risposta è sempre
   la stessa, che codice ed email esistano o no.
 - **Manuale**: se cambi una pagina del modulo aggiorna `docs-manuali/pattuglie/` e, per i

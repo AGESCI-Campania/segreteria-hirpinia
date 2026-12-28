@@ -5,7 +5,8 @@ La copia è in una sola direzione: ciò che si cambia su Google non torna indiet
 viene sovrascritto alla prima modifica dell'appuntamento.
 
 Sul calendario vanno solo **titolo, orario e luogo**. Le riunioni del Comitato di Zona
-non vengono copiate, perché in piattaforma le vede solo chi ne fa parte.
+e del Comitato Allargato non vengono copiate, perché in piattaforma le vede solo chi ne fa
+parte: per quelle c'è il link personale al calendario.
 
 ## Che cosa preparare su Google
 
