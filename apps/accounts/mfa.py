@@ -7,13 +7,14 @@ cambia, cambia qui soltanto.
 
 from django.conf import settings
 
-from .permessi import ruoli_effettivi
+from .permessi import tutti_i_ruoli
 
 
 def tipi_mfa_accettati(utente) -> frozenset[str]:
     """Tipi di ``Authenticator`` che, se configurati, soddisfano l'obbligo MFA
     per i ruoli diretti (non per delega) dell'utente. Vuoto se l'utente non ha
-    alcun ruolo obbligato.
+    alcun ruolo obbligato. Conta ogni ruolo posseduto, non quello in uso (D-73):
+    altrimenti basterebbe operare da capogruppo per saltare l'obbligo.
 
     ADMIN/SEGRETERIA accettano anche il WebAuthn (passkey); RDZ resta
     vincolato al solo TOTP. Un utente con ruoli diretti multipli (es. RDZ e
@@ -22,7 +23,7 @@ def tipi_mfa_accettati(utente) -> frozenset[str]:
     """
     from allauth.mfa.models import Authenticator
 
-    ruoli_diretti = {r.tipo for r in ruoli_effettivi(utente) if not r.is_delega}
+    ruoli_diretti = {r.tipo for r in tutti_i_ruoli(utente) if not r.is_delega}
     ruoli_obbligati = ruoli_diretti & settings.RUOLI_MFA_OBBLIGATORIA
     if not ruoli_obbligati:
         return frozenset()

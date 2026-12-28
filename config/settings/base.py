@@ -92,6 +92,9 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    # Subito dopo l'autenticazione: permessi e registro dipendono dal ruolo in
+    # uso (D-73).
+    "apps.accounts.middleware.RuoloInUsoMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "allauth.usersessions.middleware.UserSessionsMiddleware",
     "apps.accounts.middleware.MFAEnforcementMiddleware",

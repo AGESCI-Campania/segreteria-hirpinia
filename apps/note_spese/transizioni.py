@@ -22,6 +22,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Utente
+from apps.accounts.permessi import vale_da_superutente
 from apps.core.invio_email import invia_email_template, verifica_template
 from apps.core.models import CodiceTemplateEmail
 
@@ -255,7 +256,7 @@ def autorizza_rdz(nota: NotaSpese, utente: Utente) -> NotaSpese:
     if config == AutorizzazioneRdzConfig.NESSUNA:
         raise ValidationError("L'autorizzazione RdZ non è attiva per questa configurazione.")
 
-    if utente.is_superuser:
+    if vale_da_superutente(utente):
         nota.autorizza_rdz()
         nota.save()
         return nota

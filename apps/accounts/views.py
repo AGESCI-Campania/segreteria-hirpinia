@@ -12,6 +12,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import FormView, ListView, TemplateView
 
@@ -20,7 +21,7 @@ from apps.core.mixins import BreadcrumbExtraMixin
 
 from . import deleghe as deleghe_service
 from . import inviti as inviti_service
-from . import registrazione_capo
+from . import registrazione_capo, ruolo_in_uso
 from . import ruoli as ruoli_service
 from . import sessioni as sessioni_service
 from .forms import (
@@ -34,7 +35,7 @@ from .forms import (
 )
 from .mixins import RuoloRequiredMixin
 from .models import Delega, InvitoAttivazione, Ruolo, Utente
-from .permessi import puo_impersonare_qualcuno, ruoli_effettivi
+from .permessi import puo_impersonare_qualcuno, ruoli_effettivi, tutti_i_ruoli
 
 # Visualizzazione dello storico inviti (M10): RDZ la mantiene pur avendo
 # perso la creazione (RUOLI_INVITO_DIRETTO) — "può solo delegare".
@@ -206,6 +207,26 @@ class InvitoListaView(BreadcrumbExtraMixin, RuoloRequiredMixin, ListView):
         return InvitoAttivazione.objects.select_related("gruppo", "creato_da").all()
 
 
+class CambiaRuoloView(LoginRequiredMixin, View):
+    """Passa a un altro dei propri ruoli (D-73). Solo POST: un link non deve
+    poter cambiare il ruolo con cui si opera."""
+
+    http_method_names = ["post"]
+
+    def post(self, request):
+        try:
+            scelta = ruolo_in_uso.cambia(request, request.POST.get("ruolo", ""))
+        except ruolo_in_uso.SceltaNonValida:
+            raise Http404 from None
+        messages.success(request, f"Ora operi come {scelta.etichetta}.")
+        destinazione = request.POST.get("next", "")
+        if not url_has_allowed_host_and_scheme(
+            destinazione, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
+            destinazione = reverse("core:home")
+        return redirect(destinazione)
+
+
 class DelegheListaView(RuoloRequiredMixin, ListView):
     """Le proprie deleghe concesse (qualunque ruolo effettivo può vederle)."""
 
@@ -222,8 +243,9 @@ class DelegheListaView(RuoloRequiredMixin, ListView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
+        # Le proprie deleghe non dipendono dal ruolo in uso (D-73).
         ctx["ruoli_delegabili"] = [
-            r.ruolo for r in ruoli_effettivi(self.request.user, alla_data=None) if not r.is_delega
+            r.ruolo for r in tutti_i_ruoli(self.request.user) if not r.is_delega
         ]
         return ctx
 

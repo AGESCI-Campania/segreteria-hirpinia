@@ -10,6 +10,7 @@ urlpatterns = [
     path("attiva/", views.AttivazioneView.as_view(), name="attiva"),
     path("recupero/", views.RecuperoOtpView.as_view(), name="recupero"),
     path("registrazione/", views.RegistrazioneCapoView.as_view(), name="registrazione_capo"),
+    path("cambia-ruolo/", views.CambiaRuoloView.as_view(), name="cambia_ruolo"),
     path("inviti/", views.InvitoListaView.as_view(), name="invito_lista"),
     path("inviti/nuovo/", views.InvitoCreaView.as_view(), name="invito_crea"),
     path("deleghe/", views.DelegheListaView.as_view(), name="deleghe_lista"),

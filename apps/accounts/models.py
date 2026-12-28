@@ -68,6 +68,10 @@ class Utente(AbstractUser):
         help_text="Vuoto = usa lo schema colori definito per tutta la piattaforma.",
     )
 
+    # Non è un campo: la chiave del ruolo con cui si opera in questa richiesta
+    # (D-73), assegnata da `ruolo_in_uso.applica()`. None = nessuna scelta.
+    ruolo_in_uso: str | None = None
+
     objects: ClassVar[UtenteManager] = UtenteManager()
 
     USERNAME_FIELD = "email"

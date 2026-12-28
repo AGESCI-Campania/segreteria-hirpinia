@@ -9,7 +9,7 @@ class AccountsConfig(AppConfig):
     def ready(self):
         from auditlog.registry import auditlog
 
-        from . import signals  # noqa: F401
+        from . import ruolo_in_uso, signals  # noqa: F401
         from .models import Delega, Ruolo, Utente
 
         auditlog.register(Utente)

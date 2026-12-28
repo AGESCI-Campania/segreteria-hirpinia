@@ -14,6 +14,29 @@ def _percorso_escluso(path: str) -> bool:
     return any(path.startswith(prefisso) for prefisso in PERCORSI_ESCLUSI)
 
 
+class RuoloInUsoMiddleware:
+    """Indica sull'utente il ruolo con cui sta operando (D-73). A differenza
+    degli altri middleware vale anche sotto `/accounts/` e `/hijack/`: ruoli,
+    deleghe e impersonificazione dipendono dal ruolo in uso."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from . import ruolo_in_uso
+
+        if request.user.is_authenticated:
+            ruolo_in_uso.applica(request)
+        return self.get_response(request)
+
+    def process_view(self, request, view_func, view_args, view_kwargs):
+        from . import ruolo_in_uso
+
+        # Qui i messaggi sono già disponibili, in `__call__` non ancora.
+        ruolo_in_uso.avvisa_se_decaduto(request)
+        return None
+
+
 class SessionInactivityMiddleware:
     """Disconnette l'utente autenticato dopo un periodo di inattività
     configurabile da interfaccia (`ImpostazioniPiattaforma.durata_inattivita_minuti`).
