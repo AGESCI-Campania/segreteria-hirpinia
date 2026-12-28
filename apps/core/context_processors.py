@@ -2,6 +2,7 @@ from django.http import HttpRequest
 from django.urls import reverse
 
 from apps.accounts.permessi import puo_impersonare_qualcuno
+from apps.accounts.ruolo_in_uso import altre_scelte, scelta_in_uso
 
 from .menu import sezioni_menu, voce_della_pagina
 from .models import ImpostazioniPiattaforma
@@ -11,12 +12,17 @@ def menu_principale(request: HttpRequest) -> dict:
     puo_impersonare = request.user.is_authenticated and puo_impersonare_qualcuno(request.user)
     sezioni = sezioni_menu(request.user)
     aperta = voce_della_pagina(sezioni, request.path)
+    altri_ruoli = altre_scelte(request)
     return {
         "sezioni_menu": sezioni,
         "puo_impersonare": puo_impersonare,
         # Gruppi della sidebar aperti al caricamento (gli altri partono chiusi).
         "sezione_menu_aperta": aperta[0].etichetta if aperta else None,
         "voce_menu_aperta": aperta[1].url if aperta else None,
+        # «Cambia ruolo» (D-73): solo per chi ne ha più di uno.
+        "scelte_ruolo": getattr(request, "scelte_ruolo", []) if altri_ruoli else [],
+        "altri_ruoli": altri_ruoli,
+        "scelta_in_uso": scelta_in_uso(request) if altri_ruoli else None,
     }
 
 

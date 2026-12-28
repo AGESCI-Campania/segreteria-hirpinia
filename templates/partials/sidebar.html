@@ -86,7 +86,7 @@ aggiornano con lui; qui stanno solo le voci e il menu utente.
     <a href="#" class="ag-sidebar__user-toggle" role="button"
        data-bs-toggle="menu" data-bs-placement="top-start" data-bs-strategy="fixed" aria-expanded="false">
       <span class="ag-sidebar__user-avatar" aria-hidden="true">{{ request.user.get_full_name|default:request.user.username|first|upper }}</span>
-      <span class="ag-sidebar__label">{{ request.user.get_full_name|default:request.user.username }}</span>
+      <span class="ag-sidebar__label">{{ request.user.get_full_name|default:request.user.username }}{% if scelta_in_uso %}<small class="d-block text-truncate" title="{{ scelta_in_uso.etichetta }}">{{ scelta_in_uso.etichetta }}</small>{% endif %}</span>
     </a>
     <div class="menu shadow" data-bs-theme="dark">
       <span class="menu-text">
@@ -94,6 +94,18 @@ aggiornano con lui; qui stanno solo le voci e il menu utente.
         {% if request.user.email %}<br><small class="fg-2">{{ request.user.email }}</small>{% endif %}
       </span>
       <hr class="menu-divider">
+      {% if scelte_ruolo %}
+        {% comment %}
+        I pulsanti sono figli diretti del menu, collegati al form qui sotto con
+        l'attributo form: dentro un <form> le frecce della tastiera del menu di
+        Bootstrap non li raggiungerebbero.
+        {% endcomment %}
+        <span class="menu-header">Cambia ruolo</span>
+        {% for scelta in scelte_ruolo %}
+          <button type="submit" form="ag-cambia-ruolo" name="ruolo" value="{{ scelta.chiave }}" class="menu-item{% if scelta == scelta_in_uso %} selected{% endif %}"{% if scelta == scelta_in_uso %} aria-current="true"{% endif %}>{{ scelta.etichetta }}{% if scelta == scelta_in_uso %}<span class="menu-item-check" aria-hidden="true">✓</span>{% endif %}</button>
+        {% endfor %}
+        <hr class="menu-divider">
+      {% endif %}
       <a class="menu-item" href="{% url 'account_change_password' %}">Cambia password</a>
       <a class="menu-item" href="{% url 'accounts:preferenze' %}">Preferenze</a>
       {% if puo_impersonare %}
@@ -101,6 +113,7 @@ aggiornano con lui; qui stanno solo le voci e il menu utente.
       {% endif %}
       <a class="menu-item" href="{% url 'account_logout' %}">Esci</a>
     </div>
+    {% if scelte_ruolo %}<form id="ag-cambia-ruolo" method="post" action="{% url 'accounts:cambia_ruolo' %}">{% csrf_token %}</form>{% endif %}
   </div>
   {% endif %}
 {% endblock %}

@@ -7,5 +7,9 @@
 {% block content %}
   <h1>Pagina non trovata</h1>
   <p>L'indirizzo richiesto non corrisponde a nessuna pagina di Segreteria Hirpinia.</p>
+  {% if altri_ruoli %}
+    <p>Ora operi come <strong>{{ scelta_in_uso.etichetta }}</strong>. Alcune pagine, per esempio quelle aperte dal link di una convocazione, potrebbero richiedere un altro dei tuoi ruoli.</p>
+    {% include "partials/passa_a_ruolo.html" with scelte=altri_ruoli %}
+  {% endif %}
   <a href="{% url 'core:home' %}" class="btn-solid theme-primary">Torna alla home</a>
 {% endblock %}

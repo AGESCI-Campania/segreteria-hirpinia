@@ -1,0 +1,11 @@
+{% comment %}
+Un pulsante per ogni ruolo in `scelte`. Dopo il cambio si torna alla stessa pagina
+solo se la si stava leggendo: una richiesta POST non si può ripetere con un link.
+{% endcomment %}
+<form method="post" action="{% url 'accounts:cambia_ruolo' %}" class="d-flex flex-wrap gap-3 mb-5">
+  {% csrf_token %}
+  {% if request.method == "GET" %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{% endif %}
+  {% for scelta in scelte %}
+    <button type="submit" name="ruolo" value="{{ scelta.chiave }}" class="btn-outline theme-primary">Passa a {{ scelta.etichetta }}</button>
+  {% endfor %}
+</form>

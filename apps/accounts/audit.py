@@ -56,15 +56,26 @@ class CatelloAuditlogMiddleware(AuditlogMiddleware):
     voce di audit scritta durante un'impersonificazione (D-27): `LogEntry.actor`
     resta l'utente impersonato (comportamento nativo di allauth+hijack, che
     sostituisce request.user), l'identità reale finisce in
-    additional_data["eseguito_da_reale"]."""
+    additional_data["eseguito_da_reale"]. In additional_data["con_ruolo"] c'è
+    l'etichetta del ruolo con cui si stava operando (D-73), anche per chi ne ha
+    uno solo."""
 
     def get_extra_data(self, request):
+        # Import locale: `audit` è importato dai service layer, prima dei modelli.
+        from .ruolo_in_uso import scelta_in_uso
+
         dati = super().get_extra_data(request)
+        # auditlog copia sulla voce solo le chiavi che sono attributi di
+        # LogEntry: una chiave propria verrebbe scartata in silenzio.
+        aggiuntivi = {}
         history = request.session.get("hijack_history") if hasattr(request, "session") else None
         if history:
             utente_reale = get_user_model().objects.filter(pk=history[-1]).first()
             if utente_reale is not None:
-                # auditlog copia sulla voce solo le chiavi che sono attributi di
-                # LogEntry: una chiave propria verrebbe scartata in silenzio.
-                dati["additional_data"] = {"eseguito_da_reale": str(utente_reale)}
+                aggiuntivi["eseguito_da_reale"] = str(utente_reale)
+        ruolo = scelta_in_uso(request)
+        if ruolo is not None:
+            aggiuntivi["con_ruolo"] = ruolo.etichetta
+        if aggiuntivi:
+            dati["additional_data"] = aggiuntivi
         return dati
