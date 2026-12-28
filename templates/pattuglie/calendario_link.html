@@ -1,34 +1,50 @@
 {% extends "base.html" %}
 
-{% block page_title %}Il tuo link al calendario{% endblock %}
+{% block page_title %}I tuoi link al calendario{% endblock %}
 
 {% block content %}
   <div class="row justify-content-center">
     <div class="lg:col-8">
-      <h1>Il tuo link al calendario</h1>
-      <p>Con questo link vedi gli appuntamenti di Zona nel calendario del telefono o del computer, sempre aggiornati. Riporta solo titolo, orario e luogo.</p>
-      {% if link %}
-        <div class="alert theme-success" role="status">
-          <div>
-            <label for="link" class="form-label">Copialo adesso: non sarà più mostrato</label>
-            <input type="text" id="link" class="form-control" value="{{ link }}" readonly>
-          </div>
-        </div>
-        <ul class="mt-5">
-          <li>Google Calendar, dal computer: Altri calendari, Da URL.</li>
-          <li>iPhone: Calendario, Calendari, Aggiungi calendario, Aggiungi calendario con iscrizione.</li>
-          <li>Outlook: Aggiungi calendario, Sottoscrivi dal Web.</li>
-        </ul>
-        <p>Chi ha il link vede i tuoi appuntamenti: non condividerlo.</p>
-      {% elif attivo %}
-        <p>Hai un link attivo dal {{ attivo.creato_il|date:"d/m/Y" }}. Se lo hai perso creane uno nuovo: il precedente smette di funzionare.</p>
-      {% endif %}
-      <form method="post" class="d-flex flex-wrap gap-3 mt-5">
-        {% csrf_token %}
-        {% if not link %}<button type="submit" class="btn-solid theme-primary">{% if attivo %}Crea un nuovo link{% else %}Crea il link{% endif %}</button>{% endif %}
-        {% if attivo %}<button type="submit" name="revoca" value="1" class="btn-outline theme-danger">Disattiva il link</button>{% endif %}
-        <a href="{% url 'pattuglie:calendario' %}" class="btn-outline theme-secondary">Torna al calendario</a>
-      </form>
+      <h1>I tuoi link al calendario</h1>
+      <p>Con un link vedi gli appuntamenti nel calendario del telefono o del computer, sempre aggiornati. Riporta solo titolo, orario e luogo.</p>
+      {% if schede|length > 1 %}<p>Ogni calendario ha il suo link: puoi aggiungerli tutti o solo quelli che ti servono.</p>{% endif %}
+      {% for s in schede %}
+        <section class="mb-7">
+          <h2 class="fs-lg">{{ s.tipo.label }}</h2>
+          {% if s.tipo == "ZONA" %}
+            <p>Riunioni di pattuglia, Consiglio di Zona ed eventi che puoi vedere{% if schede|length > 1 %}, senza le riunioni di Comitato{% endif %}.</p>
+          {% else %}
+            <p>Solo le riunioni del {{ s.tipo.label }}.</p>
+          {% endif %}
+          {% if s.creato %}
+            <div class="alert theme-success" role="status">
+              <div>
+                <p>Aggiungilo adesso: il link non sarà più mostrato.</p>
+                <div class="d-flex flex-wrap gap-3 mb-5">
+                  <a href="{{ link_iphone }}" class="btn-solid theme-primary">Aggiungi a iPhone</a>
+                  <a href="{{ link_google }}" class="btn-solid theme-primary" target="_blank" rel="noopener noreferrer">Aggiungi a Google Calendar</a>
+                </div>
+                <label for="link" class="form-label">Oppure copialo, per Outlook e altri calendari</label>
+                <input type="text" id="link" class="form-control" value="{{ link }}" readonly>
+              </div>
+            </div>
+            <ul class="mt-5">
+              <li>Il pulsante di Google Calendar va aperto dal computer: poi il calendario compare anche sul telefono.</li>
+              <li>In Outlook: Aggiungi calendario, Sottoscrivi dal Web.</li>
+              <li>Gli aggiornamenti possono arrivare anche dopo alcune ore: dipende dal calendario che usi.</li>
+            </ul>
+            <p>Chi ha il link vede questi appuntamenti: non condividerlo.</p>
+          {% elif s.attivo %}
+            <p>Hai un link attivo dal {{ s.attivo.creato_il|date:"d/m/Y" }}. Se lo hai perso creane uno nuovo: il precedente smette di funzionare.</p>
+          {% endif %}
+          <form method="post" class="d-flex flex-wrap gap-3">
+            {% csrf_token %}
+            {% if not s.creato %}<button type="submit" name="crea" value="{{ s.tipo.value }}" class="btn-solid theme-primary">{% if s.attivo %}Crea un nuovo link{% else %}Crea il link{% endif %}</button>{% endif %}
+            {% if s.attivo %}<button type="submit" name="revoca" value="{{ s.tipo.value }}" class="btn-outline theme-danger">Disattiva il link</button>{% endif %}
+          </form>
+        </section>
+      {% endfor %}
+      <a href="{% url 'pattuglie:calendario' %}" class="btn-outline theme-secondary">Torna al calendario</a>
     </div>
   </div>
 {% endblock %}

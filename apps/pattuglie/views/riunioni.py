@@ -8,6 +8,7 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.decorators import method_decorator
+from django.utils.text import slugify
 from django.views import View
 from django.views.decorators.cache import never_cache
 
@@ -17,7 +18,7 @@ from apps.organizzazione.models import anno_scout_corrente, anno_scout_del
 from .. import avvisi_email, calendario, presenze, riunioni
 from ..documenti import ha_convocazione
 from ..forms import AppuntamentoForm, EventoForm, RiunioneForm
-from ..models import Appuntamento, Organo, StatoAppuntamento, TipoAppuntamento
+from ..models import Appuntamento, Organo, StatoAppuntamento, TipoAppuntamento, TipoCalendario
 from ..permessi import organi_visibili, puo_gestire
 from ..verbali import puo_vedere_verbale, verbale_della
 from .comuni import AccedeAlModuloMixin, url_organo
@@ -73,35 +74,47 @@ class CalendarioView(AccedeAlModuloMixin, View):
 
 
 class LinkCalendarioView(AccedeAlModuloMixin, View):
-    """Crea o revoca il link personale. Il link si vede solo in questa risposta."""
+    """Crea o revoca i link personali, uno per calendario. Un link si vede solo nella
+    risposta che lo crea."""
 
-    titolo_breadcrumb = "Il tuo link al calendario"
+    titolo_breadcrumb = "I tuoi link al calendario"
 
     @method_decorator(never_cache)
     def dispatch(self, request, *args, **kwargs):
         return super().dispatch(request, *args, **kwargs)
 
-    def _pagina(self, request, link: str = ""):
-        return render(
-            request,
-            "pattuglie/calendario_link.html",
-            {"link": link, "attivo": calendario.token_valido(self.utente)},
-        )
+    def _pagina(self, request, creato: str = "", link: str = ""):
+        attivi = calendario.token_validi(self.utente)
+        contesto: dict[str, object] = {
+            "schede": [
+                {"tipo": tipo, "attivo": attivi.get(tipo), "creato": tipo == creato}
+                for tipo in calendario.calendari_visibili(self.utente)
+            ]
+        }
+        if link:
+            contesto["link"] = link
+            contesto["link_iphone"] = calendario.link_iphone(link)
+            contesto["link_google"] = calendario.link_google(link)
+        return render(request, "pattuglie/calendario_link.html", contesto)
 
     def get(self, request):
         return self._pagina(request)
 
     def post(self, request):
+        richiesto = request.POST.get("revoca") or request.POST.get("crea")
+        if richiesto not in calendario.calendari_visibili(self.utente):
+            raise Http404
+        tipo = TipoCalendario(richiesto)
         if "revoca" in request.POST:
-            calendario.revoca_token(self.utente)
-            messages.success(request, "Il link non funziona più.")
+            calendario.revoca_token(self.utente, tipo)
+            messages.success(request, f"Il link «{tipo.label}» non funziona più.")
             return redirect("pattuglie:calendario_link")
         try:
-            link = calendario.crea_link(request)
+            link = calendario.crea_link(request, tipo)
         except PermissionDenied:
             messages.error(request, "Il link si crea solo dal proprio account.")
             return redirect("pattuglie:calendario_link")
-        return self._pagina(request, link)
+        return self._pagina(request, tipo, link)
 
 
 class IcalView(View):
@@ -110,11 +123,13 @@ class IcalView(View):
 
     @method_decorator(never_cache)
     def get(self, request, token):
-        utente = calendario.utente_del_token(token)
-        if utente is None:
+        trovato = calendario.trova_token(token)
+        if trovato is None:
             raise Http404
-        risposta = HttpResponse(calendario.ical_per(utente), content_type="text/calendar")
-        risposta["Content-Disposition"] = 'inline; filename="zona-hirpinia.ics"'
+        tipo = TipoCalendario(trovato.calendario)
+        testo = calendario.ical_per(trovato.utente, tipo)
+        risposta = HttpResponse(testo, content_type="text/calendar")
+        risposta["Content-Disposition"] = f'inline; filename="{slugify(tipo.label)}.ics"'
         risposta["X-Robots-Tag"] = "noindex"
         return risposta
 

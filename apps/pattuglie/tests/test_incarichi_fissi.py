@@ -27,7 +27,9 @@ from apps.pattuglie.models import (
     NominaZona,
     Organo,
     Posto,
+    TipoCalendario,
     TipoOrgano,
+    TokenCalendario,
 )
 
 from .conftest import ANNO, crea_capo, crea_comitato, crea_incarico, persona, richiesta
@@ -358,6 +360,10 @@ def test_migrazione_dei_dati_della_prova():
     fisso. Alla fine si torna all'ultima migrazione, qualunque sia l'esito."""
     esecutore = MigrationExecutor(connection)
     ultime = [n for n in esecutore.loader.graph.leaf_nodes() if n[0] == "pattuglie"]
+    # Tornando indietro resta valido solo il link di Zona, che poi si conserva.
+    utente = persona("ada@example.org")
+    for tipo in TipoCalendario:
+        TokenCalendario.objects.create(utente=utente, calendario=tipo, token_hash=tipo.value)
     try:
         esecutore.migrate([("pattuglie", "0009_calendario")])
         vecchie = esecutore.loader.project_state([("pattuglie", "0009_calendario")]).apps
@@ -413,5 +419,7 @@ def test_migrazione_dei_dati_della_prova():
     invitati = IncaricoZona.objects.filter(invitato_allargato=True)
     assert set(invitati.values_list("pk", flat=True)) == {lc, eg, eg_vuoto, eg_dopo, settore}
     assert dict(IncaricoZona.objects.values_list("pk", "nome")) == prima
+    valido = TokenCalendario.objects.get(revocato_il__isnull=True)
+    assert (valido.calendario, valido.token_hash) == ("ZONA", "ZONA")
     dopo = set(NominaZona.objects.values_list("pk", "incarico", "posto", "cessata_il"))
     assert dopo == nomine_prima

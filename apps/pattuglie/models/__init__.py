@@ -1,7 +1,7 @@
 """Modelli del modulo Pattuglie e Consiglio di Zona (D-72)."""
 
 from .avvisi import AvvisoEmail, StatoAvviso, TipoAvviso
-from .calendario import TokenCalendario
+from .calendario import TipoCalendario, TokenCalendario
 from .organi import (
     ISTITUZIONALI,
     RISERVATI,
@@ -50,6 +50,7 @@ __all__ = [
     "AvvisoEmail",
     "StatoAvviso",
     "TipoAvviso",
+    "TipoCalendario",
     "TokenCalendario",
     "AllegatoVerbale",
     "ModelloDocumento",

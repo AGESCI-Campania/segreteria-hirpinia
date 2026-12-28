@@ -14,7 +14,7 @@ from apps.core.models import ImpostazioniPiattaforma, TemplateEmail
 from apps.organizzazione.models import Gruppo, StatoGruppoAnno
 from apps.pattuglie import calendario, modulo
 from apps.pattuglie.composizione import ricalcola_tutto
-from apps.pattuglie.models import ComponenteOrgano
+from apps.pattuglie.models import ComponenteOrgano, TipoCalendario
 
 from .conftest import ANNO, crea_capo, crea_comitato, crea_incarico, persona, richiesta
 
@@ -44,7 +44,7 @@ def test_da_spento_nessuna_pagina_risponde(client, segreteria):
     capo = crea_capo("1", "Ada")
     capo.utente = ada
     capo.save()
-    ical = reverse("pattuglie:ical", args=[calendario.crea_token(ada)])
+    ical = reverse("pattuglie:ical", args=[calendario.crea_token(ada, TipoCalendario.ZONA)])
     assert client.get(ical).status_code == 200
 
     modulo.imposta(richiesta(segreteria), acceso=False)
