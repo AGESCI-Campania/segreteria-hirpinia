@@ -49,7 +49,7 @@
                     <ul class="list-unstyled mb-3">
                       {% for p in casella.posti %}
                         <li>
-                          {% for n in p.in_carica %}<div>{{ n.capo.nome }} {{ n.capo.cognome }}</div>
+                          {% for n, deleghe in p.persone %}<div>{{ n.capo.nome }} {{ n.capo.cognome }}{% if deleghe %} <span class="fg-2 fs-sm">— {{ deleghe|join:", " }}</span>{% endif %}</div>
                           {% empty %}<span class="fg-2">{% if p.piu_persone %}Vacante{% else %}{{ p.posto.label }}: vacante{% endif %}</span>{% endfor %}
                           {% for n in p.prossime %}<div class="fg-2 fs-sm">Dal {{ n.data_inizio|date:"d/m/Y" }}: {{ n.capo.nome }} {{ n.capo.cognome }}</div>{% endfor %}
                         </li>

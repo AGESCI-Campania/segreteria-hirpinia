@@ -50,6 +50,13 @@ class PostoOrganigramma:
     posto: Posto
     in_carica: list[NominaZona] = field(default_factory=list)
     prossime: list[NominaZona] = field(default_factory=list)
+    # Capo → nomi delle sue deleghe in corso: solo nell'area Comitato.
+    deleghe: dict[str, list[str]] = field(default_factory=dict)
+
+    @property
+    def persone(self) -> list[tuple[NominaZona, list[str]]]:
+        """Chi è in carica, con le sue deleghe."""
+        return [(n, self.deleghe.get(n.capo_id, [])) for n in self.in_carica]
 
     @property
     def piu_persone(self) -> bool:
@@ -100,19 +107,28 @@ def casella(incarico: IncaricoZona, *, anche_future: bool = True) -> CasellaOrga
 
 def organigramma(anno: int, *, anche_future: bool = False) -> list[AreaOrganigramma]:
     """Le nomine preparate e non ancora iniziate solo con `anche_future`: le
-    vede chi gestisce l'organigramma."""
+    vede chi gestisce l'organigramma. Accanto a chi è in Comitato ci sono le sue
+    deleghe in corso."""
     incarichi = list(
         IncaricoZona.objects.filter(anno_scout=anno)
         .prefetch_related("gruppi_tutoraggio", "nomine__capo")
         .order_by("ordine", "nome")
     )
-    return [
+    aree = [
         AreaOrganigramma(
             area,
             [casella(i, anche_future=anche_future) for i in incarichi if i.area == area],
         )
         for area in AreaIncarico
     ]
+    caselle = {a.area: a.caselle for a in aree}
+    deleghe: dict[str, list[str]] = {}
+    for delega in caselle[AreaIncarico.DELEGHE]:
+        for n in (n for p in delega.posti for n in p.in_carica):
+            deleghe.setdefault(n.capo_id, []).append(delega.incarico.nome)
+    for posto in (p for c in caselle[AreaIncarico.COMITATO] for p in c.posti):
+        posto.deleghe = deleghe
+    return aree
 
 
 def _pattuglia_dell_incarico(incarico: IncaricoZona, attuale: Organo | None) -> Organo | None:

@@ -22,7 +22,7 @@ from apps.anagrafica.models import Capo, CensimentoCapo
 from apps.anagrafica.sesso import sesso_da_capo
 from apps.organizzazione.models import AnnoAssociativo
 
-from .models import AreaIncarico, IncaricoZona, NominaZona, Posto
+from .models import AreaIncarico, IncaricoZona, NominaZona, Partecipazione, Posto
 from .permessi import puo_gestire_organigramma
 from .ruoli import accessi_del_ruolo, allinea_ruoli
 
@@ -121,6 +121,22 @@ def _controlla_sesso(capo: Capo, posto: str, esito: EsitoVerifica) -> None:
         )
 
 
+def _in_comitato(
+    capo: Capo, anno: int, data_inizio: datetime.date, data_fine: datetime.date
+) -> bool:
+    return (
+        NominaZona.objects.aperte()
+        .filter(
+            capo=capo,
+            incarico__anno_scout=anno,
+            data_inizio__lte=data_fine,
+            data_fine__gte=data_inizio,
+        )
+        .exclude(incarico__partecipa_comitato=Partecipazione.NO)
+        .exists()
+    )
+
+
 def verifica_nomina(
     incarico: IncaricoZona,
     capo: Capo,
@@ -157,6 +173,13 @@ def verifica_nomina(
         esito.blocchi.append("La persona ha già questo incarico in quelle date.")
 
     _controlla_sesso(capo, posto, esito)
+    if incarico.area == AreaIncarico.DELEGHE and not _in_comitato(
+        capo, incarico.anno_scout, data_inizio, data_fine
+    ):
+        esito.avvisi.append(
+            "In quelle date la persona non fa parte del Comitato di Zona. Può ricevere la delega "
+            "lo stesso, ma la delega non la fa entrare nel Comitato."
+        )
 
     if censimento is not None:
         messaggio, blocca = controlla_livello(incarico, censimento.livello_foca)

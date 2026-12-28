@@ -17,6 +17,7 @@ from apps.anagrafica.foca import BREVETTO, SCELTE_LIVELLO_FOCA
 
 class AreaIncarico(models.TextChoices):
     COMITATO = "COMITATO", "Comitato di Zona"
+    DELEGHE = "DELEGHE", "Deleghe"
     BRANCHE = "BRANCHE", "Branche"
     SETTORI = "SETTORI", "Settori"
     SUPPORTO = "SUPPORTO", "Supporto tecnico"
@@ -58,6 +59,7 @@ RUOLI_PER_AREA: dict[str, frozenset[str]] = {
     AreaIncarico.COMITATO: frozenset(
         {RuoloInZona.RDZ, RuoloInZona.AEZ, RuoloInZona.MCZ, RuoloInZona.CGZ}
     ),
+    AreaIncarico.DELEGHE: frozenset(),
     AreaIncarico.BRANCHE: frozenset({RuoloInZona.IABZ}),
     AreaIncarico.SETTORI: frozenset({RuoloInZona.ISZ}),
     AreaIncarico.SUPPORTO: frozenset(),
@@ -287,6 +289,10 @@ class IncaricoZona(models.Model):
         ):
             errori["pattuglia"] = (
                 "I componenti dalle autorizzazioni valgono solo per un incaricato alla branca."
+            )
+        if self.area == AreaIncarico.DELEGHE and self.partecipa_comitato != Partecipazione.NO:
+            errori["partecipa_comitato"] = (
+                "Una delega non fa entrare nel Comitato: ne fanno parte gli eletti."
             )
         if self.area == AreaIncarico.COMITATO and self.livello_foca_minimo != BREVETTO:
             errori["livello_foca_minimo"] = "Nell'area Comitato serve 5 - Brevetto Nomina a Capo."
