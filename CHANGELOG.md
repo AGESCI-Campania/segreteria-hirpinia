@@ -15,6 +15,8 @@ completa resta disponibile con `git log`.
 - Il modulo Pattuglie e Consiglio di Zona parte spento e si accende in
   Impostazioni. Da spento non è visibile a nessuno, non invia email e i ruoli
   da nomina sono sospesi; i dati restano.
+- Nuova funzione «Servizio di formatore», presente nelle autorizzazioni 2027,
+  trattata come gli altri servizi di supporto.
 - Organigramma di Zona per anno associativo: incarichi di Comitato, branche,
   settori e supporto tecnico, con diarchia, livello Fo.Ca. minimo, delega
   tematica e gruppi in tutoraggio. La nomina assegna da sola il Ruolo in Zona,

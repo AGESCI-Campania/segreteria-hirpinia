@@ -29,7 +29,7 @@ class BrancaUnita(models.TextChoices):
 
 class FunzioneIncarico(models.TextChoices):
     """Vocabolario chiuso delle funzioni (D-08), verificato sul campione reale
-    di 218 record. Un valore del PDF che non corrisponde ESATTAMENTE a uno di
+    di 218 record del 2026, più FORMATORE, comparso nel 2027. Un valore del PDF che non corrisponde ESATTAMENTE a uno di
     questi non va scritto: finisce nel report anomalie (nessun fuzzy
     matching)."""
 
@@ -43,6 +43,7 @@ class FunzioneIncarico(models.TextChoices):
         "SUPPORTO_AZIONE_EDUCATIVA",
         "Servizio di supporto all'azione educativa",
     )
+    FORMATORE = "FORMATORE", "Servizio di formatore"
     MAESTRO_NOVIZI = "MAESTRO_NOVIZI", "Maestro dei novizi"
 
 

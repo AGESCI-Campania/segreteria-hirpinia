@@ -121,11 +121,19 @@ class TestRicalcolaDerivatiCapo:
 
         assert censimento.branca == Branca.LC
 
-    def test_branca_sg_per_supporto_gruppo(self, capo, gruppo):
+    @pytest.mark.parametrize(
+        "funzione",
+        [
+            FunzioneIncarico.SUPPORTO_GRUPPO,
+            FunzioneIncarico.SUPPORTO_AZIONE_EDUCATIVA,
+            FunzioneIncarico.FORMATORE,
+        ],
+    )
+    def test_branca_sg_per_servizi_di_supporto(self, capo, gruppo, funzione):
         _incarico(
             capo,
             gruppo,
-            funzione=FunzioneIncarico.SUPPORTO_GRUPPO,
+            funzione=funzione,
             branca=BrancaUnita.ADULTI,
             codice_unita="G1",
         )

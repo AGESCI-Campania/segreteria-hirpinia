@@ -20,6 +20,7 @@ _PRIORITA_BRANCA = (Branca.LC, Branca.EG, Branca.RS)
 _MAPPA_FUNZIONE_SG_AE: dict[str, str] = {
     FunzioneIncarico.SUPPORTO_GRUPPO: Branca.SG,
     FunzioneIncarico.SUPPORTO_AZIONE_EDUCATIVA: Branca.SG,
+    FunzioneIncarico.FORMATORE: Branca.SG,
     FunzioneIncarico.AE_GRUPPO: Branca.AE,
     FunzioneIncarico.AE_UNITA: Branca.AE,
 }
@@ -27,7 +28,7 @@ _MAPPA_FUNZIONE_SG_AE: dict[str, str] = {
 
 def _deriva_branca_capo(funzioni_branche: set[tuple[str, str]], branca_attuale: str) -> str:
     """§6.2: "prima branca fra LC/EG/RS presente negli incarichi del capo; se
-    assente, SUPPORTO_GRUPPO/SUPPORTO_AZIONE_EDUCATIVA -> SG,
+    assente, SUPPORTO_GRUPPO/SUPPORTO_AZIONE_EDUCATIVA/FORMATORE -> SG,
     AE_GRUPPO/AE_UNITA -> AE; altrimenti invariata." A differenza di
     is_capogruppo/a_disposizione, qui il valore NON si azzera se non emerge
     nessuna corrispondenza."""

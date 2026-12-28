@@ -198,7 +198,8 @@ verde. Istruzioni in `apps/anagrafica/tests/fixtures/pdf/README.md`.
 Catello persiste il record completo in `IncaricoUnita`, da cui `branca` e `is_capogruppo`
 sono **derivati**, non sostitutivi.
 
-Vocabolario chiuso delle funzioni, verificato sui 218 record di test:
+Vocabolario chiuso delle funzioni, verificato sui 218 record di test del 2026 e
+sui 204 del 2027, dove compare per la prima volta `SERVIZIO DI FORMATORE`:
 
 | Valore nel PDF | Costante |
 | --- | --- |
@@ -209,6 +210,7 @@ Vocabolario chiuso delle funzioni, verificato sui 218 record di test:
 | `ASSISTENTE ECCLESIASTICO DI UNITA` | `AE_UNITA` |
 | `SERVIZIO DI SUPPORTO AL GRUPPO` | `SUPPORTO_GRUPPO` |
 | `SERVIZIO DI SUPPORTO ALL'AZIONE EDUCATIVA` | `SUPPORTO_AZIONE_EDUCATIVA` |
+| `SERVIZIO DI FORMATORE` | `FORMATORE` (dal 2027) |
 | `MAESTRO DEI NOVIZI` | `MAESTRO_NOVIZI` |
 | *(nessun incarico nell'anno)* | `A_DISPOSIZIONE` — valore **derivato**, mai presente nel PDF né persistito in `IncaricoUnita` (D-31) |
 
@@ -222,6 +224,7 @@ Codici unità osservati, deterministici:
 | `M1` / `N1` | E/G | maschile / femminile |
 | `O1` | E/G | misto |
 | `T1` | R/S | misto |
+| `P1` | R/S | femminile (visto nel 2027) |
 
 > *Inferenza da verificare su più annualità:* l'associazione `H1`/`M1` → maschile e
 > `I1`/`N1` → femminile è dedotta dal campione 2026 (16 unità maschili e 16 femminili,
@@ -1951,7 +1954,8 @@ Un capo che compare nell'autorizzazione di un gruppo diverso da quello di censim
 
 **Derivazione della branca principale** (porting da `Dashboard_Zona`, esteso): prima
 branca fra `LC`/`EG`/`RS` presente negli incarichi del capo; se assente,
-`SUPPORTO_GRUPPO`/`SUPPORTO_AZIONE_EDUCATIVA` → `SG`, `AE_GRUPPO`/`AE_UNITA` → `AE`;
+`SUPPORTO_GRUPPO`/`SUPPORTO_AZIONE_EDUCATIVA`/`FORMATORE` → `SG`,
+`AE_GRUPPO`/`AE_UNITA` → `AE`;
 altrimenti invariata.
 
 **Capigruppo:** azzeramento in blocco di `is_capogruppo` per l'anno, poi riassegnazione

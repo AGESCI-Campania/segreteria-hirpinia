@@ -120,6 +120,14 @@ class TestCostruisciPiano:
         assert piano.incarichi == []
         assert any(a.livello == ERRORE and a.campo == "Funzione" for a in piano.anomalie)
 
+    def test_servizio_di_formatore_riconosciuto(self, capo):
+        pdf = _pdf(records=[_record(funzione="SERVIZIO DI FORMATORE")])
+
+        piano = costruisci_piano_autorizzazioni([pdf])
+
+        assert [op.funzione for op in piano.incarichi] == [FunzioneIncarico.FORMATORE]
+        assert piano.anomalie == []
+
     def test_resto_del_batch_applicato_nonostante_una_riga_anomala(self, capo):
         pdf = _pdf(
             records=[
