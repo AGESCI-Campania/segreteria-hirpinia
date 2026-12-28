@@ -1,3 +1,5 @@
+from dataclasses import dataclass
+
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.mfa.adapter import DefaultMFAAdapter
 
@@ -6,10 +8,28 @@ from apps.organizzazione.models import AllowlistGruppo
 from .models import Ruolo, StatoUtente, TipoUtente
 
 
+@dataclass(frozen=True)
+class SitoNelleEmail:
+    """Quello che i testi di allauth leggono da `current_site`. Senza, direbbero l'host
+    della richiesta. I link non passano da qui: nascono dalla richiesta."""
+
+    name: str = "Segreteria Hirpinia"
+    domain: str = "Segreteria Hirpinia"
+
+
 class CatelloAccountAdapter(DefaultAccountAdapter):
     """Flusso di registrazione autonoma (D-06): un'email in allowlist attiva
     subito l'account come account di gruppo; altrimenti l'utente resta
     IN_ATTESA finché la segreteria non lo associa a un gruppo."""
+
+    sito = SitoNelleEmail()
+
+    def format_email_subject(self, subject: str) -> str:
+        return f"[{self.sito.name}] {subject}"
+
+    def send_mail(self, template_prefix: str, email: str, context: dict) -> None:
+        """Unico punto da cui passano tutte le email di allauth, MFA comprese."""
+        super().send_mail(template_prefix, email, {**context, "current_site": self.sito})
 
     def is_open_for_signup(self, request) -> bool:
         return True

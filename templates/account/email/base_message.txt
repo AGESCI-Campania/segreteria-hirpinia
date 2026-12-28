@@ -1,0 +1,6 @@
+{% autoescape off %}Ciao da {{ current_site.name }}!
+
+{% block content %}{% endblock content %}
+
+Grazie per aver usato {{ current_site.name }}!
+{% endautoescape %}
