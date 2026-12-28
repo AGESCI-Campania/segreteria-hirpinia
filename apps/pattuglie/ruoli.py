@@ -16,6 +16,7 @@ ACCESSI_PER_RUOLO: dict[str, list[str]] = {
     RuoloInZona.RDZ: [
         "Gestione completa di anagrafica, gruppi, contributo Fo.Ca., note spese e assemblee.",
         "Assegnazione dei ruoli, inviti, impostazioni e modifica di questo organigramma.",
+        "Gestione delle mailing list della Zona.",
         "Deve configurare il secondo fattore (app di autenticazione) per poter entrare.",
     ],
     RuoloInZona.MCZ: [
