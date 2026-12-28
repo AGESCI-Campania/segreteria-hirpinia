@@ -222,8 +222,16 @@ CALENDAR_ID = os.environ.get("CALENDAR_ID", "")
 CALENDAR_SERVICE_ACCOUNT_JSON = os.environ.get("CALENDAR_SERVICE_ACCOUNT_JSON", "")
 CALENDAR_SERVICE_ACCOUNT_FILE = os.environ.get("CALENDAR_SERVICE_ACCOUNT_FILE", "")
 
+# --- Gruppi Google delle mailing list (D-74) ----------------------------------
+# Vedi docs/mailing-list/google-workspace.md. Senza chiave nessuna lista si può
+# accendere. Variabili proprie, senza ripiego sulle altre chiavi: sviluppo e test
+# non le hanno mai, così non toccano i gruppi veri.
+GRUPPI_SERVICE_ACCOUNT_JSON = os.environ.get("GRUPPI_SERVICE_ACCOUNT_JSON", "")
+GRUPPI_SERVICE_ACCOUNT_FILE = os.environ.get("GRUPPI_SERVICE_ACCOUNT_FILE", "")
+
 # Gli invii del modulo Pattuglie partono in un thread, per non far attendere la
-# pagina (apps.pattuglie.avvisi_email, apps.accounts.registrazione_capo).
+# pagina (apps.pattuglie.avvisi_email, apps.pattuglie.mailing_list,
+# apps.accounts.registrazione_capo).
 EMAIL_IN_THREAD = True
 
 # --- gmail_service_account / gmail_oauth (apps.core.email.gmail) -------------

@@ -29,3 +29,7 @@ EMAIL_IN_THREAD = False
 
 # Nessun test scrive sul calendario vero, nemmeno con un .env locale.
 CALENDAR_ID = ""
+
+# Lo stesso per i gruppi delle mailing list.
+GRUPPI_SERVICE_ACCOUNT_JSON = ""
+GRUPPI_SERVICE_ACCOUNT_FILE = ""

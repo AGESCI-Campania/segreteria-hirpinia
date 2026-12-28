@@ -10,7 +10,6 @@ calendario Google invece è letto da chiunque ne abbia l'accesso."""
 from __future__ import annotations
 
 import datetime
-import json
 import logging
 import threading
 from functools import partial
@@ -18,10 +17,10 @@ from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 from django.conf import settings
-from django.core.exceptions import ImproperlyConfigured
 from django.db import close_old_connections, transaction
 from django.utils import timezone
 
+from . import google_credenziali
 from .calendario import titolo_pubblico
 from .models import RISERVATI, Appuntamento
 
@@ -40,33 +39,11 @@ def configurato() -> bool:
 
 
 def _service_account() -> dict:
-    if settings.CALENDAR_SERVICE_ACCOUNT_JSON:
-        try:
-            return json.loads(settings.CALENDAR_SERVICE_ACCOUNT_JSON)
-        except json.JSONDecodeError as exc:
-            # `from None`: l'errore originale contiene il testo della chiave.
-            raise ImproperlyConfigured(
-                f"CALENDAR_SERVICE_ACCOUNT_JSON non è un JSON valido (posizione {exc.pos})."
-            ) from None
-    if settings.CALENDAR_SERVICE_ACCOUNT_FILE:
-        with open(settings.CALENDAR_SERVICE_ACCOUNT_FILE) as file:
-            return json.load(file)
-    raise ImproperlyConfigured(
-        "Serve CALENDAR_SERVICE_ACCOUNT_JSON o CALENDAR_SERVICE_ACCOUNT_FILE per Google Calendar."
-    )
+    return google_credenziali.chiave("CALENDAR", "Google Calendar")
 
 
 def _token() -> str:
-    from google.auth.transport.requests import Request
-    from google.oauth2 import service_account
-
-    credenziali = service_account.Credentials.from_service_account_info(
-        _service_account(), scopes=[CALENDAR_SCOPE]
-    )
-    credenziali.refresh(Request())
-    if not credenziali.token:
-        raise ImproperlyConfigured("Impossibile ottenere un token di accesso a Google Calendar.")
-    return credenziali.token
+    return google_credenziali.token("CALENDAR", "Google Calendar", [CALENDAR_SCOPE])
 
 
 def _id_evento(a: Appuntamento) -> str:
