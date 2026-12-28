@@ -35,7 +35,14 @@ from apps.pattuglie import (
     riunioni,
     verbali,
 )
-from apps.pattuglie.models import Appuntamento, AreaIncarico, IncaricoZona, Organo, Posto
+from apps.pattuglie.models import (
+    Appuntamento,
+    AreaIncarico,
+    IncaricoZona,
+    MailingList,
+    Organo,
+    Posto,
+)
 from apps.pattuglie.tests.google_in_memoria import GoogleInMemoria
 from apps.pattuglie.verbali import ContenutoPunto
 
@@ -260,7 +267,7 @@ def test_schermate_pattuglie(live_server, browser, settings, tmp_path, monkeypat
         mailing_list_dominio="example.org", mailing_list_proprietario="segreteria@example.org"
     )
     mailing_list.assicura_liste()
-    lista = eg.mailing_list
+    lista = MailingList.objects.get(organo=eg)
     scatta("mailing-list-conferma", "mailing_list_conferma", [lista.pk])
     mailing_list.accendi(_richiesta(segreteria), lista, mailing_list.anteprima(lista).firma)
     scatta("mailing-list", "mailing_list")

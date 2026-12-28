@@ -536,7 +536,9 @@ def anteprima(lista: MailingList) -> Anteprima:
         sorted(m.id for m in confronto.escono),
         sorted(confronto.spariti),
     ]
-    vista.firma = salted_hmac("pattuglie.mailing_list", json.dumps(contenuto)).hexdigest()
+    vista.firma = salted_hmac(
+        "pattuglie.mailing_list", json.dumps(contenuto), algorithm="sha256"
+    ).hexdigest()
     return vista
 
 
