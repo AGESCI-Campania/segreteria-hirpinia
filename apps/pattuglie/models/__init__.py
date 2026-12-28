@@ -13,8 +13,11 @@ from .organi import (
     VersoSpostamento,
 )
 from .organigramma import (
+    CAMPI_BLOCCATI_FISSI,
+    INCARICHI_FISSI,
     RUOLI_PER_AREA,
     AreaIncarico,
+    IncaricoFisso,
     IncaricoZona,
     NominaQuerySet,
     NominaZona,
@@ -59,8 +62,11 @@ __all__ = [
     "PuntoPredefinito",
     "StatoAppuntamento",
     "TipoAppuntamento",
+    "CAMPI_BLOCCATI_FISSI",
+    "INCARICHI_FISSI",
     "RUOLI_PER_AREA",
     "AreaIncarico",
+    "IncaricoFisso",
     "ComponenteOrgano",
     "IncaricoZona",
     "NominaQuerySet",

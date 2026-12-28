@@ -21,6 +21,7 @@ RUOLI_PERIMETRO_ZONA = frozenset(
         Ruolo.Tipo.RDZ,
         Ruolo.Tipo.AEZ,
         Ruolo.Tipo.MCZ,
+        Ruolo.Tipo.CGZ,
         Ruolo.Tipo.IABZ,
         Ruolo.Tipo.ISZ,
     }

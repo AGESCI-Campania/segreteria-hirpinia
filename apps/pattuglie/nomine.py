@@ -59,8 +59,10 @@ def fine_predefinita(incarico: IncaricoZona) -> datetime.date:
 
 def inizio_predefinito(incarico: IncaricoZona, posto: str) -> datetime.date:
     """Oggi, o il primo giorno dell'anno se deve ancora iniziare, o il giorno
-    dopo l'ultima nomina del posto."""
+    dopo l'ultima nomina del posto, se è per una persona sola."""
     inizio = max(timezone.localdate(), AnnoAssociativo(anno=incarico.anno_scout).data_inizio)
+    if posto == Posto.VARI:
+        return inizio
     fini = incarico.nomine.aperte().filter(posto=posto).values_list("data_fine", flat=True)
     return max([inizio, *(fine + datetime.timedelta(days=1) for fine in fini)])
 
@@ -104,7 +106,7 @@ def controlla_livello(incarico: IncaricoZona, livello: int | None) -> tuple[str,
 
 
 def _controlla_sesso(capo: Capo, posto: str, esito: EsitoVerifica) -> None:
-    if posto == Posto.UNICO:
+    if posto in (Posto.UNICO, Posto.VARI):
         return
     sesso = sesso_da_capo(capo)
     if not sesso:
@@ -144,7 +146,8 @@ def verifica_nomina(
     sovrapposte = incarico.nomine.aperte().filter(
         data_inizio__lte=data_fine, data_fine__gte=data_inizio
     )
-    for occupante in sovrapposte.filter(posto=posto).select_related("capo"):
+    occupanti = sovrapposte.filter(posto=posto).exclude(posto=Posto.VARI)
+    for occupante in occupanti.select_related("capo"):
         esito.blocchi.append(
             f"Il posto è occupato da {occupante.capo.nome} {occupante.capo.cognome} dal "
             f"{occupante.data_inizio:%d/%m/%Y} al {occupante.data_fine:%d/%m/%Y}: cambia le "

@@ -24,7 +24,14 @@ from .models import Ruolo, Utente
 # Ruoli che una nomina nell'organigramma può assegnare (D-72): mai ADMIN,
 # SEGRETERIA o CG. Nessun'altra regola crea ruoli DERIVATO di questi tipi.
 TIPI_RUOLO_DA_NOMINA = frozenset(
-    {Ruolo.Tipo.RDZ, Ruolo.Tipo.AEZ, Ruolo.Tipo.MCZ, Ruolo.Tipo.IABZ, Ruolo.Tipo.ISZ}
+    {
+        Ruolo.Tipo.RDZ,
+        Ruolo.Tipo.AEZ,
+        Ruolo.Tipo.MCZ,
+        Ruolo.Tipo.CGZ,
+        Ruolo.Tipo.IABZ,
+        Ruolo.Tipo.ISZ,
+    }
 )
 
 

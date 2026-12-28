@@ -4,6 +4,7 @@ ricopre. Si scrivono solo da `organigramma.py` e `nomine.py`."""
 from __future__ import annotations
 
 import datetime
+from dataclasses import dataclass
 
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -37,6 +38,7 @@ class Posto(models.TextChoices):
     MASCHILE = "M", "Posto maschile"
     FEMMINILE = "F", "Posto femminile"
     UNICO = "UNICO", "Posto unico"
+    VARI = "VARI", "Più persone"
 
 
 class RuoloInZona(models.TextChoices):
@@ -46,17 +48,103 @@ class RuoloInZona(models.TextChoices):
     RDZ = Ruolo.Tipo.RDZ.value, "Responsabile di Zona"
     AEZ = Ruolo.Tipo.AEZ.value, "Assistente Ecclesiastico di Zona"
     MCZ = Ruolo.Tipo.MCZ.value, "Membro Comitato di Zona"
+    CGZ = Ruolo.Tipo.CGZ.value, "Consigliere Generale di Zona"
     IABZ = Ruolo.Tipo.IABZ.value, "Incaricato alla Branca di Zona"
     ISZ = Ruolo.Tipo.ISZ.value, "Incaricato ai Settori di Zona"
 
 
 # Un ruolo di Comitato fuori dall'area Comitato aggirerebbe il livello 5.
 RUOLI_PER_AREA: dict[str, frozenset[str]] = {
-    AreaIncarico.COMITATO: frozenset({RuoloInZona.RDZ, RuoloInZona.AEZ, RuoloInZona.MCZ}),
+    AreaIncarico.COMITATO: frozenset(
+        {RuoloInZona.RDZ, RuoloInZona.AEZ, RuoloInZona.MCZ, RuoloInZona.CGZ}
+    ),
     AreaIncarico.BRANCHE: frozenset({RuoloInZona.IABZ}),
     AreaIncarico.SETTORI: frozenset({RuoloInZona.ISZ}),
     AreaIncarico.SUPPORTO: frozenset(),
 }
+
+
+class IncaricoFisso(models.TextChoices):
+    """Incarichi che ci sono ogni anno, anche vacanti. L'etichetta è il nome con
+    cui nascono, poi modificabile."""
+
+    RDZ = "RDZ", "Responsabili di Zona"
+    AEZ = "AEZ", "Assistente Ecclesiastico di Zona"
+    MEMBRI = "MEMBRI", "Membri eletti del Comitato"
+    CONSIGLIERE = "CONSIGLIERE", "Consigliere Generale"
+    IABZ_LC = "IABZ_LC", "Incaricati L/C"
+    IABZ_EG = "IABZ_EG", "Incaricati E/G"
+    IABZ_RS = "IABZ_RS", "Incaricati R/S"
+
+
+@dataclass(frozen=True)
+class DefinizioneFisso:
+    """Valori iniziali di un incarico fisso, con i nomi dei campi del modello."""
+
+    area: AreaIncarico
+    ruolo_tipo: RuoloInZona
+    partecipa_comitato: Partecipazione
+    partecipa_consiglio: Partecipazione
+    diarchia: bool = False
+    piu_persone: bool = False
+    ruolo_branca: str = ""
+    pattuglia: PattugliaIncarico = PattugliaIncarico.NESSUNA
+
+
+def _fisso_di_branca(branca: str) -> DefinizioneFisso:
+    return DefinizioneFisso(
+        AreaIncarico.BRANCHE,
+        RuoloInZona.IABZ,
+        Partecipazione.NO,
+        Partecipazione.SENZA_VOTO,
+        diarchia=True,
+        ruolo_branca=branca,
+        pattuglia=PattugliaIncarico.AUTORIZZAZIONI,
+    )
+
+
+# Unica definizione degli incarichi fissi, nell'ordine in cui si leggono.
+INCARICHI_FISSI: dict[IncaricoFisso, DefinizioneFisso] = {
+    IncaricoFisso.RDZ: DefinizioneFisso(
+        AreaIncarico.COMITATO,
+        RuoloInZona.RDZ,
+        Partecipazione.CON_VOTO,
+        Partecipazione.CON_VOTO,
+        diarchia=True,
+    ),
+    IncaricoFisso.AEZ: DefinizioneFisso(
+        AreaIncarico.COMITATO, RuoloInZona.AEZ, Partecipazione.CON_VOTO, Partecipazione.CON_VOTO
+    ),
+    IncaricoFisso.MEMBRI: DefinizioneFisso(
+        AreaIncarico.COMITATO,
+        RuoloInZona.MCZ,
+        Partecipazione.CON_VOTO,
+        Partecipazione.CON_VOTO,
+        piu_persone=True,
+    ),
+    IncaricoFisso.CONSIGLIERE: DefinizioneFisso(
+        AreaIncarico.COMITATO,
+        RuoloInZona.CGZ,
+        Partecipazione.SENZA_VOTO,
+        Partecipazione.CON_VOTO,
+        piu_persone=True,
+    ),
+    IncaricoFisso.IABZ_LC: _fisso_di_branca(Ruolo.Branca.LC),
+    IncaricoFisso.IABZ_EG: _fisso_di_branca(Ruolo.Branca.EG),
+    IncaricoFisso.IABZ_RS: _fisso_di_branca(Ruolo.Branca.RS),
+}
+
+# Ciò che di un incarico fisso non si cambia: `organigramma.salva_incarico()`.
+CAMPI_BLOCCATI_FISSI = (
+    "area",
+    "diarchia",
+    "piu_persone",
+    "ruolo_tipo",
+    "ruolo_branca",
+    "ruolo_settore",
+    "partecipa_comitato",
+    "livello_foca_minimo",
+)
 
 
 class IncaricoZona(models.Model):
@@ -74,7 +162,12 @@ class IncaricoZona(models.Model):
     diarchia = models.BooleanField(
         "Diarchia: un uomo e una donna",
         default=True,
-        help_text="Senza diarchia l'incarico ha una sola persona.",
+        help_text="Senza diarchia e senza «più persone» l'incarico ha una sola persona.",
+    )
+    piu_persone = models.BooleanField(
+        "Più persone, senza un numero fisso",
+        default=False,
+        help_text="In alternativa alla diarchia.",
     )
     pattuglia = models.CharField(
         max_length=15, choices=PattugliaIncarico.choices, default=PattugliaIncarico.NESSUNA
@@ -126,6 +219,14 @@ class IncaricoZona(models.Model):
     )
     ruolo_settore = models.CharField("Settore", max_length=100, blank=True)
     ordine = models.PositiveSmallIntegerField(default=0)
+    fisso = models.CharField(
+        max_length=15,
+        choices=IncaricoFisso.choices,
+        blank=True,
+        default="",
+        editable=False,
+        help_text="Vuoto per gli incarichi ordinari.",
+    )
 
     class Meta:
         verbose_name = "Incarico di Zona"
@@ -135,7 +236,12 @@ class IncaricoZona(models.Model):
                 fields=["anno_scout", "nome"],
                 name="uniq_incarico_zona_anno_nome",
                 violation_error_message="In questo anno c'è già un incarico con questo nome.",
-            )
+            ),
+            models.UniqueConstraint(
+                fields=["anno_scout", "fisso"],
+                condition=~models.Q(fisso=""),
+                name="uniq_incarico_zona_anno_fisso",
+            ),
         ]
         ordering = ["anno_scout", "area", "ordine", "nome"]
 
@@ -144,6 +250,8 @@ class IncaricoZona(models.Model):
 
     @property
     def posti(self) -> list[Posto]:
+        if self.piu_persone:
+            return [Posto.VARI]
         return [Posto.MASCHILE, Posto.FEMMINILE] if self.diarchia else [Posto.UNICO]
 
     @property
@@ -161,6 +269,8 @@ class IncaricoZona(models.Model):
     def clean(self):
         super().clean()
         errori = {}
+        if self.diarchia and self.piu_persone:
+            errori["piu_persone"] = "Scegli la diarchia o più persone, non entrambe."
         if self.ruolo_tipo and self.ruolo_tipo not in RUOLI_PER_AREA.get(self.area, frozenset()):
             errori["ruolo_tipo"] = "Questo ruolo non è previsto per l'area scelta."
         if self.ruolo_tipo == RuoloInZona.IABZ and not self.ruolo_branca:
@@ -236,7 +346,7 @@ class NominaZona(models.Model):
         constraints = [
             models.UniqueConstraint(
                 fields=["incarico", "posto", "data_inizio"],
-                condition=models.Q(cessata_il__isnull=True),
+                condition=models.Q(cessata_il__isnull=True) & ~models.Q(posto=Posto.VARI),
                 name="uniq_nomina_zona_posto_attivo",
             ),
             models.UniqueConstraint(

@@ -79,6 +79,7 @@ class OrganigrammaView(VedeOrganigrammaMixin, View):
     def get(self, request):
         anno = _anno_richiesto(request.GET.get("anno"))
         puo_gestire = puo_gestire_organigramma(request.user)
+        organigramma.assicura_incarichi_fissi(anno)
         return render(
             request,
             "pattuglie/organigramma.html",
@@ -131,8 +132,7 @@ class IncaricoDettaglioView(GestisceOrganigrammaMixin, View):
             pk=pk,
         )
         casella = organigramma.casella(incarico)
-        correnti = {p.nomina.pk for p in casella.posti if p.nomina}
-        correnti |= {n.pk for p in casella.posti for n in p.prossime}
+        correnti = {n.pk for p in casella.posti for n in [*p.in_carica, *p.prossime]}
         return render(
             request,
             "pattuglie/incarico.html",
@@ -142,7 +142,7 @@ class IncaricoDettaglioView(GestisceOrganigrammaMixin, View):
                 "oggi": timezone.localdate(),
                 "anno_finito": nomine.fine_predefinita(incarico) < timezone.localdate(),
                 "precedenti": [n for n in incarico.nomine.all() if n.pk not in correnti],
-                "eliminabile": not incarico.nomine.all(),
+                "eliminabile": not incarico.fisso and not incarico.nomine.all(),
                 "url_organigramma": _url_organigramma(incarico.anno_scout),
             },
         )

@@ -118,6 +118,7 @@ class Ruolo(models.Model):
         RDZ = "RDZ", "Responsabile di Zona"
         AEZ = "AEZ", "Assistente Ecclesiastico di Zona"
         MCZ = "MCZ", "Membro Comitato di Zona"
+        CGZ = "CGZ", "Consigliere Generale di Zona"
         CG = "CG", "Capogruppo"
         IABZ = "IABZ", "Incaricato alla Branca di Zona"
         ISZ = "ISZ", "Incaricato ai Settori di Zona"

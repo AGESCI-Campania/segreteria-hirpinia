@@ -41,12 +41,14 @@ def imposta(request, *, acceso: bool) -> None:
     come le nomine: apre e chiude ruoli. Chi ha solo un ruolo da nomina non può
     spegnerlo: resterebbe fuori e non potrebbe riaccenderlo."""
     from .composizione import ricalcola_tutto
+    from .organigramma import assicura_incarichi_fissi_in_corso
     from .permessi import puo_gestire_organigramma
     from .ruoli import allinea_tutti
 
     impostazioni = ImpostazioniPiattaforma.corrente()
     impostazioni.modulo_pattuglie_attivo = acceso
     impostazioni.save(update_fields=["modulo_pattuglie_attivo"])
+    assicura_incarichi_fissi_in_corso()
     ricalcola_tutto()
     allinea_tutti()
     if not puo_gestire_organigramma(request.user):

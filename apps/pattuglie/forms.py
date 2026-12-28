@@ -10,6 +10,7 @@ from apps.anagrafica.models import Capo
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from .models import (
+    CAMPI_BLOCCATI_FISSI,
     PROMEMORIA_GIORNI,
     AreaIncarico,
     IncaricoZona,
@@ -26,6 +27,7 @@ class IncaricoZonaForm(forms.ModelForm):
             "area",
             "livello_foca_minimo",
             "diarchia",
+            "piu_persone",
             "ruolo_tipo",
             "ruolo_branca",
             "ruolo_settore",
@@ -46,12 +48,19 @@ class IncaricoZonaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["gruppi_tutoraggio"].queryset = Gruppo.objects.filter(is_comitato_zona=False)
+        if self.instance.fisso:
+            for nome in CAMPI_BLOCCATI_FISSI:
+                del self.fields[nome]
+            return
+        if self.instance.area != AreaIncarico.COMITATO:
+            area = self.fields["area"]
+            area.choices = [c for c in area.choices if c[0] != AreaIncarico.COMITATO]
         # Nel Comitato lo imposta il service layer: può mancare o essere diverso.
         self.fields["livello_foca_minimo"].required = False
 
     def clean(self):
         dati = super().clean()
-        if dati.get("livello_foca_minimo") is None:
+        if "livello_foca_minimo" in self.fields and dati.get("livello_foca_minimo") is None:
             dati["livello_foca_minimo"] = IncaricoZona._meta.get_field(
                 "livello_foca_minimo"
             ).get_default()

@@ -48,11 +48,20 @@ class TestIncarico:
         assert any(campo in chiave for chiave in exc.value.message_dict)
 
     def test_il_comitato_ha_sempre_il_livello_5(self, segreteria):
-        incarico = IncaricoZona(
-            anno_scout=ANNO, nome="X", area=AreaIncarico.COMITATO, livello_foca_minimo=2
-        )
+        """Anche un incarico di Comitato nato prima di quelli fissi, che resta modificabile."""
+        incarico = crea_comitato()
+        incarico.livello_foca_minimo = 2
         organigramma.salva_incarico(richiesta(segreteria), incarico, [])
         assert incarico.livello_foca_minimo == 5
+
+    def test_nel_comitato_non_se_ne_creano_altri(self, segreteria):
+        nuovo = IncaricoZona(anno_scout=ANNO, nome="X", area=AreaIncarico.COMITATO)
+        spostato = crea_incarico(ruolo_tipo="", ruolo_branca="")
+        spostato.area = AreaIncarico.COMITATO
+        for incarico in (nuovo, spostato):
+            with pytest.raises(ValidationError, match="un'altra area"):
+                organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+        assert list(IncaricoZona.objects.values_list("area", flat=True)) == ["BRANCHE"]
 
     def test_con_qualcuno_in_carica(self, nomina, segreteria):
         utente = persona("l@example.it", codice_socio="1")
@@ -63,11 +72,11 @@ class TestIncarico:
         with pytest.raises(ValidationError, match="cessa prima"):
             organigramma.salva_incarico(richiesta(segreteria), incarico, [])
 
-        incarico.refresh_from_db()
-        incarico.area, incarico.ruolo_tipo = AreaIncarico.COMITATO, RuoloInZona.MCZ
-        incarico.ruolo_branca = ""
-        with pytest.raises(ValidationError, match="Luca Prova"):
-            organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+        comitato = crea_comitato()
+        nomina(comitato, crea_capo("2", "Marco"))
+        NominaZona.objects.filter(incarico=comitato).update(livello_foca_alla_nomina=4)
+        with pytest.raises(ValidationError, match="Marco Prova"):
+            organigramma.salva_incarico(richiesta(segreteria), comitato, [])
 
         incarico.refresh_from_db()
         incarico.ruolo_branca = "LC"
@@ -173,20 +182,21 @@ class TestPagine:
         risposta = client.post(
             reverse("pattuglie:incarico_crea") + f"?anno={ANNO}",
             {
-                "nome": "Formazione Capi",
-                "area": "COMITATO",
+                "nome": "Protezione Civile",
+                "area": "SETTORI",
                 "livello_foca_minimo": "3",
                 "diarchia": "on",
-                "ruolo_tipo": "MCZ",
+                "ruolo_tipo": "ISZ",
+                "ruolo_settore": "PC",
                 "pattuglia": "MANUALE",
-                "partecipa_comitato": "CON_VOTO",
-                "partecipa_consiglio": "CON_VOTO",
+                "partecipa_comitato": "NO",
+                "partecipa_consiglio": "SENZA_VOTO",
                 "ordine": "1",
             },
         )
         incarico = IncaricoZona.objects.get()
         assert risposta.url == reverse("pattuglie:incarico", args=[incarico.pk])
-        assert incarico.livello_foca_minimo == 5
+        assert incarico.nome_pattuglia == "Pattuglia Protezione Civile"
         assert client.get(risposta.url).status_code == 200
 
     def test_nome_doppio_e_un_errore_nel_form(self, client, segreteria):

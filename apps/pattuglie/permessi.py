@@ -13,6 +13,7 @@ from apps.anagrafica.models import Capo
 from .models import AreaIncarico, NominaZona, Organo, TipoOrgano
 
 RUOLI_GESTIONE_ORGANIGRAMMA = frozenset({Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA, Ruolo.Tipo.RDZ})
+RUOLI_COMITATO = frozenset({Ruolo.Tipo.RDZ, Ruolo.Tipo.AEZ, Ruolo.Tipo.MCZ, Ruolo.Tipo.CGZ})
 
 
 def puo_gestire_organigramma(utente: Utente) -> bool:
@@ -49,7 +50,7 @@ def gestisce_tutto(utente: Utente) -> bool:
 
 def e_comitato(utente: Utente) -> bool:
     """Chi ha un ruolo di Comitato o una nomina in quell'area."""
-    if tipi_ruolo_effettivi(utente) & {Ruolo.Tipo.RDZ, Ruolo.Tipo.AEZ, Ruolo.Tipo.MCZ}:
+    if tipi_ruolo_effettivi(utente) & RUOLI_COMITATO:
         return True
     capo = capo_collegato(utente)
     return (

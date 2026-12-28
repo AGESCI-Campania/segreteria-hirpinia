@@ -7,7 +7,7 @@ import logging
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
-from apps.pattuglie import avvisi_email, composizione, google_calendar, modulo, ruoli
+from apps.pattuglie import avvisi_email, composizione, google_calendar, modulo, organigramma, ruoli
 
 logger = logging.getLogger(__name__)
 
@@ -20,6 +20,7 @@ class Command(BaseCommand):
             self.stdout.write("Modulo Pattuglie spento: niente da fare.")
             return
         passi = {
+            "Incarichi fissi creati": organigramma.assicura_incarichi_fissi_in_corso,
             "Composizioni aggiornate": transaction.atomic(composizione.ricalcola_tutto),
             "Persone con ruoli riallineati": ruoli.allinea_tutti,
             "Promemoria": avvisi_email.invia_promemoria,
