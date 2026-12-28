@@ -10,6 +10,18 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+## [2.0.0] - 2026-12-28
+
+### Prima di aggiornare
+
+- **Chi ha più ruoli ne usa uno alla volta**: si entra con il più ampio e si
+  cambia dal menu con il proprio nome. Chi ha un ruolo solo non nota nulla.
+- **Serve un backup del database.** Una migrazione elimina due vecchie tabelle
+  (`Pattuglia` e `MembroPattuglia`), ricavate dalle autorizzazioni e sostituite
+  dal nuovo modulo. Per tornare alla 1.20.0 va ripristinato il backup.
+- Pattuglie e Consiglio parte spento: si accende in Impostazioni. Google
+  Calendar e mailing list restano inattivi finché non si configurano.
+
 ### Aggiunto
 
 - Il modulo Pattuglie e Consiglio di Zona parte spento e si accende in

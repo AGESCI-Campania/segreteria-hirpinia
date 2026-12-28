@@ -424,12 +424,12 @@ versione partono da sole nell'entrypoint.
 
 ```bash
 # Backup
-docker compose -f compose.prod.yaml exec db \
-  pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB" > backup_$(date +%F).sql
+docker compose -f compose.prod.yaml exec -T db \
+  sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > backup_$(date +%F).sql
 
 # Restore (su un database vuoto)
 docker compose -f compose.prod.yaml exec -T db \
-  psql -U "$POSTGRES_USER" "$POSTGRES_DB" < backup_2026-08-21.sql
+  sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"' < backup_2026-08-21.sql
 ```
 
 I dati di PostgreSQL vivono nel volume Docker `postgres_data`, non in un bind mount: un
