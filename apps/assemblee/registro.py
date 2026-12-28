@@ -87,6 +87,7 @@ class Voce:
     quando: datetime.datetime
     autore: str
     eseguito_da_reale: str
+    con_ruolo: str
     indirizzo: str
     azione: str
     tipo: str
@@ -205,6 +206,7 @@ def voci(assemblea: Assemblea, tipo: str = "") -> list[Voce]:
                 quando=voce.timestamp,
                 autore=str(voce.actor) if voce.actor else (voce.actor_email or "Sistema"),
                 eseguito_da_reale=str(dati.get("eseguito_da_reale", "")),
+                con_ruolo=str(dati.get("con_ruolo", "")),
                 indirizzo=voce.remote_addr or "",
                 azione=AZIONI.get(voce.action, voce.get_action_display()),
                 tipo=str(modello._meta.verbose_name).capitalize(),

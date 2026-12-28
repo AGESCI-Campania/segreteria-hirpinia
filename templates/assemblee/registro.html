@@ -30,6 +30,7 @@
             <td class="text-nowrap">{{ voce.quando|date:"d/m/Y H:i:s" }}</td>
             <td>
               {{ voce.autore }}
+              {% if voce.con_ruolo %}<br><span class="fg-2">come {{ voce.con_ruolo }}</span>{% endif %}
               {% if voce.eseguito_da_reale %}<br><span class="fg-2">in impersonificazione da {{ voce.eseguito_da_reale }}</span>{% endif %}
               {% if voce.indirizzo %}<br><span class="fg-2">IP {{ voce.indirizzo }}</span>{% endif %}
             </td>

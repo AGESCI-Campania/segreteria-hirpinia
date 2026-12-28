@@ -106,6 +106,18 @@ class TestVoci:
         assert apertura.azione == "Modifica"
         assert apertura.tipo == "Seduta"
 
+    def test_il_ruolo_con_cui_si_operava(self, client, assemblea, rdz):
+        """Accanto all'autore, anche per chi ha un ruolo solo (D-73)."""
+        client.force_login(rdz)
+        seduta = assemblea.sedute.get()
+        client.post(f"/assemblee/{assemblea.pk}/sedute/{seduta.pk}/azione/", {"azione": "apri"})
+        voce = next(v for v in registro.voci(assemblea, "seduta") if v.autore == str(rdz))
+        etichetta = str(Ruolo.Tipo.RDZ.label)
+        assert voce.con_ruolo == etichetta
+        assert f"come {etichetta}" in client.get(f"/assemblee/{assemblea.pk}/registro/").text
+        # Le voci scritte prima, o fuori da una pagina, non ce l'hanno.
+        assert {v.con_ruolo for v in registro.voci(assemblea, "assemblea")} == {""}
+
     def test_solo_le_voci_dell_assemblea(self, assemblea, segreteria):
         altra = _assemblea(segreteria, 2028)
         oggetti = {v.oggetto for v in registro.voci(assemblea)}
