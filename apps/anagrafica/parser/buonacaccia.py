@@ -29,7 +29,8 @@ _RE_ORDINALE = re.compile(r"^E\d{4}$")
 
 # Valori osservati sul campione: non un vocabolario chiuso documentato, un
 # valore diverso è un avviso non bloccante, non un errore (§6.1).
-_STATUS_SOCIO_NOTI = {"RINNOVO ADESIONE", "NUOVA ADESIONE"}
+# "PRECENSITO" compare dal 2027 e vale come gli altri (decisione di Andrea).
+_STATUS_SOCIO_NOTI = {"RINNOVO ADESIONE", "NUOVA ADESIONE", "PRECENSITO"}
 
 
 @dataclass(frozen=True)

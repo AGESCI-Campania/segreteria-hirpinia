@@ -83,8 +83,9 @@ class PianoImportazione:
 
 def _valori_multipli(grezzo: str) -> list[str]:
     """Email/cellulare nel CSV Buona Caccia possono contenere più valori
-    separati da ";" per la stessa persona (§6.1)."""
-    return [v.strip() for v in grezzo.split(";") if v.strip()]
+    separati da ";" per la stessa persona (§6.1). Un valore ripetuto conta una
+    volta sola, nell'ordine del file."""
+    return list(dict.fromkeys(v.strip() for v in grezzo.split(";") if v.strip()))
 
 
 def ultima_importazione_completata(anno_scout: int) -> ImportazioneCSV | None:

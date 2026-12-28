@@ -392,6 +392,17 @@ class TestRecapitiMultipli:
         )
         assert email == ["a@example.org"]
 
+    def test_valore_ripetuto_nella_cella_non_e_un_errore(self):
+        importazione = _importa(
+            _csv_testo(_riga(cellulare="3331234567;3331234567;3339876543; 3331234567"))
+        )
+        assert importazione.conteggi["anomalie_bloccanti"] == 0
+        assert list(
+            RecapitoCapo.objects.filter(tipo=TipoRecapito.CELLULARE)
+            .order_by("valore")
+            .values_list("valore", flat=True)
+        ) == ["3331234567", "3339876543"]
+
     def test_reimport_identico_non_duplica_i_recapiti(self):
         _importa(_csv_testo(_riga(email="a@example.org;b@example.org")))
         _importa(_csv_testo(_riga(email="a@example.org;b@example.org")))

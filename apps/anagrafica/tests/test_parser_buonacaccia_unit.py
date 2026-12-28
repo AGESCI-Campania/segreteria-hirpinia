@@ -146,6 +146,11 @@ class TestAnomalieNonBloccanti:
         assert len(risultato.righe) == 1
         assert any(a.campo == "STATUS SOCIO" and a.livello == AVVISO for a in risultato.anomalie)
 
+    def test_status_socio_precensito_e_noto(self):
+        risultato = parse_csv(_csv(_riga(status_socio="PRECENSITO")))
+        assert risultato.righe[0].status_socio == "PRECENSITO"
+        assert risultato.anomalie == []
+
 
 class TestAnomalieFile:
     def test_prima_riga_diversa_da_sep_e_anomalia_bloccante(self):

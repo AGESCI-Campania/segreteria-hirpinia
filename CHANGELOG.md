@@ -64,6 +64,9 @@ completa resta disponibile con `git log`.
   elenca prima della conferma.
 - Reimportare l'anagrafica non riporta più tutti i capi «a disposizione» e non
   cancella branca e segno di capogruppo di chi ha un incarico.
+- L'import dell'anagrafica riconosce lo stato «PRECENSITO» dei file 2027 e non
+  segnala più un avviso per ogni socio. Un'email o un cellulare ripetuti nella
+  stessa cella non danno più errore.
 
 ## [1.20.0] - 2026-11-25
 
