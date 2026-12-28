@@ -3,9 +3,9 @@ scrittura: Google non modifica mai la piattaforma. Stesso schema di
 `note_spese/drive.py`: niente SDK, `google-auth` e `requests` importati solo
 dentro le funzioni (extra opzionale `calendar`).
 
-Sul calendario vanno solo titolo, orario e luogo. Le riunioni del Comitato non
-ci vanno: in piattaforma le vede solo chi ne fa parte, il calendario Google
-invece è letto da chiunque ne abbia l'accesso."""
+Sul calendario vanno solo titolo, orario e luogo. Le riunioni di Comitato e
+Comitato Allargato non ci vanno: in piattaforma le vede solo chi ne fa parte, il
+calendario Google invece è letto da chiunque ne abbia l'accesso."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from django.db import close_old_connections, transaction
 from django.utils import timezone
 
 from .calendario import titolo_pubblico
-from .models import Appuntamento, TipoOrgano
+from .models import RISERVATI, Appuntamento
 
 if TYPE_CHECKING:
     from requests import Response
@@ -144,7 +144,7 @@ def sincronizza(solo: int | None = None) -> int:
     if not configurato():
         return 0
     da_fare = Appuntamento.objects.filter(google_da_sincronizzare=True).exclude(
-        organo__tipo=TipoOrgano.COMITATO
+        organo__tipo__in=RISERVATI
     )
     if solo is not None:
         da_fare = da_fare.filter(pk=solo)

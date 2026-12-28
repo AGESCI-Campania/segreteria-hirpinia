@@ -1,5 +1,5 @@
 <!doctype html>
-{# Convocazione di Consiglio e Comitato in PDF: testi dei modelli ufficiali della Zona, gli stessi di apps/pattuglie/modelli_word/. #}
+{# Convocazione di Consiglio, Comitato e Comitato Allargato in PDF: testi dei modelli ufficiali della Zona, gli stessi di apps/pattuglie/modelli_word/. #}
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -15,9 +15,10 @@
   <p><strong>Oggetto</strong>: Convocazione {{ organo.nome }}</p>
 
   <p style="margin-top: 0.6cm">
-    {% if organo.tipo == "COMITATO" %}Con la presente si comunica che il Comitato di Zona di AGESCI Zona {{ nome_zona }} (codice fiscale {{ codice_fiscale }}) è convocato {{ quando }} {{ dove }} per discutere e deliberare sul seguente ordine del giorno (art. 23 e art. 34 Statuto, art. 36 del Regolamento associativo):{% else %}Con la presente si comunica che il Consiglio di Zona è convocato {{ quando }} {{ dove }} per discutere e deliberare sul seguente ordine del giorno (art. 22 e art. 33 Statuto):{% endif %}
+    {% if organo.e_comitato %}Con la presente si comunica che il {{ organo.nome }} di AGESCI Zona {{ nome_zona }} (codice fiscale {{ codice_fiscale }}) è convocato {{ quando }} {{ dove }} per discutere e deliberare sul seguente ordine del giorno (art. 23 e art. 34 Statuto, art. 36 del Regolamento associativo):{% else %}Con la presente si comunica che il Consiglio di Zona è convocato {{ quando }} {{ dove }} per discutere e deliberare sul seguente ordine del giorno (art. 22 e art. 33 Statuto):{% endif %}
   </p>
   <ol class="odg">{% for p in punti %}<li>{{ p.titolo }};</li>{% endfor %}<li>varie ed eventuali.</li></ol>
+  {% if organo.tipo == "ALLARGATO" %}<p>Sono invitati a partecipare, senza diritto di voto, anche gli incaricati alle Branche e ai Settori.</p>{% endif %}
 
   <p class="a-destra" style="margin-top: 1.2cm">I Responsabili di Zona</p>
 </body>

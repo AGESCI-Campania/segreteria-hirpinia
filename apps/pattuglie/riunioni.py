@@ -12,7 +12,14 @@ from django.db.models import QuerySet
 from apps.accounts.models import Utente
 from apps.organizzazione.models import AnnoAssociativo
 
-from .models import Appuntamento, Organo, PuntoOdG, PuntoPredefinito, StatoAppuntamento, TipoOrgano
+from .models import (
+    ISTITUZIONALI,
+    Appuntamento,
+    Organo,
+    PuntoOdG,
+    PuntoPredefinito,
+    StatoAppuntamento,
+)
 from .permessi import organi_visibili, puo_gestire
 
 
@@ -44,8 +51,8 @@ def salva_punti_predefiniti(utente: Utente, tipo_organo: str, titoli: list[str])
 
     if not gestisce_tutto(utente):
         raise PermissionDenied("Solo Segreteria e RdZ cambiano i punti predefiniti.")
-    if tipo_organo not in (TipoOrgano.CONSIGLIO, TipoOrgano.COMITATO):
-        raise ValidationError("I punti predefiniti valgono solo per Consiglio e Comitato.")
+    if tipo_organo not in ISTITUZIONALI:
+        raise ValidationError("I punti predefiniti non valgono per le pattuglie.")
     PuntoPredefinito.objects.filter(tipo_organo=tipo_organo).delete()
     for ordine, titolo in enumerate(titoli, start=1):
         PuntoPredefinito.objects.create(tipo_organo=tipo_organo, ordine=ordine, titolo=titolo)

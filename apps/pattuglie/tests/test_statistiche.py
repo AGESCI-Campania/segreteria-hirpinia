@@ -76,7 +76,7 @@ class TestQuadri:
         q = statistiche.quadro_zona(segreteria, ANNO)
         assert not q.confronto and len(q.righe) == 3
         assert {g.codice: (c.presenti, c.convocati) for g, c in q.gruppi}["E0200"] == (2, 3)
-        assert [i.organo.tipo for i in q.istituzionali] == ["CONSIGLIO", "COMITATO"]
+        assert [i.organo.tipo for i in q.istituzionali] == ["CONSIGLIO", "COMITATO", "ALLARGATO"]
 
     def test_consiglio_solo_la_propria_diarchia(self, segreteria, capogruppo):
         for codice, gruppo in (("6", "E0133"), ("7", "E0200")):

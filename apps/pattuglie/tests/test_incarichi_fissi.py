@@ -393,6 +393,7 @@ def test_migrazione_dei_dati_della_prova():
         eg_vuoto = crea("Branca E/G vuota", "BRANCHE", "IABZ", "EG", nominati=0)
         eg = crea("Branca E/G", "BRANCHE", "IABZ", "EG")
         eg_dopo = crea("Branca E/G altra", "BRANCHE", "IABZ", "EG")
+        settore = crea("Settore PC", "SETTORI", "ISZ", nominati=1, ruolo_settore="PC")
         prima = dict(Incarico.objects.values_list("pk", "nome"))
         nomine_prima = set(Nomina.objects.values_list("pk", "incarico", "posto", "cessata_il"))
     finally:
@@ -407,7 +408,10 @@ def test_migrazione_dei_dati_della_prova():
         mcz: "",
         eg_vuoto: "",
         eg_dopo: "",
+        settore: "",
     }
+    invitati = IncaricoZona.objects.filter(invitato_allargato=True)
+    assert set(invitati.values_list("pk", flat=True)) == {lc, eg, eg_vuoto, eg_dopo, settore}
     assert dict(IncaricoZona.objects.values_list("pk", "nome")) == prima
     dopo = set(NominaZona.objects.values_list("pk", "incarico", "posto", "cessata_il"))
     assert dopo == nomine_prima

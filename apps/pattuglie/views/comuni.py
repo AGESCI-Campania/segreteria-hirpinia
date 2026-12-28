@@ -16,6 +16,8 @@ def url_organo(organo: Organo) -> str:
         return reverse("pattuglie:consiglio")
     if organo.tipo == TipoOrgano.COMITATO:
         return reverse("pattuglie:comitato")
+    if organo.tipo == TipoOrgano.ALLARGATO:
+        return reverse("pattuglie:allargato")
     return reverse("pattuglie:organo", args=[organo.pk])
 
 

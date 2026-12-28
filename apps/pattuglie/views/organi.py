@@ -57,6 +57,7 @@ class PanoramicaView(AccedeAlModuloMixin, View):
                 "pattuglie": organi.filter(tipo__in=[TipoOrgano.BRANCA, TipoOrgano.INCARICO]),
                 "consiglio": organi.filter(tipo=TipoOrgano.CONSIGLIO).exists(),
                 "comitato": organi.filter(tipo=TipoOrgano.COMITATO).exists(),
+                "allargato": organi.filter(tipo=TipoOrgano.ALLARGATO).exists(),
             },
         )
 
@@ -146,6 +147,11 @@ class ConsiglioView(OrganoView):
 class ComitatoView(OrganoView):
     titolo_breadcrumb = "Comitato di Zona"
     tipo = TipoOrgano.COMITATO
+
+
+class AllargatoView(OrganoView):
+    titolo_breadcrumb = "Comitato di Zona Allargato"
+    tipo = TipoOrgano.ALLARGATO
 
 
 class ComponentiView(AccedeAlModuloMixin, View):

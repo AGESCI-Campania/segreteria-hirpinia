@@ -18,8 +18,22 @@ from .models import (
 )
 from .verbali import ContenutoPunto
 
+# Aree in cui l'invito al Comitato Allargato lo sceglie chi crea l'incarico: per
+# le altre lo decide `organigramma.salva_incarico()`.
+AREE_CON_INVITO_A_SCELTA = (AreaIncarico.DELEGHE, AreaIncarico.SUPPORTO)
+
 
 class IncaricoZonaForm(forms.ModelForm):
+    invitato_allargato = forms.TypedChoiceField(
+        label="Invitato al Comitato di Zona Allargato",
+        choices=[("", "Scegli…"), ("True", "Sì, senza diritto di voto"), ("False", "No")],
+        coerce=lambda valore: valore == "True",
+        empty_value=None,
+        required=False,
+        help_text="Da scegliere per Deleghe e Supporto tecnico. Gli incaricati di Branche e "
+        "Settori sono sempre invitati, chi è in Comitato ne fa già parte.",
+    )
+
     class Meta:
         model = IncaricoZona
         fields = [
@@ -34,6 +48,7 @@ class IncaricoZonaForm(forms.ModelForm):
             "pattuglia",
             "nome_pattuglia",
             "partecipa_comitato",
+            "invitato_allargato",
             "partecipa_consiglio",
             "delega_tematica",
             "gruppi_tutoraggio",
@@ -49,7 +64,7 @@ class IncaricoZonaForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["gruppi_tutoraggio"].queryset = Gruppo.objects.filter(is_comitato_zona=False)
         if self.instance.fisso:
-            for nome in CAMPI_BLOCCATI_FISSI:
+            for nome in (*CAMPI_BLOCCATI_FISSI, "invitato_allargato"):
                 del self.fields[nome]
             return
         if self.instance.area != AreaIncarico.COMITATO:
@@ -64,6 +79,10 @@ class IncaricoZonaForm(forms.ModelForm):
             dati["livello_foca_minimo"] = IncaricoZona._meta.get_field(
                 "livello_foca_minimo"
             ).get_default()
+        if "invitato_allargato" in self.fields and dati.get("invitato_allargato") is None:
+            if dati.get("area") in AREE_CON_INVITO_A_SCELTA:
+                self.add_error("invitato_allargato", "Scegli se invitare chi avrà l'incarico.")
+            dati["invitato_allargato"] = False
         return dati
 
     def _post_clean(self):

@@ -207,6 +207,7 @@ class TestPagine:
             {
                 "nome": "Doppio",
                 "area": "SUPPORTO",
+                "invitato_allargato": "False",
                 "livello_foca_minimo": "3",
                 "pattuglia": "NESSUNA",
                 "partecipa_comitato": "NO",

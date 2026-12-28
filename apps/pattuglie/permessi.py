@@ -10,7 +10,7 @@ from apps.accounts.models import Ruolo, Utente
 from apps.accounts.permessi import ruoli_effettivi, tipi_ruolo_effettivi
 from apps.anagrafica.models import Capo
 
-from .models import AreaIncarico, NominaZona, Organo, TipoOrgano
+from .models import RISERVATI, AreaIncarico, NominaZona, Organo, TipoOrgano
 
 RUOLI_GESTIONE_ORGANIGRAMMA = frozenset({Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA, Ruolo.Tipo.RDZ})
 RUOLI_COMITATO = frozenset({Ruolo.Tipo.RDZ, Ruolo.Tipo.AEZ, Ruolo.Tipo.MCZ, Ruolo.Tipo.CGZ})
@@ -115,18 +115,21 @@ def _organi_del_capo(capo: Capo) -> Q:
     if nomine.exclude(incarico__partecipa_consiglio=Partecipazione.NO).exists():
         filtro |= Q(tipo=TipoOrgano.CONSIGLIO)
     if nomine.exclude(incarico__partecipa_comitato=Partecipazione.NO).exists():
-        filtro |= Q(tipo=TipoOrgano.COMITATO)
+        filtro |= Q(tipo__in=RISERVATI)
+    elif nomine.filter(incarico__invitato_allargato=True).exists():
+        filtro |= Q(tipo=TipoOrgano.ALLARGATO)
     return filtro
 
 
 def organi_visibili(utente: Utente) -> QuerySet[Organo]:
     """Di cui l'utente vede calendario, ordine del giorno e verbali pubblicati.
-    Le riunioni del Comitato le vede solo chi ne fa parte o gestisce tutto."""
+    Le riunioni di Comitato e Comitato Allargato le vede solo chi ne fa parte o
+    gestisce tutto."""
     if vede_tutta_la_zona(utente):
         return Organo.objects.all()
     filtro = Q(pk__in=[])
     if gruppi_da_capogruppo(utente):
-        filtro |= ~Q(tipo=TipoOrgano.COMITATO)
+        filtro |= ~Q(tipo__in=RISERVATI)
     capo = capo_collegato(utente)
     if capo is not None:
         filtro |= _organi_del_capo(capo)

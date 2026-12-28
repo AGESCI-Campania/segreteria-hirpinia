@@ -1,4 +1,4 @@
-"""Ciò che si riunisce (pattuglie, Consiglio e Comitato di Zona) e chi ne fa
+"""Ciò che si riunisce (pattuglie, Consiglio, Comitato e Comitato Allargato) e chi ne fa
 parte (D-72). «Organo» è un nome interno al codice. Si scrivono solo da
 `composizione.py`."""
 
@@ -17,6 +17,14 @@ class TipoOrgano(models.TextChoices):
     INCARICO = "INCARICO", "Pattuglia di incarico"
     CONSIGLIO = "CONSIGLIO", "Consiglio di Zona"
     COMITATO = "COMITATO", "Comitato di Zona"
+    ALLARGATO = "ALLARGATO", "Comitato di Zona Allargato"
+
+
+# Uno solo per tipo, con convocazione e punti predefiniti dell'ordine del giorno.
+ISTITUZIONALI = (TipoOrgano.CONSIGLIO, TipoOrgano.COMITATO, TipoOrgano.ALLARGATO)
+# Riunioni e verbali li vede solo chi ne fa parte o gestisce tutto: mai i
+# capigruppo, mai il calendario Google.
+RISERVATI = (TipoOrgano.COMITATO, TipoOrgano.ALLARGATO)
 
 
 class Organo(models.Model):
@@ -42,7 +50,7 @@ class Organo(models.Model):
             ),
             models.UniqueConstraint(
                 fields=["tipo"],
-                condition=Q(tipo__in=["CONSIGLIO", "COMITATO"]),
+                condition=Q(tipo__in=["CONSIGLIO", "COMITATO", "ALLARGATO"]),
                 name="uniq_organo_consiglio_comitato",
             ),
         ]
@@ -54,6 +62,11 @@ class Organo(models.Model):
     @property
     def e_pattuglia(self) -> bool:
         return self.tipo in (TipoOrgano.BRANCA, TipoOrgano.INCARICO)
+
+    @property
+    def e_comitato(self) -> bool:
+        """Comitato o Comitato Allargato: stesse regole e stessi documenti."""
+        return self.tipo in RISERVATI
 
     @property
     def automatico(self) -> bool:

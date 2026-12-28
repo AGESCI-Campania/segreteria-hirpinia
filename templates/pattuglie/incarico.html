@@ -20,6 +20,7 @@
     <dd class="sm:col-8">{{ incarico.get_ruolo_tipo_display|default:"Nessuno" }}{% if incarico.ruolo_branca %} — {{ incarico.get_ruolo_branca_display }}{% endif %}{% if incarico.ruolo_settore %} — {{ incarico.ruolo_settore }}{% endif %}</dd>
     <dt class="sm:col-4">Pattuglia</dt><dd class="sm:col-8">{{ incarico.get_pattuglia_display }}</dd>
     <dt class="sm:col-4">Comitato di Zona</dt><dd class="sm:col-8">{{ incarico.get_partecipa_comitato_display }}</dd>
+    <dt class="sm:col-4">Comitato di Zona Allargato</dt><dd class="sm:col-8">{{ incarico.partecipazione_allargato }}</dd>
     <dt class="sm:col-4">Consiglio di Zona</dt><dd class="sm:col-8">{{ incarico.get_partecipa_consiglio_display }}</dd>
     {% if incarico.delega_tematica %}<dt class="sm:col-4">Delega tematica</dt><dd class="sm:col-8">{{ incarico.delega_tematica }}</dd>{% endif %}
     {% if incarico.gruppi_tutoraggio.all %}<dt class="sm:col-4">Gruppi in tutoraggio</dt><dd class="sm:col-8">{% for g in incarico.gruppi_tutoraggio.all %}{{ g.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}

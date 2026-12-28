@@ -26,6 +26,7 @@ from .models import (
     IncaricoZona,
     NominaZona,
     Organo,
+    Partecipazione,
     PattugliaIncarico,
     Posto,
     TipoOrgano,
@@ -150,6 +151,16 @@ def _pattuglia_dell_incarico(incarico: IncaricoZona, attuale: Organo | None) -> 
     return attuale
 
 
+def _normalizza_invito(incarico: IncaricoZona) -> None:
+    """Comitato Allargato: chi è in Comitato ne fa parte di diritto, gli
+    incaricati di Branche e Settori sono sempre invitati. Per gli altri vale la
+    scelta di chi crea l'incarico."""
+    if incarico.area == AreaIncarico.COMITATO or incarico.partecipa_comitato != Partecipazione.NO:
+        incarico.invitato_allargato = False
+    elif incarico.area in (AreaIncarico.BRANCHE, AreaIncarico.SETTORI):
+        incarico.invitato_allargato = True
+
+
 def _nome_libero(nome: str, occupati: set[str]) -> str:
     """Il nome iniziale di un fisso, con un numero se un altro incarico dello
     stesso anno si chiama già così."""
@@ -189,6 +200,7 @@ def assicura_incarichi_fissi(anno: int) -> int:
         )
         if incarico.area == AreaIncarico.COMITATO:
             incarico.livello_foca_minimo = BREVETTO
+        _normalizza_invito(incarico)
         incarico.organo = _pattuglia_dell_incarico(incarico, None)
         incarico.full_clean()
         incarico.save()
@@ -243,6 +255,7 @@ def salva_incarico(
     verifica_gestore(request.user)
     if incarico.area == AreaIncarico.COMITATO:
         incarico.livello_foca_minimo = BREVETTO
+    _normalizza_invito(incarico)
     if incarico.pattuglia != PattugliaIncarico.MANUALE:
         incarico.nome_pattuglia = ""
     elif not incarico.nome_pattuglia:

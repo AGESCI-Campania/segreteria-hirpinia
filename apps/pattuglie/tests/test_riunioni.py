@@ -37,7 +37,7 @@ def crea_riunione(utente, organo, giorno=IERI, dalle=20, a=22, punti=("Uno", "Du
         Appuntamento(
             organo=organo,
             tipo=kwargs.pop("tipo", "RIUNIONE"),
-            titolo="Riunione",
+            titolo=kwargs.pop("titolo", "Riunione"),
             luogo="Sede",
             inizio=alle(giorno, dalle),
             fine=alle(giorno, a),

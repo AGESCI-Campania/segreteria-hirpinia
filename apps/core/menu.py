@@ -105,6 +105,8 @@ def _sottovoci_pattuglie(utente: Utente) -> list[VoceMenu]:
         voci.append(_voce("Consiglio di Zona", "pattuglie:consiglio", "bank"))
     if TipoOrgano.COMITATO in tipi:
         voci.append(_voce("Comitato di Zona", "pattuglie:comitato", "person-workspace"))
+    if TipoOrgano.ALLARGATO in tipi:
+        voci.append(_voce("Comitato di Zona Allargato", "pattuglie:allargato", "people-fill"))
     if vede_tutta_la_zona(utente) or gruppi_da_capogruppo(utente):
         voci.append(_voce("Cruscotto", "pattuglie:cruscotto", "bar-chart"))
     if capo_collegato(utente) is not None:

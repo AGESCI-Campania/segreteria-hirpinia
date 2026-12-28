@@ -3,6 +3,8 @@
 from .avvisi import AvvisoEmail, StatoAvviso, TipoAvviso
 from .calendario import TokenCalendario
 from .organi import (
+    ISTITUZIONALI,
+    RISERVATI,
     ComponenteOrgano,
     Organo,
     OrigineComponente,
@@ -64,6 +66,8 @@ __all__ = [
     "TipoAppuntamento",
     "CAMPI_BLOCCATI_FISSI",
     "INCARICHI_FISSI",
+    "ISTITUZIONALI",
+    "RISERVATI",
     "RUOLI_PER_AREA",
     "AreaIncarico",
     "IncaricoFisso",

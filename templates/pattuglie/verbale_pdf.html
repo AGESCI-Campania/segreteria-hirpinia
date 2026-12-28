@@ -1,5 +1,5 @@
 <!doctype html>
-{# Verbale di pattuglia, Consiglio e Comitato in PDF: testi dei modelli ufficiali della Zona, gli stessi di apps/pattuglie/modelli_word/. #}
+{# Verbale di pattuglia, Consiglio, Comitato e Comitato Allargato in PDF: testi dei modelli ufficiali della Zona, gli stessi di apps/pattuglie/modelli_word/. #}
 <html lang="it">
 <head>
 <meta charset="utf-8">
@@ -24,11 +24,12 @@
   {% else %}
     <p>
       In data odierna alle ore {{ ora_apertura }} in/presso {{ luogo }} si è riunito,
-      {% if organo.tipo == "COMITATO" %}ai sensi dell’art. 23 e 34 dello Statuto e dell’art. 36 del Regolamento associativo, il Comitato di Zona di AGESCI Zona {{ nome_zona }} (codice fiscale {{ codice_fiscale }}),{% else %}ai sensi dell’art. 22 e 33 dello Statuto, il Consiglio di Zona,{% endif %}
+      {% if organo.e_comitato %}ai sensi dell’art. 23 e 34 dello Statuto e dell’art. 36 del Regolamento associativo, il {{ organo.nome }} di AGESCI Zona {{ nome_zona }} (codice fiscale {{ codice_fiscale }}),{% else %}ai sensi dell’art. 22 e 33 dello Statuto, il Consiglio di Zona,{% endif %}
       per deliberare sul seguente ordine del giorno:
     </p>
     <ol class="odg">{% for p in punti %}<li>{{ p.titolo }};</li>{% endfor %}<li>varie ed eventuali.</li></ol>
-    {% if organo.tipo == "COMITATO" %}
+    {% if organo.tipo == "ALLARGATO" %}<p>Sono invitati a partecipare, senza diritto di voto, anche gli incaricati alle Branche e ai Settori.</p>{% endif %}
+    {% if organo.e_comitato %}
       <p>Il Comitato di Zona è validamente costituito con la presenza dei due terzi degli aventi diritto al voto e deliberano con la maggioranza semplice degli aventi diritto al voto presenti (art. 23, comma 6 dello Statuto).</p>
     {% else %}
       <p>Il Consiglio di Zona è validamente costituito con la presenza della maggioranza degli aventi diritto ovvero per il livello di Zona con la maggioranza dei Gruppi. Il Consiglio di Zona delibera con la maggioranza semplice degli aventi diritto al voto presenti. Il Consiglio per il suo funzionamento può dotarsi di un proprio Regolamento (art. 22, comma 4, 5 e 6 dello Statuto).</p>

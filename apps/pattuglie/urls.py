@@ -109,6 +109,7 @@ urlpatterns = [
     ),
     path("consiglio/", organi.ConsiglioView.as_view(), name="consiglio"),
     path("comitato/", organi.ComitatoView.as_view(), name="comitato"),
+    path("comitato-allargato/", organi.AllargatoView.as_view(), name="allargato"),
     path("organigramma/", organigramma.OrganigrammaView.as_view(), name="organigramma"),
     path("organigramma/copia/", organigramma.AnnoDuplicaView.as_view(), name="anno_duplica"),
     path("organigramma/nuovo/", organigramma.IncaricoCreaView.as_view(), name="incarico_crea"),

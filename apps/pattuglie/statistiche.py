@@ -25,7 +25,7 @@ from apps.core.pdf import contesto_carta_intestata
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from . import composizione
-from .models import Appuntamento, Organo, Presenza, StatoAppuntamento, TipoOrgano
+from .models import ISTITUZIONALI, Appuntamento, Organo, Presenza, StatoAppuntamento, TipoOrgano
 from .permessi import capo_collegato, gruppi_da_capogruppo, puo_gestire, vede_tutta_la_zona
 from .presenze import Effettiva, capigruppo, effettive
 from .riunioni import dell_anno
@@ -78,7 +78,7 @@ class Mese:
 
 @dataclass
 class Istituzionale:
-    """Consiglio o Comitato: presenze contate, non in percentuale."""
+    """Consiglio, Comitato o Allargato: presenze contate, non in percentuale."""
 
     organo: Organo
     riunioni: int
@@ -263,9 +263,7 @@ def quadro_zona(utente: Utente, anno: int) -> Quadro:
         )
     quadro.istituzionali = [
         _istituzionale(o, anno)
-        for o in Organo.objects.filter(
-            tipo__in=[TipoOrgano.CONSIGLIO, TipoOrgano.COMITATO]
-        ).order_by("-tipo")
+        for o in Organo.objects.filter(tipo__in=ISTITUZIONALI).order_by("-tipo")
     ]
     return quadro
 

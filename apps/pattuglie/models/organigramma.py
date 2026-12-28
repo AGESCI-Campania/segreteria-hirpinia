@@ -202,6 +202,11 @@ class IncaricoZona(models.Model):
         choices=Partecipazione.choices,
         default=Partecipazione.NO,
     )
+    invitato_allargato = models.BooleanField(
+        "Invitato al Comitato di Zona Allargato",
+        default=False,
+        help_text="Senza diritto di voto. Lo normalizza `organigramma.salva_incarico()`.",
+    )
     delega_tematica = models.CharField("Delega tematica", max_length=200, blank=True)
     gruppi_tutoraggio = models.ManyToManyField(
         "organizzazione.Gruppo",
@@ -261,6 +266,12 @@ class IncaricoZona(models.Model):
         """L'Assistente Ecclesiastico è l'unica eccezione (decisione di Andrea
         del 24/12/2026)."""
         return self.ruolo_tipo != RuoloInZona.AEZ
+
+    @property
+    def partecipazione_allargato(self) -> str:
+        if self.partecipa_comitato != Partecipazione.NO:
+            return "Ne fa parte come nel Comitato di Zona"
+        return "Invitato, senza diritto di voto" if self.invitato_allargato else "Non partecipa"
 
     @property
     def chiave_ruolo(self) -> ChiaveRuolo | None:

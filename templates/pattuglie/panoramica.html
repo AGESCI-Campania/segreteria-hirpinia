@@ -36,5 +36,9 @@
       {% url 'pattuglie:comitato' as u %}
       {% include "pattuglie/_scheda.html" with icona="person-workspace" titolo="Comitato di Zona" testo="Componenti, convocazioni e verbali del Comitato." url=u bottone="Vai al Comitato" %}
     {% endif %}
+    {% if allargato %}
+      {% url 'pattuglie:allargato' as u %}
+      {% include "pattuglie/_scheda.html" with icona="people-fill" titolo="Comitato di Zona Allargato" testo="Il Comitato con gli incaricati di Branche e Settori." url=u bottone="Vai al Comitato Allargato" %}
+    {% endif %}
   </div>
 {% endblock %}

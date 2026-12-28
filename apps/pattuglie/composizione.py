@@ -1,4 +1,4 @@
-"""Chi fa parte di pattuglie, Consiglio e Comitato (D-72): unico punto per
+"""Chi fa parte di pattuglie, Consiglio, Comitato e Comitato Allargato (D-72): unico punto per
 calcolarlo, a qualunque data, e per scriverne lo storico.
 
 - Pattuglia di branca e, in Consiglio, capigruppo e assistenti di gruppo: dalle
@@ -15,7 +15,7 @@ from dataclasses import dataclass, field
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Max
+from django.db.models import Max, Q
 from django.utils import timezone
 
 from apps.accounts.models import Utente
@@ -78,12 +78,18 @@ def _nomine_dell_organo(organo: Organo, giorno: datetime.date):
         return nomine.exclude(incarico__partecipa_consiglio=Partecipazione.NO)
     if organo.tipo == TipoOrgano.COMITATO:
         return nomine.exclude(incarico__partecipa_comitato=Partecipazione.NO)
+    if organo.tipo == TipoOrgano.ALLARGATO:
+        return nomine.filter(
+            ~Q(incarico__partecipa_comitato=Partecipazione.NO)
+            | Q(incarico__invitato_allargato=True)
+        )
     return nomine.filter(incarico__organo=organo)
 
 
 def componenti_al(organo: Organo, giorno: datetime.date) -> list[Componente]:
     """Una voce per persona, con tutti i motivi per cui ne fa parte. In Consiglio
-    e in Comitato ha voto chi ne ha diritto per almeno un motivo."""
+    e in Comitato ha voto chi ne ha diritto per almeno un motivo. Nell'Allargato
+    vale il voto del Comitato: chi è solo invitato non vota."""
     per_capo: dict[str, Componente] = {}
     voti: dict[str, bool] = {}
 

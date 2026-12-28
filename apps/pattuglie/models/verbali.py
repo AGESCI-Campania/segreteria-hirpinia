@@ -67,6 +67,11 @@ class TipoDocumento(models.TextChoices):
     CONVOCAZIONE_CONSIGLIO = "CONVOCAZIONE_CONSIGLIO", "Convocazione del Consiglio di Zona"
     VERBALE_COMITATO = "VERBALE_COMITATO", "Verbale del Comitato di Zona"
     CONVOCAZIONE_COMITATO = "CONVOCAZIONE_COMITATO", "Convocazione del Comitato di Zona"
+    VERBALE_ALLARGATO = "VERBALE_ALLARGATO", "Verbale del Comitato di Zona Allargato"
+    CONVOCAZIONE_ALLARGATO = (
+        "CONVOCAZIONE_ALLARGATO",
+        "Convocazione del Comitato di Zona Allargato",
+    )
 
 
 class ModelloDocumento(models.Model):

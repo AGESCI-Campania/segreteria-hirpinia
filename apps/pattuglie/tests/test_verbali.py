@@ -131,7 +131,7 @@ class TestDocumenti:
         assert "Parlato <di> tutto & altro" in contenuto and "Ada: prenota" in contenuto
         assert "{{" not in contenuto and "{%" not in contenuto
 
-    @pytest.mark.parametrize("tipo", ["CONSIGLIO", "COMITATO"])
+    @pytest.mark.parametrize("tipo", ["CONSIGLIO", "COMITATO", "ALLARGATO"])
     def test_convocazione(self, segreteria, tipo):
         r = crea_riunione(
             segreteria, Organo.objects.get(tipo=tipo), DOMANI, link="https://meet.example.org/a"
@@ -193,7 +193,7 @@ class TestDocumenti:
         assert "Parlato <di> tutto & altro" in contenuto and "Ada: prenota" in contenuto
         assert "Bea Prova" in contenuto and "Responsabile di Zona" not in contenuto
 
-    @pytest.mark.parametrize("tipo", ["CONSIGLIO", "COMITATO"])
+    @pytest.mark.parametrize("tipo", ["CONSIGLIO", "COMITATO", "ALLARGATO"])
     def test_pdf_con_gli_stessi_testi_del_modello_word(self, segreteria, tipo):
         """I testi fissi stanno nel modello Word e nel template: non divergano."""
         r = crea_riunione(segreteria, Organo.objects.get(tipo=tipo))

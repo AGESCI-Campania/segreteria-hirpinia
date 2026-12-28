@@ -342,9 +342,9 @@ class TestSegretariEPermessi:
             return {o.nome for o in permessi.organi_visibili(utente)}
 
         assert tipi(ada.utente) == {"Pattuglia E/G"}
-        assert tipi(ivo.utente) == {"Pattuglia E/G"}
-        assert len(tipi(segreteria)) == 5
-        assert len(tipi(persona("aez@campania.agesci.it", Ruolo.Tipo.AEZ))) == 5
+        assert tipi(ivo.utente) == {"Pattuglia E/G", "Comitato di Zona Allargato"}
+        assert len(tipi(segreteria)) == 6
+        assert len(tipi(persona("aez@campania.agesci.it", Ruolo.Tipo.AEZ))) == 6
         cg = persona("cg@campania.agesci.it")
         Ruolo.objects.create(utente=cg, tipo=Ruolo.Tipo.CG, gruppo_id="E0133")
         assert tipi(cg) == {

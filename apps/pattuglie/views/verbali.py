@@ -13,12 +13,12 @@ from apps.core.messaggi import messaggio_utente
 from .. import avvisi_email, documenti, riunioni, verbali
 from ..forms import VerbaleForm, righe
 from ..models import (
+    ISTITUZIONALI,
     AllegatoVerbale,
     Appuntamento,
     ModelloDocumento,
     Organo,
     TipoDocumento,
-    TipoOrgano,
     Verbale,
 )
 from ..permessi import gestisce_tutto, puo_gestire
@@ -221,15 +221,13 @@ class ModelliView(ModelliMixin, View):
                 ],
                 "punti": [
                     (organo, "\n".join(riunioni.punti_predefiniti(organo)))
-                    for organo in Organo.objects.filter(
-                        tipo__in=[TipoOrgano.CONSIGLIO, TipoOrgano.COMITATO]
-                    ).order_by("-tipo")
+                    for organo in Organo.objects.filter(tipo__in=ISTITUZIONALI).order_by("-tipo")
                 ],
             },
         )
 
     def post(self, request):
-        """Salva i punti predefiniti di Consiglio o Comitato."""
+        """Salva i punti predefiniti di Consiglio, Comitato o Allargato."""
         organo = get_object_or_404(Organo, tipo=request.POST.get("tipo", ""))
         try:
             riunioni.salva_punti_predefiniti(
