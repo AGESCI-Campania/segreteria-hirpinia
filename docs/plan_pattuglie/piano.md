@@ -452,3 +452,24 @@ l'organo e invita Branche e Settori. `0015` assegna i link esistenti al calendar
   Generale solo in Consiglio.
 - **Non deciso**: se i Membri eletti debbano davvero valutare le richieste Fo.Ca. Conservano il
   permesso che avevano. Per l'Assistente Ecclesiastico non è cambiato nulla.
+
+---
+
+## 11. Mailing list su Google Workspace (28/12/2026)
+
+Regole in D-74, configurazione e prima prova in `docs/mailing-list/google-workspace.md`.
+
+**Interpretazioni, da confermare.**
+- Gli RdZ entrano in tutte le liste che non sono di pattuglia, capigruppo compresa: Google fa
+  approvare i messaggi solo a chi è membro. Ne ricevono quindi i messaggi.
+- In Comitato, Allargato e Consiglio chi non vota è iscritto come gli altri.
+- L'elenco degli iscritti su Google lo vedono solo gestori e proprietario.
+- La protezione conta solo gli iscritti messi dalla piattaforma: chi è stato aggiunto a mano su
+  Google esce senza conferma. In una lista con un solo iscritto ogni sostituzione va confermata.
+- Un Assistente di gruppo aggiunto alla lista del Consiglio lo resta anche se esce dal Consiglio
+  e poi rientra.
+- L'email di avviso parte anche quando un gruppo sparisce da Google.
+- **Da decidere**: i placeholder obbligatori della nuova email (proposti `lista` e `link`).
+
+**Dati.** `MailingList`, `IscrittoLista`, `AssistenteInLista`, `EsitoLista`,
+`TurnoAggiornamento`; in Impostazioni `mailing_list_dominio` e `mailing_list_proprietario`.

@@ -70,6 +70,11 @@ completa resta disponibile con `git log`.
   un avviso ha il pulsante per passarci.
 - Il registro delle operazioni riporta anche il ruolo con cui l'azione è stata
   fatta.
+- Mailing list su Google Workspace per pattuglie, Consiglio, Comitato, Comitato
+  Allargato e capigruppo, con gli iscritti sempre allineati a nomine,
+  autorizzazioni e indirizzi. Partono spente: si accendono una per una, dopo aver
+  visto chi entra. Se un aggiornamento svuotasse una lista, si ferma e avvisa la
+  Segreteria. Richiede la configurazione di `docs/mailing-list/`.
 
 ### Modificato
 

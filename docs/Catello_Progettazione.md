@@ -1758,6 +1758,8 @@ appuntamenti; il 404 resta per i link revocati e per chi non accede più.
 
 Su Google vanno solo titolo, orario e luogo, mai le riunioni di Comitato e Comitato Allargato.
 
+**Mailing list.** Un gruppo Google per ogni pattuglia e organo, tenuto aggiornato da qui: D-74.
+
 **Statistiche.** Una percentuale è sempre il totale delle presenze diviso il totale delle
 convocazioni, mai la media delle percentuali. Contano solo le riunioni svolte. Il capogruppo
 vede i propri capi e la media di Zona, mai i nomi degli altri gruppi.
@@ -1817,6 +1819,54 @@ altro suo ruolo trova il pulsante per passarci.
 
 **Registro.** Ogni voce di audit scritta da una pagina riporta in `con_ruolo` l'etichetta del
 ruolo in uso, accanto a `eseguito_da_reale` quando si impersona.
+
+### D-74 — Mailing list su Google Workspace
+
+Decisione di Andrea (2026-12-28). La piattaforma crea e tiene aggiornati i gruppi Google di
+pattuglie, Consiglio, Comitato, Comitato Allargato e capigruppo. **Chi ne fa parte lo decide
+la piattaforma; Google non la modifica mai.**
+
+**Regole.**
+- Una lista per organo, più i capigruppo. Tutte spente all'inizio, si accendono una per una.
+- Iscritti: `composizione.componenti_al()` alla data di oggi, qualunque sia il ruolo in uso
+  (D-73). Dalla lista del Consiglio sono esclusi gli Assistenti Ecclesiastici di gruppo, che
+  si aggiungono uno per uno; chi è in Consiglio anche per altro c'è.
+- Scrivono gli iscritti. I messaggi degli esterni li approvano gli incaricati per una
+  pattuglia, gli RdZ per le altre liste. Google fa approvare solo chi è membro: gli RdZ
+  quindi entrano in tutte le liste che non sono di pattuglia.
+- Proprietaria è una casella della Segreteria sullo stesso dominio, che non riceve copia.
+- Nessuno esce da solo: chi esce viene rimesso, chi è aggiunto a mano viene tolto.
+- L'indirizzo è quello delle convocazioni (anagrafica, poi account). Stesso indirizzo = un
+  solo membro, con il ruolo più alto. Chi non ne ha è elencato a parte. Le email dei capi si
+  leggono e non si scrivono mai.
+- Gestiscono Segreteria, RdZ e amministratori; gli incaricati vedono indirizzo e iscritti
+  della propria pattuglia, i componenti solo l'indirizzo. In impersonificazione non si
+  accende, spegne, conferma né si cambia il proprietario.
+
+**Accensione.** Prima si vede l'elenco, letto da Google senza scrivere; la conferma è firmata e
+vale solo per quell'elenco. Poi, nell'ordine: gruppo, impostazioni, membri, perché un gruppo
+appena nato è aperto a chiunque. Un gruppo già esistente non si adotta: si sceglie un altro
+indirizzo. Un segno casuale nella descrizione, salvato prima di creare, riconosce come proprio
+un gruppo nato mentre la connessione cadeva. Spegnere ferma gli aggiornamenti e lascia il
+gruppo com'è; la piattaforma non elimina mai un gruppo.
+
+**Aggiornamento.** Dopo ogni transazione che può cambiare gli iscritti, in un thread; il comando
+orario riprende ciò che manca e una volta per notte, dopo le 3, confronta tutto con Google.
+Senza differenze non chiama Google. Le uscite sono sempre per ultime e mai per un id appena
+aggiunto o riconosciuto: Google considera uguali grafie diverse dello stesso Gmail. Un solo
+aggiornamento alla volta (`TurnoAggiornamento`, prenotazione di 30 minuti). Resta valido
+D-17.
+
+**Protezioni.** Se uscirebbero tutti, o almeno due e più della metà degli iscritti messi dalla
+piattaforma, o se altrettanti mancano da Google, la lista si ferma, manda una sola email alla
+Segreteria e aspetta una conferma. Un gruppo sparito non si ricrea da solo.
+
+**Riservatezza.** Indirizzi, token, chiave e risposte di Google mai in log, esiti, errori e
+auditlog. `IscrittoLista` è l'unica tabella con gli indirizzi ed è fuori da auditlog.
+
+**Dove.** `pattuglie/google_gruppi.py` (solo HTTP), `pattuglie/mailing_list.py` (regole),
+`pattuglie/google_credenziali.py` (chiavi). Configurazione e prima prova in
+`docs/mailing-list/google-workspace.md`.
 
 ---
 

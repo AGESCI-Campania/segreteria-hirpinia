@@ -493,6 +493,17 @@ Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
   sono tre (`TipoCalendario`), indipendenti e senza appuntamenti in comune: il filtro parte
   sempre da `appuntamenti_visibili()`. A chi esce dall'organo si risponde con un calendario
   vuoto, non con un 404: altrimenti il telefono terrebbe gli appuntamenti già scaricati.
+- **Mailing list solo da `mailing_list.py`** (D-74): chi ne fa parte si ricalcola sempre con
+  `membri_attesi()`, `IscrittoLista` è solo ciò che c'è già su Google. `google_gruppi.py` fa
+  solo le chiamate HTTP. Google non modifica mai la piattaforma.
+- **Mailing list, sicurezza**: le impostazioni del gruppo prima di qualsiasi membro (nasce aperto
+  a chiunque), le uscite per ultime e mai un id appena aggiunto o riconosciuto (alias Gmail);
+  mai adottare né eliminare un gruppo; non allentare le protezioni di `Confronto`. Mai indirizzi,
+  token o risposte di Google in log, esiti, errori e auditlog: niente `logger.exception`, il
+  testo di un'eccezione può contenere l'indirizzo.
+- **Chi cambia i componenti di un organo o l'email di un capo con un `update()` massivo** deve
+  chiamare `mailing_list.segnala()` o `ricalcola_tutto()`: i segnali non lo vedono. I test usano
+  `tests/google_in_memoria.py`, mai Google.
 - **Il Comitato legge il contributo Fo.Ca. con `RUOLI_LETTURA_PARTECIPAZIONI`** (MCZ e CGZ in
   più): non aggiungerli a `RUOLI_GESTIONE_PARTECIPAZIONI`, che apre inserimento e import, né
   `CGZ` a `RUOLI_VALUTAZIONE_PARTECIPAZIONI`.

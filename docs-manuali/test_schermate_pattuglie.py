@@ -27,6 +27,8 @@ from apps.organizzazione.models import AnnoAssociativo, Gruppo, anno_scout_corre
 from apps.pattuglie import (
     avvisi_email,
     composizione,
+    google_gruppi,
+    mailing_list,
     nomine,
     organigramma,
     presenze,
@@ -34,6 +36,7 @@ from apps.pattuglie import (
     verbali,
 )
 from apps.pattuglie.models import Appuntamento, AreaIncarico, IncaricoZona, Organo, Posto
+from apps.pattuglie.tests.google_in_memoria import GoogleInMemoria
 from apps.pattuglie.verbali import ContenutoPunto
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -249,6 +252,19 @@ def test_schermate_pattuglie(live_server, browser, settings, tmp_path, monkeypat
     scatta("cruscotto-gruppo", "cruscotto", query="?gruppo=E9101")
     scatta("modelli", "modelli")
     scatta("calendario-link", "calendario_link")
+
+    # Mailing list, con un Google finto.
+    monkeypatch.setattr(google_gruppi, "ClientGruppi", GoogleInMemoria())
+    settings.GRUPPI_SERVICE_ACCOUNT_JSON = "{}"
+    ImpostazioniPiattaforma.objects.update(
+        mailing_list_dominio="example.org", mailing_list_proprietario="segreteria@example.org"
+    )
+    mailing_list.assicura_liste()
+    lista = eg.mailing_list
+    scatta("mailing-list-conferma", "mailing_list_conferma", [lista.pk])
+    mailing_list.accendi(_richiesta(segreteria), lista, mailing_list.anteprima(lista).firma)
+    scatta("mailing-list", "mailing_list")
+    scatta("mailing-list-accesa", "mailing_list_lista", [lista.pk])
 
     # «Segna tutti presenti» riempie davvero il modulo.
     foto.apri(reverse("pattuglie:appuntamento", args=[svolta.pk]))

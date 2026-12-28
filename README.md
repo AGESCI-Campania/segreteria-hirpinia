@@ -225,6 +225,8 @@ apps/
   provider di invio email (SMTP, Gmail, Microsoft Graph)
 - [`docs/calendar/service-account.md`](docs/calendar/service-account.md) — copia facoltativa
   del Calendario di Zona su Google Calendar
+- [`docs/mailing-list/google-workspace.md`](docs/mailing-list/google-workspace.md) — mailing
+  list di pattuglie, Consiglio e Comitato su Google Workspace
 - [`docs/plan_voto.md`](docs/plan_voto.md) — piano del voto elettronico (D-71); la prova
   di carico si prepara con `uv run python manage.py prova_carico_voto prepara` (solo con
   `DEBUG`) e si esegue con `scripts/carico_voto.py`

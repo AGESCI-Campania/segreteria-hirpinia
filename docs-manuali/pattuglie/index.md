@@ -18,6 +18,7 @@ Si può spegnere in qualunque momento dalla stessa casella:
   i link personali al calendario né la registrazione con codice socio;
 - chi ha un Ruolo in Zona ricevuto con una nomina lo perde subito, con le deleghe che ha dato;
 - gli appuntamenti già copiati su Google Calendar restano lì;
+- le mailing list restano su Google ma non si aggiornano più;
 - nomine, riunioni e verbali non si cancellano. Riaccendendo il modulo si ritrovano, e i ruoli
   tornano. Le deleghe vanno invece rifatte.
 
@@ -28,7 +29,7 @@ lo fa la Segreteria.
 
 | Chi | Cosa può fare |
 | --- | --- |
-| **Segreteria, amministratori e Responsabili di Zona** | Tutto: organigramma e nomine, componenti, riunioni, verbali, statistiche, modelli dei documenti. |
+| **Segreteria, amministratori e Responsabili di Zona** | Tutto: organigramma e nomine, componenti, riunioni, verbali, statistiche, mailing list, modelli dei documenti. |
 | **Incaricati di una pattuglia** | Riunioni, presenze e verbali della propria pattuglia. Nominano i segretari. |
 | **Segretari** | Riunioni, presenze e verbali della pattuglia o del Consiglio per cui sono nominati. |
 | **Comitato di Zona**, compreso il Consigliere Generale | Vede tutte le pattuglie, il Consiglio, il Comitato, il Comitato Allargato e le statistiche di Zona. Consulta le richieste di contributo Fo.Ca.; il Consigliere Generale non le valuta. |
