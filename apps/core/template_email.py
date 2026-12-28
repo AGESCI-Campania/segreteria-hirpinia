@@ -151,6 +151,7 @@ PLACEHOLDER_OBBLIGATORI: dict[str, list[tuple[str, ...]]] = {
     ],
     CodiceTemplateEmail.PATTUGLIE_PROMEMORIA: [("quando",), ("luogo",)],
     CodiceTemplateEmail.PATTUGLIE_VERBALE: [("accesso_verbale",)],
+    CodiceTemplateEmail.PATTUGLIE_MAILING_LIST: [("lista",), ("link",)],
 }
 
 

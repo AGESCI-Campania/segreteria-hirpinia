@@ -469,7 +469,7 @@ Regole in D-74, configurazione e prima prova in `docs/mailing-list/google-worksp
 - Un Assistente di gruppo aggiunto alla lista del Consiglio lo resta anche se esce dal Consiglio
   e poi rientra.
 - L'email di avviso parte anche quando un gruppo sparisce da Google.
-- **Da decidere**: i placeholder obbligatori della nuova email (proposti `lista` e `link`).
+- **Placeholder obbligatori** della nuova email: `lista` e `link` (deciso da Andrea il 2026-12-28).
 
 **Dati.** `MailingList`, `IscrittoLista`, `AssistenteInLista`, `EsitoLista`,
 `TurnoAggiornamento`; in Impostazioni `mailing_list_dominio` e `mailing_list_proprietario`.

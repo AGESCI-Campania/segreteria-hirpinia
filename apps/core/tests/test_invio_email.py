@@ -584,6 +584,15 @@ class TestPlaceholderObbligatoriTuttiITemplate:
             "il testo dell'email non contiene {{ elenco }} o {{ elenco_html }}"
         ]
 
+    def test_avviso_mailing_list_dice_quale_e_dove(self):
+        """Deciso con Andrea il 28/12/2026: il motivo si legge nella pagina."""
+        codice = CodiceTemplateEmail.PATTUGLIE_MAILING_LIST
+        assert problemi_corpi(codice, "{{ lista }}: {{ link }}", "") == []
+        assert problemi_corpi(codice, "{{ motivo }}", "") == [
+            "il testo dell'email non contiene {{ lista }}",
+            "il testo dell'email non contiene {{ link }}",
+        ]
+
     def test_verifica_template_nomina_il_template(self):
         TemplateEmail.objects.filter(codice=CodiceTemplateEmail.NOTA_SPESE_RESPINTA).update(
             corpo_testo="Respinta."
