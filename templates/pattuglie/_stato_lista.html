@@ -1,0 +1,6 @@
+{% if lista.pattuglia_ferma %}<span class="badge theme-secondary">Pattuglia non in attività</span>
+{% elif not lista.accesa %}<span class="badge theme-secondary">Spenta</span>
+{% elif lista.da_riconfermare %}<span class="badge theme-danger">Da confermare</span>
+{% elif lista.problema %}<span class="badge theme-warning">Con un problema</span>
+{% elif lista.in_attesa_dal %}<span class="badge theme-info">In aggiornamento</span>
+{% else %}<span class="badge theme-success">Accesa</span>{% endif %}

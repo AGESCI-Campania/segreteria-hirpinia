@@ -112,6 +112,7 @@ def _sottovoci_pattuglie(utente: Utente) -> list[VoceMenu]:
     if capo_collegato(utente) is not None:
         voci.append(_voce("Le mie presenze", "pattuglie:mie_presenze", "person-check"))
     if gestisce_tutto(utente):
+        voci.append(_voce("Mailing list", "pattuglie:mailing_list", "envelope"))
         voci.append(_voce("Modelli", "pattuglie:modelli", "file-earmark-word"))
     return voci
 

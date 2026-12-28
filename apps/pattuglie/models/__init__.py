@@ -2,6 +2,15 @@
 
 from .avvisi import AvvisoEmail, StatoAvviso, TipoAvviso
 from .calendario import TipoCalendario, TokenCalendario
+from .mailing_list import (
+    AssistenteInLista,
+    EsitoLista,
+    IscrittoLista,
+    MailingList,
+    RuoloLista,
+    TipoLista,
+    TurnoAggiornamento,
+)
 from .organi import (
     ISTITUZIONALI,
     RISERVATI,
@@ -52,6 +61,13 @@ __all__ = [
     "TipoAvviso",
     "TipoCalendario",
     "TokenCalendario",
+    "AssistenteInLista",
+    "EsitoLista",
+    "IscrittoLista",
+    "MailingList",
+    "RuoloLista",
+    "TipoLista",
+    "TurnoAggiornamento",
     "AllegatoVerbale",
     "ModelloDocumento",
     "StatoVerbale",

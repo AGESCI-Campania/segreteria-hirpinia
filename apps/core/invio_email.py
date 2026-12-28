@@ -157,6 +157,10 @@ _FALLBACK: dict[str, tuple[str, str]] = {
         "Segreteria Hirpinia — {{ organo }}: verbale",
         "pattuglie/email/verbale.txt",
     ),
+    CodiceTemplateEmail.PATTUGLIE_MAILING_LIST: (
+        "Segreteria Hirpinia — una mailing list si è fermata",
+        "pattuglie/email/mailing_list.txt",
+    ),
 }
 
 

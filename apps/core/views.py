@@ -11,9 +11,11 @@ from django.views.generic import ListView, TemplateView
 
 from apps.accounts.mixins import RuoloRequiredMixin
 from apps.accounts.models import Ruolo
+from apps.pattuglie import mailing_list
 from apps.pattuglie import modulo as modulo_pattuglie
 
 from .forms import (
+    CAMPI_MAILING_LIST,
     CaricaImmagineTemplateEmailForm,
     ImpostazioniPiattaformaForm,
     TemplateEmailForm,
@@ -72,6 +74,9 @@ class ImpostazioniPiattaformaView(RuoloRequiredMixin, View):
         )
         if not form.is_valid():
             return self._pagina(request, form)
+        prima = ImpostazioniPiattaforma.corrente()
+        if any(getattr(prima, c) != getattr(form.instance, c) for c in CAMPI_MAILING_LIST):
+            mailing_list.verifica_cambio_impostazioni(request)
         if "modulo_pattuglie_attivo" in form.changed_data:
             try:
                 modulo_pattuglie.imposta(

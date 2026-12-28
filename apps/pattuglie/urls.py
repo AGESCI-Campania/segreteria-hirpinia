@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from .views import organi, organigramma, riunioni, statistiche, verbali
+from .views import mailing_list, organi, organigramma, riunioni, statistiche, verbali
 
 app_name = "pattuglie"
 
@@ -100,6 +100,38 @@ urlpatterns = [
         "elenco/<int:pk>/statistiche/",
         statistiche.StatisticheOrganoView.as_view(),
         name="statistiche_organo",
+    ),
+    path("mailing-list/", mailing_list.MailingListView.as_view(), name="mailing_list"),
+    path(
+        "mailing-list/collegamento/",
+        mailing_list.CollegamentoView.as_view(),
+        name="mailing_list_collegamento",
+    ),
+    path("mailing-list/<int:pk>/", mailing_list.ListaView.as_view(), name="mailing_list_lista"),
+    path(
+        "mailing-list/<int:pk>/indirizzo/",
+        mailing_list.IndirizzoView.as_view(),
+        name="mailing_list_indirizzo",
+    ),
+    path(
+        "mailing-list/<int:pk>/conferma/",
+        mailing_list.ConfermaView.as_view(),
+        name="mailing_list_conferma",
+    ),
+    path(
+        "mailing-list/<int:pk>/spegni/",
+        mailing_list.SpegniView.as_view(),
+        name="mailing_list_spegni",
+    ),
+    path(
+        "mailing-list/<int:pk>/aggiorna/",
+        mailing_list.AggiornaView.as_view(),
+        name="mailing_list_aggiorna",
+    ),
+    path(
+        "mailing-list/<int:pk>/assistenti/",
+        mailing_list.AssistentiView.as_view(),
+        name="mailing_list_assistenti",
     ),
     path("modelli/", verbali.ModelliView.as_view(), name="modelli"),
     re_path(

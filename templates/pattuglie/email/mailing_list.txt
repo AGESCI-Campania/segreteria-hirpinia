@@ -1,0 +1,8 @@
+Ciao,
+
+la mailing list «{{ lista }}» non si aggiorna più.
+
+{{ motivo }}
+
+Finché non la controlli, gli iscritti restano quelli di adesso:
+{{ link }}

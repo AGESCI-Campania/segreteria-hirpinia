@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block page_title %}Mailing list{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <h1 class="mb-0">Mailing list</h1>
+    <form method="post" action="{% url 'pattuglie:mailing_list_collegamento' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn-outline theme-secondary">Controlla il collegamento</button>
+    </form>
+  </div>
+  <p>Ogni lista è un gruppo Google. Una volta accesa, gli iscritti seguono da soli organigramma, nomine e autorizzazioni dei gruppi.</p>
+  {% include "pattuglie/_mancanze_lista.html" %}
+  <div class="table-responsive">
+    <table class="table">
+      <thead><tr><th>Lista</th><th>Indirizzo</th><th>Stato</th><th>Iscritti</th><th>Ultimo aggiornamento</th></tr></thead>
+      <tbody>
+        {% for r in righe %}
+          <tr>
+            <td><a href="{% url 'pattuglie:mailing_list_lista' r.lista.pk %}">{{ r.lista.nome }}</a></td>
+            <td>{{ r.indirizzo }}</td>
+            <td>
+              {% include "pattuglie/_stato_lista.html" with lista=r.lista %}
+              {% if r.lista.problema %}<div class="fs-sm">{{ r.lista.problema }}</div>{% endif %}
+            </td>
+            <td>{% if r.lista.gruppo_id %}{{ r.iscritti }}{% else %}–{% endif %}</td>
+            <td>{{ r.lista.aggiornata_il|date:"d/m/Y H:i"|default:"–" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

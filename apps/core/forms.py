@@ -8,6 +8,8 @@ from .models import ImpostazioniPiattaforma, TemplateEmail
 from .template_email import VARIABILE_PREFISSO_OGGETTO
 
 _RE_PREFISSO_IN_OGGETTO = re.compile(r"\{\{\s*" + VARIABILE_PREFISSO_OGGETTO + r"\s*\}\}")
+# A modulo Pattuglie spento non si mostrano.
+CAMPI_MAILING_LIST = ("mailing_list_dominio", "mailing_list_proprietario")
 
 
 class ImpostazioniPiattaformaForm(forms.ModelForm):
@@ -22,11 +24,18 @@ class ImpostazioniPiattaformaForm(forms.ModelForm):
             "branca_tema_default",
             "durata_inattivita_minuti",
             "modulo_pattuglie_attivo",
+            *CAMPI_MAILING_LIST,
         ]
         widgets = {
             "firma_html": forms.Textarea(attrs={"id": "id_firma_html", "rows": 8}),
             "firma_testo": forms.Textarea(attrs={"rows": 5}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not self.instance.modulo_pattuglie_attivo:
+            for campo in CAMPI_MAILING_LIST:
+                del self.fields[campo]
 
     def clean_email_su_mailpit(self):
         attivo = self.cleaned_data["email_su_mailpit"]

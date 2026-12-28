@@ -1,0 +1,8 @@
+{% if mancanze %}
+  <div class="alert theme-warning mb-7" role="status">
+    <div>
+      <p class="mb-3">Per ora non si può accendere nessuna lista:</p>
+      <ul class="mb-0">{% for m in mancanze %}<li>{{ m }}</li>{% endfor %}</ul>
+    </div>
+  </div>
+{% endif %}

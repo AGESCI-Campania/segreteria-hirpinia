@@ -94,6 +94,7 @@ VARIABILI_PER_CODICE: dict[str, list[str]] = {
         "accesso_verbale",
         "invito_registrazione",
     ],
+    CodiceTemplateEmail.PATTUGLIE_MAILING_LIST: ["lista", "motivo", "link"],
     CodiceTemplateEmail.NOTA_SPESE_REPORT_GESTORI: [
         "numero_note",
         "elenco",
@@ -172,6 +173,10 @@ _CONTESTO_ESEMPIO_STATICO: dict[str, dict[str, str]] = {
     CodiceTemplateEmail.PATTUGLIE_CONVOCAZIONE: _ESEMPIO_RIUNIONE,
     CodiceTemplateEmail.PATTUGLIE_PROMEMORIA: _ESEMPIO_RIUNIONE,
     CodiceTemplateEmail.PATTUGLIE_VERBALE: _ESEMPIO_RIUNIONE,
+    CodiceTemplateEmail.PATTUGLIE_MAILING_LIST: {
+        "lista": "Pattuglia E/G",
+        "motivo": "L'aggiornamento toglierebbe 9 iscritti su 12.",
+    },
     CodiceTemplateEmail.FINE_IMPERSONIFICAZIONE: {
         "amministratore": "Segreteria Zona",
         "quando": "31/12/2026 18:00",
@@ -302,6 +307,8 @@ def contesto_esempio(codice: str) -> dict[str, str]:
             "Per vedere calendario e verbali registrati con questo indirizzo e il tuo\n"
             f"codice socio: {settings.SITE_URL}{reverse('accounts:registrazione_capo')}"
         )
+    elif codice == CodiceTemplateEmail.PATTUGLIE_MAILING_LIST:
+        contesto["link"] = f"{settings.SITE_URL}{reverse('pattuglie:mailing_list')}"
     elif codice == CodiceTemplateEmail.NOTA_SPESE_REPORT_GESTORI:
         contesto["link"] = f"{settings.SITE_URL}{reverse('note_spese:nota_verifica_lista')}"
     return contesto

@@ -40,5 +40,9 @@
       {% url 'pattuglie:allargato' as u %}
       {% include "pattuglie/_scheda.html" with icona="people-fill" titolo="Comitato di Zona Allargato" testo="Il Comitato con gli incaricati di Branche e Settori." url=u bottone="Vai al Comitato Allargato" %}
     {% endif %}
+    {% if mailing_list %}
+      {% url 'pattuglie:mailing_list' as u %}
+      {% include "pattuglie/_scheda.html" with icona="envelope" titolo="Mailing list" testo="Gli indirizzi di pattuglie, Consiglio, Comitato e capigruppo." url=u bottone="Vai alle mailing list" %}
+    {% endif %}
   </div>
 {% endblock %}

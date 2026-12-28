@@ -11,7 +11,7 @@ from apps.anagrafica.models import Capo
 from apps.core.messaggi import messaggio_utente
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
-from .. import composizione
+from .. import composizione, mailing_list
 from ..forms import ComponenteForm, SpostamentoForm
 from ..models import (
     Appuntamento,
@@ -25,6 +25,7 @@ from ..models import (
 )
 from ..permessi import (
     capo_collegato,
+    gestisce_tutto,
     gruppi_da_capogruppo,
     organi_visibili,
     puo_gestire,
@@ -58,6 +59,7 @@ class PanoramicaView(AccedeAlModuloMixin, View):
                 "consiglio": organi.filter(tipo=TipoOrgano.CONSIGLIO).exists(),
                 "comitato": organi.filter(tipo=TipoOrgano.COMITATO).exists(),
                 "allargato": organi.filter(tipo=TipoOrgano.ALLARGATO).exists(),
+                "mailing_list": gestisce_tutto(self.utente),
             },
         )
 
@@ -128,6 +130,7 @@ class OrganoView(AccedeAlModuloMixin, View):
                 ],
                 "componenti": componenti,
                 "incaricati": [c for c in componenti if c.incaricato],
+                "mailing": mailing_list.vista_in_pattuglia(self.utente, organo),
                 "segretari": segretari,
                 "candidati_segretari": [
                     c for c in componenti if c.capo.pk not in gia_segretari and not c.incaricato

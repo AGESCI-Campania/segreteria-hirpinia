@@ -8,7 +8,11 @@ davvero, non prima (CLAUDE.md: niente implementazioni a metà)."""
 
 from __future__ import annotations
 
-from django.core.validators import MaxValueValidator, MinValueValidator
+from django.core.validators import (
+    MaxValueValidator,
+    MinValueValidator,
+    validate_domain_name,
+)
 from django.db import models
 
 from .tema import SCELTE_BRANCA_TEMA
@@ -21,7 +25,8 @@ class CodiceTemplateEmail(models.TextChoices):
     `apps/accounts/signals.py`, `apps/anagrafica/incarichi.py`,
     `apps/note_spese/transizioni.py`, `apps/note_spese/promemoria.py`,
     `apps/note_spese/report_gestori.py`, `apps/voto/codici.py`,
-    `apps/assemblee/nomina.py`, `apps/pattuglie/avvisi_email.py`. Vocabolario chiuso: nessun valore
+    `apps/assemblee/nomina.py`, `apps/pattuglie/avvisi_email.py`,
+    `apps/pattuglie/mailing_list.py`. Vocabolario chiuso: nessun valore
     va aggiunto senza collegarlo a un vero punto di invio."""
 
     INVITO_ATTIVAZIONE = "invito_attivazione", "Invito di attivazione"
@@ -41,6 +46,10 @@ class CodiceTemplateEmail(models.TextChoices):
     PATTUGLIE_CONVOCAZIONE = "pattuglie_convocazione", "Pattuglie e Consiglio — convocazione"
     PATTUGLIE_PROMEMORIA = "pattuglie_promemoria", "Pattuglie e Consiglio — promemoria"
     PATTUGLIE_VERBALE = "pattuglie_verbale", "Pattuglie e Consiglio — verbale pubblicato"
+    PATTUGLIE_MAILING_LIST = (
+        "pattuglie_mailing_list",
+        "Pattuglie e Consiglio — mailing list ferma",
+    )
 
 
 class TemplateEmail(models.Model):
@@ -72,6 +81,7 @@ CODICI_PATTUGLIE = frozenset(
         CodiceTemplateEmail.PATTUGLIE_CONVOCAZIONE,
         CodiceTemplateEmail.PATTUGLIE_PROMEMORIA,
         CodiceTemplateEmail.PATTUGLIE_VERBALE,
+        CodiceTemplateEmail.PATTUGLIE_MAILING_LIST,
     }
 )
 
@@ -97,6 +107,9 @@ class ImmagineTemplateEmail(models.Model):
 
     def __str__(self) -> str:
         return self.file.name or ""
+
+
+DOMINIO_MAILING_LIST = "agescihirpinia.it"
 
 
 class ImpostazioniPiattaforma(models.Model):
@@ -151,6 +164,23 @@ class ImpostazioniPiattaforma(models.Model):
     modulo_pattuglie_attivo = models.BooleanField(
         default=False, verbose_name="Modulo Pattuglie e Consiglio di Zona attivo"
     )
+    mailing_list_dominio = models.CharField(
+        max_length=100,
+        blank=True,
+        default=DOMINIO_MAILING_LIST,
+        validators=[validate_domain_name],
+        verbose_name="Dominio delle mailing list",
+        help_text="Non si cambia finché c'è una lista accesa.",
+    )
+    mailing_list_proprietario = models.EmailField(
+        blank=True,
+        default="",
+        verbose_name="Proprietario delle mailing list",
+        help_text=(
+            "La casella della Segreteria sul dominio delle mailing list. È proprietaria di "
+            "ogni lista e può sempre approvare i messaggi, ma non ne riceve copia."
+        ),
+    )
 
     class Meta:
         verbose_name = "Impostazioni piattaforma"
@@ -162,6 +192,15 @@ class ImpostazioniPiattaforma(models.Model):
     def save(self, *args, **kwargs) -> None:
         self.id = 1
         super().save(*args, **kwargs)
+
+    def clean(self) -> None:
+        super().clean()
+        # Import locale: `pattuglie` dipende da `core`, non il contrario.
+        from apps.pattuglie.mailing_list import verifica_impostazioni
+
+        self.mailing_list_dominio = self.mailing_list_dominio.lower() or DOMINIO_MAILING_LIST
+        self.mailing_list_proprietario = self.mailing_list_proprietario.lower()
+        verifica_impostazioni(self)
 
     @classmethod
     def corrente(cls) -> ImpostazioniPiattaforma:

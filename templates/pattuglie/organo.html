@@ -78,6 +78,14 @@
     {% endif %}
   </section>
 
+  {% if mailing %}
+    <section class="mb-9" id="mailing-list">
+      <h2 class="fs-lg">Mailing list</h2>
+      <p><a href="mailto:{{ mailing.lista.indirizzo }}">{{ mailing.lista.indirizzo }}</a></p>
+      {% if mailing.attesi %}{% include "pattuglie/_iscritti_lista.html" with lista=mailing.lista righe=mailing.righe attesi=mailing.attesi %}{% endif %}
+    </section>
+  {% endif %}
+
   <section class="mb-9" id="segretari">
     <h2 class="fs-lg">Segretari</h2>
     {% if segretari %}

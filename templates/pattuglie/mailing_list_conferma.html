@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block page_title %}Conferma gli iscritti — {{ lista.nome }}{% endblock %}
+
+{% block content %}
+  <h1 class="mb-3">Conferma gli iscritti</h1>
+  <p>{{ lista.nome }}: <strong>{{ vista.indirizzo }}</strong></p>
+
+  {% if vista.stato == "OCCUPATO" %}
+    <div class="alert theme-danger mb-7" role="alert"><div>L'indirizzo è già usato su Google da un gruppo che non è gestito da qui: non viene toccato. Torna indietro e scegline un altro.</div></div>
+  {% elif vista.stato == "INCERTO" %}
+    <div class="alert theme-warning mb-7" role="status"><div>Google non dice se l'indirizzo è libero: potrebbe essere la casella di una persona. Puoi confermare: se è occupato la lista torna spenta e te lo segnala, senza toccare nulla.</div></div>
+  {% elif vista.stato == "SPARITO" %}
+    <div class="alert theme-warning mb-7" role="status"><div>Il gruppo di prima non c'è più su Google: confermando se ne crea uno nuovo.</div></div>
+  {% elif vista.stato == "LIBERO" %}
+    <p>L'indirizzo è libero: confermando si crea il gruppo su Google.</p>
+  {% endif %}
+
+  {% if vista.confermabile %}
+    {% if not vista.attesi.gestori %}
+      <div class="alert theme-warning mb-7" role="status"><div>Nessuno degli iscritti può approvare i messaggi di chi è fuori dalla lista: potrà farlo solo la Segreteria.</div></div>
+    {% endif %}
+    <section class="mb-7">
+      <h2 class="fs-lg">Entrano ({{ vista.entrano|length }})</h2>
+      {% if vista.entrano %}
+        <ul class="list-group">{% for a in vista.entrano %}<li class="list-group-item">{{ a.persone }} <span class="fg-2">{{ a.indirizzo }}</span>{% if a.ruolo == "MANAGER" %} <span class="badge theme-info">{{ a.ruolo.label }}</span>{% endif %}</li>{% endfor %}</ul>
+      {% else %}<p class="fg-2">Nessuno.</p>{% endif %}
+    </section>
+    {% if vista.gruppo %}
+      <section class="mb-7">
+        <h2 class="fs-lg">Escono ({{ vista.escono|length }})</h2>
+        {% if vista.escono %}
+          <ul class="list-group">{% for chi, email in vista.escono %}<li class="list-group-item">{{ chi }} <span class="fg-2">{{ email }}</span></li>{% endfor %}</ul>
+        {% else %}<p class="fg-2">Nessuno.</p>{% endif %}
+      </section>
+    {% endif %}
+    {% if vista.attesi.senza_email %}
+      <section class="mb-7">
+        <h2 class="fs-lg">Senza email, restano fuori ({{ vista.attesi.senza_email|length }})</h2>
+        <ul>{% for c in vista.attesi.senza_email %}<li>{{ c.nome }} {{ c.cognome }}</li>{% endfor %}</ul>
+      </section>
+    {% endif %}
+  {% endif %}
+
+  <div class="d-flex flex-wrap gap-3">
+    {% if vista.confermabile %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="firma" value="{{ vista.firma }}">
+        <button type="submit" class="btn-solid theme-primary">{% if lista.accesa %}Conferma e aggiorna{% else %}Conferma e accendi{% endif %}</button>
+      </form>
+    {% endif %}
+    <a href="{% url 'pattuglie:mailing_list_lista' lista.pk %}" class="btn-outline theme-secondary">Torna alla lista</a>
+  </div>
+{% endblock %}

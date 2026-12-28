@@ -4,6 +4,7 @@ import datetime
 from types import SimpleNamespace
 
 import pytest
+import requests
 from allauth.mfa.models import Authenticator
 from django.utils import timezone
 
@@ -93,6 +94,20 @@ def nomina(segreteria):
 
 
 IERI = timezone.localdate() - datetime.timedelta(days=1)
+
+
+@pytest.fixture(autouse=True)
+def senza_google(monkeypatch):
+    """Nessun test parla davvero con Google, nemmeno per sbaglio. Le altre
+    richieste passano: le icone del tema si leggono con `requests`."""
+    invia = requests.sessions.Session.send
+
+    def controlla(sessione, richiesta_http, **kwargs):
+        if "google" in richiesta_http.url:
+            raise AssertionError("Un test ha provato a chiamare Google.")
+        return invia(sessione, richiesta_http, **kwargs)
+
+    monkeypatch.setattr(requests.sessions.Session, "send", controlla)
 
 
 @pytest.fixture(autouse=True)

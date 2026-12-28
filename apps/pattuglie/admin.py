@@ -5,7 +5,9 @@ from .models import (
     Appuntamento,
     AvvisoEmail,
     ComponenteOrgano,
+    EsitoLista,
     IncaricoZona,
+    MailingList,
     ModelloDocumento,
     NominaZona,
     Organo,
@@ -103,3 +105,13 @@ class ModelloDocumentoAdmin(_SolaLettura):
 class AvvisoEmailAdmin(_SolaLettura):
     list_display = ["tipo", "appuntamento", "capo", "stato", "tentativi", "inviato_il"]
     list_filter = ["tipo", "stato"]
+
+
+@admin.register(MailingList)
+class MailingListAdmin(_SolaLettura):
+    list_display = ["nome", "indirizzo", "accesa", "aggiornata_il", "problema"]
+
+
+@admin.register(EsitoLista)
+class EsitoListaAdmin(_SolaLettura):
+    list_display = ["lista", "quando", "entrati", "usciti", "rifiutati", "messaggio"]

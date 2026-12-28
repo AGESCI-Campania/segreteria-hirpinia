@@ -76,7 +76,7 @@ def test_menu_e_template_email(client, segreteria):
 
     modulo.imposta(richiesta(segreteria), acceso=False)
     assert "Pattuglie e Consiglio" not in etichette(segreteria)
-    assert len(client.get(lista).context["template_email"]) == totale - 3
+    assert len(client.get(lista).context["template_email"]) == totale - 4
     email = TemplateEmail.objects.get(codice="pattuglie_verbale")
     pagina = reverse("core:template_email_modifica", args=[email.pk])
     assert client.get(pagina).status_code == 404

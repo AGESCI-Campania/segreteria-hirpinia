@@ -70,6 +70,8 @@ class Componente:
     incaricato: bool = False
     con_voto: bool = True
     capogruppo_di: set[str] = field(default_factory=set)
+    # In Consiglio soltanto come Assistente di gruppo: la mailing list lo esclude.
+    solo_ae_gruppo: bool = False
 
 
 def _nomine_dell_organo(organo: Organo, giorno: datetime.date):
@@ -92,9 +94,11 @@ def componenti_al(organo: Organo, giorno: datetime.date) -> list[Componente]:
     vale il voto del Comitato: chi è solo invitato non vota."""
     per_capo: dict[str, Componente] = {}
     voti: dict[str, bool] = {}
+    per_altro: set[str] = set()
 
     for n in _nomine_dell_organo(organo, giorno):
         c = per_capo.setdefault(n.capo_id, Componente(n.capo))
+        per_altro.add(n.capo_id)
         if n.incarico.nome not in c.motivi:
             c.motivi.append(n.incarico.nome)
         c.incaricato = c.incaricato or organo.e_pattuglia
@@ -109,6 +113,8 @@ def componenti_al(organo: Organo, giorno: datetime.date) -> list[Componente]:
     for r in righe.order_by("capo", "gruppo_servizio__nome"):
         c = per_capo.setdefault(r.capo_id, Componente(r.capo))
         voti[r.capo_id] = True
+        if r.qualifica != Qualifica.AE_GRUPPO:
+            per_altro.add(r.capo_id)
         motivo = r.get_qualifica_display() if r.qualifica else ""
         if not motivo and r.origine != OrigineComponente.AUTORIZZAZIONE:
             motivo = r.get_origine_display()
@@ -122,6 +128,7 @@ def componenti_al(organo: Organo, giorno: datetime.date) -> list[Componente]:
 
     for codice, c in per_capo.items():
         c.con_voto = organo.e_pattuglia or voti[codice]
+        c.solo_ae_gruppo = codice not in per_altro
     return sorted(
         per_capo.values(),
         key=lambda c: (not c.incaricato, c.capo.cognome.lower(), c.capo.nome.lower()),
@@ -290,6 +297,11 @@ def ricalcola_tutto() -> int:
     modulo spento non fa nulla: si riparte da qui quando lo si accende."""
     if not modulo.attivo():
         return 0
+    from . import mailing_list
+
+    # Anche a composizione invariata: l'import può aver cambiato le email o i
+    # capigruppo senza passare dai segnali.
+    mailing_list.segnala()
     ingressi = _ingressi_convenzionali()
     return sum(
         ricalcola(o, ingressi)

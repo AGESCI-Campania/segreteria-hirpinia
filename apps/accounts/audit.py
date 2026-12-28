@@ -24,6 +24,7 @@ AZIONI_PRECLUSE_IN_HIJACK = frozenset(
         "pubblicazione_verbale",
         "link_calendario",
         "attivazione_modulo",
+        "mailing_list",
     }
 )
 

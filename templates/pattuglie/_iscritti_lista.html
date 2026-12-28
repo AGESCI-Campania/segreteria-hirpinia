@@ -1,0 +1,31 @@
+{% if not attesi.gestori %}
+  <div class="alert theme-warning mb-5" role="status">
+    <div>{% if lista.e_pattuglia %}La pattuglia non ha incaricati con un'email{% else %}Non c'è un Responsabile di Zona con un'email{% endif %}: i messaggi di chi non è iscritto li approva solo la Segreteria.</div>
+  </div>
+{% endif %}
+{% if righe %}
+  <details{% if righe|length <= 12 %} open{% endif %}>
+    <summary class="mb-3">Mostra gli iscritti</summary>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Persona</th>{% if con_indirizzi %}<th>Email</th>{% endif %}<th>Nella lista</th>{% if lista.accesa %}<th>Su Google</th>{% endif %}</tr></thead>
+        <tbody>
+          {% for r in righe %}
+            <tr>
+              <td>{{ r.atteso.persone }}</td>
+              {% if con_indirizzi %}<td>{{ r.atteso.indirizzo }}</td>{% endif %}
+              <td>{{ r.atteso.ruolo.label }}</td>
+              {% if lista.accesa %}<td>{% if r.rifiutato %}<span class="badge theme-warning">{{ r.stato }}</span>{% else %}{{ r.stato }}{% endif %}</td>{% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+{% else %}
+  <p class="fg-2">Nessun iscritto.</p>
+{% endif %}
+{% if attesi.senza_email %}
+  <p class="mb-1">Senza email, quindi fuori dalla lista:</p>
+  <ul>{% for c in attesi.senza_email %}<li>{{ c.nome }} {{ c.cognome }}</li>{% endfor %}</ul>
+{% endif %}
