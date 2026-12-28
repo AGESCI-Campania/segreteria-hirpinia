@@ -1807,7 +1807,8 @@ segretario di un'assemblea, incarichi di Zona senza ruolo.
 suo incarico non dà un ruolo, se quel ruolo è quello in uso, o se l'utente non lo possiede (non
 potrebbe mai sceglierlo). La regola è solo in `pattuglie/permessi.py::_nomine_che_contano()`.
 Da capogruppo quindi non si vedono riunioni, verbali e presenze di Comitato e Comitato
-Allargato, nemmeno da loro segretario. Le proprie presenze nelle pattuglie lasciate restano
+Allargato, nemmeno da loro segretario. Il **Consiglio** resta invece visibile a chi ne fa parte
+come capogruppo, qualunque ruolo stia usando (confermato da Andrea il 2026-12-28). Le proprie presenze nelle pattuglie lasciate restano
 visibili.
 
 **Avvisi.** Le pagine 403 e 404 propongono gli altri ruoli, senza dire quale servirebbe né se
