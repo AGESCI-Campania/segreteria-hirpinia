@@ -8,11 +8,12 @@ apre. I dati restano tutti: riaccendendolo, composizioni e ruoli si riallineano.
 
 from __future__ import annotations
 
-from django.core.exceptions import ValidationError
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 
 from apps.accounts.audit import vieta_in_impersonificazione
 from apps.accounts.models import Ruolo
+from apps.accounts.permessi import con_ruolo_in_uso
 from apps.accounts.ruoli_derivati import TIPI_RUOLO_DA_NOMINA
 from apps.core.models import ImpostazioniPiattaforma
 
@@ -45,13 +46,17 @@ def imposta(request, *, acceso: bool) -> None:
     from .permessi import puo_gestire_organigramma
     from .ruoli import allinea_tutti
 
+    if not puo_gestire_organigramma(request.user):
+        raise PermissionDenied("Solo Segreteria, RdZ e amministratori accendono il modulo.")
     impostazioni = ImpostazioniPiattaforma.corrente()
     impostazioni.modulo_pattuglie_attivo = acceso
     impostazioni.save(update_fields=["modulo_pattuglie_attivo"])
     assicura_incarichi_fissi_in_corso()
     ricalcola_tutto()
     allinea_tutti()
-    if not puo_gestire_organigramma(request.user):
+    # Con uno qualsiasi dei suoi ruoli (D-73): chi ha anche la Segreteria può
+    # riaccenderlo passando a quella.
+    if not puo_gestire_organigramma(con_ruolo_in_uso(request.user, None)):
         raise ValidationError(
             "Il tuo ruolo viene da una nomina del modulo Pattuglie: spegnendolo perderesti "
             "l'accesso a questa pagina. Chiedi alla Segreteria."

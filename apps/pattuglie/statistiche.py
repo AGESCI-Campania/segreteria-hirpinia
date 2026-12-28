@@ -26,7 +26,13 @@ from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from . import composizione
 from .models import ISTITUZIONALI, Appuntamento, Organo, Presenza, StatoAppuntamento, TipoOrgano
-from .permessi import capo_collegato, gruppi_da_capogruppo, puo_gestire, vede_tutta_la_zona
+from .permessi import (
+    capo_collegato,
+    gruppi_da_capogruppo,
+    organi_di_un_altro_ruolo,
+    puo_gestire,
+    vede_tutta_la_zona,
+)
 from .presenze import Effettiva, capigruppo, effettive
 from .riunioni import dell_anno
 
@@ -290,6 +296,7 @@ def mie_presenze(utente: Utente, anno: int) -> list[MiePresenze]:
     riunioni = dell_anno(Appuntamento.objects.filter(stato=StatoAppuntamento.SVOLTA), anno)
     for e in effettive(
         Presenza.objects.filter(capo=capo, appuntamento__in=riunioni)
+        .exclude(appuntamento__organo__in=organi_di_un_altro_ruolo(utente))
         .select_related("appuntamento__organo", "capo")
         .order_by("-appuntamento__inizio")
     ):

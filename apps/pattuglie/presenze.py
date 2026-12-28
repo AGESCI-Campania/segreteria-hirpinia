@@ -25,7 +25,13 @@ from .models import (
     StatoAppuntamento,
     TipoOrgano,
 )
-from .permessi import capo_collegato, gruppi_da_capogruppo, puo_gestire, vede_tutta_la_zona
+from .permessi import (
+    capo_collegato,
+    gruppi_da_capogruppo,
+    organi_di_un_altro_ruolo,
+    puo_gestire,
+    vede_tutta_la_zona,
+)
 from .riunioni import verifica_gestore
 
 
@@ -147,7 +153,8 @@ def effettive(presenze: Iterable[Presenza]) -> list[Effettiva]:
 def presenze_visibili(utente: Utente) -> QuerySet[Presenza]:
     """Comitato, Segreteria e RdZ: tutte. Chi gestisce una pattuglia: le sue. Un
     capogruppo: quelle dei propri capi e, in Consiglio, quelle dei capigruppo
-    del suo gruppo. Gli altri: solo le proprie. Vale la somma."""
+    del suo gruppo. Gli altri: solo le proprie, meno quelle degli organi che si
+    vedono con un altro ruolo (D-73)."""
     tutte = Presenza.objects.select_related("appuntamento__organo", "capo")
     if vede_tutta_la_zona(utente):
         return tutte
@@ -156,7 +163,7 @@ def presenze_visibili(utente: Utente) -> QuerySet[Presenza]:
     )
     capo = capo_collegato(utente)
     if capo is not None:
-        filtro |= Q(capo=capo)
+        filtro |= Q(capo=capo) & ~Q(appuntamento__organo__in=organi_di_un_altro_ruolo(utente))
     gruppi = gruppi_da_capogruppo(utente)
     if gruppi:
         propri = composizione.capi_dei_gruppi(gruppi)
