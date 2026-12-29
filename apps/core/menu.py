@@ -47,53 +47,52 @@ class VoceMenu:
     etichetta: str
     url: str
     icona: str
-    # Un modulo con più funzioni (es. Nota Spese) è una sola voce in
-    # `SezioneMenu.voci`, non tante voci affiancate: le funzioni vivono qui,
-    # raggiungibili anche dalla landing page a cui punta `url` sopra. Vuoto
-    # per una voce semplice (nessun sottomenu).
-    sottovoci: tuple[VoceMenu, ...] = ()
 
 
-def _voce(
-    etichetta: str,
-    url_name: str,
-    icona: str,
-    args: list | None = None,
-    sottovoci: tuple[VoceMenu, ...] = (),
-) -> VoceMenu:
-    return VoceMenu(etichetta, reverse(url_name, args=args), icona, sottovoci)
+def _voce(etichetta: str, url_name: str, icona: str, args: list | None = None) -> VoceMenu:
+    return VoceMenu(etichetta, reverse(url_name, args=args), icona)
 
 
 @dataclass(frozen=True)
 class SezioneMenu:
+    """Una voce principale della sidebar, con le sue funzioni. Ogni modulo è una
+    sezione: `url` è la sua pagina iniziale, vuoto se non ne ha una."""
+
     etichetta: str
     icona: str
     voci: list[VoceMenu]
+    url: str = ""
+    modulo: bool = False
+
+    @property
+    def link_diretto(self) -> str:
+        """Un modulo con una sola funzione, per chi guarda, non ha nulla da aprire."""
+        return self.voci[0].url if self.modulo and len(self.voci) == 1 else ""
 
 
-def voce_della_pagina(
-    sezioni: list[SezioneMenu], percorso: str
-) -> tuple[SezioneMenu, VoceMenu] | None:
-    """Sezione e voce di primo livello da tenere aperte nella sidebar per la
-    pagina `percorso`: quella col prefisso di URL più lungo fra voci e
-    sottovoci, così anche una pagina "sotto" una voce (dettaglio,
-    creazione…) apre il suo gruppo, e `/note-spese/impostazioni/`
-    (Amministrazione) vince su `/note-spese/` (Moduli). Per una sottovoce si
-    restituisce la voce che la contiene.
+def _modulo(etichetta: str, icona: str, voci: list[VoceMenu], url_name: str = "") -> SezioneMenu:
+    url = reverse(url_name) if url_name else ""
+    return SezioneMenu(etichetta, icona, voci, url, modulo=True)
+
+
+def sezione_della_pagina(sezioni: list[SezioneMenu], percorso: str) -> SezioneMenu | None:
+    """La sezione da tenere aperta nella sidebar per la pagina `percorso`: quella
+    della voce col prefisso di URL più lungo, così anche una pagina "sotto" una voce
+    (dettaglio, creazione…) apre la sua sezione, e `/note-spese/impostazioni/`
+    (Amministrazione) vince su `/note-spese/` (Nota Spese).
 
     Regola diversa, di proposito, da quella del breadcrumb
     (`context_processors.breadcrumb`), che usa solo la corrispondenza esatta."""
-    migliore: tuple[int, SezioneMenu, VoceMenu] | None = None
+    migliore: tuple[int, SezioneMenu] | None = None
     for sezione in sezioni:
-        for voce in sezione.voci:
-            for url in (voce.url, *(s.url for s in voce.sottovoci)):
-                if url != "/" and percorso.startswith(url):
-                    if migliore is None or len(url) > migliore[0]:
-                        migliore = (len(url), sezione, voce)
-    return (migliore[1], migliore[2]) if migliore else None
+        for url in (sezione.url, *(voce.url for voce in sezione.voci)):
+            if url not in ("", "/") and percorso.startswith(url):
+                if migliore is None or len(url) > migliore[0]:
+                    migliore = (len(url), sezione)
+    return migliore[1] if migliore else None
 
 
-def _sottovoci_pattuglie(utente: Utente) -> list[VoceMenu]:
+def _voci_pattuglie(utente: Utente) -> list[VoceMenu]:
     tipi = set(organi_visibili(utente).order_by().values_list("tipo", flat=True).distinct())
     voci = [
         _voce("Panoramica", "pattuglie:panoramica", "grid-3x3-gap"),
@@ -205,75 +204,52 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
     if voci_anagrafica:
         sezioni.append(SezioneMenu("Anagrafica", "people-fill", voci_anagrafica))
 
-    voci_contributi = []
+    voci_foca = []
     if consentito(RUOLI_LETTURA_PARTECIPAZIONI):
-        voci_contributi.append(
-            _voce("Contributo Fo.Ca.", "contributi:campagna_lista", "calendar2-check")
-        )
+        voci_foca.append(_voce("Contributo Fo.Ca.", "contributi:campagna_lista", "calendar2-check"))
     if puo_vedere_tirocinanti(utente):
-        voci_contributi.append(_voce("Tirocinanti", "anagrafica:tirocinanti", "book"))
-    # Nota Spese è un unico modulo agli occhi dell'utente: una sola voce
-    # "Nota Spese" in "Moduli", con le singole funzioni come sottovoci —
-    # stesso pattern da riusare per ogni futuro modulo con più funzioni,
-    # invece di affiancare le funzioni come voci separate di primo livello.
-    sottovoci_note_spese = []
+        voci_foca.append(_voce("Tirocinanti", "anagrafica:tirocinanti", "book"))
+    if voci_foca:
+        sezioni.append(_modulo("Formazione Capi", "mortarboard", voci_foca))
+
+    voci_note_spese = []
     if accede_note_spese(utente):
         # Non un ruolo (D-65): un capo qualsiasi accede alle proprie note
         # senza bisogno di alcun ruolo di gestione, per questo non passa da
-        # `consentito()` come le altre voci di questa sezione.
-        sottovoci_note_spese.append(_voce("Note spese", "note_spese:nota_lista", "receipt"))
+        # `consentito()` come le altre voci.
+        voci_note_spese.append(_voce("Note spese", "note_spese:nota_lista", "receipt"))
     if puo_gestire_note(utente):
-        sottovoci_note_spese.append(
+        voci_note_spese.append(
             _voce("Verifica note spese", "note_spese:nota_verifica_lista", "clipboard2-check")
         )
-        sottovoci_note_spese.append(_voce("Eventi", "note_spese:evento_lista", "calendar-event"))
-        sottovoci_note_spese.append(
+        voci_note_spese.append(_voce("Eventi", "note_spese:evento_lista", "calendar-event"))
+        voci_note_spese.append(
             _voce("Esporta note spese", "note_spese:nota_esporta", "file-earmark-spreadsheet")
         )
-    if sottovoci_note_spese:
-        sottovoci_note_spese.insert(0, _voce("Panoramica", "note_spese:panoramica", "grid-3x3-gap"))
-        voci_contributi.append(
-            _voce(
-                "Nota Spese",
-                "note_spese:panoramica",
-                "receipt-cutoff",
-                sottovoci=tuple(sottovoci_note_spese),
-            )
+    if voci_note_spese:
+        voci_note_spese.insert(0, _voce("Panoramica", "note_spese:panoramica", "grid-3x3-gap"))
+        sezioni.append(
+            _modulo("Nota Spese", "receipt-cutoff", voci_note_spese, "note_spese:panoramica")
         )
+
     if accede_assemblee(utente):
         # Le funzioni di ogni assemblea (aventi diritto, presenze, votazioni,
-        # verbali) si raggiungono dalla sua pagina di riepilogo; le
-        # statistiche di partecipazione, di tutte le assemblee, sono una
-        # sottovoce per i soli gestori.
-        sottovoci_assemblee: tuple[VoceMenu, ...] = ()
+        # verbali) si raggiungono dalla sua pagina di riepilogo.
+        voci_assemblee = [_voce("Elenco assemblee", "assemblee:assemblea_lista", "list-ul")]
         if puo_gestire_assemblee(utente):
-            sottovoci_assemblee = (
-                _voce("Elenco assemblee", "assemblee:assemblea_lista", "list-ul"),
-                _voce(
-                    "Statistiche di partecipazione",
-                    "assemblee:partecipazione_serie",
-                    "graph-up",
-                ),
+            voci_assemblee.append(
+                _voce("Statistiche di partecipazione", "assemblee:partecipazione_serie", "graph-up")
             )
-        voci_contributi.append(
-            _voce(
-                "Assemblee",
-                "assemblee:assemblea_lista",
-                "megaphone",
-                sottovoci=sottovoci_assemblee,
-            )
+        sezioni.append(
+            _modulo("Assemblee", "megaphone", voci_assemblee, "assemblee:assemblea_lista")
         )
+
     if modulo_pattuglie.attivo() and accede_al_modulo(utente):
-        voci_contributi.append(
-            _voce(
-                "Pattuglie e Consiglio",
-                "pattuglie:panoramica",
-                "people",
-                sottovoci=tuple(_sottovoci_pattuglie(utente)),
+        sezioni.append(
+            _modulo(
+                "Pattuglie e Consiglio", "people", _voci_pattuglie(utente), "pattuglie:panoramica"
             )
         )
-    if voci_contributi:
-        sezioni.append(SezioneMenu("Moduli", "cash-coin", voci_contributi))
 
     voci_amministrazione = []
     if consentito(RUOLI_GESTIONE_GRUPPI):

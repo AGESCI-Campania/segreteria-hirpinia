@@ -1,6 +1,6 @@
 # Pattuglie e Consiglio
 
-Dal menu **Moduli → Pattuglie e Consiglio** segui la partecipazione dei tuoi capi alle
+Dal menu **Pattuglie e Consiglio** segui la partecipazione dei tuoi capi alle
 pattuglie di Zona e leggi i verbali.
 
 ## Il cruscotto del gruppo

@@ -13,8 +13,8 @@ from apps.core.menu import (
     SezioneMenu,
     VoceMenu,
     sezione_account,
+    sezione_della_pagina,
     sezioni_menu,
-    voce_della_pagina,
 )
 
 pytestmark = pytest.mark.django_db
@@ -33,14 +33,8 @@ def _etichette(sezioni, nome_sezione: str) -> list[str]:
     return []
 
 
-def _sottoetichette(sezioni, nome_sezione: str, nome_voce: str) -> list[str]:
-    for sezione in sezioni:
-        if sezione.etichetta != nome_sezione:
-            continue
-        for voce in sezione.voci:
-            if voce.etichetta == nome_voce:
-                return [sotto.etichetta for sotto in voce.sottovoci]
-    return []
+def _sezioni(sezioni) -> list[str]:
+    return [sezione.etichetta for sezione in sezioni]
 
 
 class TestAllowlistSottoAmministrazione:
@@ -138,26 +132,22 @@ class TestIlMioGruppo:
 
 class TestNoteSpeseInMenu:
     """D-65: la voce compare per un capo qualsiasi, non solo per chi ha un
-    ruolo di gestione — a differenza di tutte le altre voci di questa
-    sezione, non passa da `consentito()`. "Nota Spese" è un'unica voce di
-    primo livello in "Moduli" (non una per funzione): le singole funzioni
-    sono sottovoci, stesso pattern da riusare per ogni futuro modulo."""
+    ruolo di gestione — a differenza delle altre, non passa da
+    `consentito()`."""
 
     def test_capo_qualsiasi_vede_solo_la_voce_nota_spese(self):
         utente = _persona("mario.rossi@example.it", codice_socio="123456A")
 
         sezioni = sezioni_menu(utente)
 
-        assert _etichette(sezioni, "Moduli").count("Nota Spese") == 1
-        assert "Note spese" not in _etichette(sezioni, "Moduli")
-        assert "Note spese" in _sottoetichette(sezioni, "Moduli", "Nota Spese")
+        assert _etichette(sezioni, "Nota Spese") == ["Panoramica", "Note spese"]
 
     def test_account_di_gruppo_senza_ruoli_non_vede_la_voce(self):
         utente = _persona("account.gruppo@example.it")
 
         sezioni = sezioni_menu(utente)
 
-        assert "Nota Spese" not in _etichette(sezioni, "Moduli")
+        assert "Nota Spese" not in _sezioni(sezioni)
 
     def test_segreteria_vede_la_voce_anche_senza_codice_socio(self):
         utente = _persona("segreteria@campania.agesci.it")
@@ -165,26 +155,26 @@ class TestNoteSpeseInMenu:
 
         sezioni = sezioni_menu(utente)
 
-        assert "Nota Spese" in _etichette(sezioni, "Moduli")
+        assert "Nota Spese" in _sezioni(sezioni)
 
     def test_capo_semplice_non_vede_le_funzioni_di_gestione(self):
         utente = _persona("mario.rossi@example.it", codice_socio="123456A")
 
         sezioni = sezioni_menu(utente)
 
-        sottovoci = _sottoetichette(sezioni, "Moduli", "Nota Spese")
-        assert "Verifica note spese" not in sottovoci
-        assert "Eventi" not in sottovoci
-        assert "Esporta note spese" not in sottovoci
+        voci = _etichette(sezioni, "Nota Spese")
+        assert "Verifica note spese" not in voci
+        assert "Eventi" not in voci
+        assert "Esporta note spese" not in voci
 
-    def test_segreteria_vede_tutte_le_funzioni_come_sottovoci(self):
+    def test_segreteria_vede_tutte_le_funzioni(self):
         utente = _persona("segreteria@campania.agesci.it")
         Ruolo.objects.create(utente=utente, tipo=Ruolo.Tipo.SEGRETERIA)
 
         sezioni = sezioni_menu(utente)
 
-        sottovoci = _sottoetichette(sezioni, "Moduli", "Nota Spese")
-        assert sottovoci == [
+        voci = _etichette(sezioni, "Nota Spese")
+        assert voci == [
             "Panoramica",
             "Note spese",
             "Verifica note spese",
@@ -214,46 +204,57 @@ class TestAssegnaIncaricoNonPiuInMenu:
         assert "Assegna incarico" not in _etichette(sezioni, "Anagrafica")
 
 
-class TestVoceDellaPagina:
-    """apps.core.menu.voce_della_pagina: prefisso di URL più lungo fra voci e
-    sottovoci, su un menu costruito a mano (nessun accesso al database)."""
+class TestModuli:
+    """Ogni modulo è una voce principale, senza una sezione «Moduli» che li contiene."""
 
-    NOTA_SPESE = VoceMenu(
-        "Nota Spese",
-        "/note-spese/",
-        "x",
-        (
-            VoceMenu("Panoramica", "/note-spese/", "x"),
-            VoceMenu("Elenco", "/note-spese/elenco/", "x"),
-        ),
+    def test_segreteria(self):
+        utente = _persona("segreteria@campania.agesci.it")
+        Ruolo.objects.create(utente=utente, tipo=Ruolo.Tipo.SEGRETERIA)
+        sezioni = sezioni_menu(utente)
+        assert _sezioni(sezioni) == [
+            "Anagrafica",
+            "Formazione Capi",
+            "Nota Spese",
+            "Assemblee",
+            "Amministrazione",
+        ]
+        assert _etichette(sezioni, "Formazione Capi") == ["Contributo Fo.Ca.", "Tirocinanti"]
+        assert not any(s.link_diretto for s in sezioni)
+
+    def test_una_sola_funzione_e_un_link_diretto(self):
+        contributo = VoceMenu("Contributo", "/contributi/", "x")
+        assert SezioneMenu("F", "x", [contributo], modulo=True).link_diretto == "/contributi/"
+        assert SezioneMenu("F", "x", [contributo] * 2, modulo=True).link_diretto == ""
+        assert SezioneMenu("Anagrafica", "x", [contributo]).link_diretto == ""
+
+
+class TestSezioneDellaPagina:
+    """Prefisso di URL più lungo, su un menu costruito a mano (senza database)."""
+
+    FOCA = SezioneMenu("Formazione Capi", "x", [VoceMenu("C", "/contributi/campagne/", "x")])
+    NOTA_SPESE = SezioneMenu(
+        "Nota Spese", "x", [VoceMenu("Elenco", "/note-spese/elenco/", "x")], "/note-spese/"
     )
-    CAMPAGNE = VoceMenu("Contributo", "/contributi/campagne/", "x")
-    IMPOSTAZIONI_NS = VoceMenu("Impostazioni NS", "/note-spese/impostazioni/", "x")
-    SEZIONI = [
-        SezioneMenu("Moduli", "x", [CAMPAGNE, NOTA_SPESE]),
-        SezioneMenu("Amministrazione", "x", [IMPOSTAZIONI_NS]),
-    ]
+    AMMINISTRAZIONE = SezioneMenu(
+        "Amministrazione", "x", [VoceMenu("I", "/note-spese/impostazioni/", "x")]
+    )
+    SEZIONI = [FOCA, NOTA_SPESE, AMMINISTRAZIONE]
 
-    def test_corrispondenza_esatta(self):
-        assert voce_della_pagina(self.SEZIONI, "/contributi/campagne/") == (
-            self.SEZIONI[0],
-            self.CAMPAGNE,
-        )
-
-    def test_pagina_sotto_una_voce(self):
-        assert voce_della_pagina(self.SEZIONI, "/contributi/campagne/7/")[1] == self.CAMPAGNE
-
-    def test_sottovoce_restituisce_la_voce_che_la_contiene(self):
-        assert voce_della_pagina(self.SEZIONI, "/note-spese/elenco/")[1] == self.NOTA_SPESE
-
-    def test_vince_il_prefisso_piu_lungo(self):
-        sezione, voce = voce_della_pagina(self.SEZIONI, "/note-spese/impostazioni/")
-        assert sezione.etichetta == "Amministrazione"
-        assert voce == self.IMPOSTAZIONI_NS
-
-    def test_pagina_fuori_menu(self):
-        assert voce_della_pagina(self.SEZIONI, "/") is None
-        assert voce_della_pagina(self.SEZIONI, "/anagrafica/") is None
+    @pytest.mark.parametrize(
+        ("percorso", "attesa"),
+        [
+            ("/contributi/campagne/", FOCA),
+            ("/contributi/campagne/7/", FOCA),
+            ("/note-spese/", NOTA_SPESE),
+            ("/note-spese/elenco/", NOTA_SPESE),
+            ("/note-spese/12/", NOTA_SPESE),
+            ("/note-spese/impostazioni/", AMMINISTRAZIONE),
+            ("/", None),
+            ("/anagrafica/", None),
+        ],
+    )
+    def test_prefisso_piu_lungo(self, percorso, attesa):
+        assert sezione_della_pagina(self.SEZIONI, percorso) is attesa
 
 
 class TestAccount:

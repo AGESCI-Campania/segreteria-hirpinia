@@ -56,7 +56,7 @@ invitato al **Comitato di Zona Allargato**. Gli incaricati di Branche e Settori 
 
 ### Chi segue la Formazione Capi
 
-Con la casella **Gestisce la Formazione Capi** chi riceve l'incarico apre **Moduli →
+Con la casella **Gestisce la Formazione Capi** chi riceve l'incarico apre **Formazione Capi →
 Tirocinanti** per tutta la Zona: decide chi è ancora in tirocinio e chi lo ha completato,
 corregge il livello Fo.Ca. dei capi nuovi e scarica l'elenco.
 

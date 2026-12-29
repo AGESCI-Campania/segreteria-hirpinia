@@ -2,7 +2,7 @@
 
 Il modulo raccoglie l'organigramma di Zona, le pattuglie, il Consiglio, il Comitato e il
 Comitato Allargato: chi ne fa parte, le riunioni, le presenze, i verbali e il calendario. Si apre dal menu
-**Moduli → Pattuglie e Consiglio**.
+**Pattuglie e Consiglio**.
 
 ![La panoramica del modulo](img/panoramica.jpg)
 

@@ -43,7 +43,6 @@ class GestisceOrganigrammaMixin(BreadcrumbExtraMixin, LoginRequiredMixin, UserPa
     @classmethod
     def breadcrumb_extra(cls, request):
         return [
-            {"label": "Moduli"},
             {"label": "Pattuglie e Consiglio", "url": reverse("pattuglie:panoramica")},
             {"label": "Organigramma", "url": reverse("pattuglie:organigramma")},
             {"label": cls.titolo_breadcrumb},

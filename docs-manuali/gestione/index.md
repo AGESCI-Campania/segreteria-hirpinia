@@ -1,7 +1,7 @@
 # Manuale di gestione dell'assemblea
 
 Questo manuale spiega come si prepara e si conduce un'Assemblea di Zona con la piattaforma, dal
-menu **Moduli → Assemblee**. Per il voto ci sono i manuali di voto in app e di
+menu **Assemblee**. Per il voto ci sono i manuali di voto in app e di
 voto al seggio; per il giorno dell'assemblea, il manuale per il banco e i seggi.
 
 ## Chi fa cosa

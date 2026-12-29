@@ -600,17 +600,13 @@ Regole complete in D-71 e in `docs/plan_voto.md`. Qui ciò che il codice non dev
   `docs-manuali/pagine.toml`, aggiorna anche testo e schermate del manuale
   (`mise run manuali-schermate`); le schermate usano solo dati inventati.
 
-### Menu: un modulo con più funzioni è una voce sola
+### Menu: ogni modulo è una voce principale
 
-Un modulo con più funzioni (es. Nota Spese: elenco, verifica, eventi, esportazione)
-compare in "Moduli" come **una sola voce di primo livello**, mai una per funzione: le
-singole funzioni sono sottovoci (`VoceMenu.sottovoci` in `apps/core/menu.py`), raggiungibili
-anche da una landing page del modulo (cruscotto con un pulsante per funzione, stesso schema
-di `templates/note_spese/panoramica.html`) puntata dall'`url` della voce stessa. Il
-breadcrumb (`apps/core/context_processors.py::breadcrumb()`) segue automaticamente la
-struttura a 3 livelli Sezione › Voce › Sottovoce: non serve `BreadcrumbExtraMixin` per le
-pagine già presenti come sottovoce. Riusare questo schema per ogni futuro modulo con più di
-una funzione, non affiancare le funzioni come voci separate di "Moduli".
+Ogni modulo è una sezione della sidebar (`_modulo()` in `apps/core/menu.py`) con le sue funzioni come
+voci: due livelli, mai tre, e nessuna voce «Moduli» che li contenga (decisione di Andrea del
+29/12/2026). Se ha una pagina iniziale va in `SezioneMenu.url`: il breadcrumb la usa come link. Un
+modulo con una sola funzione per chi guarda è un link diretto (`link_diretto`). Contributo Fo.Ca. e
+Tirocinanti stanno insieme in «Formazione Capi».
 
 La sezione «Account» (`sezione_account()`) sta nel **menu dell'avatar**, non nella sidebar: il
 breadcrumb la legge insieme alle altre. Una nuova pagina sul proprio account va lì.
@@ -653,7 +649,7 @@ utente, colonne e copyright. Non ricopiare la struttura del tema in `base.html`:
 seguirebbe gli aggiornamenti del pacchetto. Le sezioni della sidebar sono una
 fisarmonica (Collapse con `data-bs-parent="#agSidebar"`): partono chiuse, si apre da
 sola quella della pagina corrente, calcolata da
-`apps/core/menu.py::voce_della_pagina()` (prefisso di URL più lungo, così anche le
+`apps/core/menu.py::sezione_della_pagina()` (prefisso di URL più lungo, così anche le
 pagine "sotto" una voce aprono il loro gruppo). È una regola diversa, di proposito, da
 quella del breadcrumb, che usa solo la corrispondenza esatta: non unificarle.
 `templates/500.html` è l'unica pagina che
@@ -663,7 +659,7 @@ Bootstrap: se il tema cambia versione di Bootstrap, va allineato a mano.
 **Eccezione dichiarata (CSS del progetto)**: `static/css/catello.css`, collegato da
 `templates/base.html` (blocco `extra_head`), contiene **una sola** regola approvata: a
 sidebar compressa (`.ag-sidebar--collapsed`) i gruppi del menu non hanno rientro,
-altrimenti le icone di voci e sottovoci finiscono fuori dalla colonna di 64px. Sta fuori
+altrimenti le icone delle voci finiscono fuori dalla colonna di 64px. Sta fuori
 dai `@layer` di Bootstrap 6, quindi vince sulle utility come `ps-7`. Non aggiungere altre
 regole lì senza chiedere.
 

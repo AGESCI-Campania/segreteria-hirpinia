@@ -50,10 +50,7 @@ def assemblea() -> Assemblea:
 
 
 def _voci_moduli(utente) -> list[str]:
-    for sezione in sezioni_menu(utente):
-        if sezione.etichetta == "Moduli":
-            return [v.etichetta for v in sezione.voci]
-    return []
+    return [sezione.etichetta for sezione in sezioni_menu(utente)]
 
 
 class TestPermessi:

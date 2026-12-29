@@ -116,8 +116,7 @@ class TestPermessi:
 
     def test_menu(self, google, segreteria):  # noqa: F811
         def voci(utente):
-            tutte = [v for s in sezioni_menu(utente) for v in s.voci]
-            return {s.etichetta for v in tutte for s in v.sottovoci}
+            return {v.etichetta for s in sezioni_menu(utente) for v in s.voci}
 
         assert "Mailing list" in voci(segreteria)
         assert "Mailing list" not in voci(con_ruolo(Tipo.MCZ))

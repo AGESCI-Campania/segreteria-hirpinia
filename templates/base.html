@@ -17,13 +17,7 @@
   {% for sezione in sezioni_menu %}
     <li class="ag-sidebar__section-title fg-2">{{ sezione.etichetta }}</li>
     {% for voce in sezione.voci %}
-      {% if voce.sottovoci %}
-        {% for sotto in voce.sottovoci %}
-          <li><a href="{{ sotto.url }}" class="nav-link">{% bs_icon sotto.icona %} {{ sotto.etichetta }}</a></li>
-        {% endfor %}
-      {% else %}
-        <li><a href="{{ voce.url }}" class="nav-link">{% bs_icon voce.icona %} {{ voce.etichetta }}</a></li>
-      {% endif %}
+      <li><a href="{{ voce.url }}" class="nav-link">{% bs_icon voce.icona %} {{ voce.etichetta }}</a></li>
     {% endfor %}
   {% endfor %}
 {% endblock %}

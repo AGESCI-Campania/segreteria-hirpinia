@@ -30,7 +30,7 @@ def salva(client, utente, *, acceso):
 
 
 def etichette(utente):
-    return {v.etichetta for s in sezioni_menu(utente) for v in s.voci}
+    return {s.etichetta for s in sezioni_menu(utente)}
 
 
 def test_in_una_nuova_installazione_e_spento():

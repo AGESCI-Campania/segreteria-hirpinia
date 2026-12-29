@@ -1,6 +1,6 @@
 # Tirocinanti
 
-Dal menu **Moduli → Tirocinanti** vedi i capi **censiti** nel tuo gruppo che sono in tirocinio, o
+Dal menu **Formazione Capi → Tirocinanti** vedi i capi **censiti** nel tuo gruppo che sono in tirocinio, o
 che potrebbero esserlo. Chi presta servizio da voi ma è censito altrove sta nell'elenco del suo
 gruppo.
 

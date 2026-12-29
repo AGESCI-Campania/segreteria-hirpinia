@@ -11,7 +11,7 @@ per pochi casi) oppure **caricando un file** con più partecipazioni insieme
 
 ## Aprire la campagna
 
-1. Dal menu, apri **Moduli → Contributo Fo.Ca.**
+1. Dal menu, apri **Formazione Capi → Contributo Fo.Ca.**
 2. Clicca sull'anno della campagna aperta (in genere l'unica proposta).
 
 ![Dettaglio della campagna, con i pulsanti Inserisci partecipazione e Carica da xlsx/CSV](img/campagna-dettaglio.jpg)

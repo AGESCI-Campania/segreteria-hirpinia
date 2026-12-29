@@ -483,7 +483,7 @@ class TestPermessi:
 
 
 def voci(utente) -> list[str]:
-    return [v.etichetta for s in sezioni_menu(utente) if s.etichetta == "Moduli" for v in s.voci]
+    return [v.etichetta for s in sezioni_menu(utente) for v in s.voci]
 
 
 class TestIncaricatiFoca:

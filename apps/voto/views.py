@@ -211,7 +211,6 @@ class NomiScrittiView(LoginRequiredMixin, BreadcrumbExtraMixin, View):
     def breadcrumb_extra(cls, request):
         kwargs = request.resolver_match.kwargs
         return [
-            {"label": "Moduli"},
             {"label": "Assemblee", "url": reverse("assemblee:assemblea_lista")},
             {
                 "label": "Votazione",
@@ -269,7 +268,6 @@ class SeggiView(LoginRequiredMixin, BreadcrumbExtraMixin, View):
     def breadcrumb_extra(cls, request):
         kwargs = request.resolver_match.kwargs
         return [
-            {"label": "Moduli"},
             {"label": "Assemblee", "url": reverse("assemblee:assemblea_lista")},
             {
                 "label": "Seduta",

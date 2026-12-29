@@ -16,6 +16,11 @@ completa resta disponibile con `git log`.
   scrivono a tutte le liste. Alcune ne ricevono anche i messaggi, altre
   scrivono soltanto (per esempio una casella condivisa). Due migrazioni.
 
+### Modificato
+
+- Menu: **ogni modulo è una voce principale**, senza più «Moduli». Contributo
+  Fo.Ca. e Tirocinanti stanno insieme in «Formazione Capi».
+
 ## [2.3.0] - 2026-12-29
 
 ### Prima di aggiornare

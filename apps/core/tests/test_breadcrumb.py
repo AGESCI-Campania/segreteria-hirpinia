@@ -56,26 +56,20 @@ def test_pagina_non_di_menu_ha_solo_home(client, segreteria):
     assert response.context["breadcrumb_items"] == [{"label": "Home", "url": "/"}]
 
 
-def test_landing_di_modulo_ha_sezione_e_voce(client, segreteria):
-    """La landing page di un modulo con sottovoci (Nota Spese) è l'URL della
-    voce stessa: nessun terzo livello, il breadcrumb resta a 2 livelli come
-    una voce semplice."""
+def test_pagina_iniziale_di_un_modulo(client, segreteria):
     client.force_login(segreteria)
     response = client.get("/note-spese/")
     items = response.context["breadcrumb_items"]
     assert items[0] == {"label": "Home", "url": "/"}
-    assert items[1] == {"label": "Moduli"}
-    assert items[2] == {"label": "Nota Spese"}
+    assert items[1:] == [{"label": "Nota Spese"}]
 
 
-def test_sottovoce_di_modulo_ha_sezione_voce_e_sottovoce(client, segreteria):
+def test_funzione_di_un_modulo(client, segreteria):
     client.force_login(segreteria)
     response = client.get("/note-spese/elenco/")
     items = response.context["breadcrumb_items"]
     assert items[0] == {"label": "Home", "url": "/"}
-    assert items[1] == {"label": "Moduli"}
-    assert items[2] == {"label": "Nota Spese", "url": "/note-spese/"}
-    assert items[3] == {"label": "Note spese"}
+    assert items[1:] == [{"label": "Nota Spese", "url": "/note-spese/"}, {"label": "Note spese"}]
 
 
 class TestMarkupBreadcrumb:
@@ -97,27 +91,25 @@ class TestMarkupBreadcrumb:
 
 class TestSidebarFisarmonica:
     """Sidebar a fisarmonica: le sezioni partono chiuse, si apre quella della
-    pagina corrente (anche per una pagina sotto una voce) e il sottogruppo del
-    modulo che la contiene; aprirne una chiude le altre (data-bs-parent)."""
+    pagina corrente (anche per una pagina sotto una voce); aprirne una chiude le altre (data-bs-parent).
+    """
 
-    def test_sottovoce_apre_sezione_e_modulo(self, client, segreteria):
+    def test_si_apre_il_modulo_della_pagina(self, client, segreteria):
         client.force_login(segreteria)
         response = client.get("/note-spese/elenco/")
-        assert response.context["sezione_menu_aperta"] == "Moduli"
-        assert response.context["voce_menu_aperta"] == "/note-spese/"
+        assert response.context["sezione_menu_aperta"] == "Nota Spese"
         html = response.content.decode()
-        assert html.count('class="collapse list-unstyled ps-7 show"') == 2
+        assert html.count('class="collapse list-unstyled ps-7 show"') == 1
         assert 'href="/note-spese/elenco/" class="ag-sidebar__nav-link active"' in html
 
     def test_impostazioni_nota_spese_aprono_amministrazione(self, client):
         # La voce "Impostazioni Nota spese" è solo di ADMIN/RdZ: per loro
-        # /note-spese/impostazioni/ vince su /note-spese/ (Moduli).
+        # /note-spese/impostazioni/ vince su /note-spese/ (Nota Spese).
         admin = _persona("admin@campania.agesci.it")
         Ruolo.objects.create(utente=admin, tipo=Ruolo.Tipo.ADMIN)
         client.force_login(_con_mfa_configurata(admin))
         response = client.get("/note-spese/impostazioni/")
         assert response.context["sezione_menu_aperta"] == "Amministrazione"
-        assert response.context["voce_menu_aperta"] == "/note-spese/impostazioni/"
 
     def test_home_tutte_chiuse(self, client, segreteria):
         client.force_login(segreteria)

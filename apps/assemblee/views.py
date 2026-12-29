@@ -107,7 +107,6 @@ from .quorum import stato_quorum
 
 def _breadcrumb_assemblee() -> list[dict]:
     return [
-        {"label": "Moduli"},
         {"label": "Assemblee", "url": reverse_lazy("assemblee:assemblea_lista")},
     ]
 

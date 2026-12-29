@@ -4,22 +4,21 @@ from django.urls import reverse
 from apps.accounts.permessi import puo_impersonare_qualcuno
 from apps.accounts.ruolo_in_uso import altre_scelte, scelta_in_uso
 
-from .menu import sezione_account, sezioni_menu, voce_della_pagina
+from .menu import sezione_account, sezione_della_pagina, sezioni_menu
 from .models import ImpostazioniPiattaforma
 
 
 def menu_principale(request: HttpRequest) -> dict:
     puo_impersonare = request.user.is_authenticated and puo_impersonare_qualcuno(request.user)
     sezioni = sezioni_menu(request.user)
-    aperta = voce_della_pagina(sezioni, request.path)
+    aperta = sezione_della_pagina(sezioni, request.path)
     altri_ruoli = altre_scelte(request)
     return {
         "sezioni_menu": sezioni,
         "sezione_account": sezione_account(request.user),
         "puo_impersonare": puo_impersonare,
-        # Gruppi della sidebar aperti al caricamento (gli altri partono chiusi).
-        "sezione_menu_aperta": aperta[0].etichetta if aperta else None,
-        "voce_menu_aperta": aperta[1].url if aperta else None,
+        # La sezione della sidebar aperta al caricamento (le altre partono chiuse).
+        "sezione_menu_aperta": aperta.etichetta if aperta else None,
         # «Cambia ruolo» (D-73): solo per chi ne ha più di uno.
         "scelte_ruolo": getattr(request, "scelte_ruolo", []) if altri_ruoli else [],
         "altri_ruoli": altri_ruoli,
@@ -49,9 +48,9 @@ def tema_branca(request: HttpRequest) -> dict:
 
 def breadcrumb(request: HttpRequest) -> dict:
     """Breadcrumb derivato automaticamente dal menu (`sezioni_menu`): sempre
-    presente Home, con Sezione › Voce (o Sezione › Voce › Sottovoce per un
-    modulo con più funzioni, es. Nota Spese) quando `request.path`
-    corrisponde esattamente a una voce o sottovoce di menu. Le pagine
+    presente Home, con Sezione › Voce quando `request.path` corrisponde
+    esattamente a una voce di menu; la pagina iniziale di un modulo è la
+    sezione stessa. Le pagine
     "figlie" non presenti nel menu (dettaglio, creazione, conferma, ecc.)
     mostrano solo Home, salvo che la view implementi `BreadcrumbExtraMixin`
     (`apps/core/mixins.py`): in quel caso si accodano i suoi item —
@@ -62,17 +61,15 @@ def breadcrumb(request: HttpRequest) -> dict:
     items: list[dict] = [{"label": "Home", "url": reverse("core:home")}]
     account = sezione_account(request.user)
     for sezione in [*sezioni_menu(request.user), *([account] if account else [])]:
+        if sezione.url == request.path:
+            items.append({"label": sezione.etichetta})
+            return {"breadcrumb_items": items}
         for voce in sezione.voci:
             if voce.url == request.path:
-                items.append({"label": sezione.etichetta})
+                principale = {"label": sezione.etichetta}
+                items.append(principale | ({"url": sezione.url} if sezione.url else {}))
                 items.append({"label": voce.etichetta})
                 return {"breadcrumb_items": items}
-            for sotto in voce.sottovoci:
-                if sotto.url == request.path:
-                    items.append({"label": sezione.etichetta})
-                    items.append({"label": voce.etichetta, "url": voce.url})
-                    items.append({"label": sotto.etichetta})
-                    return {"breadcrumb_items": items}
 
     view_class = getattr(getattr(request.resolver_match, "func", None), "view_class", None)
     breadcrumb_extra = getattr(view_class, "breadcrumb_extra", None)

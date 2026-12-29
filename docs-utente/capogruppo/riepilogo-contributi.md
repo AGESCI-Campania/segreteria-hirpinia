@@ -8,7 +8,7 @@ Fo.Ca., capigruppo compresi.
 
 ## Aprire il riepilogo
 
-1. Dal menu, apri **Moduli → Contributo Fo.Ca.** e clicca sull'anno della
+1. Dal menu, apri **Formazione Capi → Contributo Fo.Ca.** e clicca sull'anno della
    campagna.
 2. Clicca sul pulsante **Riepilogo gruppi** in cima alla pagina.
 
