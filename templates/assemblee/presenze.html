@@ -77,35 +77,36 @@
   </form>
 
   <div class="table-responsive">
-  <table class="table">
+  <table class="table sm:table-stacked">
     <tbody>
       {% for riga in righe %}
         <tr id="avente-{{ riga.pk }}">
           <td>
             <strong>{{ riga.cognome }} {{ riga.nome }}</strong><br>
-            <small class="fg-2">{{ riga.gruppo.nome }}{% if riga.codice_socio %} — {{ riga.codice_socio }}{% endif %}{% if verifica and riga.pk in precedenti_ids and riga.pk not in presenti_ids %} — era presente{% endif %}</small>
-            {% for delegante, delegato in deleghe.items %}{% if delegante == riga.pk %}<br><small class="fg-2">Ha delegato {{ delegato.cognome }} {{ delegato.nome }}{% if riga.pk not in per_delega and riga.pk not in presenti_ids %} (non ancora presente){% endif %}</small>{% endif %}{% endfor %}
+            <small class="fg-2 fw-normal">{{ riga.gruppo.nome }}{% if riga.codice_socio %} — {{ riga.codice_socio }}{% endif %}{% if verifica and riga.pk in precedenti_ids and riga.pk not in presenti_ids %} — era presente{% endif %}</small>
+            {% for delegante, delegato in deleghe.items %}{% if delegante == riga.pk %}<br><small class="fg-2 fw-normal">Ha delegato {{ delegato.cognome }} {{ delegato.nome }}{% if riga.pk not in per_delega and riga.pk not in presenti_ids %} (non ancora presente){% endif %}</small>{% endif %}{% endfor %}
           </td>
           <td>
             {% if riga.vota_in_app %}{% ag_chip "App" variant="success" %}{% else %}{% ag_chip "Carta" variant="secondary" %}{% endif %}
             {% if assemblea.voto_catello and riga.vota_in_app and riga.pk in presenti_ids %}
-              {% if riga.pk in codici_email %}<br><small class="fg-2">codice inviato per email</small>{% elif riga.pk in codici_banco %}<br><small class="fg-2">codice dato al banco</small>{% else %}<br><small class="fg-danger">senza codice</small>{% endif %}
+              {% if riga.pk in codici_email %}<small class="fg-2 sm:d-block">codice inviato per email</small>{% elif riga.pk in codici_banco %}<small class="fg-2 sm:d-block">codice dato al banco</small>{% else %}<small class="fg-danger sm:d-block">senza codice</small>{% endif %}
             {% endif %}
           </td>
-          <td class="text-end">
+          <td>
+            <div class="d-flex flex-wrap justify-content-end align-items-center gap-3">
             {% if riga.pk in presenti_ids %}
               {% ag_chip "Presente" variant="success" %}
               {% if puo_operare and assemblea.voto_catello and riga.vota_in_app %}
-                <form method="post" action="{% url 'voto:codice_invia' assemblea.pk seduta.pk riga.pk %}" class="d-inline-flex gap-3 align-items-center">
+                <form method="post" action="{% url 'voto:codice_invia' assemblea.pk seduta.pk riga.pk %}" class="d-flex flex-wrap justify-content-end align-items-center gap-3">
                   {% csrf_token %}
                   <input type="hidden" name="next" value="{{ request.get_full_path }}#avente-{{ riga.pk }}">
                   {% if not riga.email %}<input type="email" name="email" class="form-control form-control-sm" placeholder="Email" maxlength="254" aria-label="Email di {{ riga }}" required>{% endif %}
-                  <button type="submit" class="btn-outline theme-primary btn-sm">{% if riga.email %}Invia di nuovo il codice{% else %}Salva e invia il codice{% endif %}</button>
+                  <button type="submit" class="btn-outline theme-primary btn-sm"{% if riga.pk in codici_email or riga.pk in codici_banco %} data-conferma-titolo="Nuovo codice di voto" data-conferma="Parte un'email con un codice nuovo per {{ riga.cognome }} {{ riga.nome }}: quello che ha già non vale più. Non si può tornare indietro."{% endif %}>{% if riga.email %}Invia di nuovo il codice{% else %}Salva e invia il codice{% endif %}</button>
                 </form>
                 <form method="post" action="{% url 'voto:codice_mostra' assemblea.pk seduta.pk riga.pk %}" class="d-inline">
                   {% csrf_token %}
                   <input type="hidden" name="next" value="{{ request.get_full_path }}#avente-{{ riga.pk }}">
-                  <button type="submit" class="btn-outline theme-warning btn-sm">Rigenera e mostra</button>
+                  <button type="submit" class="btn-outline theme-warning btn-sm"{% if riga.pk in codici_email or riga.pk in codici_banco %} data-conferma-titolo="Nuovo codice di voto" data-conferma="Il codice che {{ riga.cognome }} {{ riga.nome }} ha già non vale più: vale solo quello nuovo, che si vede una volta sola. Non si può tornare indietro."{% endif %}>Rigenera e mostra</button>
                 </form>
               {% endif %}
               {% if puo_operare %}
@@ -113,7 +114,7 @@
                   {% csrf_token %}
                   <input type="hidden" name="next" value="{{ request.get_full_path }}#avente-{{ riga.pk }}">
                   <input type="hidden" name="annulla" value="1">
-                  <button type="submit" class="btn-outline theme-secondary btn-sm">Annulla</button>
+                  <button type="submit" class="btn-outline theme-danger btn-sm">Togli la presenza</button>
                 </form>
               {% endif %}
             {% elif riga.pk in per_delega %}
@@ -132,6 +133,7 @@
                 <button type="submit" class="btn-solid theme-success">Presente</button>
               </form>
             {% endif %}
+            </div>
           </td>
         </tr>
       {% empty %}
@@ -143,6 +145,6 @@
 
   <p class="fg-2 mt-5">
     Un capo che non compare nell'elenco lo aggiungono amministratori, segreteria o RdZ dall'{% if puo_gestire %}<a href="{% url 'assemblee:elenco' assemblea.pk %}">elenco degli aventi diritto</a>{% else %}elenco degli aventi diritto{% endif %}.
-    «Annulla» corregge un errore di registrazione: le uscite non si registrano, i presenti si aggiornano con la verifica del quorum. Con una votazione aperta non si può annullare una presenza: chi arriva invece vota e si aggiunge ai presenti della votazione.
+    «Togli la presenza» corregge un errore di registrazione: le uscite non si registrano, i presenti si aggiornano con la verifica del quorum. Con una votazione aperta non si può annullare una presenza: chi arriva invece vota e si aggiunge ai presenti della votazione.
   </p>
 {% endblock %}

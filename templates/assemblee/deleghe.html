@@ -12,19 +12,19 @@
   </p>
 
   <div class="table-responsive mb-7">
-  <table class="table">
+  <table class="table sm:table-stacked">
     <thead><tr><th>AE che delega</th><th>Delegato</th><th>Registrata</th>{% if puo_operare %}<th></th>{% endif %}</tr></thead>
     <tbody>
       {% for delega in deleghe %}
         <tr>
-          <td>{{ delega.delegante.cognome }} {{ delega.delegante.nome }}<br><small class="fg-2">{{ delega.delegante.gruppo.nome }}{% if delega.delegante.codice_socio %} — {{ delega.delegante.codice_socio }}{% endif %}</small></td>
+          <td>{{ delega.delegante.cognome }} {{ delega.delegante.nome }}<br><small class="fg-2 fw-normal">{{ delega.delegante.gruppo.nome }}{% if delega.delegante.codice_socio %} — {{ delega.delegante.codice_socio }}{% endif %}</small></td>
           <td>{{ delega.delegato.cognome }} {{ delega.delegato.nome }}<br><small class="fg-2">{{ delega.delegato.gruppo.nome }}{% if delega.delegato.codice_socio %} — {{ delega.delegato.codice_socio }}{% endif %}</small></td>
           <td>{{ delega.registrata_il|date:"d/m/Y H:i" }}</td>
           {% if puo_operare %}
             <td>
               <form method="post" action="{% url 'assemblee:delega_revoca' assemblea.pk seduta.pk delega.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="btn-outline theme-danger btn-sm">Revoca</button>
+                <button type="submit" class="btn-outline theme-danger btn-sm" data-conferma-titolo="Revoca la delega" data-conferma="{{ delega.delegato.cognome }} {{ delega.delegato.nome }} non rappresenta più {{ delega.delegante.cognome }} {{ delega.delegante.nome }}, che non conta più come presente per delega. Finché la seduta non è chiusa la delega si può registrare di nuovo.">Revoca</button>
               </form>
             </td>
           {% endif %}

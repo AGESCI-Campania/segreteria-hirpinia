@@ -13,6 +13,7 @@
   var url = script.dataset.urlStato;
   var intervallo = parseInt(script.dataset.intervallo, 10) || 3000;
   var timer = null;
+  var ultimoElenco = null;
 
   function imposta(selettore, valore) {
     document.querySelectorAll(selettore).forEach(function (el) {
@@ -32,12 +33,22 @@
     if (!corpo || !elenco) {
       return;
     }
+    // Se non è cambiato nulla le righe restano dove sono: chi scorre, filtra o ordina non perde il punto.
+    var nuovo = JSON.stringify(elenco);
+    if (nuovo === ultimoElenco) {
+      return;
+    }
+    ultimoElenco = nuovo;
     var righe = document.createDocumentFragment();
     elenco.forEach(function (p) {
       var tr = document.createElement("tr");
-      [p.ora, p.cognome + " " + p.nome, p.gruppo, p.voto, p.delegato].forEach(function (valore) {
+      // Stesse celle e classi di templates/assemblee/cruscotto.html: sul telefono ogni riga è una scheda.
+      [p.cognome + " " + p.nome, p.ora, p.gruppo, p.voto, p.delegato].forEach(function (valore, i) {
         var td = document.createElement("td");
         td.textContent = valore;
+        if (i > 0) {
+          td.className = (i === 4 && !valore ? "d-none" : "d-inline-block") + " sm:d-table-cell";
+        }
         tr.appendChild(td);
       });
       righe.appendChild(tr);

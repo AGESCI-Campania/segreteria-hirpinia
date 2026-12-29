@@ -4,8 +4,8 @@
 {% block page_title %}Votazioni — {{ seduta }}{% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
-    <h1>Votazioni</h1>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="mb-0">Votazioni</h1>
     {% if puo_votare %}
       <a href="{% url 'assemblee:votazione_nuova' assemblea.pk seduta.pk %}" class="btn-solid theme-primary">Nuova votazione</a>
     {% endif %}
@@ -34,7 +34,7 @@
               <label for="apri-urne-subito">e apri subito le urne{% if urne_aperte %} (non si può: ci sono già urne aperte){% endif %}</label>
             </div>
           {% endif %}
-          <button type="submit" class="btn-solid theme-primary">Crea le elezioni selezionate</button>
+          <button type="submit" class="btn-outline theme-primary">Crea le elezioni selezionate</button>
         </form>
       </div>
     </div>
@@ -60,22 +60,18 @@
   {% endif %}
 
   <div class="table-responsive">
-  <table class="table">
-    <thead><tr>{% if puo_votare and apribili and not urne_aperte or proiettabili %}<th></th>{% endif %}<th>Ora</th><th>Votazione</th><th>Esito</th><th></th></tr></thead>
+  <table class="table sm:table-stacked">
+    <thead><tr><th>Votazione</th><th>Ora</th><th>Esito</th><th></th></tr></thead>
     <tbody>
       {% for votazione, frase in votazioni %}
         <tr>
-          {% if puo_votare and apribili and not urne_aperte or proiettabili %}
-            <td>
-              {% if puo_votare and votazione in apribili and not urne_aperte %}<input type="checkbox" name="votazioni" value="{{ votazione.pk }}" form="form-apri-urne" class="check" aria-label="Apri l'urna di {{ votazione.oggetto }}">
-              {% elif votazione in proiettabili %}<input type="checkbox" name="v" value="{{ votazione.pk }}" form="form-proietta" class="check" aria-label="Proietta i risultati di {{ votazione.oggetto }}">{% endif %}
-            </td>
-          {% endif %}
-          <td>{{ votazione.aperta_il|time:"H:i" }}</td>
           <td>
+            {% if puo_votare and votazione in apribili and not urne_aperte %}<input type="checkbox" name="votazioni" value="{{ votazione.pk }}" form="form-apri-urne" class="check me-2" aria-label="Apri l'urna di {{ votazione.oggetto }}">
+            {% elif votazione in proiettabili %}<input type="checkbox" name="v" value="{{ votazione.pk }}" form="form-proietta" class="check me-2" aria-label="Proietta i risultati di {{ votazione.oggetto }}">{% endif %}
             <a href="{% url 'assemblee:votazione' assemblea.pk seduta.pk votazione.pk %}"><strong>{{ votazione.get_tipo_display }}</strong>: {{ votazione.oggetto }}</a>
-            {% if votazione.punto %}<br><small class="fg-2">Punto {{ votazione.punto }}</small>{% endif %}
+            {% if votazione.punto %}<br><small class="fg-2 fw-normal">Punto {{ votazione.punto }}</small>{% endif %}
           </td>
+          <td>{{ votazione.aperta_il|time:"H:i" }}</td>
           <td>{{ frase }}</td>
           <td><a href="{% url 'assemblee:votazione' assemblea.pk seduta.pk votazione.pk %}" class="btn-outline theme-primary btn-sm">{% if votazione.chiusa %}Apri{% elif votazione.urna_aperta %}Segui il voto{% else %}Registra i voti{% endif %}</a></td>
         </tr>
