@@ -4,7 +4,7 @@
 
 {% block content %}
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
-    <h1>Gestione gruppo — {{ gruppo.nome }} ({{ gruppo.codice }})</h1>
+    <h1 class="mb-0">Gestione gruppo — {{ gruppo.nome }} ({{ gruppo.codice }})</h1>
     <a href="{% url 'anagrafica:gruppo_incarichi' gruppo.codice %}" class="btn-outline theme-secondary">
       Incarichi del gruppo
     </a>
@@ -13,6 +13,10 @@
     Email istituzionale: {{ gruppo.email_istituzionale|default:"—" }} (da import, non
     modificabile qui).
   </p>
+
+  {% if iban_da_correggere %}
+    <div class="alert theme-warning" role="alert"><p class="mb-0">L'IBAN salvato non è valido: finché non lo correggi nel campo qui sotto, il contributo Fo.Ca. non può essere versato. Gli altri dati si possono salvare lo stesso.</p></div>
+  {% endif %}
 
   {% if form.non_field_errors %}
     {{ form.non_field_errors }}

@@ -37,6 +37,7 @@ from .gruppi import (
     riattiva_gruppo,
     verifica_ruolo_gestione_dati_gruppo,
 )
+from .iban import iban_da_correggere
 from .models import AllowlistGruppo, Gruppo, anno_scout_corrente
 
 
@@ -162,11 +163,20 @@ class GruppoGestioneView(BreadcrumbExtraMixin, LoginRequiredMixin, View):
             {"label": "Gestione"},
         ]
 
+    def _pagina(self, request, gruppo, form):
+        # `form.initial` è il valore salvato: `gruppo` può avere già quello nuovo.
+        contesto = {
+            "gruppo": gruppo,
+            "form": form,
+            "iban_da_correggere": iban_da_correggere(form.initial["iban"]),
+        }
+        return render(request, self.template_name, contesto)
+
     def get(self, request, codice):
         gruppo = get_object_or_404(Gruppo, pk=codice)
         verifica_ruolo_gestione_dati_gruppo(request.user, gruppo)
         form = GruppoModificaForm(instance=gruppo)
-        return render(request, self.template_name, {"gruppo": gruppo, "form": form})
+        return self._pagina(request, gruppo, form)
 
     @method_decorator(sensitive_post_parameters("iban"))
     def post(self, request, codice):
@@ -174,12 +184,12 @@ class GruppoGestioneView(BreadcrumbExtraMixin, LoginRequiredMixin, View):
         verifica_ruolo_gestione_dati_gruppo(request.user, gruppo)
         form = GruppoModificaForm(request.POST, instance=gruppo)
         if not form.is_valid():
-            return render(request, self.template_name, {"gruppo": gruppo, "form": form})
+            return self._pagina(request, gruppo, form)
         try:
             modifica_dati_gruppo(utente=request.user, gruppo=gruppo, **form.cleaned_data)
         except (PermissionDenied, ValidationError) as exc:
             form.add_error(None, messaggio_utente(exc))
-            return render(request, self.template_name, {"gruppo": gruppo, "form": form})
+            return self._pagina(request, gruppo, form)
         messages.success(request, "Dati del gruppo aggiornati.")
         return redirect(reverse("organizzazione:gruppo_gestione", args=[gruppo.codice]))
 

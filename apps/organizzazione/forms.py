@@ -1,5 +1,4 @@
 from django import forms
-from django.core.exceptions import ValidationError
 
 from apps.core.validatori import (
     ANNO_MASSIMO,
@@ -11,7 +10,7 @@ from apps.core.validatori import (
     valida_provincia,
 )
 
-from .iban import valida_iban
+from .iban import IBAN_NON_VALIDO, iban_da_correggere
 from .models import CODICE_ORDINALE_VALIDATOR, Gruppo
 
 
@@ -25,7 +24,23 @@ class GruppoCreaForm(forms.Form):
     )
 
 
-class GruppoModificaForm(FormatoSeCambiatoMixin, forms.ModelForm):
+class IbanSeCambiatoMixin(forms.ModelForm):
+    """L'IBAN si controlla solo se è cambiato: un vecchio valore non valido non
+    deve impedire di salvare il resto. Il controllo sta tutto in `clean_iban()`:
+    quello del modello guarderebbe anche il valore vecchio, e il suo messaggio
+    contiene l'IBAN (CLAUDE.md: mai l'IBAN nei messaggi di errore)."""
+
+    def clean_iban(self):
+        iban = self.cleaned_data.get("iban", "")
+        if "iban" in self.changed_data and iban_da_correggere(iban):
+            raise forms.ValidationError(IBAN_NON_VALIDO)
+        return iban
+
+    def _get_validation_exclusions(self):
+        return super()._get_validation_exclusions() | {"iban"}
+
+
+class GruppoModificaForm(IbanSeCambiatoMixin, FormatoSeCambiatoMixin, forms.ModelForm):
     """`email_istituzionale` non è mai incluso: arriva solo da import (D-35).
     `iban`/`intestazione_conto`: dato bancario sensibile (CLAUDE.md), mai in
     log/messaggi di errore/export generici/viste di elenco — qui solo nel
@@ -52,22 +67,9 @@ class GruppoModificaForm(FormatoSeCambiatoMixin, forms.ModelForm):
             "intestazione_conto",
         ]
 
-    def clean_iban(self):
-        """Sanifica l'errore: `valida_iban()` include il valore non valido nel
-        proprio messaggio (riusato da `chiudi_campagna` che lo scarta a monte,
-        vedi apps/contributi/campagne.py) — qui va intercettato per non farlo
-        arrivare al template (CLAUDE.md: mai l'IBAN nei messaggi di errore).
-        Registrando l'errore già qui, `Model.full_clean()` non rivalida più
-        il campo (Django esclude dalla validazione i campi già in errore)."""
-        iban = self.cleaned_data.get("iban", "")
-        if iban:
-            try:
-                valida_iban(iban)
-            except ValidationError:
-                raise forms.ValidationError(
-                    "IBAN non valido: verificare formato e codice paese."
-                ) from None
-        return iban
+
+class GruppoAdminForm(IbanSeCambiatoMixin):
+    """Per Django admin, che altrimenti userebbe il controllo del modello."""
 
 
 class GruppoDisattivaForm(forms.Form):

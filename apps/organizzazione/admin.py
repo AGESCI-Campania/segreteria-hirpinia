@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from .forms import GruppoAdminForm
 from .models import AllowlistGruppo, AnnoAssociativo, Gruppo, StatoGruppoAnno
 
 
@@ -14,6 +15,7 @@ class GruppoAdmin(admin.ModelAdmin):
     # IBAN e intestazione conto restano modificabili nel form di dettaglio (serve
     # alla segreteria), ma non compaiono in list_display: mai in una vista di
     # elenco (CLAUDE.md). Ogni modifica è comunque tracciata da auditlog.
+    form = GruppoAdminForm
     list_display = ["codice", "nome", "is_comitato_zona", "account_consentiti", "origine"]
     search_fields = ["codice", "nome"]
     list_filter = ["is_comitato_zona", "origine"]

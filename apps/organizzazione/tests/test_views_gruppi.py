@@ -164,6 +164,49 @@ class TestGruppoGestioneView:
         gruppo.refresh_from_db()
         assert gruppo.iban == ""
 
+    @pytest.fixture
+    def con_vecchio_iban(self, gruppo) -> str:
+        """Un valore scritto prima del controllo, come da import o a mano."""
+        Gruppo.objects.filter(pk=gruppo.pk).update(iban="IT00VECCHIO")
+        return "IT00VECCHIO"
+
+    def test_vecchio_iban_non_valido_non_blocca_il_resto(
+        self, client, cg_gruppo, gruppo, con_vecchio_iban
+    ):
+        client.force_login(cg_gruppo)
+        url = f"/gruppi/{gruppo.codice}/gestione/"
+
+        risposta = client.post(url, self._dati() | {"iban": con_vecchio_iban}, follow=True)
+
+        gruppo.refresh_from_db()
+        assert gruppo.comune == "Avellino" and gruppo.iban == con_vecchio_iban
+        assert "Dati del gruppo aggiornati." in risposta.text
+        assert "IBAN salvato non è valido" in risposta.text
+        # Solo nel campo da correggere, mai nell'avviso.
+        assert risposta.text.count(con_vecchio_iban) == 1
+
+    def test_vecchio_iban_cambiato_con_un_altro_non_valido(
+        self, client, cg_gruppo, gruppo, con_vecchio_iban
+    ):
+        client.force_login(cg_gruppo)
+        url = f"/gruppi/{gruppo.codice}/gestione/"
+        risposta = client.post(url, self._dati() | {"iban": "IT00ALTRO"})
+        assert "iban" in risposta.context["form"].errors
+        assert risposta.context["iban_da_correggere"]
+        gruppo.refresh_from_db()
+        assert gruppo.iban == con_vecchio_iban and gruppo.comune == ""
+
+    @pytest.mark.parametrize("nuovo", ["", "IT60X0542811101000000123456"])
+    def test_iban_corretto_o_tolto_non_avvisa_piu(
+        self, client, cg_gruppo, gruppo, con_vecchio_iban, nuovo
+    ):
+        client.force_login(cg_gruppo)
+        url = f"/gruppi/{gruppo.codice}/gestione/"
+        risposta = client.post(url, self._dati() | {"iban": nuovo}, follow=True)
+        gruppo.refresh_from_db()
+        assert gruppo.iban == nuovo
+        assert "IBAN salvato non è valido" not in risposta.text
+
     def test_link_visibile_in_lista_gruppi(self, client, segreteria, gruppo):
         client.force_login(segreteria)
         response = client.get("/gruppi/")

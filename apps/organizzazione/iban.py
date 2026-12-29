@@ -121,3 +121,18 @@ def valida_iban(iban: str) -> None:
         )
     if _mod_97(iban) != 1:
         raise ValidationError(f"{iban}: checksum non valido (ISO 13616).")
+
+
+# Mai il valore nel messaggio: quello di `valida_iban()` lo contiene.
+IBAN_NON_VALIDO = "IBAN non valido: verificare formato e codice paese."
+
+
+def iban_da_correggere(iban: str) -> bool:
+    """Un IBAN scritto ma non valido. Se manca non c'è nulla da correggere."""
+    if not iban:
+        return False
+    try:
+        valida_iban(iban)
+    except ValidationError:
+        return True
+    return False

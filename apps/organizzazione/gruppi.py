@@ -12,6 +12,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from apps.accounts.models import Ruolo, Utente
 from apps.accounts.permessi import ruoli_effettivi
 
+from .iban import IBAN_NON_VALIDO, iban_da_correggere
 from .models import AllowlistGruppo, Gruppo, Origine, StatoGruppoAnno, anno_scout_corrente
 
 RUOLI_GESTIONE_GRUPPI = frozenset({Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA, Ruolo.Tipo.RDZ})
@@ -138,10 +139,14 @@ def modifica_dati_gruppo(
     """Dati modificabili da "Gestione gruppo": mai `email_istituzionale`, che
     arriva solo da import e non è mai parametro di questa funzione. `iban`/
     `intestazione_conto`: dato bancario sensibile, mai loggato né incluso in
-    messaggi di errore (CLAUDE.md) — la validazione del formato IBAN avviene
-    nel form (`GruppoModificaForm.clean_iban`), che intercetta e sanifica
-    l'errore di `valida_iban()` prima che arrivi qui."""
+    messaggi di errore (CLAUDE.md). L'IBAN si controlla solo se cambia
+    rispetto a quello salvato: un vecchio valore non valido non blocca il
+    resto della scheda. Si rilegge dal database perché `gruppo` può già avere
+    i valori del form."""
     verifica_ruolo_gestione_dati_gruppo(utente, gruppo)
+    iban_salvato = Gruppo.objects.values_list("iban", flat=True).get(pk=gruppo.pk)
+    if iban != iban_salvato and iban_da_correggere(iban):
+        raise ValidationError(IBAN_NON_VALIDO)
 
     gruppo.email_alternativa = email_alternativa
     gruppo.indirizzo = indirizzo
@@ -152,7 +157,7 @@ def modifica_dati_gruppo(
     gruppo.codice_fiscale = codice_fiscale
     gruppo.iban = iban
     gruppo.intestazione_conto = intestazione_conto
-    gruppo.full_clean()
+    gruppo.full_clean(exclude=["iban"])
     gruppo.save(
         update_fields=[
             "email_alternativa",
