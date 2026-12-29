@@ -10,6 +10,11 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+### Modificato
+
+- Informativa privacy: mailing list su Google Gruppi, servizi esterni usati e
+  dati di note spese, assemblee, voto e pattuglie.
+
 ### Corretto
 
 - Scheda di un incarico di Zona: la cessazione è separata dal pulsante

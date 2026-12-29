@@ -154,10 +154,13 @@ Solo dopo accendere le altre, una alla volta.
 
 ## 6. Informativa privacy
 
-Gli indirizzi email dei capi vengono comunicati a Google come iscritti ai gruppi. Prima di
-accendere le liste va controllato che l'informativa (pagina `/privacy/` della piattaforma) e
-gli accordi della Zona con Google lo prevedano: oggi il testo dice che i dati non sono
-comunicati a terzi estranei all'associazione.
+Gli indirizzi email dei capi vengono comunicati a Google come iscritti ai gruppi. L'informativa
+(pagina `/privacy/` della piattaforma) lo dice, nella sezione «Mailing list». Prima di accendere
+le liste controlla che la versione pubblicata la contenga e che gli accordi della Zona con Google
+(termini sul trattamento dei dati, nella Console di amministrazione) siano stati accettati.
+
+L'informativa dice anche che il gruppo non conserva un archivio dei messaggi: se lo attivi su
+Google, va cambiata.
 
 ## Come funziona
 
