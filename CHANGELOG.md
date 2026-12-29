@@ -10,13 +10,47 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+## [2.3.0] - 2026-12-29
+
+### Prima di aggiornare
+
+- Una migrazione, applicata all'avvio. L'elenco dei gruppi in tutoraggio passa
+  dall'incarico alla persona: quelli già inseriti su un incarico **non** vengono
+  riportati e vanno assegnati di nuovo in «Deleghe e tutoraggi».
+- Niente da cambiare in `.env`.
+- Le mailing list con indirizzi esterni al dominio, ferme per errore, si
+  completano da sole al primo aggiornamento se sono accese.
+
+### Aggiunto
+
+- Organigramma: **scheda di chi è in Comitato**, con mandati, deleghe e gruppi
+  di cui è tutor. Le deleghe si aggiungono da lì.
+- Organigramma: pagina **«Deleghe e tutoraggi»** per la revisione annuale, con i
+  gruppi senza tutor e il passaggio di una delega da una persona all'altra.
+- Nomine: la **fine dell'incarico è proposta** in base al primo giorno e agli
+  anni già fatti in continuità. Per Responsabili di Zona e membri eletti gli
+  anni si sommano, con un avviso oltre i 6.
+- Mandati in Comitato finiti prima della piattaforma, solo per contare gli anni.
+- Mailing list: una persona può essere **esclusa su richiesta** da una lista e
+  riammessa.
+
 ### Modificato
 
+- **Nuovo incarico**: la pagina mostra solo i campi utili all'area scelta, con
+  una sola domanda su quante persone lo ricoprono.
+- Chiudendo un mandato in Comitato finiscono anche deleghe e tutoraggi: la
+  pagina li elenca prima della conferma.
+- Le voci di «Account» sono nel menu dell'avatar, insieme a «Cambia password».
+- Nelle importazioni si vedono solo i file del tipo giusto.
 - Informativa privacy: mailing list su Google Gruppi, servizi esterni usati e
   dati di note spese, assemblee, voto e pattuglie.
 
 ### Corretto
 
+- Organigramma: un mandato di più anni occupa il suo posto anche negli anni
+  successivi, e non si può più assegnare due volte.
+- Mailing list: con indirizzi esterni al dominio l'aggiornamento si fermava dopo
+  una persona sola.
 - Scheda di un incarico di Zona: la cessazione è separata dal pulsante
   dell'account, con un titolo proprio e «Ultimo giorno dell'incarico».
 
