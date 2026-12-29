@@ -122,8 +122,8 @@ su quella del calendario.
 
 In **Amministrazione → Impostazioni**:
 
-1. accendere il modulo **Pattuglie e Consiglio di Zona**: da spento la pagina delle mailing
-   list non si apre;
+1. accendere **Modulo Pattuglie e Consiglio di Zona attivo** e **salvare**: i due campi qui
+   sotto e la pagina delle mailing list compaiono solo dopo;
 2. controllare il dominio delle mailing list;
 3. scrivere il **proprietario delle mailing list**, cioè la casella della Segreteria.
 
