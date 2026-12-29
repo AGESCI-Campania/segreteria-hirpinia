@@ -137,7 +137,10 @@ class GoogleInMemoria:
         except IndirizzoRifiutato:
             membro = Membro(f"m{next(self._id)}", indirizzo, ruolo, consegna)
             self.iscritti[gruppo_id][membro.id] = membro
-            return membro
+            # Come Google: di un indirizzo esterno al dominio non dice l'id.
+            dominio = self.elenco[gruppo_id].indirizzo.partition("@")[2]
+            interno = indirizzo.endswith(f"@{dominio}")
+            return membro if interno else Membro("", indirizzo, ruolo, consegna)
         raise GiaMembro("È già nel gruppo.")
 
     def modifica(self, gruppo_id: str, membro: Membro, ruolo: str, consegna: str) -> Membro:

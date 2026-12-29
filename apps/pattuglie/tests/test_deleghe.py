@@ -40,7 +40,7 @@ def in_comitato() -> set[str]:
 
 
 def verifica(incarico, capo):
-    fine = nomine.fine_predefinita(incarico)
+    fine = nomine.fine_anno(incarico)
     return nomine.verifica_nomina(incarico, capo, Posto.UNICO, timezone.localdate(), fine)
 
 
@@ -107,7 +107,7 @@ def test_posti_a_scelta_e_pattuglia(segreteria, posti, attesi):
         pattuglia=PattugliaIncarico.MANUALE,
         **{"diarchia": False, **posti},
     )
-    organigramma.salva_incarico(richiesta(segreteria), delega, [])
+    organigramma.salva_incarico(richiesta(segreteria), delega)
     assert delega.posti == attesi
     assert delega.organo.nome == "Pattuglia Formazione capi"
 
@@ -130,5 +130,5 @@ def test_deleghe_accanto_ai_nomi_senza_query_in_piu(client, segreteria, nomina):
     with CaptureQueriesContext(connection) as dopo:
         pagina = " ".join(client.get(url).text.split())
     assert len(prima) == len(dopo)
-    assert 'Ada Prova <span class="fg-2 fs-sm">— Formazione capi, Sviluppo</span>' in pagina
-    assert "Luca Prova</div>" in pagina
+    assert 'Ada Prova</a> <span class="fg-2 fs-sm">— Formazione capi, Sviluppo</span>' in pagina
+    assert "Luca Prova</a></div>" in pagina

@@ -17,6 +17,7 @@ import json
 import logging
 import re
 import threading
+import time
 import uuid
 from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
@@ -56,6 +57,7 @@ from .google_gruppi import (
 )
 from .models import (
     AssistenteInLista,
+    EsclusoDaLista,
     EsitoLista,
     IscrittoLista,
     MailingList,
@@ -88,6 +90,8 @@ IMPOSTAZIONI_GRUPPO = {
 ORA_CONTROLLO = 3
 DURATA_TURNO = datetime.timedelta(minutes=30)
 ESITI_MOSTRATI = 20
+# Chi è appena entrato può non comparire subito nell'elenco di Google.
+ATTESE_RILETTURA = (0, 2, 5)
 
 _PESO = {RuoloLista.MEMBER: 0, RuoloLista.MANAGER: 1, RuoloLista.OWNER: 2}
 _NOME_VALIDO = re.compile(r"[a-z0-9]+(?:[.-][a-z0-9]+)*")
@@ -306,7 +310,8 @@ def _persone(lista: MailingList) -> dict[str, tuple[Capo, RuoloLista]]:
     if not lista.e_pattuglia:
         rdz = NominaZona.objects.alla(oggi).filter(incarico__ruolo_tipo=RuoloInZona.RDZ)
         persone |= {n.capo_id: (n.capo, RuoloLista.MANAGER) for n in rdz.select_related("capo")}
-    return persone
+    esclusi = set(lista.esclusi.filter(riammesso_il__isnull=True).values_list("capo_id", flat=True))
+    return {codice: persona for codice, persona in persone.items() if codice not in esclusi}
 
 
 def membri_attesi(lista: MailingList) -> Attesi:
@@ -357,6 +362,10 @@ def aggiungi_assistente(request, codice_socio: str) -> Capo:
     _verifica_gestore(request.user)
     for capo, aggiunto in assistenti_di_gruppo():
         if capo.pk == codice_socio:
+            if EsclusoDaLista.objects.filter(
+                lista__organo=_consiglio(), capo=capo, riammesso_il__isnull=True
+            ).exists():
+                raise ValidationError("Ha chiesto di uscire dalla lista: prima va riammesso.")
             if not aggiunto:
                 AssistenteInLista.objects.create(capo=capo, aggiunto_da=request.user)
                 segnala()
@@ -374,6 +383,42 @@ def togli_assistente(request, codice_socio: str) -> Capo:
     riga.tolto_da = request.user
     riga.tolto_il = timezone.now()
     riga.save(update_fields=["tolto_da", "tolto_il"])
+    segnala()
+    return riga.capo
+
+
+# --- Chi ha chiesto di uscire -----------------------------------------------
+
+
+def esclusi(lista: MailingList) -> list[EsclusoDaLista]:
+    return list(lista.esclusi.filter(riammesso_il__isnull=True).select_related("capo"))
+
+
+@vieta_in_impersonificazione("mailing_list")
+@transaction.atomic
+def escludi(request, lista: MailingList, codice_socio: str) -> Capo:
+    """Resta fuori finché non viene riammesso, anche se il suo servizio continua. Se
+    un'altra persona della lista usa lo stesso indirizzo, l'indirizzo resta."""
+    _verifica_gestore(request.user)
+    lista = MailingList.objects.select_for_update(of=("self",)).get(pk=lista.pk)
+    persona = _persone(lista).get(codice_socio)
+    if persona is None:
+        raise ValidationError("La persona non fa parte della lista.")
+    EsclusoDaLista.objects.create(lista=lista, capo=persona[0], escluso_da=request.user)
+    segnala()
+    return persona[0]
+
+
+@vieta_in_impersonificazione("mailing_list")
+@transaction.atomic
+def riammetti(request, lista: MailingList, codice_socio: str) -> Capo:
+    _verifica_gestore(request.user)
+    riga = lista.esclusi.filter(capo_id=codice_socio, riammesso_il__isnull=True).first()
+    if riga is None:
+        raise ValidationError("La persona non è fra gli esclusi.")
+    riga.riammesso_da = request.user
+    riga.riammesso_il = timezone.now()
+    riga.save(update_fields=["riammesso_da", "riammesso_il"])
     segnala()
     return riga.capo
 
@@ -646,6 +691,7 @@ class _Aggiornamento:
         self.voluti: dict[str, RuoloLista] = {}
         self.ruoli_rifiutati: set[str] = set()
         self.non_riconosciuti = 0
+        self.da_rileggere: list[Atteso] = []
         self.appena_creato = False
 
     def esegui(self) -> str:
@@ -666,6 +712,7 @@ class _Aggiornamento:
         for atteso in confronto.entrano:
             if atteso is not attesi.proprietario:
                 self._entra(atteso)
+        self._rileggi()
         self._ruoli(attesi, confronto)
         if self.non_riconosciuti:
             return (
@@ -798,9 +845,42 @@ class _Aggiornamento:
             except IndirizzoRifiutato:
                 self.non_riconosciuti += 1
                 return None
+        if not membro.id:
+            self.da_rileggere.append(atteso)
+            return None
         self._riconosci(atteso, membro)
         self._scrivi_riga(atteso, membro.id)
         return membro
+
+    def _rileggi(self) -> None:
+        """Gli id di chi è appena entrato: senza, fra le uscite si toglierebbe
+        proprio lui. Chi non si trova resta da riconoscere al prossimo giro."""
+        for attesa in ATTESE_RILETTURA:
+            if not self.da_rileggere:
+                return
+            time.sleep(attesa)
+            membri = {m.indirizzo: m for m in self.google.membri(self.lista.gruppo_id)}
+            restano = []
+            for atteso in self.da_rileggere:
+                membro = membri.get(atteso.indirizzo)
+                if membro is None:
+                    restano.append(atteso)
+                    continue
+                self._riconosci(atteso, membro)
+                self._scrivi_riga(atteso, membro.id)
+            self.da_rileggere = restano
+        for atteso in self.da_rileggere:
+            # Google può averlo messo con un'altra grafia: la riconosce per indirizzo.
+            try:
+                membro = self.google.membro(self.lista.gruppo_id, atteso.indirizzo)
+            except IndirizzoRifiutato:
+                self.non_riconosciuti += 1
+                continue
+            if not membro.id:
+                self.non_riconosciuti += 1
+                continue
+            self._riconosci(atteso, membro)
+            self._scrivi_riga(atteso, membro.id)
 
     def _allinea_ruolo(self, google_id: str) -> None:
         membro, voluto = self.attuali[google_id], self.voluti[google_id]
@@ -818,6 +898,11 @@ class _Aggiornamento:
 
     def _proprietario(self, atteso: Atteso, confronto: Confronto) -> None:
         membro = confronto.trovati.get(atteso.indirizzo) or self._entra(atteso)
+        if self.da_rileggere:
+            raise ErroreGoogle(
+                "Google non mostra ancora la casella del proprietario: la piattaforma riproverà "
+                "da sola."
+            )
         if membro is not None:
             self._allinea_ruolo(membro.id)
         if membro is None or membro.id in self.ruoli_rifiutati:

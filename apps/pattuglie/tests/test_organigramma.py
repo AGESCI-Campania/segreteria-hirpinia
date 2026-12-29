@@ -51,7 +51,7 @@ class TestIncarico:
         """Anche un incarico di Comitato nato prima di quelli fissi, che resta modificabile."""
         incarico = crea_comitato()
         incarico.livello_foca_minimo = 2
-        organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+        organigramma.salva_incarico(richiesta(segreteria), incarico)
         assert incarico.livello_foca_minimo == 5
 
     def test_nel_comitato_non_se_ne_creano_altri(self, segreteria):
@@ -60,7 +60,7 @@ class TestIncarico:
         spostato.area = AreaIncarico.COMITATO
         for incarico in (nuovo, spostato):
             with pytest.raises(ValidationError, match="un'altra area"):
-                organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+                organigramma.salva_incarico(richiesta(segreteria), incarico)
         assert list(IncaricoZona.objects.values_list("area", flat=True)) == ["BRANCHE"]
 
     def test_con_qualcuno_in_carica(self, nomina, segreteria):
@@ -70,17 +70,17 @@ class TestIncarico:
 
         incarico.diarchia = False
         with pytest.raises(ValidationError, match="cessa prima"):
-            organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+            organigramma.salva_incarico(richiesta(segreteria), incarico)
 
         comitato = crea_comitato()
         nomina(comitato, crea_capo("2", "Marco"))
         NominaZona.objects.filter(incarico=comitato).update(livello_foca_alla_nomina=4)
         with pytest.raises(ValidationError, match="Marco Prova"):
-            organigramma.salva_incarico(richiesta(segreteria), comitato, [])
+            organigramma.salva_incarico(richiesta(segreteria), comitato)
 
         incarico.refresh_from_db()
         incarico.ruolo_branca = "LC"
-        organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+        organigramma.salva_incarico(richiesta(segreteria), incarico)
         assert [r.branca for r in ruoli_effettivi(utente)] == ["LC"]
 
     def test_si_elimina_solo_se_mai_ricoperto(self, nomina, segreteria):
@@ -185,7 +185,7 @@ class TestPagine:
                 "nome": "Protezione Civile",
                 "area": "SETTORI",
                 "livello_foca_minimo": "3",
-                "diarchia": "on",
+                "quante_persone": "DIARCHIA",
                 "ruolo_tipo": "ISZ",
                 "ruolo_settore": "PC",
                 "pattuglia": "MANUALE",
@@ -208,6 +208,7 @@ class TestPagine:
                 "nome": "Doppio",
                 "area": "SUPPORTO",
                 "invitato_allargato": "False",
+                "quante_persone": "UNA",
                 "livello_foca_minimo": "3",
                 "pattuglia": "NESSUNA",
                 "partecipa_comitato": "NO",
@@ -227,7 +228,7 @@ class TestPagine:
         dati = {
             "codice_socio": capo.pk,
             "data_inizio": datetime.date.today().isoformat(),
-            "data_fine": nomine.fine_predefinita(incarico).isoformat(),
+            "data_fine": nomine.fine_anno(incarico).isoformat(),
         }
         pagina = client.post(url, dati).content.decode()
         assert "Valutazione delle partecipazioni" in pagina and "luca@example.it" in pagina
@@ -248,7 +249,7 @@ class TestPagine:
             {
                 "codice_socio": capo.pk,
                 "data_inizio": datetime.date.today().isoformat(),
-                "data_fine": nomine.fine_predefinita(incarico).isoformat(),
+                "data_fine": nomine.fine_anno(incarico).isoformat(),
                 "conferma": "1",
             },
         )

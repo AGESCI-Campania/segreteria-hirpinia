@@ -1657,8 +1657,8 @@ si chiama «Segreteria Hirpinia», mai «Catello». Si scrive «incaricati» (ma
 
 **Organigramma**, per anno associativo, gestito da Segreteria, RdZ e ADMIN.
 - Un incarico ha area (Comitato, Branche, Settori, Deleghe, Supporto tecnico), livello
-  Fo.Ca. minimo, diarchia o più persone, eventuale pattuglia, delega tematica, gruppi in
-  tutoraggio e Ruolo in Zona. La partecipazione al Comitato e quella al Consiglio sono due
+  Fo.Ca. minimo, diarchia o più persone, eventuale pattuglia, tema
+  e Ruolo in Zona. I gruppi in tutoraggio sono della persona, non dell'incarico (D-77). La partecipazione al Comitato e quella al Consiglio sono due
   campi separati (no, con voto, senza voto).
 - **Incarichi fissi** (2026-12-28). Ogni anno ci sono sempre, anche vacanti: Responsabili di
   Zona, Assistente Ecclesiastico di Zona, Membri eletti del Comitato, Consigliere Generale,
@@ -1880,6 +1880,14 @@ auditlog. `IscrittoLista` è l'unica tabella con gli indirizzi ed è fuori da au
 `pattuglie/google_credenziali.py` (chiavi). Configurazione e prima prova in
 `docs/mailing-list/google-workspace.md`.
 
+**Esclusione su richiesta** (2026-12-29). Una persona può chiedere di uscire da una lista:
+`EsclusoDaLista`, per lista, solo gestori, mai in impersonificazione, reversibile e tracciata. Senza,
+rientrerebbe alla notte successiva perché il suo servizio continua.
+
+**Indirizzi esterni al dominio.** Aggiungendoli, Google non restituisce l'identificativo del
+membro (verificato in produzione il 2026-12-29): si rilegge dall'elenco nello stesso giro. Finché
+qualcuno resta non riconosciuto non esce nessuno.
+
 ### D-75 — Capi in attesa, «Senza incarichi» e archivio
 
 Decisione di Andrea (2026-12-29). Per i soci nuovi l'autorizzazione arriva prima della
@@ -1965,6 +1973,42 @@ acceso.
 si traccia in `EsportazioneAnagrafica` (D-23).
 
 **Dove.** Tutto in `anagrafica/tirocinio.py`.
+
+### D-77 — Durata degli incarichi, tutoraggi e revisione annuale
+
+Decisioni di Andrea (2026-12-29).
+
+**Durata.** La piattaforma propone la fine e avvisa; chi nomina può scegliere altre date.
+- Un mandato dura al massimo 4 anni e in continuità si arriva a 6: la fine proposta è quanto manca
+  a 6 anni, con un massimo di 4 (0 anni fatti → 4, 1 → 4, 4 → 2, 5 → 1).
+- C'è continuità se il periodo precedente è finito da meno di 6 mesi. Una pausa più lunga azzera
+  il conteggio *(dedotto dalla regola, detto ad Andrea)*.
+- Per RdZ e membri eletti gli anni si sommano fra loro. Oltre 6 anni un avviso mostra il conteggio
+  e la nomina si può confermare. Gli altri incarichi, Consigliere Generale compreso, contano solo
+  se stessi *(per il Consigliere è dedotto)*, senza avvisi.
+- Assistente Ecclesiastico di Zona: sempre 3 anni, rinnovabili senza limiti, nessun conteggio.
+- La stessa nomina riportata nell'anno dopo e i periodi sovrapposti contano una volta sola.
+- I mandati di Comitato e RdZ finiti prima della piattaforma si inseriscono a mano
+  (`MandatoPassato`): contano e basta, non creano nomine, ruoli o accessi.
+
+**Mandati su più anni.** Con mandati di 4 anni la stessa nomina vale in più organigrammi. Il posto si
+controlla sullo stesso incarico di ogni anno (`IncaricoZona.in_ogni_anno()`), e una nomina fatta
+quando l'anno dopo è già preparato vi si riporta subito. Un organigramma ancora vuoto non si inizia
+da capo se ci sono mandati che continuano: prima si copia.
+
+**Tutoraggi.** Un gruppo lo segue una persona in Comitato (RdZ, Assistente, eletti, Consigliere
+Generale), non un incarico: `Tutoraggio` sostituisce il vecchio elenco di gruppi sull'incarico,
+mai usato in produzione. È solo informativo. Più tutor per lo stesso gruppo sono ammessi.
+
+**Fine del mandato.** Deleghe e tutoraggi di chi è in Comitato finiscono al più tardi con il
+mandato, ma possono finire prima. Chiudendo o anticipando il mandato si chiudono insieme, e la
+pagina li elenca prima; un altro mandato in corso o consecutivo li tiene aperti. Chi non è in
+Comitato può avere una delega, con la regola dei 4 anni: se poi entra in Comitato con un mandato
+più corto la delega non cambia da sola, un avviso lo segnala.
+
+**Revisione annuale.** La pagina «Deleghe e tutoraggi» mostra tutto il Comitato, le deleghe di chi
+non ne fa parte e i gruppi senza tutor. Una delega passa da una persona all'altra a una data
+scelta, in un'unica operazione. Non c'è un passo «conferma»: ciò che non si cambia resta com'è.
 
 ---
 

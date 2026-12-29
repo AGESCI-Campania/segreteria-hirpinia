@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 import datetime
+from collections.abc import Iterable
+from dataclasses import dataclass
 
 from django import forms
+from django.db import models
 from django.utils import timezone
 
 from apps.anagrafica.foca import BREVETTO
@@ -10,11 +13,15 @@ from apps.anagrafica.models import Capo
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from .models import (
+    AREE_FOCA,
     CAMPI_BLOCCATI_FISSI,
     PROMEMORIA_GIORNI,
+    RUOLI_PER_AREA,
     AreaIncarico,
     IncaricoZona,
+    Partecipazione,
     TipoAppuntamento,
+    TipoMandato,
 )
 from .verbali import ContenutoPunto
 
@@ -22,57 +29,131 @@ from .verbali import ContenutoPunto
 # le altre lo decide `organigramma.salva_incarico()`.
 AREE_CON_INVITO_A_SCELTA = (AreaIncarico.DELEGHE, AreaIncarico.SUPPORTO)
 
+# I campi che servono solo in alcune aree: gli altri si vedono sempre. La pagina
+# nasconde quelli che non c'entrano (static/js/incarico-form.js); le regole restano
+# in `IncaricoZona.clean()`.
+AREE_DEL_CAMPO: dict[str, Iterable[str]] = {
+    "ruolo_tipo": [area for area, ruoli in RUOLI_PER_AREA.items() if ruoli],
+    "ruolo_branca": (AreaIncarico.BRANCHE,),
+    "ruolo_settore": (AreaIncarico.SETTORI,),
+    "gestisce_foca": sorted(AREE_FOCA),
+    "partecipa_comitato": [area for area in AreaIncarico if area != AreaIncarico.DELEGHE],
+    "invitato_allargato": AREE_CON_INVITO_A_SCELTA,
+}
+
+GRUPPI_DI_CAMPI = (
+    ("L'incarico", ("area", "nome", "delega_tematica", "quante_persone", "livello_foca_minimo")),
+    ("Accessi in piattaforma", ("ruolo_tipo", "ruolo_branca", "ruolo_settore", "gestisce_foca")),
+    ("Pattuglia", ("pattuglia", "nome_pattuglia")),
+    (
+        "Comitato e Consiglio di Zona",
+        ("partecipa_comitato", "invitato_allargato", "partecipa_consiglio"),
+    ),
+    ("Posizione nell'organigramma", ("ordine",)),
+)
+
+
+class QuantePersone(models.TextChoices):
+    UNA = "UNA", "Una sola"
+    DIARCHIA = "DIARCHIA", "Un uomo e una donna (diarchia)"
+    PIU = "PIU", "Più persone, senza un numero fisso"
+
+
+@dataclass
+class CampoIncarico:
+    campo: forms.BoundField
+    aree: str
+
 
 class IncaricoZonaForm(forms.ModelForm):
+    quante_persone = forms.ChoiceField(
+        label="Quante persone",
+        choices=QuantePersone.choices,
+        help_text="In diarchia un posto può restare vacante. Con qualcuno in carica non si cambia.",
+    )
     invitato_allargato = forms.TypedChoiceField(
         label="Invitato al Comitato di Zona Allargato",
         choices=[("", "Scegli…"), ("True", "Sì, senza diritto di voto"), ("False", "No")],
         coerce=lambda valore: valore == "True",
         empty_value=None,
         required=False,
-        help_text="Da scegliere per Deleghe e Supporto tecnico. Gli incaricati di Branche e "
-        "Settori sono sempre invitati, chi è in Comitato ne fa già parte.",
+        help_text="Chi è in Comitato ne fa già parte: per lui scegli No.",
     )
 
     class Meta:
         model = IncaricoZona
         fields = [
-            "nome",
             "area",
+            "nome",
+            "delega_tematica",
             "livello_foca_minimo",
-            "diarchia",
-            "piu_persone",
             "ruolo_tipo",
             "ruolo_branca",
             "ruolo_settore",
+            "gestisce_foca",
             "pattuglia",
             "nome_pattuglia",
             "partecipa_comitato",
             "invitato_allargato",
             "partecipa_consiglio",
-            "delega_tematica",
-            "gestisce_foca",
-            "gruppi_tutoraggio",
             "ordine",
         ]
-        widgets = {"gruppi_tutoraggio": forms.SelectMultiple(attrs={"size": 6})}
+        labels = {
+            "delega_tematica": "Di che cosa si occupa (facoltativo)",
+            "partecipa_comitato": "Partecipa al Comitato di Zona",
+            "partecipa_consiglio": "Partecipa al Consiglio di Zona",
+        }
         help_texts = {
+            "delega_tematica": "Si legge sotto il nome nell'organigramma.",
+            "livello_foca_minimo": "Si può nominare anche sotto questo livello, scrivendo il "
+            "motivo. In Comitato serve sempre 5 - Brevetto Nomina a Capo.",
+            "ruolo_tipo": "Gli accessi che la nomina apre. Scadono con l'incarico.",
+            "gestisce_foca": "Vede l'elenco dei tirocinanti di tutta la Zona e decide chi è in "
+            "tirocinio e chi lo ha completato.",
+            "pattuglia": "Chi riceve l'incarico guida la pattuglia e ne fa parte.",
+            "nome_pattuglia": "Se vuoto: «Pattuglia» e il nome dell'incarico.",
+            "partecipa_consiglio": "Vale per questo incarico: chi partecipa già per un altro "
+            "motivo, per esempio come membro eletto, mantiene quel diritto.",
             "ordine": "Posizione nella sua area: prima i numeri più bassi.",
-            "gruppi_tutoraggio": "Per sceglierne più di uno tieni premuto Ctrl (Cmd su Mac).",
         }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["gruppi_tutoraggio"].queryset = Gruppo.objects.filter(is_comitato_zona=False)
-        if self.instance.fisso:
+        i = self.instance
+        self.fields["quante_persone"].initial = (
+            QuantePersone.PIU
+            if i.piu_persone
+            else QuantePersone.DIARCHIA if i.diarchia else QuantePersone.UNA
+        )
+        if i.fisso:
             for nome in (*CAMPI_BLOCCATI_FISSI, "invitato_allargato", "gestisce_foca"):
-                del self.fields[nome]
+                self.fields.pop(nome, None)
+            del self.fields["quante_persone"]
             return
-        if self.instance.area != AreaIncarico.COMITATO:
+        if i.area != AreaIncarico.COMITATO:
             area = self.fields["area"]
             area.choices = [c for c in area.choices if c[0] != AreaIncarico.COMITATO]
         # Nel Comitato lo imposta il service layer: può mancare o essere diverso.
         self.fields["livello_foca_minimo"].required = False
+        # La pagina non manda i campi che l'area scelta non prevede.
+        self.fields["partecipa_comitato"].required = False
+
+    def gruppi(self) -> list[tuple[str, list[CampoIncarico]]]:
+        """I campi per la pagina, con le aree in cui servono (vuoto: sempre)."""
+        gruppi = []
+        for titolo, nomi in GRUPPI_DI_CAMPI:
+            campi = [
+                CampoIncarico(self[nome], " ".join(AREE_DEL_CAMPO.get(nome, ())))
+                for nome in nomi
+                if nome in self.fields
+            ]
+            if campi:
+                gruppi.append((titolo, campi))
+        return gruppi
+
+    @property
+    def ruoli_per_area(self) -> dict[str, list[str]]:
+        return {str(area): sorted(ruoli) for area, ruoli in RUOLI_PER_AREA.items()}
 
     def clean(self):
         dati = super().clean()
@@ -80,6 +161,8 @@ class IncaricoZonaForm(forms.ModelForm):
             dati["livello_foca_minimo"] = IncaricoZona._meta.get_field(
                 "livello_foca_minimo"
             ).get_default()
+        if "partecipa_comitato" in self.fields and not dati.get("partecipa_comitato"):
+            dati["partecipa_comitato"] = Partecipazione.NO
         if "invitato_allargato" in self.fields and dati.get("invitato_allargato") is None:
             if dati.get("area") in AREE_CON_INVITO_A_SCELTA:
                 self.add_error("invitato_allargato", "Scegli se invitare chi avrà l'incarico.")
@@ -91,6 +174,10 @@ class IncaricoZonaForm(forms.ModelForm):
         # del modello, così chi crea l'incarico non deve ricordarselo.
         if self.cleaned_data.get("area") == AreaIncarico.COMITATO:
             self.cleaned_data["livello_foca_minimo"] = BREVETTO
+        quante = self.cleaned_data.get("quante_persone")
+        if quante:
+            self.instance.diarchia = quante == QuantePersone.DIARCHIA
+            self.instance.piu_persone = quante == QuantePersone.PIU
         super()._post_clean()
 
 
@@ -154,6 +241,57 @@ def _ora(**kwargs) -> forms.TimeField:
 
 def _istante(giorno: datetime.date, ora: datetime.time) -> datetime.datetime:
     return timezone.make_aware(datetime.datetime.combine(giorno, ora))
+
+
+class DelegaPersonaForm(forms.Form):
+    """Dalla scheda della persona: la verifica e la conferma sono quelle di ogni
+    nomina."""
+
+    delega = forms.ChoiceField(label="Delega")
+
+    def __init__(self, *args, libere=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["delega"].choices = [("", "Scegli…")] + [
+            (
+                f"{i.pk}:{posto}",
+                f"{i.nome} ({posto.label.lower()})" if posto in ("M", "F") else i.nome,
+            )
+            for i, posto in libere
+        ]
+
+
+class TutorForm(forms.Form):
+    gruppi = forms.ModelMultipleChoiceField(
+        label="Gruppi", queryset=Gruppo.objects.none(), widget=forms.CheckboxSelectMultiple
+    )
+    dal = _data(label="Dal")
+    al = _data(label="Al", required=False, help_text="Vuoto: fino alla fine del mandato.")
+
+    def __init__(self, *args, gruppi=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["gruppi"].queryset = Gruppo.objects.filter(
+            pk__in=[g.pk for g in gruppi]
+        ).order_by("nome")
+        self.fields["gruppi"].label_from_instance = lambda gruppo: gruppo.nome
+
+
+class MandatoPassatoForm(forms.Form):
+    tipo = forms.ChoiceField(label="Mandato", choices=TipoMandato.choices)
+    dal = _data(label="Dal")
+    al = _data(label="Al")
+
+
+class PassaggioForm(forms.Form):
+    """A chi passa una delega, o un gruppo in tutoraggio, e da quando."""
+
+    persona = forms.ChoiceField(label="A chi")
+    dal = _data(label="Dal")
+
+    def __init__(self, *args, membri=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["persona"].choices = [
+            (m.capo.pk, f"{m.capo.nome} {m.capo.cognome}") for m in membri
+        ]
 
 
 class AppuntamentoForm(forms.Form):

@@ -156,7 +156,7 @@ class TestRegolaIabz:
         in_unita(ivo, BrancaUnita.LC)
         composizione.ricalcola_tutto()
         incarico = organigramma.salva_incarico(
-            richiesta(segreteria), crea_incarico(pattuglia=PattugliaIncarico.AUTORIZZAZIONI), []
+            richiesta(segreteria), crea_incarico(pattuglia=PattugliaIncarico.AUTORIZZAZIONI)
         )
         nomina(incarico, ivo, data_inizio=IERI - datetime.timedelta(days=30))
         return ivo

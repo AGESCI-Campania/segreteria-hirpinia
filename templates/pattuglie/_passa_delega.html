@@ -1,0 +1,28 @@
+<li class="mb-3">
+  <a href="{% url 'pattuglie:incarico' n.incarico_id %}">{{ n.incarico.nome }}</a>
+  <span class="fg-2">{% if n.futura %}dal {{ n.data_inizio|date:"d/m/Y" }} {% endif %}fino al {{ n.data_fine|date:"d/m/Y" }}</span>
+  <details>
+    <summary>Cambia</summary>
+    {% if not n.futura %}
+      <form method="post" class="my-3">
+        {% csrf_token %}<input type="hidden" name="id" value="{{ n.pk }}">
+        <div class="form-field mb-3">
+          <label for="passa-{{ n.pk }}">Passa a</label>
+          <select id="passa-{{ n.pk }}" name="persona" class="form-control" required>
+            <option value="">Scegli…</option>
+            {% for m in membri %}{% if m.capo.pk != n.capo_id %}<option value="{{ m.capo.pk }}">{{ m.capo.nome }} {{ m.capo.cognome }}</option>{% endif %}{% endfor %}
+          </select>
+        </div>
+        <div class="form-field mb-3">
+          <label for="passa-dal-{{ n.pk }}">Dal</label>
+          <input type="date" id="passa-dal-{{ n.pk }}" name="dal" class="form-control" value="{{ oggi|date:'Y-m-d' }}" min="{{ oggi|date:'Y-m-d' }}" required>
+        </div>
+        <button type="submit" name="azione" value="passa" class="btn-solid theme-primary btn-sm">Passa la delega</button>
+      </form>
+    {% endif %}
+    <form method="post" class="my-3">
+      {% csrf_token %}<input type="hidden" name="id" value="{{ n.pk }}">
+      <button type="submit" name="azione" value="chiudi" class="btn-outline theme-danger btn-sm">{% if n.futura %}Annulla{% else %}Chiudi da oggi{% endif %}</button>
+    </form>
+  </details>
+</li>

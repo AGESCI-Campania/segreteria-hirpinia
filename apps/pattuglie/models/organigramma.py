@@ -218,12 +218,6 @@ class IncaricoZona(models.Model):
         help_text="Solo per Deleghe, Settori e Supporto tecnico. Chi ha l'incarico vede l'elenco "
         "dei tirocinanti di tutta la Zona e decide chi è in tirocinio e chi lo ha completato.",
     )
-    gruppi_tutoraggio = models.ManyToManyField(
-        "organizzazione.Gruppo",
-        blank=True,
-        related_name="incarichi_tutoraggio",
-        verbose_name="Gruppi in tutoraggio",
-    )
     ruolo_tipo = models.CharField(
         "Ruolo in Zona",
         max_length=10,
@@ -264,6 +258,14 @@ class IncaricoZona(models.Model):
 
     def __str__(self) -> str:
         return f"{self.nome} ({self.anno_scout - 1}/{self.anno_scout})"
+
+    def in_ogni_anno(self) -> models.QuerySet[IncaricoZona]:
+        """Lo stesso incarico negli organigrammi di tutti gli anni, questo compreso."""
+        if self.fisso:
+            return IncaricoZona.objects.filter(fisso=self.fisso)
+        return IncaricoZona.objects.filter(
+            models.Q(fisso="", area=self.area, nome__iexact=self.nome) | models.Q(pk=self.pk)
+        )
 
     @property
     def posti(self) -> list[Posto]:

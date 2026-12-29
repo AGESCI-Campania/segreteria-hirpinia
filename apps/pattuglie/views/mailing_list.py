@@ -80,6 +80,7 @@ class ListaView(GestisceListeMixin, View):
                 "esiti": lista.esiti.all()[: mailing_list.ESITI_MOSTRATI],
                 "assistenti": mailing_list.assistenti_di_gruppo() if del_consiglio else [],
                 "del_consiglio": del_consiglio,
+                "esclusi": mailing_list.esclusi(lista),
             },
         )
 
@@ -127,6 +128,16 @@ class AssistentiView(AzioneListaView):
             return f"{capo.nome} {capo.cognome} non è più nella lista del Consiglio."
         capo = mailing_list.aggiungi_assistente(self.request, codice_socio)
         return f"{capo.nome} {capo.cognome} è nella lista del Consiglio."
+
+
+class EsclusiView(AzioneListaView):
+    def esegui(self, lista: MailingList) -> str:
+        codice_socio = self.request.POST.get("codice_socio", "")
+        if self.request.POST.get("azione") == "riammetti":
+            capo = mailing_list.riammetti(self.request, lista, codice_socio)
+            return f"{capo.nome} {capo.cognome} torna nella lista."
+        capo = mailing_list.escludi(self.request, lista, codice_socio)
+        return f"{capo.nome} {capo.cognome} è fuori dalla lista finché non viene riammesso."
 
 
 class ConfermaView(ListaView):

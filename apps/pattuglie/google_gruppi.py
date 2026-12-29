@@ -96,8 +96,10 @@ def _gruppo(dati: dict) -> Gruppo:
 
 
 def _membro(dati: dict) -> Membro:
+    """Aggiungendo un indirizzo esterno al dominio Google non restituisce l'id: resta
+    vuoto e lo si legge dopo dall'elenco (`mailing_list._Aggiornamento._rileggi()`)."""
     return Membro(
-        dati["id"],
+        dati.get("id", ""),
         dati.get("email", "").lower(),
         dati.get("role", MEMBER),
         dati.get("delivery_settings", ""),

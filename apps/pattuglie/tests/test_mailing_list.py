@@ -46,6 +46,7 @@ IERI = timezone.localdate() - datetime.timedelta(days=1)
 def google(monkeypatch, settings):
     finto = GoogleInMemoria()
     monkeypatch.setattr(google_gruppi, "ClientGruppi", finto)
+    monkeypatch.setattr(mailing_list, "ATTESE_RILETTURA", (0,))
     settings.GRUPPI_SERVICE_ACCOUNT_JSON = "{}"
     ImpostazioniPiattaforma.objects.filter(pk=1).update(
         mailing_list_dominio="example.org", mailing_list_proprietario=PROPRIETARIO
@@ -709,7 +710,7 @@ class TestAgganci:
     def test_componente_a_mano(self, google, segreteria, accendi, dopo, nomina):
         incarico = crea_comitato("Nautica", pattuglia=PattugliaIncarico.MANUALE)
         incarico.nome_pattuglia = "Nautica"
-        organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+        organigramma.salva_incarico(richiesta(segreteria), incarico)
         mailing_list.assicura_liste()
         dopo(nomina, incarico, crea_capo("8", "Inca", email="inca@example.org"))
         lista = accendi(lista_di(pk=incarico.organo_id))
@@ -870,3 +871,77 @@ def test_auditlog_solo_le_decisioni(google, accendi):
     voci = LogEntry.objects.filter(content_type=tipo, object_pk=str(lista.pk))
     campi = {campo for v in voci.exclude(action=LogEntry.Action.CREATE) for campo in v.changes}
     assert campi == {"accesa", "accesa_da", "accesa_il", "indirizzo"}
+
+
+class TestIndirizziEsterni:
+    """Google aggiunge gli indirizzi esterni al dominio senza dirne l'id."""
+
+    def test_il_client_accetta_un_membro_senza_id(self):
+        membro = google_gruppi._membro({"email": "Uno@Example.com", "role": "MEMBER"})
+        assert membro.id == "" and membro.indirizzo == "uno@example.com"
+
+    def test_entrano_tutti_al_primo_giro(self, google, accendi):
+        for n in range(3):
+            in_eg(50 + n, email=f"capo{n}@example.com")
+        eg = accendi(pattuglia_eg())
+        righe = eg.iscritti.filter(indirizzo__startswith="capo")
+        assert righe.count() == 3 and all(r.google_id for r in righe)
+
+    def test_se_google_non_li_mostra_nessuno_esce(self, google, accendi, monkeypatch):
+        eg = accendi(pattuglia_eg(1))
+        google.iscritti[eg.gruppo_id]["estraneo"] = google_gruppi.Membro(
+            "estraneo", "vecchio@example.com", "MEMBER"
+        )
+        in_eg(51, email="nuovo@example.com")
+        composizione.ricalcola_tutto()
+        monkeypatch.setattr(mailing_list._Aggiornamento, "_rileggi", _mai_visti)
+        mailing_list.aggiorna(notturno=True)
+        indirizzi = {m.indirizzo for m in google.membri(eg.gruppo_id)}
+        assert {"nuovo@example.com", "vecchio@example.com"} <= indirizzi
+
+
+def _mai_visti(giro):
+    giro.non_riconosciuti += len(giro.da_rileggere)
+
+
+class TestEsclusi:
+    @pytest.fixture
+    def eg(self, google):
+        in_eg(51, email="uscito@example.com")
+        return pattuglia_eg(1)
+
+    def _dentro(self, google, eg):
+        return "uscito@example.com" in {m.indirizzo for m in google.membri(eg.gruppo_id)}
+
+    def test_esce_resta_fuori_e_rientra(self, google, accendi, dopo, segreteria, eg):
+        accendi(eg)
+        assert self._dentro(google, eg)
+        dopo(mailing_list.escludi, richiesta(segreteria), eg, "51")
+        assert not self._dentro(google, eg)
+        dopo(composizione.ricalcola_tutto)
+        mailing_list.aggiorna(notturno=True)
+        assert not self._dentro(google, eg)
+        dopo(mailing_list.riammetti, richiesta(segreteria), eg, "51")
+        assert self._dentro(google, eg)
+        assert eg.esclusi.get().riammesso_da == segreteria
+
+    def test_vale_solo_per_quella_lista(self, google, segreteria, eg):
+        mailing_list.escludi(richiesta(segreteria), eg, "51")
+        altre = MailingList.objects.exclude(pk=eg.pk)
+        assert not any(altra.esclusi.exists() for altra in altre)
+        with pytest.raises(ValidationError, match="non fa parte"):
+            mailing_list.escludi(richiesta(segreteria), eg, "51")
+
+    def test_permessi(self, google, segreteria, eg):
+        with pytest.raises(PermissionDenied):
+            mailing_list.escludi(richiesta(segreteria, impersonata=True), eg, "51")
+        with pytest.raises(PermissionDenied):
+            mailing_list.escludi(richiesta(persona("altro@example.it")), eg, "51")
+
+    def test_dalla_pagina(self, google, client, segreteria, eg):
+        client.force_login(segreteria)
+        url = f"/pattuglie/mailing-list/{eg.pk}/"
+        client.post(f"{url}esclusi/", {"codice_socio": "51"})
+        assert "Esclusi su richiesta" in client.get(url).content.decode()
+        client.post(f"{url}esclusi/", {"codice_socio": "51", "azione": "riammetti"})
+        assert "Esclusi su richiesta" not in client.get(url).content.decode()

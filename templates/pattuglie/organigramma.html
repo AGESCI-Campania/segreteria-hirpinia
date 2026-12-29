@@ -7,7 +7,10 @@
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
     <h1 class="mb-0">Organigramma di Zona {{ etichetta_anno }}</h1>
     {% if puo_gestire %}
-      <a href="{% url 'pattuglie:incarico_crea' %}?anno={{ anno }}" class="btn-solid theme-primary">Nuovo incarico</a>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'pattuglie:revisione' %}" class="btn-outline theme-primary">Deleghe e tutoraggi</a>
+        <a href="{% url 'pattuglie:incarico_crea' %}?anno={{ anno }}" class="btn-solid theme-primary">Nuovo incarico</a>
+      </div>
     {% endif %}
   </div>
 
@@ -49,16 +52,13 @@
                     <ul class="list-unstyled mb-3">
                       {% for p in casella.posti %}
                         <li>
-                          {% for n, deleghe in p.persone %}<div>{{ n.capo.nome }} {{ n.capo.cognome }}{% if deleghe %} <span class="fg-2 fs-sm">— {{ deleghe|join:", " }}</span>{% endif %}</div>
+                          {% for n, deleghe, tutoraggi in p.persone %}<div>{% if puo_gestire and area.area == "COMITATO" %}<a href="{% url 'pattuglie:persona' n.capo_id %}">{{ n.capo.nome }} {{ n.capo.cognome }}</a>{% else %}{{ n.capo.nome }} {{ n.capo.cognome }}{% endif %}{% if deleghe %} <span class="fg-2 fs-sm">— {{ deleghe|join:", " }}</span>{% endif %}{% if tutoraggi %}<div class="fg-2 fs-sm">Tutor di {{ tutoraggi|join:", " }}</div>{% endif %}</div>
                           {% empty %}<span class="fg-2">{% if p.piu_persone %}Vacante{% else %}{{ p.posto.label }}: vacante{% endif %}</span>{% endfor %}
                           {% for n in p.prossime %}<div class="fg-2 fs-sm">Dal {{ n.data_inizio|date:"d/m/Y" }}: {{ n.capo.nome }} {{ n.capo.cognome }}</div>{% endfor %}
                         </li>
                       {% endfor %}
                     </ul>
                     {% if incarico.delega_tematica %}<p class="fg-2 mb-1">{{ incarico.delega_tematica }}</p>{% endif %}
-                    {% if incarico.gruppi_tutoraggio.all %}
-                      <p class="fg-2 mb-1">Tutoraggio: {% for g in incarico.gruppi_tutoraggio.all %}{{ g.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
-                    {% endif %}
                     {% if incarico.pattuglia != "NESSUNA" %}<span class="badge theme-primary align-self-start">{% bs_icon "people" %} Pattuglia</span>{% endif %}
                   </div>
                 </div>

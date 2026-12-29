@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block page_title %}{{ capo.nome }} {{ capo.cognome }}{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="mb-0">{{ capo.nome }} {{ capo.cognome }}</h1>
+    <div class="d-flex flex-wrap gap-3">
+      <a href="{% url 'pattuglie:revisione' %}" class="btn-outline theme-secondary">Deleghe e tutoraggi di tutti</a>
+      <a href="{% url 'pattuglie:organigramma' %}" class="btn-outline theme-secondary">Organigramma</a>
+    </div>
+  </div>
+  {% if scheda.fine_mandato %}
+    <p class="fg-2">In Comitato di Zona fino al {{ scheda.fine_mandato|date:"d/m/Y" }}. Deleghe e gruppi finiscono al più tardi quel giorno.</p>
+  {% else %}
+    <p class="fg-2">Oggi non fa parte del Comitato di Zona.</p>
+  {% endif %}
+
+  <section class="mb-9" id="mandati">
+    <h2 class="fs-lg">Mandati in Comitato</h2>
+    <ul class="list-group mb-5">
+      {% for n in scheda.mandati %}
+        <li class="list-group-item">
+          <a href="{% url 'pattuglie:incarico' n.incarico_id %}">{{ n.incarico.nome }}</a>, dal {{ n.data_inizio|date:"d/m/Y" }} al {{ n.data_fine|date:"d/m/Y" }}
+          {% if n.gia_fatto %}<div class="fg-2 fs-sm">Quando è iniziato aveva già fatto {{ n.gia_fatto }} in continuità.</div>{% endif %}
+        </li>
+      {% endfor %}
+      {% for m in scheda.passati %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <span>{{ m.get_tipo_display }}, dal {{ m.dal|date:"d/m/Y" }} al {{ m.al|date:"d/m/Y" }} <span class="badge theme-secondary">Passato</span></span>
+          <form method="post">
+            {% csrf_token %}<input type="hidden" name="id" value="{{ m.pk }}">
+            <button type="submit" name="azione" value="mandato_togli" class="btn-outline theme-danger btn-sm" aria-label="Togli il mandato dal {{ m.dal|date:'d/m/Y' }}">Togli</button>
+          </form>
+        </li>
+      {% endfor %}
+      {% if not scheda.mandati and not scheda.passati %}<li class="list-group-item fg-2">Nessuno.</li>{% endif %}
+    </ul>
+    <details>
+      <summary class="mb-3">Aggiungi un mandato già finito</summary>
+      <p class="fg-2">Serve solo a contare gli anni in continuità fra Comitato e Responsabile di Zona. Non apre nessun accesso.</p>
+      <form method="post">
+        {% csrf_token %}
+        {% for campo in form_mandato %}{% include "pattuglie/_campo.html" %}{% endfor %}
+        <button type="submit" name="azione" value="mandato" class="btn-outline theme-primary btn-sm">Aggiungi il mandato</button>
+      </form>
+    </details>
+  </section>
+
+  <section class="mb-9" id="deleghe">
+    <h2 class="fs-lg">Deleghe</h2>
+    <ul class="list-group mb-5">
+      {% for n in scheda.deleghe %}
+        <li class="list-group-item"><a href="{% url 'pattuglie:incarico' n.incarico_id %}">{{ n.incarico.nome }}</a>, dal {{ n.data_inizio|date:"d/m/Y" }} al {{ n.data_fine|date:"d/m/Y" }}</li>
+      {% empty %}
+        <li class="list-group-item fg-2">Nessuna.</li>
+      {% endfor %}
+    </ul>
+    {% if form_delega.fields.delega.choices|length > 1 %}
+      <form method="post">
+        {% csrf_token %}
+        {% include "pattuglie/_campo.html" with campo=form_delega.delega %}
+        <button type="submit" name="azione" value="delega" class="btn-solid theme-primary btn-sm">Aggiungi la delega…</button>
+      </form>
+    {% else %}
+      <p class="fg-2">Non ci sono altre deleghe con un posto libero. Se ne serve una nuova, si crea nell'organigramma fra le Deleghe; per darle una che ha già qualcun altro usa <a href="{% url 'pattuglie:revisione' %}">Deleghe e tutoraggi</a>.</p>
+    {% endif %}
+  </section>
+
+  <section class="mb-9" id="tutor">
+    <h2 class="fs-lg">Gruppi di cui è tutor</h2>
+    <ul class="list-group mb-5">
+      {% for t in scheda.tutoraggi %}
+        <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <span>{{ t.gruppo.nome }}, dal {{ t.dal|date:"d/m/Y" }} al {{ t.al|date:"d/m/Y" }}</span>
+          <form method="post">
+            {% csrf_token %}<input type="hidden" name="id" value="{{ t.pk }}">
+            <button type="submit" name="azione" value="tutor_chiudi" class="btn-outline theme-danger btn-sm" aria-label="Chiudi il tutoraggio di {{ t.gruppo.nome }}">Chiudi</button>
+          </form>
+        </li>
+      {% empty %}
+        <li class="list-group-item fg-2">Nessuno.</li>
+      {% endfor %}
+    </ul>
+    {% if scheda.fine_mandato %}
+      <details>
+        <summary class="mb-3">Aggiungi uno o più gruppi</summary>
+        <form method="post">
+          {% csrf_token %}
+          <fieldset class="mb-5">
+            <legend class="fs-md">Gruppi</legend>
+            {% for scelta in form_tutor.gruppi %}
+              <div class="form-field mb-1">{{ scelta.tag }}<label for="{{ scelta.id_for_label }}">{{ scelta.choice_label }}</label></div>
+            {% endfor %}
+          </fieldset>
+          {% include "pattuglie/_campo.html" with campo=form_tutor.dal %}
+          {% include "pattuglie/_campo.html" with campo=form_tutor.al %}
+          <button type="submit" name="azione" value="tutor" class="btn-solid theme-primary btn-sm">Aggiungi i gruppi</button>
+        </form>
+      </details>
+    {% else %}
+      <p class="fg-2">I gruppi li segue chi è in Comitato.</p>
+    {% endif %}
+  </section>
+{% endblock %}

@@ -22,8 +22,10 @@ class PattuglieConfig(AppConfig):
             Appuntamento,
             AssistenteInLista,
             ComponenteOrgano,
+            EsclusoDaLista,
             IncaricoZona,
             MailingList,
+            MandatoPassato,
             ModelloDocumento,
             NominaZona,
             Organo,
@@ -33,11 +35,12 @@ class PattuglieConfig(AppConfig):
             SegretarioOrgano,
             SpostamentoManuale,
             TokenCalendario,
+            Tutoraggio,
             Verbale,
         )
 
-        auditlog.register(IncaricoZona, m2m_fields={"gruppi_tutoraggio"})
         for modello in (
+            IncaricoZona,
             NominaZona,
             Organo,
             ComponenteOrgano,
@@ -51,6 +54,9 @@ class PattuglieConfig(AppConfig):
             AllegatoVerbale,
             ModelloDocumento,
             AssistenteInLista,
+            EsclusoDaLista,
+            MandatoPassato,
+            Tutoraggio,
         ):
             auditlog.register(modello)
         auditlog.register(TokenCalendario, exclude_fields=["token_hash"])

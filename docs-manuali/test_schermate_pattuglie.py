@@ -11,6 +11,9 @@ from types import SimpleNamespace
 import pytest
 from django.urls import reverse
 from django.utils import timezone
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions
+from selenium.webdriver.support.ui import Select, WebDriverWait
 from test_schermate import TELEFONO, Fotografo, _persona, browser  # noqa: F401
 
 from apps.accounts.models import Ruolo
@@ -31,6 +34,7 @@ from apps.pattuglie import (
     mailing_list,
     nomine,
     organigramma,
+    persone,
     presenze,
     riunioni,
     verbali,
@@ -141,7 +145,6 @@ def _organigramma(segreteria, capi) -> IncaricoZona:
             nome_pattuglia="Pattuglia Formatori",
             invitato_allargato=True,
         ),
-        [],
     )
     nomina(fisso("MEMBRI"), "Giordano", Posto.VARI)
     nomina(formazione, "Giordano", Posto.UNICO)
@@ -177,6 +180,38 @@ def _riunione(segreteria, organo, giorni, titolo="Riunione di pattuglia", assent
         )
         r.refresh_from_db()
     return r
+
+
+def _fine_proposta(browser, foto, capo):  # noqa: F811
+    """Scegliendo la persona e l'inizio la fine si propone da sola, finché non la
+    si scrive a mano."""
+    rdz = IncaricoZona.objects.get(anno_scout=anno_scout_corrente(), fisso="RDZ")
+    foto.apri(reverse("pattuglie:nomina", args=[rdz.pk, capo.sesso]))
+    cerca = browser.find_element(By.ID, "ricerca-socio")
+    cerca.send_keys(capo.cognome)
+    attesa = WebDriverWait(browser, 5)
+    voce = (By.CSS_SELECTOR, "#ricerca-socio-risultati li")
+    attesa.until(expected_conditions.element_to_be_clickable(voce)).click()
+    nota = (By.ID, "nota-durata")
+    attesa.until(expected_conditions.text_to_be_present_in_element(nota, "ha già fatto"))
+    inizio = browser.find_element(By.ID, "id_data_inizio")
+    fine = browser.find_element(By.ID, "id_data_fine")
+
+    def scrivi(campo, valore):
+        browser.execute_script(
+            "arguments[0].value = arguments[1];"
+            "arguments[0].dispatchEvent(new Event('input', {bubbles: true}));"
+            "arguments[0].dispatchEvent(new Event('change', {bubbles: true}));",
+            campo,
+            valore,
+        )
+
+    scrivi(inizio, "2035-01-10")
+    attesa.until(lambda _: fine.get_attribute("value") == "2039-01-10")
+    scrivi(fine, "2036-05-01")
+    scrivi(inizio, "2035-02-10")
+    time.sleep(0.6)
+    assert fine.get_attribute("value") == "2036-05-01"
 
 
 def test_schermate_pattuglie(live_server, browser, settings, tmp_path, monkeypatch):  # noqa: F811
@@ -246,6 +281,28 @@ def test_schermate_pattuglie(live_server, browser, settings, tmp_path, monkeypat
     scatta("panoramica", "panoramica")
     scatta("organigramma", "organigramma")
     scatta("incarico", "incarico", [incarico.pk])
+    membro = capi["Giordano"]
+    richiesta = _richiesta(segreteria)
+    persone.aggiungi_mandato(
+        richiesta,
+        membro,
+        "RDZ",
+        oggi - datetime.timedelta(days=80 + 2 * 365),
+        oggi - datetime.timedelta(days=90),
+    )
+    persone.assegna_tutor(richiesta, membro, Gruppo.objects.get(pk=GRUPPI[0][0]), oggi)
+    scatta("persona", "persona", [membro.pk])
+    scatta("revisione", "revisione")
+    foto.apri(reverse("pattuglie:incarico_crea"))
+    Select(browser.find_element(By.ID, "id_area")).select_by_value("DELEGHE")
+    browser.find_element(By.ID, "id_nome").send_keys("Formazione Capi")
+    # Per una delega niente branca, settore, ruolo e posto in Comitato.
+    for campo in ("ruolo_tipo", "ruolo_branca", "ruolo_settore", "partecipa_comitato"):
+        assert not browser.find_element(By.ID, f"id_{campo}").is_displayed()
+    assert browser.find_element(By.ID, "id_gestisce_foca").is_displayed()
+    time.sleep(0.6)  # il menu finisce di aprirsi
+    scatta("incarico-nuovo")
+    _fine_proposta(browser, foto, membro)
     scatta("pattuglie", "pattuglie")
     scatta("pattuglia", "organo", [eg.pk])
     scatta("componenti", "componenti", [incarico.organo_id])

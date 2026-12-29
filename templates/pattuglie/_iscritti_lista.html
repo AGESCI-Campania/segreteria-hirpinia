@@ -8,7 +8,7 @@
     <summary class="mb-3">Mostra gli iscritti</summary>
     <div class="table-responsive">
       <table class="table">
-        <thead><tr><th>Persona</th>{% if con_indirizzi %}<th>Email</th>{% endif %}<th>Nella lista</th>{% if lista.accesa %}<th>Su Google</th>{% endif %}</tr></thead>
+        <thead><tr><th>Persona</th>{% if con_indirizzi %}<th>Email</th>{% endif %}<th>Nella lista</th>{% if lista.accesa %}<th>Su Google</th>{% endif %}{% if con_indirizzi %}<th></th>{% endif %}</tr></thead>
         <tbody>
           {% for r in righe %}
             <tr>
@@ -16,6 +16,17 @@
               {% if con_indirizzi %}<td>{{ r.atteso.indirizzo }}</td>{% endif %}
               <td>{{ r.atteso.ruolo.label }}</td>
               {% if lista.accesa %}<td>{% if r.rifiutato %}<span class="badge theme-warning">{{ r.stato }}</span>{% else %}{{ r.stato }}{% endif %}</td>{% endif %}
+              {% if con_indirizzi %}
+                <td>
+                  {% for c in r.atteso.capi %}
+                    <form method="post" action="{% url 'pattuglie:mailing_list_esclusi' lista.pk %}" class="mb-1">
+                      {% csrf_token %}
+                      <input type="hidden" name="codice_socio" value="{{ c.pk }}">
+                      <button type="submit" class="btn-outline theme-danger btn-sm" aria-label="Escludi {{ c.nome }} {{ c.cognome }}">Escludi{% if r.atteso.capi|length > 1 %} {{ c.nome }}{% endif %}</button>
+                    </form>
+                  {% endfor %}
+                </td>
+              {% endif %}
             </tr>
           {% endfor %}
         </tbody>

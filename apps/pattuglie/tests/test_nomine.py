@@ -18,7 +18,7 @@ pytestmark = pytest.mark.django_db
 
 def _verifica(incarico, capo, posto="M"):
     return nomine.verifica_nomina(
-        incarico, capo, posto, timezone.localdate(), nomine.fine_predefinita(incarico)
+        incarico, capo, posto, timezone.localdate(), nomine.fine_anno(incarico)
     )
 
 
@@ -114,7 +114,7 @@ class TestPersonaEDate:
             nomina(incarico, capo, data_inizio=IERI, data_fine=IERI)
         with pytest.raises(ValidationError, match="non può partire prima"):
             nomina(crea_incarico("Futuro", anno_scout=ANNO + 1), capo)
-        dopo = nomine.fine_predefinita(incarico) + datetime.timedelta(days=1)
+        dopo = nomine.fine_anno(incarico) + datetime.timedelta(days=1)
         with pytest.raises(ValidationError, match="anno successivo"):
             nomina(incarico, capo, data_inizio=dopo, data_fine=dopo)
 

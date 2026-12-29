@@ -44,7 +44,7 @@ def allargato() -> Organo:
 def salva(segreteria, nome, area, invitato=False, **kwargs) -> IncaricoZona:
     dati = {"diarchia": False, "piu_persone": True, "invitato_allargato": invitato, **kwargs}
     incarico = IncaricoZona(anno_scout=ANNO, nome=nome, area=area, **dati)
-    return organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+    return organigramma.salva_incarico(richiesta(segreteria), incarico)
 
 
 def fisso(codice) -> IncaricoZona:
@@ -112,12 +112,12 @@ class TestComposizione:
         """Lo decide il service layer, qualunque valore arrivi."""
         assert fisso("IABZ_EG").invitato_allargato and not fisso("RDZ").invitato_allargato
         branca = crea_incarico(invitato_allargato=False)
-        assert organigramma.salva_incarico(richiesta(segreteria), branca, []).invitato_allargato
+        assert organigramma.salva_incarico(richiesta(segreteria), branca).invitato_allargato
         branca.partecipa_comitato = Partecipazione.CON_VOTO
-        salvato = organigramma.salva_incarico(richiesta(segreteria), branca, [])
+        salvato = organigramma.salva_incarico(richiesta(segreteria), branca)
         assert not salvato.invitato_allargato
         eletto = crea_comitato(invitato_allargato=True)
-        assert not organigramma.salva_incarico(richiesta(segreteria), eletto, []).invitato_allargato
+        assert not organigramma.salva_incarico(richiesta(segreteria), eletto).invitato_allargato
 
     def test_le_query_non_crescono_con_le_persone(self, nomina, allargato):
         nomina(fisso("MEMBRI"), crea_capo("0", "Primo"), "VARI")
@@ -137,7 +137,7 @@ class TestForm:
             "nome": "Stampa",
             "area": "DELEGHE",
             "livello_foca_minimo": "3",
-            "piu_persone": "on",
+            "quante_persone": "PIU",
             "pattuglia": "NESSUNA",
             "partecipa_comitato": "NO",
             "partecipa_consiglio": "NO",

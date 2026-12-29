@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import datetime
+
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -10,13 +12,14 @@ from django.utils import timezone
 from django.views import View
 
 from apps.accounts.models import Utente
+from apps.anagrafica.models import Capo
 from apps.core.messaggi import messaggio_utente
 from apps.core.mixins import BreadcrumbExtraMixin
 from apps.organizzazione.models import anno_scout_corrente
 
-from .. import nomine, organigramma
+from .. import durata, nomine, organigramma
 from ..forms import CessaForm, IncaricoZonaForm, NominaForm
-from ..models import IncaricoZona, NominaZona, Posto
+from ..models import AreaIncarico, IncaricoZona, NominaZona, Posto
 from ..permessi import puo_gestire_organigramma, puo_vedere_organigramma
 from ..ricerca import cerca_capi
 
@@ -67,9 +70,14 @@ def _anni_disponibili() -> list[int]:
     return sorted(esistenti | {corrente, corrente + 1}, reverse=True)
 
 
+# Nel modulo i due campi del modello sono una domanda sola.
+CAMPI_RINOMINATI = {"diarchia": "quante_persone", "piu_persone": "quante_persone"}
+
+
 def _errori_nel_form(form, exc: ValidationError) -> None:
     if hasattr(exc, "error_dict"):
         for campo, errori in exc.message_dict.items():
+            campo = CAMPI_RINOMINATI.get(campo, campo)
             form.add_error(campo if campo in form.fields else None, errori)
     else:
         form.add_error(None, exc.messages)
@@ -110,9 +118,7 @@ class IncaricoCreaView(GestisceOrganigrammaMixin, View):
         form = IncaricoZonaForm(request.POST, instance=IncaricoZona(anno_scout=anno))
         if form.is_valid():
             try:
-                incarico = organigramma.salva_incarico(
-                    request, form.instance, form.cleaned_data["gruppi_tutoraggio"]
-                )
+                incarico = organigramma.salva_incarico(request, form.instance)
             except ValidationError as exc:
                 _errori_nel_form(form, exc)
             except PermissionDenied as exc:
@@ -128,11 +134,13 @@ class IncaricoDettaglioView(GestisceOrganigrammaMixin, View):
 
     def get(self, request, pk):
         incarico = get_object_or_404(
-            IncaricoZona.objects.prefetch_related("gruppi_tutoraggio", "nomine__capo__utente"),
-            pk=pk,
+            IncaricoZona.objects.prefetch_related("nomine__capo__utente"), pk=pk
         )
         casella = organigramma.casella(incarico)
-        correnti = {n.pk for p in casella.posti for n in [*p.in_carica, *p.prossime]}
+        nomine_aperte = [n for p in casella.posti for n in [*p.in_carica, *p.prossime]]
+        for n in nomine_aperte:
+            n.si_chiudono = nomine.si_chiudono_con(n)
+        correnti = {n.pk for n in nomine_aperte}
         return render(
             request,
             "pattuglie/incarico.html",
@@ -140,7 +148,7 @@ class IncaricoDettaglioView(GestisceOrganigrammaMixin, View):
                 "incarico": incarico,
                 "casella": casella,
                 "oggi": timezone.localdate(),
-                "anno_finito": nomine.fine_predefinita(incarico) < timezone.localdate(),
+                "anno_finito": nomine.fine_anno(incarico) < timezone.localdate(),
                 "precedenti": [n for n in incarico.nomine.all() if n.pk not in correnti],
                 "eliminabile": not incarico.fisso and not incarico.nomine.all(),
                 "url_organigramma": _url_organigramma(incarico.anno_scout),
@@ -170,9 +178,7 @@ class IncaricoModificaView(GestisceOrganigrammaMixin, View):
         form = IncaricoZonaForm(request.POST, instance=incarico)
         if form.is_valid():
             try:
-                organigramma.salva_incarico(
-                    request, form.instance, form.cleaned_data["gruppi_tutoraggio"]
-                )
+                organigramma.salva_incarico(request, form.instance)
             except ValidationError as exc:
                 _errori_nel_form(form, exc)
             except PermissionDenied as exc:
@@ -232,18 +238,33 @@ class NominaView(GestisceOrganigrammaMixin, View):
                 "form": form,
                 "esito": esito,
                 "capo": capo,
+                "in_comitato": incarico.area == AreaIncarico.COMITATO,
+                "torna": request.POST.get("torna") or request.GET.get("torna", ""),
             },
         )
 
     def get(self, request, pk, posto):
         incarico = self._incarico(pk, posto)
+        if "codice_socio" in request.GET:
+            # Dalla scheda della persona: chi e quando sono già scelti.
+            return self._verifica(request, incarico, posto, NominaForm(request.GET))
         inizio = nomine.inizio_predefinito(incarico, posto)
-        fine = nomine.fine_predefinita(incarico)
         # Posto occupato per tutto l'anno: la data la sceglie chi nomina.
-        form = NominaForm(
-            initial={"data_inizio": inizio if inizio <= fine else None, "data_fine": fine}
-        )
-        return self._pagina(request, incarico, posto, form)
+        date = {}
+        if inizio <= nomine.fine_anno(incarico):
+            date = {
+                "data_inizio": inizio,
+                "data_fine": durata.proposta(incarico, None, inizio).fine,
+            }
+        return self._pagina(request, incarico, posto, NominaForm(initial=date))
+
+    def _verifica(self, request, incarico, posto, form):
+        if not form.is_valid():
+            return self._pagina(request, incarico, posto, form)
+        capo = form.cleaned_data["codice_socio"]
+        date = {k: form.cleaned_data[k] for k in ("data_inizio", "data_fine")}
+        esito = nomine.verifica_nomina(incarico, capo, posto, **date)
+        return self._pagina(request, incarico, posto, form, esito, capo)
 
     def post(self, request, pk, posto):
         incarico = self._incarico(pk, posto)
@@ -268,7 +289,24 @@ class NominaView(GestisceOrganigrammaMixin, View):
             form.add_error(None, messaggio_utente(exc))
             return self._pagina(request, incarico, posto, form, esito, capo)
         messages.success(request, f"Nomina registrata: {capo.nome} {capo.cognome}.")
+        if request.POST.get("torna") == "persona":
+            return redirect("pattuglie:persona", pk=capo.pk)
         return redirect("pattuglie:incarico", pk=pk)
+
+
+class DurataView(GestisceOrganigrammaMixin, View):
+    """La fine da proporre per la persona e l'inizio scelti (`durata.proposta()`)."""
+
+    def get(self, request, pk):
+        incarico = get_object_or_404(IncaricoZona, pk=pk)
+        try:
+            inizio = datetime.date.fromisoformat(request.GET.get("dal", ""))
+            capo = Capo.objects.filter(pk=request.GET.get("capo", "")).first()
+            proposta = durata.proposta(incarico, capo, inizio)
+        except ValueError, OverflowError:
+            return JsonResponse({"fine": None, "nota": ""})
+        fine = proposta.fine.isoformat() if proposta.fine else None
+        return JsonResponse({"fine": fine, "nota": proposta.nota})
 
 
 class NominaCessaView(GestisceOrganigrammaMixin, View):

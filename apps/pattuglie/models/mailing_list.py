@@ -156,6 +156,37 @@ class AssistenteInLista(models.Model):
         return f"{self.capo} — lista del Consiglio"
 
 
+class EsclusoDaLista(models.Model):
+    """Chi ha chiesto di uscire da una lista, pur facendone parte per il suo
+    servizio. Riammesso, la riga resta."""
+
+    lista = models.ForeignKey(MailingList, on_delete=models.CASCADE, related_name="esclusi")
+    capo = models.ForeignKey("anagrafica.Capo", on_delete=models.PROTECT, related_name="+")
+    escluso_da = models.ForeignKey(
+        "accounts.Utente", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    escluso_il = models.DateTimeField(auto_now_add=True)
+    riammesso_da = models.ForeignKey(
+        "accounts.Utente", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    riammesso_il = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        verbose_name = "Escluso da una lista"
+        verbose_name_plural = "Esclusi dalle liste"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["lista", "capo"],
+                condition=Q(riammesso_il__isnull=True),
+                name="uniq_escluso_da_lista_aperto",
+            )
+        ]
+        ordering = ["capo__cognome", "capo__nome"]
+
+    def __str__(self) -> str:
+        return f"{self.capo} — {self.lista}"
+
+
 class EsitoLista(models.Model):
     """Com'è andato un aggiornamento: solo numeri, mai indirizzi."""
 

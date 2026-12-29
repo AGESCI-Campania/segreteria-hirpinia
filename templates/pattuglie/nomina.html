@@ -21,6 +21,8 @@
         {% for testo in esito.blocchi %}<div class="alert theme-danger" role="alert">{{ testo }}</div>{% endfor %}
         {% for testo in esito.avvisi %}<div class="alert theme-warning" role="status">{{ testo }}</div>{% endfor %}
 
+        {% if in_comitato %}<p><a href="{% url 'pattuglie:persona' capo.pk %}">Mandati di {{ capo.nome }} {{ capo.cognome }}</a>: aggiungi lì quelli finiti prima di usare la piattaforma, così gli anni si contano giusti.</p>{% endif %}
+
         {% if not esito.blocchi and esito.accessi %}
           <h2 class="fs-lg mt-5">{% if incarico.ruolo_tipo %}Ruolo in Zona: {{ incarico.get_ruolo_tipo_display }}{% else %}Accessi dell'incarico{% endif %}</h2>
           <p>
@@ -32,6 +34,7 @@
 
         <form method="post">
           {% csrf_token %}
+          {% if torna %}<input type="hidden" name="torna" value="{{ torna }}">{% endif %}
           {{ form.codice_socio.as_hidden }}{{ form.data_inizio.as_hidden }}{{ form.data_fine.as_hidden }}
           {% if esito.serve_motivo and not esito.blocchi %}
             <div class="form-field mb-5">
@@ -47,6 +50,7 @@
       {% else %}
         <form method="post">
           {% csrf_token %}
+          {% if torna %}<input type="hidden" name="torna" value="{{ torna }}">{% endif %}
           <div class="mb-5 position-relative">
             <label for="ricerca-socio" class="form-label">Cerca per nome, cognome, gruppo o codice socio</label>
             <input type="text" id="ricerca-socio" class="form-control" autocomplete="off" placeholder="Digita almeno 2 caratteri…">
@@ -56,7 +60,7 @@
           </div>
           {{ form.codice_socio }}
           <div class="form-field mb-5">{{ form.data_inizio.label_tag }}{{ form.data_inizio }}{{ form.data_inizio.errors }}</div>
-          <div class="form-field mb-5">{{ form.data_fine.label_tag }}{{ form.data_fine }}{{ form.data_fine.errors }}</div>
+          <div class="form-field mb-5">{{ form.data_fine.label_tag }}{{ form.data_fine }}<div class="form-text" id="nota-durata" role="status"></div>{{ form.data_fine.errors }}</div>
           <div class="d-flex gap-3">
             <button type="submit" class="btn-solid theme-primary">Continua</button>
             <a href="{% url 'pattuglie:incarico' incarico.pk %}" class="btn-outline theme-secondary">Annulla</a>
@@ -71,4 +75,5 @@
   {{ block.super }}
   <script src="{% static 'js/ricerca-autocomplete-comune.js' %}" defer></script>
   <script src="{% static 'js/ricerca-socio-autocomplete.js' %}" defer data-url-autocomplete="{% url 'pattuglie:cerca_capi' incarico.pk %}"></script>
+  <script src="{% static 'js/nomina-durata.js' %}" defer data-url-durata="{% url 'pattuglie:durata' incarico.pk %}"{% if form.is_bound %} data-scelta="1"{% endif %}></script>
 {% endblock %}

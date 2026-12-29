@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block page_title %}{% if incarico %}Modifica {{ incarico.nome }}{% else %}Nuovo incarico{% endif %}{% endblock %}
 
@@ -6,17 +7,34 @@
   <div class="row justify-content-center">
     <div class="lg:col-8">
       <h1>{% if incarico %}Modifica incarico{% else %}Nuovo incarico{% endif %}</h1>
-      <form method="post">
+      <form method="post" id="form-incarico">
         {% csrf_token %}
         {{ form.non_field_errors }}
-        {% for campo in form %}
-          <div class="form-field mb-5">
-            {% if campo.widget_type == "checkbox" %}{{ campo }}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
-            {% else %}{{ campo.label_tag }}{{ campo }}{% endif %}
-            {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
-            {{ campo.errors }}
+        {% for titolo, campi in form.gruppi %}
+          <div class="mb-7" role="group" aria-labelledby="gruppo-{{ forloop.counter }}">
+            <h2 class="fs-lg" id="gruppo-{{ forloop.counter }}">{{ titolo }}</h2>
+            {% for c in campi %}
+              {% with campo=c.campo %}
+                <div class="form-field mb-5"{% if c.aree %} data-aree="{{ c.aree }}"{% endif %}>
+                  {% if campo.widget_type == "checkbox" %}{{ campo }}<label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+                  {% else %}{{ campo.label_tag }}{{ campo }}{% endif %}
+                  {% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+                  {{ campo.errors }}
+                </div>
+                {% if campo.name == "area" %}
+                  <div class="alert theme-info mb-5"><div>
+                    <p class="mb-1" data-aree="DELEGHE"><strong>Deleghe:</strong> un tema affidato a una o più persone, come la Formazione Capi. Non dà un posto in Comitato: chi è stato eletto si nomina prima fra i «Membri eletti del Comitato», poi riceve la delega.</p>
+                    <p class="mb-1" data-aree="BRANCHE"><strong>Branche:</strong> incaricati di branca in più rispetto a L/C, E/G e R/S, che ci sono già ogni anno.</p>
+                    <p class="mb-1" data-aree="SETTORI"><strong>Settori:</strong> incaricati di un settore. Sono sempre invitati al Comitato Allargato.</p>
+                    <p class="mb-1" data-aree="SUPPORTO"><strong>Supporto tecnico:</strong> chi aiuta la Zona con un compito pratico, per esempio la segreteria o il sito.</p>
+                    <p class="mb-0" data-aree="COMITATO"><strong>Comitato:</strong> serve sempre il livello 5 - Brevetto Nomina a Capo.</p>
+                  </div></div>
+                {% endif %}
+              {% endwith %}
+            {% endfor %}
           </div>
         {% endfor %}
+        {{ form.ruoli_per_area|json_script:"ruoli-per-area" }}
         <div class="d-flex gap-3">
           <button type="submit" class="btn-solid theme-primary">Salva</button>
           <a href="{{ url_annulla }}" class="btn-outline theme-secondary">Annulla</a>
@@ -24,4 +42,9 @@
       </form>
     </div>
   </div>
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/incarico-form.js' %}" defer></script>
 {% endblock %}

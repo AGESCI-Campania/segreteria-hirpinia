@@ -1,5 +1,5 @@
 {% load foca %}
-<p class="fw-bold mb-1">{{ n.capo.nome }} {{ n.capo.cognome }}</p>
+<p class="fw-bold mb-1">{% if incarico.area == "COMITATO" %}<a href="{% url 'pattuglie:persona' n.capo_id %}">{{ n.capo.nome }} {{ n.capo.cognome }}</a>{% else %}{{ n.capo.nome }} {{ n.capo.cognome }}{% endif %}</p>
 <p class="mb-1">Livello alla nomina: {{ n.livello_foca_alla_nomina|livello_foca }}</p>
 {% if n.motivo_deroga %}<p class="mb-1">Sotto il minimo, motivo: {{ n.motivo_deroga }}</p>{% endif %}
 <p class="fg-2">Dal {{ n.data_inizio|date:"d/m/Y" }} al {{ n.data_fine|date:"d/m/Y" }}</p>
@@ -10,6 +10,7 @@
   {% elif not n.capo.utente.has_usable_password %}
     <div class="alert theme-info">L'account non è ancora stato attivato.</div>
   {% endif %}
+  {% if incarico.area == "COMITATO" %}<p><a href="{% url 'pattuglie:persona' n.capo_id %}" class="btn-outline theme-primary btn-sm">Deleghe e gruppi</a></p>{% endif %}
   {% if not n.capo.utente or not n.capo.utente.has_usable_password %}
     <form method="post" action="{% url 'pattuglie:nomina_accesso' n.pk %}" class="mb-5">
       {% csrf_token %}
@@ -26,6 +27,7 @@
         <div class="form-text">Con la data di oggi si chiude subito.</div>
       </div>
     {% endif %}
+    {% if n.si_chiudono %}<p class="mb-3">Finisce insieme anche: {{ n.si_chiudono|join:", " }}.</p>{% endif %}
     <div class="form-field mb-3">
       <input type="checkbox" id="conferma-cessa-{{ n.pk }}" class="check" required>
       <label for="conferma-cessa-{{ n.pk }}">{% if n.futura %}Annulla la nomina{% else %}Chiudi l'incarico, con ruolo e deleghe{% endif %}</label>

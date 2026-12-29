@@ -169,7 +169,7 @@ class TestPattugliaDiBranca:
 
     def test_incaricato_senza_servizio_ne_fa_parte(self, nomina, segreteria):
         incarico = organigramma.salva_incarico(
-            richiesta(segreteria), crea_incarico(pattuglia=PattugliaIncarico.AUTORIZZAZIONI), []
+            richiesta(segreteria), crea_incarico(pattuglia=PattugliaIncarico.AUTORIZZAZIONI)
         )
         nomina(incarico, crea_capo("9", "Ivo"))
         (ivo,) = composizione.componenti_al(organo(branca="EG"), OGGI)
@@ -223,7 +223,7 @@ class TestPattugliaDiIncarico:
     def formatori(self, segreteria):
         incarico = crea_comitato(pattuglia=PattugliaIncarico.MANUALE)
         incarico.nome_pattuglia = "Formatori"
-        return organigramma.salva_incarico(richiesta(segreteria), incarico, []).organo
+        return organigramma.salva_incarico(richiesta(segreteria), incarico).organo
 
     def test_componenti_a_mano(self, segreteria, formatori):
         ada = crea_capo("1", "Ada")
@@ -240,16 +240,16 @@ class TestPattugliaDiIncarico:
         incarico = formatori.incarichi.get()
         altro = crea_comitato(anno_scout=ANNO + 1, pattuglia=PattugliaIncarico.MANUALE)
         altro.nome_pattuglia = "Formatori"
-        assert organigramma.salva_incarico(richiesta(segreteria), altro, []).organo == formatori
+        assert organigramma.salva_incarico(richiesta(segreteria), altro).organo == formatori
         incarico.nome_pattuglia = "Pattuglia Formatori"
-        organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+        organigramma.salva_incarico(richiesta(segreteria), incarico)
         formatori.refresh_from_db()
         assert formatori.nome == "Pattuglia Formatori"
 
     def test_senza_incarichi_non_e_piu_in_attivita(self, segreteria, formatori):
         incarico = formatori.incarichi.get()
         incarico.pattuglia = PattugliaIncarico.NESSUNA
-        organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+        organigramma.salva_incarico(richiesta(segreteria), incarico)
         formatori.refresh_from_db()
         assert not formatori.attivo
 
@@ -313,7 +313,7 @@ class TestSegretariEPermessi:
         capo.utente = persona("ivo@example.org")
         capo.save()
         incarico = organigramma.salva_incarico(
-            richiesta(segreteria), crea_incarico(pattuglia=PattugliaIncarico.AUTORIZZAZIONI), []
+            richiesta(segreteria), crea_incarico(pattuglia=PattugliaIncarico.AUTORIZZAZIONI)
         )
         nomina(incarico, capo)
         return capo

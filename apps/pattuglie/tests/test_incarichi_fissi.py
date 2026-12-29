@@ -122,7 +122,7 @@ class TestIncarichiFissi:
         incarico = fisso("IABZ_EG")
         setattr(incarico, campo, valore)
         with pytest.raises(ValidationError):
-            organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+            organigramma.salva_incarico(richiesta(segreteria), incarico)
 
     def test_modifica_dalla_pagina(self, client, segreteria):
         """Un POST costruito a mano non cambia i campi che il form non mostra."""
@@ -292,7 +292,7 @@ class TestPiuPersone:
         nomina(incarico, crea_capo("1", "Luca"), VARI)
         incarico.piu_persone = False
         with pytest.raises(ValidationError, match="cessa prima"):
-            organigramma.salva_incarico(richiesta(segreteria), incarico, [])
+            organigramma.salva_incarico(richiesta(segreteria), incarico)
 
     @pytest.mark.parametrize("quante", [0, 1, 6])
     def test_pagine(self, client, segreteria, nomina, quante):

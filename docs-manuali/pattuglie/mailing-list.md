@@ -50,6 +50,13 @@ Fanno parte del Consiglio ma non della sua lista. Nella pagina della lista del C
 aggiungono e si tolgono uno per uno. Chi è in Consiglio anche per un altro incarico è già
 iscritto.
 
+## Chi chiede di non riceverla
+
+Nella pagina della lista premi **Escludi** accanto alla persona. Resta fuori anche se il suo
+servizio continua, finché non premi **Riammetti** in **Esclusi su richiesta**. Vale solo per quella
+lista: le altre non cambiano. Se due persone usano lo stesso indirizzo, l'indirizzo esce solo
+quando sono escluse entrambe.
+
 ## Quando una lista si ferma
 
 Se un aggiornamento togliesse tutti gli iscritti, o la maggior parte, la piattaforma **si

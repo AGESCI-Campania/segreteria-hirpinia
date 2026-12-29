@@ -4,6 +4,7 @@ from .avvisi import AvvisoEmail, StatoAvviso, TipoAvviso
 from .calendario import TipoCalendario, TokenCalendario
 from .mailing_list import (
     AssistenteInLista,
+    EsclusoDaLista,
     EsitoLista,
     IscrittoLista,
     MailingList,
@@ -38,6 +39,7 @@ from .organigramma import (
     Posto,
     RuoloInZona,
 )
+from .persone import MandatoPassato, TipoMandato, Tutoraggio
 from .riunioni import (
     PROMEMORIA_GIORNI,
     Appuntamento,
@@ -63,6 +65,10 @@ __all__ = [
     "TipoCalendario",
     "TokenCalendario",
     "AssistenteInLista",
+    "EsclusoDaLista",
+    "MandatoPassato",
+    "TipoMandato",
+    "Tutoraggio",
     "EsitoLista",
     "IscrittoLista",
     "MailingList",

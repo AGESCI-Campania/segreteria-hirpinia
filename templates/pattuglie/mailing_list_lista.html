@@ -58,6 +58,25 @@
     {% include "pattuglie/_iscritti_lista.html" with con_indirizzi=True %}
   </section>
 
+  {% if esclusi %}
+    <section class="mb-9" id="esclusi">
+      <h2 class="fs-lg">Esclusi su richiesta</h2>
+      <p class="fg-2">Ne farebbero parte per il loro servizio, ma hanno chiesto di non riceverla.</p>
+      <ul class="list-group">
+        {% for e in esclusi %}
+          <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <span>{{ e.capo.nome }} {{ e.capo.cognome }} <span class="fg-2">dal {{ e.escluso_il|date:"d/m/Y" }}</span></span>
+            <form method="post" action="{% url 'pattuglie:mailing_list_esclusi' lista.pk %}">
+              {% csrf_token %}
+              <input type="hidden" name="codice_socio" value="{{ e.capo.pk }}">
+              <button type="submit" name="azione" value="riammetti" class="btn-outline theme-primary btn-sm">Riammetti</button>
+            </form>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
   {% if del_consiglio %}
     <section class="mb-9" id="assistenti">
       <h2 class="fs-lg">Assistenti Ecclesiastici di gruppo</h2>

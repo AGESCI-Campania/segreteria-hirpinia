@@ -50,6 +50,8 @@
         if (selectGruppoServizio && !selectGruppoServizio.value && risultato.gruppo_codice) {
           selectGruppoServizio.value = risultato.gruppo_codice;
         }
+        // Un valore scritto da uno script non avvisa nessuno da solo.
+        hiddenCodiceSocio.dispatchEvent(new Event("change", { bubbles: true }));
       },
     });
   }

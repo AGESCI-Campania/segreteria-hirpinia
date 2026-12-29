@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block page_title %}Deleghe e tutoraggi{% endblock %}
+
+{% block content %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="mb-0">Deleghe e tutoraggi</h1>
+    <a href="{% url 'pattuglie:organigramma' %}" class="btn-outline theme-secondary">Organigramma</a>
+  </div>
+  <p>Chi fa che cosa in Comitato, da rivedere insieme ogni anno. Ciò che non cambi resta com'è.</p>
+
+  <section class="mb-9" id="membri">
+    <h2 class="fs-lg">Membri del Comitato</h2>
+    <div class="row row-cols-1 md:row-cols-2 g-5">
+      {% for m in membri %}
+        <div class="col">
+          <div class="card h-100">
+            <div class="card-body">
+              <h3 class="fs-md"><a href="{% url 'pattuglie:persona' m.capo.pk %}">{{ m.capo.nome }} {{ m.capo.cognome }}</a></h3>
+              <p class="fg-2">{% for n in m.mandati %}{{ n.incarico.nome }}, fino al {{ n.data_fine|date:"d/m/Y" }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>
+              <p class="fw-bold mb-1">Deleghe</p>
+              {% if m.deleghe %}
+                <ul class="list-unstyled">{% for n in m.deleghe %}{% include "pattuglie/_passa_delega.html" %}{% endfor %}</ul>
+              {% else %}<p class="fg-2">Nessuna.</p>{% endif %}
+              <p class="fw-bold mb-1">Gruppi di cui è tutor</p>
+              <p class="mb-0">{% for t in m.tutoraggi %}{{ t.gruppo.nome }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="fg-2">Nessuno.</span>{% endfor %}</p>
+            </div>
+          </div>
+        </div>
+      {% empty %}
+        <div class="col"><p class="fg-2">Nel Comitato non è ancora stato nominato nessuno.</p></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if altre_deleghe %}
+    <section class="mb-9" id="altre">
+      <h2 class="fs-lg">Deleghe di chi non è in Comitato</h2>
+      {% for n in altre_deleghe %}
+        <p class="fw-bold mb-1">{{ n.capo.nome }} {{ n.capo.cognome }}</p>
+        <ul class="list-unstyled">{% include "pattuglie/_passa_delega.html" %}</ul>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+  <section class="mb-9" id="gruppi">
+    <h2 class="fs-lg">Tutor dei gruppi</h2>
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Gruppo</th><th>Tutor</th><th>Assegna</th></tr></thead>
+        <tbody>
+          {% for g, tutoraggi in gruppi %}
+            <tr>
+              <td>{{ g.nome }}</td>
+              <td>
+                {% for t in tutoraggi %}
+                  <form method="post" class="d-flex flex-wrap align-items-center gap-3 mb-1">
+                    {% csrf_token %}<input type="hidden" name="id" value="{{ t.pk }}">
+                    <span>{{ t.capo.nome }} {{ t.capo.cognome }} <span class="fg-2">{% if t.dal > oggi %}dal {{ t.dal|date:"d/m/Y" }} {% endif %}fino al {{ t.al|date:"d/m/Y" }}</span></span>
+                    <button type="submit" name="azione" value="tutor_chiudi" class="btn-outline theme-danger btn-sm" aria-label="Chiudi {{ t.capo.nome }} {{ t.capo.cognome }} per {{ g.nome }}">Chiudi</button>
+                  </form>
+                {% empty %}<span class="badge theme-warning">Senza tutor</span>{% endfor %}
+              </td>
+              <td>
+                {% if membri %}
+                  <form method="post" class="d-flex flex-wrap align-items-center gap-3">
+                    {% csrf_token %}<input type="hidden" name="id" value="{{ g.pk }}">
+                    <select name="persona" class="form-control w-auto" aria-label="Nuovo tutor di {{ g.nome }}" required>
+                      <option value="">Scegli…</option>
+                      {% for m in membri %}<option value="{{ m.capo.pk }}">{{ m.capo.nome }} {{ m.capo.cognome }}</option>{% endfor %}
+                    </select>
+                    <input type="date" name="dal" class="form-control w-auto" value="{{ oggi|date:'Y-m-d' }}" aria-label="Dal" required>
+                    {% if tutoraggi %}<label><input type="checkbox" class="check" name="al_posto" value="1" checked> al posto di chi c'è</label>{% endif %}
+                    <button type="submit" name="azione" value="tutor" class="btn-outline theme-primary btn-sm">Assegna</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}

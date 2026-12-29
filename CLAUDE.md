@@ -495,6 +495,18 @@ Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
   un'email usata da più capi attivi non identificano nessuno: non allentare queste regole, da
   lì passano ruoli.
 
+- **Durata degli incarichi solo da `durata.py`** (D-77): fine proposta, anni in continuità e
+  avviso dei 6 anni. Propone e avvisa, non blocca mai; l'unico blocco è in `verifica_nomina()`
+  (una delega non supera il mandato in Comitato). `nomine.fine_anno()` è la chiusura dell'anno
+  associativo, non la fine da proporre.
+- **Una nomina vale in più organigrammi** (D-77): posti occupati e persone già nominate si cercano su
+  `incarico.in_ogni_anno()`, mai solo su `incarico.nomine`; negli anni già preparati la porta
+  `nomine.riporta()`. `manca_la_copia()` impedisce di iniziare da capo un anno con mandati che
+  continuano: toglierla permetterebbe due persone sullo stesso posto.
+- **Tutoraggi, mandati passati e passaggio di una delega solo da `persone.py`**; alla fine del
+  mandato deleghe e tutoraggi li chiude `nomine.cessa()`. `Tutoraggio` è della persona e non apre
+  accessi; uno annullato prima di iniziare ha `al` < `dal`: si legge con `alla()` o con
+  `_tutoraggi_aperti()`. `MandatoPassato` serve solo a contare: mai ricavarne un ruolo.
 - **Componenti solo da `composizione.py`** (`componenti_al()`, `ricalcola_tutto()`): si
   ricavano, non si inseriscono, tranne le pattuglie di incarico. Righe chiuse, mai cancellate.
   Chi cambia incarichi, ruoli diretti o nomine deve far ripartire `ricalcola_tutto()`.
@@ -519,6 +531,10 @@ Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
 - **Mailing list solo da `mailing_list.py`** (D-74): chi ne fa parte si ricalcola sempre con
   `membri_attesi()`, `IscrittoLista` è solo ciò che c'è già su Google. `google_gruppi.py` fa
   solo le chiamate HTTP. Google non modifica mai la piattaforma.
+- **Esclusi da una lista** (`EsclusoDaLista`): li toglie solo `_persone()`; chi legge i membri da
+  un'altra parte li riporterebbe dentro. Google non restituisce l'id degli indirizzi esterni al
+  dominio quando si aggiungono: `_rileggi()` li prende dall'elenco, e il Google finto dei test
+  imita questo comportamento, non toglierlo.
 - **Mailing list, sicurezza**: le impostazioni del gruppo prima di qualsiasi membro (nasce aperto
   a chiunque), le uscite per ultime e mai un id appena aggiunto o riconosciuto (alias Gmail);
   mai adottare né eliminare un gruppo; non allentare le protezioni di `Confronto`. Mai indirizzi,
@@ -592,6 +608,9 @@ breadcrumb (`apps/core/context_processors.py::breadcrumb()`) segue automaticamen
 struttura a 3 livelli Sezione › Voce › Sottovoce: non serve `BreadcrumbExtraMixin` per le
 pagine già presenti come sottovoce. Riusare questo schema per ogni futuro modulo con più di
 una funzione, non affiancare le funzioni come voci separate di "Moduli".
+
+La sezione «Account» (`sezione_account()`) sta nel **menu dell'avatar**, non nella sidebar: il
+breadcrumb la legge insieme alle altre. Una nuova pagina sul proprio account va lì.
 
 ### Tema
 

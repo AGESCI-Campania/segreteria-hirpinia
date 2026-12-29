@@ -1,6 +1,6 @@
 from django.urls import path, re_path
 
-from .views import mailing_list, organi, organigramma, riunioni, statistiche, verbali
+from .views import mailing_list, organi, organigramma, persone, riunioni, statistiche, verbali
 
 app_name = "pattuglie"
 
@@ -133,6 +133,11 @@ urlpatterns = [
         mailing_list.AssistentiView.as_view(),
         name="mailing_list_assistenti",
     ),
+    path(
+        "mailing-list/<int:pk>/esclusi/",
+        mailing_list.EsclusiView.as_view(),
+        name="mailing_list_esclusi",
+    ),
     path("modelli/", verbali.ModelliView.as_view(), name="modelli"),
     re_path(
         r"^modelli/(?P<tipo>[A-Z_]+)/(?P<azione>word|fornito|anteprima)/$",
@@ -144,6 +149,8 @@ urlpatterns = [
     path("comitato-allargato/", organi.AllargatoView.as_view(), name="allargato"),
     path("organigramma/", organigramma.OrganigrammaView.as_view(), name="organigramma"),
     path("organigramma/copia/", organigramma.AnnoDuplicaView.as_view(), name="anno_duplica"),
+    path("organigramma/revisione/", persone.RevisioneView.as_view(), name="revisione"),
+    path("organigramma/persone/<str:pk>/", persone.PersonaView.as_view(), name="persona"),
     path("organigramma/nuovo/", organigramma.IncaricoCreaView.as_view(), name="incarico_crea"),
     path("organigramma/<int:pk>/", organigramma.IncaricoDettaglioView.as_view(), name="incarico"),
     path(
@@ -160,6 +167,11 @@ urlpatterns = [
         "organigramma/<int:pk>/nomina/<str:posto>/",
         organigramma.NominaView.as_view(),
         name="nomina",
+    ),
+    path(
+        "organigramma/<int:pk>/durata/",
+        organigramma.DurataView.as_view(),
+        name="durata",
     ),
     path(
         "organigramma/<int:pk>/capi/",

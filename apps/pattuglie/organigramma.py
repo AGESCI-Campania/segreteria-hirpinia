@@ -4,18 +4,17 @@ anno all'altro e lettura per la pagina."""
 from __future__ import annotations
 
 import datetime
-from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import F
 from django.utils import timezone
 
 from apps.accounts.audit import vieta_in_impersonificazione
 from apps.anagrafica.foca import BREVETTO
 from apps.core.models import ImpostazioniPiattaforma
-from apps.organizzazione.models import AnnoAssociativo, Gruppo, anno_scout_corrente
+from apps.organizzazione.models import AnnoAssociativo, anno_scout_corrente
 
 from . import modulo
 from .models import (
@@ -30,8 +29,15 @@ from .models import (
     PattugliaIncarico,
     Posto,
     TipoOrgano,
+    Tutoraggio,
 )
-from .nomine import controlla_livello, verifica_gestore
+from .nomine import (
+    anno_da_copiare,
+    controlla_livello,
+    manca_la_copia,
+    riporta,
+    verifica_gestore,
+)
 from .ruoli import allinea_ruoli
 
 # Di un incarico fisso, ciò che si può modificare e quindi passa all'anno dopo.
@@ -51,13 +57,18 @@ class PostoOrganigramma:
     posto: Posto
     in_carica: list[NominaZona] = field(default_factory=list)
     prossime: list[NominaZona] = field(default_factory=list)
-    # Capo → nomi delle sue deleghe in corso: solo nell'area Comitato.
+    # Capo → nomi delle sue deleghe in corso e dei gruppi che segue: solo
+    # nell'area Comitato.
     deleghe: dict[str, list[str]] = field(default_factory=dict)
+    tutoraggi: dict[str, list[str]] = field(default_factory=dict)
 
     @property
-    def persone(self) -> list[tuple[NominaZona, list[str]]]:
-        """Chi è in carica, con le sue deleghe."""
-        return [(n, self.deleghe.get(n.capo_id, [])) for n in self.in_carica]
+    def persone(self) -> list[tuple[NominaZona, list[str], list[str]]]:
+        """Chi è in carica, con le sue deleghe e i gruppi di cui è tutor."""
+        return [
+            (n, self.deleghe.get(n.capo_id, []), self.tutoraggi.get(n.capo_id, []))
+            for n in self.in_carica
+        ]
 
     @property
     def piu_persone(self) -> bool:
@@ -109,10 +120,10 @@ def casella(incarico: IncaricoZona, *, anche_future: bool = True) -> CasellaOrga
 def organigramma(anno: int, *, anche_future: bool = False) -> list[AreaOrganigramma]:
     """Le nomine preparate e non ancora iniziate solo con `anche_future`: le
     vede chi gestisce l'organigramma. Accanto a chi è in Comitato ci sono le sue
-    deleghe in corso."""
+    deleghe in corso e i gruppi che segue."""
     incarichi = list(
         IncaricoZona.objects.filter(anno_scout=anno)
-        .prefetch_related("gruppi_tutoraggio", "nomine__capo")
+        .prefetch_related("nomine__capo")
         .order_by("ordine", "nome")
     )
     aree = [
@@ -127,8 +138,13 @@ def organigramma(anno: int, *, anche_future: bool = False) -> list[AreaOrganigra
     for delega in caselle[AreaIncarico.DELEGHE]:
         for n in (n for p in delega.posti for n in p.in_carica):
             deleghe.setdefault(n.capo_id, []).append(delega.incarico.nome)
+    tutoraggi: dict[str, list[str]] = {}
+    if incarichi:
+        giorno = _giorno_da_mostrare(incarichi[0])
+        for t in Tutoraggio.objects.alla(giorno).select_related("gruppo"):
+            tutoraggi.setdefault(t.capo_id, []).append(t.gruppo.nome)
     for posto in (p for c in caselle[AreaIncarico.COMITATO] for p in c.posti):
-        posto.deleghe = deleghe
+        posto.deleghe, posto.tutoraggi = deleghe, tutoraggi
     return aree
 
 
@@ -247,9 +263,7 @@ def _aggiorna_pattuglie_attive() -> None:
 
 @vieta_in_impersonificazione("nomina_zona")
 @transaction.atomic
-def salva_incarico(
-    request, incarico: IncaricoZona, gruppi_tutoraggio: Iterable[Gruppo]
-) -> IncaricoZona:
+def salva_incarico(request, incarico: IncaricoZona) -> IncaricoZona:
     """Crea o modifica un incarico. Con qualcuno in carica le regole valgono
     anche per lui: i posti non cambiano e nel Comitato serve il livello 5."""
     verifica_gestore(request.user)
@@ -264,6 +278,8 @@ def salva_incarico(
         IncaricoZona.objects.select_for_update().get(pk=incarico.pk) if incarico.pk else None
     )
     _controlla_struttura(incarico, precedente)
+    if precedente is None and (da_copiare := manca_la_copia(incarico.anno_scout)):
+        raise ValidationError(da_copiare)
     incarico.full_clean()
 
     attuale: Organo | None = None
@@ -286,7 +302,6 @@ def salva_incarico(
     incarico.organo = _pattuglia_dell_incarico(incarico, attuale)
     incarico.save()
     _aggiorna_pattuglie_attive()
-    incarico.gruppi_tutoraggio.set(gruppi_tutoraggio)
     for n in in_carica:
         allinea_ruoli(n.capo, assegnato_da=request.user)
     return incarico
@@ -304,20 +319,6 @@ def elimina_incarico(request, incarico: IncaricoZona) -> None:
         raise ValidationError("L'incarico ha già avuto una nomina: non si può eliminare.")
     incarico.delete()
     _aggiorna_pattuglie_attive()
-
-
-def anno_da_copiare(anno: int) -> int | None:
-    """Ultimo anno con un organigramma, se quello di `anno` è ancora vuoto. Soli
-    incarichi fissi mai ricoperti valgono come vuoto."""
-    usati = IncaricoZona.objects.filter(Q(fisso="") | Q(nomine__isnull=False))
-    if usati.filter(anno_scout=anno).exists():
-        return None
-    return (
-        usati.filter(anno_scout__lt=anno)
-        .order_by("-anno_scout")
-        .values_list("anno_scout", flat=True)
-        .first()
-    )
 
 
 def _libera_i_nomi(fissi: dict[str, IncaricoZona], origini: list[IncaricoZona]) -> None:
@@ -366,17 +367,6 @@ def duplica_anno(request, anno: int) -> int:
             incarico._state.adding = True
             incarico.anno_scout = anno
         incarico.save()
-        incarico.gruppi_tutoraggio.set(origine.gruppi_tutoraggio.all())
         for n in proseguono:
-            NominaZona.objects.create(
-                incarico=incarico,
-                capo_id=n.capo_id,
-                posto=n.posto,
-                data_inizio=n.data_inizio,
-                data_fine=n.data_fine,
-                livello_foca_alla_nomina=n.livello_foca_alla_nomina,
-                motivo_deroga=n.motivo_deroga,
-                nominato_da=request.user,
-                riportata_da=n,
-            )
+            riporta(n, incarico, request.user)
     return len(origini)
