@@ -47,10 +47,15 @@ Ogni pagina è elencata in `guida-pagine.toml` con i file della piattaforma che 
 
 **Solo alle release**, e solo le pagine e le schermate toccate da modifiche che cambiano ciò che
 il manuale dice o mostra: una correzione interna non conta. Le pagine descritte dai manuali sono
-elencate in `pagine.toml`, quelle della guida in `guida-pagine.toml`. La CI avvisa (senza
+elencate in `pagine.toml`, quelle della guida in `guida-pagine.toml`: prima di una release
+`mise run guida-da-rivedere v2.3.0` (il tag precedente) dice quali pagine della guida guardare e
+per quali file, e segnala le pagine che mancano nell'elenco. Per i manuali la CI avvisa (senza
 bloccare) quando una di quelle cambia e la cartella del manuale no
 (`verifica_aggiornamento.py`). Se nulla cambia, testo e schermate restano quelli della
 release precedente.
+
+Dopo ogni generazione controlla l'indice del PDF: un capitolo a pagina 0 vuol dire che il documento
+si è interrotto (vedi il commento su `min-height` in `pdf/styles.scss`).
 
 ## Schermate
 
@@ -75,7 +80,7 @@ mise run manuali-build   # site-voto-app/, site-voto-seggio/, site-banco/, site-
 
 ## Read the Docs
 
-I manuali dell'assemblea sono pubblicati sullo stesso sito della guida dei capigruppo, nella
+I manuali dell'assemblea sono pubblicati sullo stesso sito della guida della piattaforma, nella
 sottocartella `assemblea/` (`.readthedocs.yaml`, passo `post_build`), e la guida li collega
 dal menu «Assemblea di Zona». La versione `stable` segue l'ultima release:
 
@@ -91,7 +96,7 @@ Il manuale delle pattuglie sta in `…/it/stable/pattuglie/`, con il PDF in
 e Consiglio» della guida, le fa `test_schermate_pattuglie.py`.
 
 Lo stile comune dei PDF (palette verde della Zona, limiti delle immagini) è in
-`pdf/styles.scss`, usato anche dalla guida dei capigruppo. Alla pubblicazione di una
+`pdf/styles.scss`, usato anche dalla guida della piattaforma. Alla pubblicazione di una
 release il workflow `release-manuale.yml` genera e allega **solo i manuali cambiati**
 dalla release precedente (`manuali_cambiati.py`): testi, pagine descritte in
 `pagine.toml`, configurazione MkDocs, stile comune dei PDF o logo; per la guida dei

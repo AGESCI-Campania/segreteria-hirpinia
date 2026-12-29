@@ -66,7 +66,11 @@ run = "uv run --group docs mkdocs build"
 
 [tasks.manuali-schermate]
 description = "Rifà le schermate dei manuali (dati inventati, Chrome senza interfaccia)"
-run = "uv run pytest docs-manuali/test_schermate.py docs-manuali/test_schermate_pattuglie.py -q -p no:cacheprovider"
+run = "uv run pytest docs-manuali/ -q -p no:cacheprovider"
+
+[tasks.guida-da-rivedere]
+description = "Pagine della guida toccate dalla release indicata: mise run guida-da-rivedere v2.3.0"
+run = "uv run python docs-manuali/guida_da_rivedere.py"
 
 [tasks.manuali-build]
 description = "Genera in PDF i manuali di voto in app, di voto al seggio, per il banco, di gestione e delle pattuglie (site-*/)"

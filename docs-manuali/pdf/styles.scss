@@ -44,3 +44,11 @@ article .admonition > .admonition-title::before {
   background-repeat: no-repeat;
   background-position: center;
 }
+
+// Il plugin dà a ogni pagina un'altezza minima pari al foglio: con WeasyPrint
+// un articolo che finisce vicino al bordo tronca tutto il resto del documento
+// (verificato: la guida si fermava a 20 pagine su 105).
+article,
+section + section {
+  min-height: 0 !important;
+}

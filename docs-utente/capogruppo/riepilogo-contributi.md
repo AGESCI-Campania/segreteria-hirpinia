@@ -17,8 +17,9 @@ Per ogni gruppo la tabella mostra:
 - se ha **attivato l'account** sulla piattaforma (almeno un accesso);
 - se ha **caricato l'IBAN**;
 - quanti **capi ha inserito** per il rimborso;
-- uno **stato complessivo**, con un semaforo: verde se tutti e tre i punti
-  precedenti sono a posto, rosso se nessuno lo è, giallo negli altri casi.
+- uno **stato complessivo**, con un semaforo: verde se ci sono sia l'IBAN sia
+  almeno un capo inserito, rosso se mancano entrambi, giallo negli altri casi.
+  L'account attivato si vede ma non conta.
 
 Dopo la chiusura della campagna, la tabella mostra anche il **contributo**
 che ciascun gruppo riceve.

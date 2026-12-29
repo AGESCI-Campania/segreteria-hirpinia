@@ -44,5 +44,5 @@ valore e premi di nuovo **Salva**.
 
 Nella stessa pagina puoi aggiornare anche indirizzo, comune, provincia, CAP,
 codice fiscale del gruppo ed email alternativa. L'email istituzionale del
-gruppo, invece, non è modificabile da qui: arriva automaticamente
-dall'autorizzazione di Zona.
+gruppo, invece, non è modificabile da qui: arriva automaticamente dalle
+importazioni della Zona.

@@ -1500,7 +1500,7 @@ o non ha l'accesso, con i link ai manuali su Read the Docs, versione `stable` (u
 release): banco e seggi e gestione per comitato elettorale e scrutatori, gestione per
 presidenti e segretario, a tutti quelli di voto da girare ai votanti. Il comitato mozioni
 non la riceve. Un invio fallito non annulla la nomina. I manuali sono pubblicati nello
-stesso sito della guida dei capigruppo (`assemblea/`) e allegati in PDF solo alle release
+stesso sito della guida della piattaforma (`assemblea/`) e allegati in PDF solo alle release
 che li cambiano.
 
 **Statistiche di partecipazione** (decisioni di Andrea del 2026-11-23): solo i gestori,

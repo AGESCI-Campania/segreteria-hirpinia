@@ -61,5 +61,5 @@ ripetere il form per ognuna:
 
 !!! warning "Un file caricato per errore"
     Se nell'anteprima noti righe sbagliate, non confermare l'importazione:
-    correggi il file e ricaricalo. Una volta confermato, per correggere una
-    singola partecipazione dovrai farlo a mano dall'elenco della campagna.
+    correggi il file e ricaricalo. Dopo la conferma una partecipazione non si
+    può più correggere né eliminare dalla piattaforma: avvisa la Segreteria di Zona.

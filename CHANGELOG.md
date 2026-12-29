@@ -19,6 +19,8 @@ completa resta disponibile con `git log`.
   preferenziale nel Comitato. Una migrazione, che la attiva per le deleghe della
   Formazione Capi.
 - Organigramma: **Cambia la scadenza** prolunga un incarico già assegnato.
+- **Guida della piattaforma**: la guida su Read the Docs copre tutte le funzioni,
+  con un profilo per ogni tipo di utente e le schermate aggiornate.
 
 ### Modificato
 

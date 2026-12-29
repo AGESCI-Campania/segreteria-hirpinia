@@ -1,0 +1,40 @@
+# Pagine della guida della piattaforma (docs-utente/) e file che descrivono.
+# Prima di una release `guida_da_rivedere.py` elenca le pagine toccate: si
+# aggiornano solo quelle in cui è cambiato ciò che il testo dice o la schermata
+# mostra. Pattern in stile glob, relativi alla radice del repository.
+
+"accesso/accedere.md" = ["templates/account/*.html", "templates/accounts/attivazione.html", "templates/accounts/recupero.html", "templates/accounts/registrazione_capo.html", "templates/accounts/sessioni_lista.html", "templates/partials/sidebar.html", "apps/accounts/mfa.py", "apps/accounts/inviti.py", "apps/accounts/registrazione_capo.py", "apps/accounts/adapters.py"]
+"accesso/cambia-ruolo.md" = ["apps/accounts/ruolo_in_uso.py", "templates/partials/sidebar.html"]
+"accesso/deleghe.md" = ["apps/accounts/deleghe.py", "templates/accounts/delega*.html"]
+
+"profili/rdz.md" = ["apps/core/menu.py", "apps/core/templates/core/home.html", "apps/*/permessi.py"]
+"profili/comitato.md" = ["apps/core/menu.py", "apps/core/templates/core/home.html", "apps/pattuglie/permessi.py", "apps/pattuglie/ruoli.py", "apps/contributi/visibilita.py"]
+"profili/foca.md" = ["apps/core/menu.py", "apps/core/templates/core/home.html", "apps/pattuglie/permessi.py", "apps/anagrafica/tirocinio.py"]
+"profili/capogruppo.md" = ["apps/core/menu.py", "apps/core/templates/core/home.html", "apps/accounts/ruoli_derivati.py"]
+"profili/branche.md" = ["apps/core/menu.py", "apps/pattuglie/permessi.py", "templates/pattuglie/organo.html"]
+"profili/settori.md" = ["apps/core/menu.py", "apps/core/templates/core/home.html", "apps/pattuglie/permessi.py"]
+
+"capogruppo/iban-gruppo.md" = ["apps/organizzazione/templates/organizzazione/gruppo_gestione.html", "apps/organizzazione/iban.py", "apps/organizzazione/forms.py"]
+"capogruppo/partecipazioni-foca.md" = ["templates/contributi/partecipazione*.html", "templates/contributi/campagna_dettaglio.html", "apps/contributi/inserimento.py", "apps/contributi/forms.py"]
+"capogruppo/riepilogo-contributi.md" = ["templates/contributi/campagna_riepilogo_gruppi.html", "apps/contributi/riepilogo_gruppi.py"]
+"capogruppo/pattuglie.md" = ["templates/pattuglie/_statistiche.html", "templates/pattuglie/statistiche.html", "templates/pattuglie/appuntamento.html", "templates/pattuglie/calendario*.html"]
+"capogruppo/senza-incarichi.md" = ["templates/anagrafica/senza_incarichi.html", "apps/anagrafica/presenza.py"]
+"capogruppo/tirocinanti.md" = ["templates/anagrafica/*tirocinanti*.html", "apps/anagrafica/tirocinio.py"]
+
+"anagrafica/ricerca-soci.md" = ["apps/anagrafica/importazione.py", "apps/anagrafica/disattivazione.py", "templates/anagrafica/importazione_[!a]*.html", "templates/anagrafica/importazione_anteprima.html"]
+"anagrafica/autorizzazioni.md" = ["apps/anagrafica/importazione_autorizzazioni.py", "apps/anagrafica/incarichi.py", "apps/anagrafica/presenza.py", "templates/anagrafica/importazione_autorizzazioni*.html", "templates/anagrafica/assegna_incarico.html", "templates/anagrafica/capo_incarichi.html", "templates/anagrafica/senza_incarichi.html"]
+"anagrafica/consultare.md" = ["apps/anagrafica/esportazione.py", "apps/anagrafica/visibilita.py", "templates/anagrafica/esportazione*.html", "templates/anagrafica/ricerca_capo.html"]
+"anagrafica/gruppi.md" = ["apps/organizzazione/views.py", "apps/organizzazione/gruppi.py", "apps/organizzazione/templates/organizzazione/gruppo_*.html", "apps/contributi/disattivazione_gruppo.py", "templates/anagrafica/gruppo_incarichi.html"]
+"anagrafica/archivio.md" = ["apps/anagrafica/disattivazione.py", "templates/anagrafica/archivio.html"]
+"formazione/tirocinanti.md" = ["apps/anagrafica/tirocinio.py", "apps/anagrafica/views_tirocinio.py", "templates/anagrafica/*tirocinanti*.html"]
+
+"contributo/campagne.md" = ["apps/contributi/campagne.py", "apps/contributi/riepilogo_gruppi.py", "templates/contributi/campagna_*.html"]
+"contributo/valutare.md" = ["apps/contributi/valutazione.py", "templates/contributi/campagna_dettaglio.html", "templates/contributi/partecipazione_respingi.html", "templates/contributi/allegato_carica.html"]
+"contributo/chiudere-e-pagare.md" = ["apps/contributi/calcolo.py", "apps/contributi/simulazione.py", "apps/contributi/bonifici.py", "apps/contributi/riepilogo.py", "templates/contributi/campagna_dettaglio.html", "templates/contributi/bonifici_genera.html", "templates/contributi/campagna_liquida.html"]
+
+"note-spese/compilare.md" = ["apps/note_spese/creazione.py", "apps/note_spese/transizioni.py", "apps/note_spese/allegati.py", "apps/note_spese/calcolo_riga_auto.py", "apps/note_spese/promemoria.py", "templates/note_spese/nota_crea.html", "templates/note_spese/nota_dettaglio.html", "templates/note_spese/nota_lista.html", "templates/note_spese/riga_*.html", "templates/note_spese/allegato_carica.html"]
+"note-spese/gestire.md" = ["apps/note_spese/transizioni.py", "apps/note_spese/verifica.py", "apps/note_spese/eventi.py", "apps/note_spese/esportazione.py", "apps/note_spese/report_gestori.py", "templates/note_spese/nota_[!p]*.html", "templates/note_spese/evento_*.html", "templates/note_spese/impostazioni.html"]
+
+"amministrazione/ruoli-e-inviti.md" = ["apps/accounts/ruoli.py", "apps/accounts/inviti.py", "apps/accounts/sessioni.py", "apps/organizzazione/allowlist.py", "templates/accounts/ruolo_*.html", "templates/accounts/invito_*.html", "templates/accounts/deleghe_zona.html", "templates/accounts/sessioni_tutte_lista.html", "templates/accounts/impersona_lista.html", "templates/hijack/notification.html", "apps/organizzazione/templates/organizzazione/allowlist_*.html"]
+"amministrazione/impostazioni.md" = ["apps/core/forms.py", "apps/core/templates/core/impostazioni.html", "apps/pattuglie/modulo.py"]
+"amministrazione/email.md" = ["apps/core/template_email.py", "apps/core/invio_email.py", "apps/core/templates/core/template_email_*.html"]

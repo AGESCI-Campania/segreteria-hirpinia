@@ -90,6 +90,7 @@ Riavviare `mise run dev`, poi leggere le email inviate su `http://localhost:8025
 | `mise run mailpit-up` / `mailpit-down` | Mailpit in Docker (opzionale, alternativa a `console` con interfaccia web) |
 | `mise run docs-serve` | Anteprima locale della documentazione utente (MkDocs) |
 | `mise run docs-build` | Genera la documentazione utente (HTML + PDF) in `site/` |
+| `mise run guida-da-rivedere v2.3.0` | Pagine della guida toccate dopo quella release |
 | `mise run manuali-schermate` | Rifà le schermate dei manuali (dati inventati, Chrome) |
 | `mise run manuali-build` | Genera in PDF i manuali di voto in app, di voto al seggio, per il banco, di gestione e delle pattuglie |
 
@@ -206,7 +207,7 @@ apps/
 
 ## Documentazione
 
-- [`docs-utente/`](docs-utente/index.md) — guida per gli utenti finali (oggi: ruolo CG),
+- [`docs-utente/`](docs-utente/index.md) — guida della piattaforma, con un profilo per tipo di utente,
   costruita con MkDocs (`mise run docs-serve`/`docs-build`), pubblicata su
   [Read the Docs](https://segreteria-hirpinia.readthedocs.io) (linkata anche nel footer
   dell'applicazione come "Manuale d'uso") e distribuita anche in PDF
