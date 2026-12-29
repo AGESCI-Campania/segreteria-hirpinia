@@ -9,7 +9,12 @@ from .template_email import VARIABILE_PREFISSO_OGGETTO
 
 _RE_PREFISSO_IN_OGGETTO = re.compile(r"\{\{\s*" + VARIABILE_PREFISSO_OGGETTO + r"\s*\}\}")
 # A modulo Pattuglie spento non si mostrano.
-CAMPI_MAILING_LIST = ("mailing_list_dominio", "mailing_list_proprietario")
+CAMPI_MAILING_LIST = (
+    "mailing_list_dominio",
+    "mailing_list_proprietario",
+    "mailing_list_caselle",
+    "mailing_list_caselle_solo_invio",
+)
 
 
 class ImpostazioniPiattaformaForm(forms.ModelForm):
@@ -29,6 +34,8 @@ class ImpostazioniPiattaformaForm(forms.ModelForm):
         widgets = {
             "firma_html": forms.Textarea(attrs={"id": "id_firma_html", "rows": 8}),
             "firma_testo": forms.Textarea(attrs={"rows": 5}),
+            "mailing_list_caselle": forms.Textarea(attrs={"rows": 3}),
+            "mailing_list_caselle_solo_invio": forms.Textarea(attrs={"rows": 3}),
         }
 
     def __init__(self, *args, **kwargs):

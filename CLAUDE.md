@@ -535,6 +535,9 @@ Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
   un'altra parte li riporterebbe dentro. Google non restituisce l'id degli indirizzi esterni al
   dominio quando si aggiungono: `_rileggi()` li prende dall'elenco, e il Google finto dei test
   imita questo comportamento, non toglierlo.
+- **Caselle della Zona** (`_caselle()`, da Impostazioni): iscritte a tutte le liste senza un capo.
+  Le protezioni di `Confronto` contano solo le righe con un capo; chi non riceve si riconosce da
+  `solo_invio`, perché l'elenco dei membri di Google non dice la consegna.
 - **Mailing list, sicurezza**: le impostazioni del gruppo prima di qualsiasi membro (nasce aperto
   a chiunque), le uscite per ultime e mai un id appena aggiunto o riconosciuto (alias Gmail);
   mai adottare né eliminare un gruppo; non allentare le protezioni di `Confronto`. Mai indirizzi,

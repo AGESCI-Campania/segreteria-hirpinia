@@ -10,6 +10,12 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- Mailing list: in Impostazioni si indicano le **caselle della Zona** che
+  scrivono a tutte le liste. Alcune ne ricevono anche i messaggi, altre
+  scrivono soltanto (per esempio una casella condivisa). Due migrazioni.
+
 ## [2.3.0] - 2026-12-29
 
 ### Prima di aggiornare

@@ -26,6 +26,7 @@ from functools import partial
 
 from django.conf import settings
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.validators import validate_email
 from django.db import close_old_connections, transaction
 from django.db.models import Q, QuerySet, prefetch_related_objects
 from django.urls import reverse
@@ -38,7 +39,7 @@ from apps.accounts.models import Ruolo, Utente
 from apps.accounts.permessi import utenti_con_ruoli
 from apps.anagrafica.models import Capo
 from apps.core.invio_email import invia_email_template
-from apps.core.models import CodiceTemplateEmail, ImpostazioniPiattaforma
+from apps.core.models import CodiceTemplateEmail, ImpostazioniPiattaforma, elenco_indirizzi
 
 from . import google_gruppi, modulo
 from .avvisi_email import indirizzo as indirizzo_del_capo
@@ -87,6 +88,7 @@ IMPOSTAZIONI_GRUPPO = {
     "messageModerationLevel": "MODERATE_NON_MEMBERS",
     "replyTo": "REPLY_TO_LIST",
 }
+CASELLA_DELLA_ZONA = "Casella della Zona"
 ORA_CONTROLLO = 3
 DURATA_TURNO = datetime.timedelta(minutes=30)
 ESITI_MOSTRATI = 20
@@ -146,8 +148,29 @@ def mancanze() -> list[str]:
     return problemi
 
 
+def _verifica_caselle(nuove: ImpostazioniPiattaforma) -> None:
+    viste: set[str] = set()
+    for campo in ("mailing_list_caselle", "mailing_list_caselle_solo_invio"):
+        for casella in elenco_indirizzi(getattr(nuove, campo)):
+            problema = ""
+            try:
+                validate_email(casella)
+            except ValidationError:
+                problema = "non è un indirizzo email valido"
+            if casella in viste:
+                problema = "è già fra le caselle che ricevono: scegli un solo elenco"
+            elif casella == nuove.mailing_list_proprietario:
+                problema = "è il proprietario delle liste, che può già scrivere"
+            elif MailingList.objects.filter(indirizzo=casella).exists():
+                problema = "è l'indirizzo di una mailing list: serve una casella"
+            if problema:
+                raise ValidationError({campo: f"«{casella}» {problema}."})
+            viste.add(casella)
+
+
 def verifica_impostazioni(nuove: ImpostazioniPiattaforma) -> None:
-    """Dominio e proprietario, prima di salvarli."""
+    """Dominio, proprietario e caselle della Zona, prima di salvarli."""
+    _verifica_caselle(nuove)
     attuali = _impostazioni()
     accese = MailingList.objects.filter(accesa=True).exists()
     proprietario = nuove.mailing_list_proprietario
@@ -176,7 +199,8 @@ def verifica_impostazioni(nuove: ImpostazioniPiattaforma) -> None:
 
 @vieta_in_impersonificazione("mailing_list")
 def verifica_cambio_impostazioni(request) -> None:
-    """Il proprietario può tutto sulle liste: non si cambia impersonando qualcuno."""
+    """Il proprietario può tutto sulle liste e le caselle leggono anche il Comitato:
+    non si cambiano impersonando qualcuno."""
 
 
 # --- Le liste e i loro indirizzi -------------------------------------------
@@ -230,6 +254,8 @@ def _controlla_indirizzo(lista: MailingList, indirizzo: str) -> None:
         raise ValidationError("Questo indirizzo è riservato: scegline un altro.")
     if indirizzo == _impostazioni().mailing_list_proprietario:
         raise ValidationError("È l'indirizzo del proprietario delle liste: scegline un altro.")
+    if indirizzo in _caselle(_impostazioni()):
+        raise ValidationError("È una delle caselle della Zona: scegline un altro.")
     altre = MailingList.objects.exclude(pk=lista.pk).select_related("organo")
     if any(indirizzo == indirizzo_di(altra) for altra in altre):
         raise ValidationError("L'indirizzo è già di un'altra mailing list: scegline un altro.")
@@ -249,20 +275,31 @@ def imposta_indirizzo(request, lista: MailingList, nome: str) -> None:
 # --- Chi ne fa parte -------------------------------------------------------
 
 
+def _caselle(impostazioni: ImpostazioniPiattaforma) -> dict[str, bool]:
+    """Le caselle della Zona, iscritte a tutte le liste, e se scrivono soltanto."""
+    solo_invio = elenco_indirizzi(impostazioni.mailing_list_caselle_solo_invio)
+    ricevono = elenco_indirizzi(impostazioni.mailing_list_caselle)
+    return dict.fromkeys(solo_invio, True) | dict.fromkeys(ricevono, False)
+
+
 @dataclass
 class Atteso:
     indirizzo: str
     ruolo: RuoloLista
     capi: list[Capo] = field(default_factory=list)
+    # Può scrivere ma non riceve: solo per le caselle della Zona.
+    solo_invio: bool = False
 
     @property
     def consegna(self) -> str:
-        return _consegna(self.ruolo)
+        return _consegna(self.ruolo, solo_invio=self.solo_invio)
 
     @property
     def persone(self) -> str:
         if self.ruolo == RuoloLista.OWNER:
             return "Segreteria"
+        if not self.capi:
+            return CASELLA_DELLA_ZONA
         return ", ".join(f"{c.nome} {c.cognome}" for c in self.capi)
 
 
@@ -281,8 +318,8 @@ class Attesi:
         return [a for a in self.membri if a.ruolo == RuoloLista.MANAGER]
 
 
-def _consegna(ruolo: str) -> str:
-    return CONSEGNA_NESSUNA if ruolo == RuoloLista.OWNER else CONSEGNA_TUTTO
+def _consegna(ruolo: str, *, solo_invio: bool) -> str:
+    return CONSEGNA_NESSUNA if solo_invio or ruolo == RuoloLista.OWNER else CONSEGNA_TUTTO
 
 
 def _piu_alto(*ruoli: str) -> RuoloLista:
@@ -316,10 +353,12 @@ def _persone(lista: MailingList) -> dict[str, tuple[Capo, RuoloLista]]:
 
 def membri_attesi(lista: MailingList) -> Attesi:
     """Un membro per indirizzo, con il ruolo più alto fra le persone che lo usano.
-    Se è quello del proprietario, vince il proprietario."""
+    Se è quello del proprietario, vince il proprietario. Una casella della Zona usata
+    anche da una persona della lista vale come quella persona, quindi riceve."""
     persone = _persone(lista)
     prefetch_related_objects([capo for capo, _ in persone.values()], "utente")
-    casella = _impostazioni().mailing_list_proprietario
+    impostazioni = _impostazioni()
+    casella = impostazioni.mailing_list_proprietario
     membri: dict[str, Atteso] = {}
     senza_email = []
     for capo, ruolo in persone.values():
@@ -330,6 +369,10 @@ def membri_attesi(lista: MailingList) -> Attesi:
             atteso = membri.setdefault(indirizzo, Atteso(indirizzo, ruolo))
             atteso.ruolo = _piu_alto(atteso.ruolo, ruolo)
             atteso.capi.append(capo)
+    for indirizzo, solo_invio in _caselle(impostazioni).items():
+        if indirizzo != casella:
+            nuovo = Atteso(indirizzo, RuoloLista.MEMBER, solo_invio=solo_invio)
+            membri.setdefault(indirizzo, nuovo)
     return Attesi(
         membri=list(membri.values()),
         proprietario=Atteso(casella, RuoloLista.OWNER) if casella else None,
@@ -461,7 +504,7 @@ class Confronto:
         self.messi = {
             riga.google_id: riga
             for riga in self.specchio.values()
-            if riga.google_id and riga.ruolo != RuoloLista.OWNER
+            if riga.google_id and riga.capo_id is not None
         }
         self.spariti = {
             google_id
@@ -527,7 +570,8 @@ class Anteprima:
             if riga is None:
                 chi = "Aggiunto a mano su Google"
             elif riga.capo is None:
-                chi = "Proprietario precedente"
+                e_proprietario = riga.ruolo == RuoloLista.OWNER
+                chi = "Proprietario precedente" if e_proprietario else CASELLA_DELLA_ZONA
             else:
                 chi = f"{riga.capo.nome} {riga.capo.cognome}"
             elenco.append((chi, membro.indirizzo))
@@ -577,7 +621,7 @@ def anteprima(lista: MailingList) -> Anteprima:
         indirizzo,
         stato,
         gruppo.id if gruppo is not None else "",
-        sorted((a.indirizzo, a.ruolo) for a in attesi.tutti),
+        sorted((a.indirizzo, a.ruolo, a.solo_invio) for a in attesi.tutti),
         sorted(m.id for m in confronto.escono),
         sorted(confronto.spariti),
     ]
@@ -689,6 +733,10 @@ class _Aggiornamento:
         # possono essere la stessa casella: vale il ruolo più alto.
         self.attuali: dict[str, Membro] = {}
         self.voluti: dict[str, RuoloLista] = {}
+        # Chi riceve i messaggi, e di chi va riscritto se li riceve: nell'elenco dei
+        # membri Google non lo dice.
+        self.ricevono: set[str] = set()
+        self.consegna_da_scrivere: set[str] = set()
         self.ruoli_rifiutati: set[str] = set()
         self.non_riconosciuti = 0
         self.da_rileggere: list[Atteso] = []
@@ -707,7 +755,7 @@ class _Aggiornamento:
         for atteso in attesi.tutti:
             membro = confronto.trovati.get(atteso.indirizzo)
             if membro is not None:
-                self._riconosci(atteso, membro)
+                self._riconosci(atteso, self._con_consegna(atteso, membro, confronto))
         self._proprietario(attesi.proprietario, confronto)
         for atteso in confronto.entrano:
             if atteso is not attesi.proprietario:
@@ -802,7 +850,22 @@ class _Aggiornamento:
 
     # --- Membri ---
 
+    def _con_consegna(self, atteso: Atteso, membro: Membro, confronto: Confronto) -> Membro:
+        """Segna chi ha cambiato modo di ricevere; di chi scrive soltanto lo ricontrolla
+        una volta per notte."""
+        riga = confronto.specchio.get(atteso.indirizzo)
+        if atteso.solo_invio != (riga is not None and riga.solo_invio):
+            self.consegna_da_scrivere.add(membro.id)
+        elif atteso.solo_invio and self.completo:
+            try:
+                return self.google.membro(self.lista.gruppo_id, membro.id)
+            except IndirizzoRifiutato:
+                pass
+        return membro
+
     def _riconosci(self, atteso: Atteso, membro: Membro) -> None:
+        if atteso.consegna == CONSEGNA_TUTTO:
+            self.ricevono.add(membro.id)
         self.attuali.setdefault(membro.id, membro)
         self.voluti[membro.id] = _piu_alto(
             atteso.ruolo, self.voluti.get(membro.id, RuoloLista.MEMBER)
@@ -817,6 +880,7 @@ class _Aggiornamento:
                 "ruolo": atteso.ruolo,
                 "google_id": google_id,
                 "rifiutato": rifiutato,
+                "solo_invio": atteso.solo_invio,
             },
         )
 
@@ -884,13 +948,15 @@ class _Aggiornamento:
 
     def _allinea_ruolo(self, google_id: str) -> None:
         membro, voluto = self.attuali[google_id], self.voluti[google_id]
-        riceve_copia = voluto == RuoloLista.OWNER and membro.consegna not in ("", CONSEGNA_NESSUNA)
-        if membro.ruolo != voluto or riceve_copia:
+        consegna = _consegna(voluto, solo_invio=google_id not in self.ricevono)
+        riceve_copia = consegna == CONSEGNA_NESSUNA and membro.consegna not in ("", consegna)
+        if membro.ruolo != voluto or riceve_copia or google_id in self.consegna_da_scrivere:
             self._passo()
             try:
                 self.attuali[google_id] = self.google.modifica(
-                    self.lista.gruppo_id, membro, voluto, _consegna(voluto)
+                    self.lista.gruppo_id, membro, voluto, consegna
                 )
+                self.consegna_da_scrivere.discard(google_id)
             except IndirizzoRifiutato:
                 # Resta con il ruolo che ha: gli altri proseguono.
                 self.esito.rifiutati += 1
@@ -1074,8 +1140,8 @@ def _lascia_turno(chi: str) -> None:
 
 def _diversa(lista: MailingList) -> bool:
     """Lo specchio non corrisponde agli iscritti attesi. Non chiama Google."""
-    attesi = {(a.indirizzo, str(a.ruolo)) for a in membri_attesi(lista).tutti}
-    return attesi != set(lista.iscritti.values_list("indirizzo", "ruolo"))
+    attesi = {(a.indirizzo, str(a.ruolo), a.solo_invio) for a in membri_attesi(lista).tutti}
+    return attesi != set(lista.iscritti.values_list("indirizzo", "ruolo", "solo_invio"))
 
 
 def _in_funzione() -> QuerySet[MailingList]:

@@ -14,7 +14,7 @@
             <tr>
               <td>{{ r.atteso.persone }}</td>
               {% if con_indirizzi %}<td>{{ r.atteso.indirizzo }}</td>{% endif %}
-              <td>{{ r.atteso.ruolo.label }}</td>
+              <td>{% if r.atteso.solo_invio %}Scrive, non riceve{% else %}{{ r.atteso.ruolo.label }}{% endif %}</td>
               {% if lista.accesa %}<td>{% if r.rifiutato %}<span class="badge theme-warning">{{ r.stato }}</span>{% else %}{{ r.stato }}{% endif %}</td>{% endif %}
               {% if con_indirizzi %}
                 <td>

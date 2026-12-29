@@ -22,6 +22,9 @@ volta.
 - Gli iscritti scrivono liberamente. I messaggi di chi è fuori dalla lista aspettano
   l'approvazione. La Segreteria può sempre approvarli.
 - Rispondendo a un messaggio si scrive a tutta la lista.
+- Le **caselle della Zona** indicate in **Amministrazione → Impostazioni** sono iscritte a tutte
+  le liste. Alcune scrivono e ricevono; altre, come una casella condivisa, scrivono soltanto. Chi
+  legge sia una di queste caselle sia la propria riceve due copie.
 - Nessuno può uscire da solo. Chi viene aggiunto o tolto a mano su Google torna com'era alla
   notte successiva.
 - L'indirizzo usato è quello dell'anagrafica o, se manca, quello dell'account. Due persone con

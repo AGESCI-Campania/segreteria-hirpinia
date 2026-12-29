@@ -1888,6 +1888,13 @@ rientrerebbe alla notte successiva perché il suo servizio continua.
 membro (verificato in produzione il 2026-12-29): si rilegge dall'elenco nello stesso giro. Finché
 qualcuno resta non riconosciuto non esce nessuno.
 
+**Caselle della Zona** (decisione di Andrea, 2026-12-29). Gli indirizzi istituzionali scrivono a
+tutte le liste senza approvazione: sono iscritti a ciascuna, da due elenchi in Impostazioni. Il
+primo riceve anche i messaggi (gli RdZ, che accettano una seconda copia), il secondo scrive
+soltanto (consegna `NONE`, per la casella condivisa). Non contano nelle protezioni, che guardano
+solo le persone. L'elenco dei membri di Google non dice chi riceve: lo tiene
+`IscrittoLista.solo_invio` e ogni notte si rilegge.
+
 ### D-75 — Capi in attesa, «Senza incarichi» e archivio
 
 Decisione di Andrea (2026-12-29). Per i soci nuovi l'autorizzazione arriva prima della

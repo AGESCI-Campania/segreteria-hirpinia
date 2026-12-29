@@ -23,7 +23,7 @@
     <section class="mb-7">
       <h2 class="fs-lg">Entrano ({{ vista.entrano|length }})</h2>
       {% if vista.entrano %}
-        <ul class="list-group">{% for a in vista.entrano %}<li class="list-group-item">{{ a.persone }} <span class="fg-2">{{ a.indirizzo }}</span>{% if a.ruolo == "MANAGER" %} <span class="badge theme-info">{{ a.ruolo.label }}</span>{% endif %}</li>{% endfor %}</ul>
+        <ul class="list-group">{% for a in vista.entrano %}<li class="list-group-item">{{ a.persone }} <span class="fg-2">{{ a.indirizzo }}</span>{% if a.ruolo == "MANAGER" %} <span class="badge theme-info">{{ a.ruolo.label }}</span>{% elif a.solo_invio %} <span class="badge theme-secondary">Scrive, non riceve</span>{% endif %}</li>{% endfor %}</ul>
       {% else %}<p class="fg-2">Nessuno.</p>{% endif %}
     </section>
     {% if vista.gruppo %}

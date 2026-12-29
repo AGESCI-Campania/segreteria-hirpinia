@@ -62,7 +62,7 @@
             </div>
           {% endif %}
         {% endif %}
-        {% if field.name == "mailing_list_dominio" or field.name == "mailing_list_proprietario" %}
+        {% if "mailing_list_" in field.name %}
           <div class="form-text">{{ field.help_text }}</div>
         {% endif %}
         {{ field.errors }}

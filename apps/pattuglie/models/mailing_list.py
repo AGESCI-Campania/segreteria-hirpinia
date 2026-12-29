@@ -112,6 +112,7 @@ class IscrittoLista(models.Model):
     ruolo = models.CharField(max_length=7, choices=RuoloLista.choices)
     google_id = models.CharField(max_length=100, blank=True)
     rifiutato = models.BooleanField(default=False)
+    solo_invio = models.BooleanField(default=False)
 
     class Meta:
         verbose_name = "Iscritto"

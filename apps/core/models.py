@@ -8,6 +8,8 @@ davvero, non prima (CLAUDE.md: niente implementazioni a metà)."""
 
 from __future__ import annotations
 
+import re
+
 from django.core.validators import (
     MaxValueValidator,
     MinValueValidator,
@@ -16,6 +18,11 @@ from django.core.validators import (
 from django.db import models
 
 from .tema import SCELTE_BRANCA_TEMA
+
+
+def elenco_indirizzi(testo: str) -> list[str]:
+    """Gli indirizzi scritti uno per riga, o separati da virgole: minuscoli, senza doppi."""
+    return list(dict.fromkeys(filter(None, re.split(r"[\s,;]+", testo.lower()))))
 
 
 class CodiceTemplateEmail(models.TextChoices):
@@ -181,6 +188,21 @@ class ImpostazioniPiattaforma(models.Model):
             "ogni lista e può sempre approvare i messaggi, ma non ne riceve copia."
         ),
     )
+    mailing_list_caselle = models.TextField(
+        blank=True,
+        default="",
+        verbose_name="Caselle della Zona in tutte le mailing list",
+        help_text="Scrivono a tutte le liste e ne ricevono i messaggi. Una per riga.",
+    )
+    mailing_list_caselle_solo_invio = models.TextField(
+        blank=True,
+        default="",
+        verbose_name="Caselle della Zona che scrivono soltanto",
+        help_text=(
+            "Scrivono a tutte le liste ma non ne ricevono i messaggi: per esempio una casella "
+            "condivisa. Una per riga."
+        ),
+    )
 
     class Meta:
         verbose_name = "Impostazioni piattaforma"
@@ -200,6 +222,8 @@ class ImpostazioniPiattaforma(models.Model):
 
         self.mailing_list_dominio = self.mailing_list_dominio.lower() or DOMINIO_MAILING_LIST
         self.mailing_list_proprietario = self.mailing_list_proprietario.lower()
+        for campo in ("mailing_list_caselle", "mailing_list_caselle_solo_invio"):
+            setattr(self, campo, "\n".join(elenco_indirizzi(getattr(self, campo))))
         verifica_impostazioni(self)
 
     @classmethod

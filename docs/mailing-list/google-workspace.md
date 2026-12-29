@@ -122,10 +122,13 @@ su quella del calendario.
 
 In **Amministrazione → Impostazioni**:
 
-1. accendere **Modulo Pattuglie e Consiglio di Zona attivo** e **salvare**: i due campi qui
+1. accendere **Modulo Pattuglie e Consiglio di Zona attivo** e **salvare**: i campi qui
    sotto e la pagina delle mailing list compaiono solo dopo;
 2. controllare il dominio delle mailing list;
-3. scrivere il **proprietario delle mailing list**, cioè la casella della Segreteria.
+3. scrivere il **proprietario delle mailing list**, cioè la casella della Segreteria;
+4. se servono, scrivere le **caselle della Zona** da iscrivere a tutte le liste, una per riga: nel
+   primo elenco quelle che ricevono i messaggi, nel secondo quelle che scrivono soltanto. Possono
+   essere di un altro dominio. Aggiungerle a mano su Google non basta: la notte dopo escono.
 
 ## 4. Verifica
 
