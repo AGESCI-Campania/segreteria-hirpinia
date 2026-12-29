@@ -1,0 +1,28 @@
+{% load bootstrap_icons %}
+{% comment %}
+Installazione dell'app sul telefono (static/js/installa-app.js). La finestra delle istruzioni è in
+ogni pagina, perché si apre anche dal menu dell'account; l'invito compare solo nella Home. Nascosti
+finché lo script non sa se e come l'app si può installare. L'app funziona solo online: niente
+service worker, nessuna pagina resta sul telefono.
+{% endcomment %}
+<dialog class="dialog" id="installa-app" aria-labelledby="installa-app-titolo">
+  <div class="dialog-header">
+    <h2 class="dialog-title h5" id="installa-app-titolo">Installa l'app</h2>
+    <button type="button" class="btn-close" data-bs-dismiss="dialog" aria-label="Chiudi"></button>
+  </div>
+  <div class="dialog-body">
+    <div data-istruzioni="ios" hidden>
+      <ol>
+        <li>Tocca il tasto Condividi {% bs_icon "box-arrow-up" %} del browser.</li>
+        <li>Scegli <strong>Aggiungi alla schermata Home</strong>.</li>
+        <li>Apri l'app dalla sua icona e accedi: la prima volta serve anche se sei già entrato dal browser.</li>
+      </ol>
+    </div>
+    <div data-istruzioni="mac" hidden>
+      <p class="mb-0">Nel menu <strong>Archivio</strong> di Safari scegli <strong>Aggiungi al Dock</strong>.</p>
+    </div>
+    <div data-istruzioni="android" hidden>
+      <p class="mb-0">Apri il menu del browser (i tre puntini) e scegli <strong>Installa app</strong> o <strong>Aggiungi a schermata Home</strong>.</p>
+    </div>
+  </div>
+</dialog>

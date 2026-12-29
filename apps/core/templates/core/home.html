@@ -1,33 +1,77 @@
 {% extends "base.html" %}
-{% load agesci_tags %}
+{% load static %}
 {% load bootstrap_icons %}
 
 {% block page_title %}Segreteria Hirpinia — {{ agesci_theme_nome }}{% endblock %}
 
 {% block content %}
-  <div class="text-center py-7">
-    {% emblema_zona "hirpinia" css_class="img-fluid mb-5 w-25" alt=agesci_theme_nome %}
-    <h1>Segreteria Hirpinia</h1>
-    <p class="fs-lg fw-light">Piattaforma di segreteria della AGESCI {{ agesci_theme_nome }}.</p>
+  <div class="d-flex align-items-center gap-5 mb-7">
+    <img src="{% static 'pwa/icona-192.png' %}" width="72" height="72" alt="">
+    <div>
+      <h1 class="mb-0">Segreteria Hirpinia</h1>
+      <p class="fg-2 mb-0">Piattaforma di segreteria della AGESCI {{ agesci_theme_nome }}.</p>
+    </div>
+  </div>
+
+  <div id="invito-app" class="alert theme-info mb-7 d-none">
+    <div class="d-flex flex-wrap align-items-center gap-3 w-100">
+      <span class="flex-grow-1">Puoi installare Segreteria Hirpinia su questo dispositivo e aprirla dalla sua icona, come le altre app.</span>
+      <button type="button" class="btn-solid theme-primary btn-sm" data-installa-app>Installa l'app</button>
+      <button type="button" class="btn-outline theme-secondary btn-sm" id="invito-app-chiudi">Non ora</button>
+    </div>
   </div>
 
   {% if sezioni_menu %}
-    <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 g-7">
-      {% for sezione in sezioni_menu %}
-        <div class="col">
-          <div class="card h-100">
-            <div class="card-header">{% bs_icon sezione.icona %} {{ sezione.etichetta }}</div>
-            <div class="list-group list-group-flush">
-              {% for voce in sezione.voci %}
-                <a href="{{ voce.url }}" class="list-group-item list-group-item-action">
-                  {% bs_icon voce.icona %} {{ voce.etichetta }}
-                </a>
-              {% endfor %}
+    <section class="mb-7" aria-labelledby="da-fare">
+      <h2 class="h4" id="da-fare">Da fare</h2>
+      {% if da_fare %}
+        <div class="list-group">
+          {% for voce in da_fare %}
+            <a href="{{ voce.url }}" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
+              {% bs_icon voce.icona %}
+              <span class="flex-grow-1">{% if voce.numero %}<strong>{{ voce.numero }}</strong> {% endif %}{{ voce.testo }}</span>
+              {% if voce.urgente %}<span class="badge theme-warning">Urgente</span>{% endif %}
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="fg-2">Nulla in attesa.</p>
+      {% endif %}
+    </section>
+
+    {% if prossimi_appuntamenti %}
+      <section class="mb-7" aria-labelledby="prossimi-appuntamenti">
+        <h2 class="h4" id="prossimi-appuntamenti">Prossimi appuntamenti</h2>
+        <div class="list-group">
+          {% for a in prossimi_appuntamenti %}
+            <a href="{% url 'pattuglie:appuntamento' a.pk %}" class="list-group-item list-group-item-action">
+              <strong>{{ a.titolo }}</strong> <span class="fg-2">{{ a.organo }}</span>
+              <span class="d-block small fg-2">{{ a.inizio|date:"l j F Y, H:i" }}{% if a.luogo %} · {{ a.luogo }}{% endif %}</span>
+            </a>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <section aria-labelledby="funzioni">
+      <h2 class="h4" id="funzioni">Tutte le funzioni</h2>
+      <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 g-5">
+        {% for sezione in sezioni_menu %}
+          <div class="col">
+            <div class="card h-100">
+              <div class="card-header d-flex flex-row align-items-center gap-3">{% bs_icon sezione.icona %} {{ sezione.etichetta }}</div>
+              <div class="list-group list-group-flush">
+                {% for voce in sezione.voci %}
+                  <a href="{{ voce.url }}" class="list-group-item list-group-item-action">
+                    {% bs_icon voce.icona %} {{ voce.etichetta }}
+                  </a>
+                {% endfor %}
+              </div>
             </div>
           </div>
-        </div>
-      {% endfor %}
-    </div>
+        {% endfor %}
+      </div>
+    </section>
   {% else %}
     <div class="alert theme-info">
       Il tuo account non ha ancora un ruolo attivo: la segreteria di Zona lo assegnerà a breve.

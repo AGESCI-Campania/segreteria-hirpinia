@@ -5,12 +5,13 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.urls import reverse
 from django.views import View
 from django.views.generic import ListView, TemplateView
 
 from apps.accounts.mixins import RuoloRequiredMixin
-from apps.accounts.models import Ruolo
+from apps.accounts.models import Ruolo, Utente
 from apps.pattuglie import mailing_list
 from apps.pattuglie import modulo as modulo_pattuglie
 
@@ -44,6 +45,48 @@ def template_email_in_uso():
 
 class HomeView(LoginRequiredMixin, TemplateView):
     template_name = "core/home.html"
+
+    def get_context_data(self, **kwargs):
+        # Importato qui: da_fare usa tutti i moduli, che a loro volta usano apps.core.
+        from apps.core import da_fare
+
+        contesto = super().get_context_data(**kwargs)
+        assert isinstance(self.request.user, Utente)
+        contesto["da_fare"] = da_fare.voci(self.request.user)
+        contesto["prossimi_appuntamenti"] = da_fare.prossimi_appuntamenti(self.request.user)
+        return contesto
+
+
+class ManifestView(View):
+    """Il manifest che rende il sito installabile sul telefono: pubblico e senza dati. Solo
+    online, per decisione di Andrea: nessun service worker."""
+
+    def get(self, request):
+        def icona(nome: str, lato: int, **extra) -> dict:
+            misura = f"{lato}x{lato}"
+            return {"src": static(f"pwa/{nome}.png"), "sizes": misura, "type": "image/png"} | extra
+
+        manifest = {
+            "id": "/",
+            "name": "Segreteria Hirpinia",
+            "short_name": "Segreteria",
+            "description": "Piattaforma di segreteria della AGESCI Zona Hirpinia",
+            "lang": "it",
+            "start_url": reverse("core:home"),
+            "scope": "/",
+            "display": "standalone",
+            "background_color": "#ffffff",
+            "theme_color": "#7a1e99",
+            "icons": [
+                icona("icona-192", 192),
+                icona("icona-512", 512),
+                icona("icona-192-maskable", 192, purpose="maskable"),
+                icona("icona-512-maskable", 512, purpose="maskable"),
+            ],
+        }
+        risposta = JsonResponse(manifest, content_type="application/manifest+json")
+        risposta["Cache-Control"] = "public, max-age=3600"
+        return risposta
 
 
 class PrivacyPolicyView(TemplateView):

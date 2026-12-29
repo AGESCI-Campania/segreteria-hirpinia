@@ -96,6 +96,7 @@ aggiornano con lui; qui stanno solo le voci e il menu utente.
       {% if puo_impersonare %}
         <a class="menu-item" href="{% url 'accounts:impersona_lista' %}">Impersona un utente</a>
       {% endif %}
+      <button type="button" class="menu-item d-none" data-installa-app>Installa l'app</button>
       <a class="menu-item" href="{% url 'account_logout' %}">Esci</a>
     </div>
     {% if scelte_ruolo %}<form id="ag-cambia-ruolo" method="post" action="{% url 'accounts:cambia_ruolo' %}">{% csrf_token %}</form>{% endif %}
