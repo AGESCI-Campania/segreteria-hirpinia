@@ -1,8 +1,7 @@
 # Cambia ruolo
 
-Se oltre che capogruppo hai un altro ruolo, per esempio un incarico in Comitato di Zona o la
-delega di un altro gruppo, usi **un ruolo alla volta**. Se hai solo il ruolo di capogruppo non
-cambia nulla e questa pagina non ti serve.
+Se hai più ruoli, per esempio capogruppo e membro del Comitato, o la delega di un'altra persona, ne
+usi **uno alla volta**. Se ne hai uno solo questa pagina non ti serve.
 
 ## Come si cambia
 

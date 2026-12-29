@@ -16,9 +16,38 @@ scheda, controllo del voto, problemi) esistono una volta sola e ogni manuale le 
 con il proprio `nav`. Nei testi la piattaforma si chiama «la piattaforma», mai con il nome
 del progetto.
 
+## Guida della piattaforma
+
+La guida principale su Read the Docs (`mkdocs.yml`, testi in `docs-utente/`) copre tutta la
+piattaforma. Ha due tipi di pagine:
+
+- **profili** (`docs-utente/profili/`), uno per RdZ e Segreteria, membri di Comitato, incaricati
+  Fo.Ca., capigruppo, incaricati alle branche, incaricati ai settori: che cosa vede quella
+  persona, che cosa deve fare e quando, con i collegamenti alle pagine per funzione;
+- **funzioni** (tutte le altre cartelle): ognuna spiega una funzione, una volta sola. Un profilo
+  non ne ripete il contenuto.
+
+Assemblee e Pattuglie hanno i loro manuali, collegati dal menu: la guida non li ricopia.
+
+Come si scrive una pagina:
+
+- italiano semplice, «tu», frasi brevi; prima che cosa si ottiene, poi i passi numerati;
+- i nomi di menu, pulsanti e campi in **grassetto**, identici a quelli che si leggono nella
+  pagina, controllati sul template e sul form, mai a memoria;
+- la piattaforma si chiama «la piattaforma» o «Segreteria Hirpinia», mai con il nome del progetto;
+  niente nomi di file, di modelli o codici di decisione;
+- si dice chi può fare la cosa descritta e che cosa succede dopo, email comprese;
+- le azioni che non si annullano hanno un `!!! warning`;
+- una o più schermate per pagina, con un testo alternativo che dice che cosa si vede. Le fanno gli
+  script `test_schermate_*.py`, con persone, gruppi e IBAN inventati.
+
+Ogni pagina è elencata in `guida-pagine.toml` con i file della piattaforma che descrive.
+
 ## Quando si aggiornano
 
-Solo se cambiano le pagine che descrivono, elencate in `pagine.toml`. La CI avvisa (senza
+**Solo alle release**, e solo le pagine e le schermate toccate da modifiche che cambiano ciò che
+il manuale dice o mostra: una correzione interna non conta. Le pagine descritte dai manuali sono
+elencate in `pagine.toml`, quelle della guida in `guida-pagine.toml`. La CI avvisa (senza
 bloccare) quando una di quelle cambia e la cartella del manuale no
 (`verifica_aggiornamento.py`). Se nulla cambia, testo e schermate restano quelli della
 release precedente.

@@ -1,40 +1,39 @@
-# Guida per i Capigruppo
+# Guida di Segreteria Hirpinia
 
-Questa guida spiega come usare **Segreteria AGESCI Hirpinia**, la piattaforma
-di segreteria della Zona, con l'account email del tuo gruppo (ruolo **CG**).
+**Segreteria Hirpinia** è la piattaforma di segreteria della Zona: anagrafica dei capi, contributo
+Fo.Ca., note spese, assemblee, pattuglie e Consiglio.
 
-!!! info "A chi è rivolta"
-    L'account email di gruppo ha accesso a un numero ristretto di funzionalità:
-    questa guida copre le più usate. Altre guide, per gli
-    altri ruoli della piattaforma, verranno pubblicate in seguito.
+## Parti dal tuo profilo
 
-## Cosa puoi fare
+Ogni profilo dice che cosa vedi, che cosa puoi fare e quando, e rimanda alle pagine con i passaggi.
 
-- [**Impostare l'IBAN e l'intestazione del conto del tuo gruppo**](capogruppo/iban-gruppo.md) —
-  necessario perché il gruppo possa ricevere il contributo Fo.Ca.
-- [**Inserire la partecipazione dei capi al contributo Fo.Ca.**](capogruppo/partecipazioni-foca.md) —
-  sia una alla volta, sia caricando un file con più partecipazioni insieme.
-- [**Controllare il riepilogo dei gruppi**](capogruppo/riepilogo-contributi.md) —
-  una tabella con la situazione di invio di tutti i gruppi della Zona per la
-  campagna in corso.
-- [**Seguire pattuglie e Consiglio di Zona**](capogruppo/pattuglie.md) —
-  presenze dei tuoi capi, verbali e calendario.
-- [**Capi senza incarichi**](capogruppo/senza-incarichi.md) —
-  chi non compare nell'ultima autorizzazione e i capi nuovi in attesa di ricerca soci.
-- [**Tirocinanti**](capogruppo/tirocinanti.md) —
-  chi è in tirocinio nel tuo gruppo, e il livello Fo.Ca. dei capi nuovi da confermare.
-- [**Cambiare ruolo**](capogruppo/cambia-ruolo.md) —
-  solo se, oltre che capogruppo, hai un altro ruolo o una delega.
+| Profilo | A chi serve |
+| --- | --- |
+| [**Responsabili di Zona e Segreteria**](profili/rdz.md) | Chi gestisce tutta la piattaforma |
+| [**Membri di Comitato**](profili/comitato.md) | Membri eletti, Consigliere Generale, Assistente Ecclesiastico |
+| [**Incaricati Fo.Ca.**](profili/foca.md) | Chi ha la delega alla Formazione Capi |
+| [**Capigruppo**](profili/capogruppo.md) | Chi usa l'account del gruppo o è capogruppo con il proprio |
+| [**Incaricati alle branche**](profili/branche.md) | Incaricati L/C, E/G e R/S |
+| [**Incaricati ai settori**](profili/settori.md) | Chi segue un settore, con o senza pattuglia |
 
-## Come accedere
+Hai più di un incarico? Leggi entrambi i profili: in piattaforma si usa
+[un ruolo alla volta](accesso/cambia-ruolo.md).
 
-Vai su [segreteria.agescihirpinia.it](https://segreteria.agescihirpinia.it) e
-accedi con l'email e la password dell'account del tuo gruppo. Se non hai ancora
-attivato l'account, segui il link ricevuto via email dalla segreteria di Zona.
+## Per tutti
 
-Per cambiare la password, gestire le deleghe o chiudere le sessioni aperte su altri dispositivi,
-premi il tuo nome in fondo al menu.
+- [**Accedere**](accesso/accedere.md): attivare l'account, password e secondo fattore.
+- [**Cambiare ruolo**](accesso/cambia-ruolo.md), se ne hai più di uno.
+- [**Delegare il proprio ruolo**](accesso/deleghe.md) a un'altra persona, per un periodo.
+- [**Compilare una nota spese**](note-spese/compilare.md).
 
-!!! info "Autenticazione a due fattori"
-    Non è richiesta per l'account del gruppo (ruolo CG): è obbligatoria solo per
-    segreteria di Zona, RDZ e amministratori.
+## Manuali a parte
+
+- [Pattuglie e Consiglio di Zona](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/)
+- [Gestione dell'assemblea](https://segreteria-hirpinia.readthedocs.io/it/stable/assemblea/gestione/)
+- [Banco e seggi](https://segreteria-hirpinia.readthedocs.io/it/stable/assemblea/banco/)
+- [Voto in app](https://segreteria-hirpinia.readthedocs.io/it/stable/assemblea/voto-app/) e
+  [voto al seggio](https://segreteria-hirpinia.readthedocs.io/it/stable/assemblea/voto-seggio/)
+
+!!! info "Questa guida e la piattaforma"
+    La guida si aggiorna a ogni nuova versione della piattaforma. Se una pagina non corrisponde a
+    quello che vedi, avvisa la Segreteria di Zona.
