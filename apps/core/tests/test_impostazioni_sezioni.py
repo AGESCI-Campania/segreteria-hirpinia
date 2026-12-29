@@ -157,7 +157,7 @@ class TestSalvataggio:
         assert html.count('id="id_durata_inattivita_minuti_error"') == 1
         assert html.index('_minuti_error"') < html.index('id="email"')
         # Il riassunto resta quello dei valori salvati.
-        assert "dopo 60 minuti" in _stato(html, "generale")
+        assert "Inattività: 60 minuti" in _stato(html, "generale")
 
     @pytest.mark.parametrize("codice", ["", "inventata", "\x00", "Generale"])
     def test_sezione_sconosciuta(self, client, codice):

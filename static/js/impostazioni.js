@@ -38,4 +38,15 @@
     window.addEventListener("pageshow", aggiorna);
     aggiorna();
   });
+
+  // La tendina dei giorni scrive quanti sono scelti solo quando cambiano: senza questo,
+  // con i giorni già salvati, direbbe «Nessun giorno».
+  document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".ag-multiselect").forEach(function (tendina) {
+      var scelto = tendina.querySelector("input:checked");
+      if (scelto) {
+        scelto.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    });
+  });
 })();

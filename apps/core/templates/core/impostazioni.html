@@ -23,7 +23,7 @@
         <div class="accordion-body">
           {% if voce.aperta %}
             {% for message in messages %}
-              <div class="alert theme-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag|default:'info' }}{% endif %}" role="alert">{{ message }}</div>
+              <div class="alert mb-5 theme-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag|default:'info' }}{% endif %}" role="alert">{{ message }}</div>
             {% endfor %}
           {% endif %}
           {% include voce.sezione.template with form=voce.form attuali=voce.attuali sezione=voce.sezione %}

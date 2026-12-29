@@ -139,6 +139,7 @@ class TemplateEmailForm(forms.ModelForm):
             "corpo_html": forms.Textarea(attrs={"id": "id_corpo_html", "rows": 15}),
             "corpo_testo": forms.Textarea(attrs={"id": "id_corpo_testo", "rows": 10}),
         }
+        labels = {"corpo_html": "Corpo (HTML)", "corpo_testo": "Corpo (solo testo)"}
 
     def clean_oggetto(self):
         oggetto = self.cleaned_data["oggetto"]

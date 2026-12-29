@@ -64,7 +64,7 @@ class Stato:
 
 
 def _stato_generale(dati: ImpostazioniPiattaforma) -> Stato:
-    return Stato(f"Disconnessione dopo {dati.durata_inattivita_minuti} minuti")
+    return Stato(f"Inattività: {dati.durata_inattivita_minuti} minuti")
 
 
 def _stato_email(dati: ImpostazioniPiattaforma) -> Stato:

@@ -245,7 +245,7 @@ class ImpostazioniNoteSpeseForm(forms.ModelForm):
         choices=GiornoSettimana.choices,
         required=False,
         help_text="Se non scegli nessun giorno il report resta spento.",
-        widget=SelectMultiploADiscesa(placeholder="Nessun giorno selezionato (report disattivato)"),
+        widget=SelectMultiploADiscesa(placeholder="Nessun giorno"),
     )
 
     class Meta:
