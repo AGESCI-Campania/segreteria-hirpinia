@@ -20,7 +20,7 @@
   </form>
 
   <div class="table-responsive">
-    <table data-paginata class="table">
+    <table data-paginata class="table sm:table-stacked">
       <thead>
         <tr><th>Quando</th><th>Chi</th><th>Operazione</th><th>Oggetto</th><th>Dettagli</th></tr>
       </thead>
@@ -28,17 +28,18 @@
         {% for voce in pagina %}
           <tr>
             <td class="text-nowrap">{{ voce.quando|date:"d/m/Y H:i:s" }}</td>
-            <td>
+            {# data-cell vuoto: sul telefono niente etichetta dove il dato si capisce da solo. #}
+            <td class="d-inline-block sm:d-table-cell" data-cell="">
               {{ voce.autore }}
               {% if voce.con_ruolo %}<br><span class="fg-2">come {{ voce.con_ruolo }}</span>{% endif %}
               {% if voce.eseguito_da_reale %}<br><span class="fg-2">in impersonificazione da {{ voce.eseguito_da_reale }}</span>{% endif %}
               {% if voce.indirizzo %}<br><span class="fg-2">IP {{ voce.indirizzo }}</span>{% endif %}
             </td>
-            <td>{{ voce.azione }}</td>
-            <td>{{ voce.tipo }}<br><span class="fg-2">{{ voce.oggetto }}</span></td>
-            <td>
+            <td class="d-inline-block sm:d-table-cell" data-cell="">{{ voce.azione }}</td>
+            <td class="d-inline-block sm:d-table-cell" data-cell="">{{ voce.tipo }}<br><span class="fg-2">{{ voce.oggetto }}</span></td>
+            <td data-cell="">
               {% for modifica in voce.modifiche %}
-                <div><strong>{{ modifica.campo }}</strong>:
+                <div class="d-inline-block sm:d-block me-3 sm:me-0"><strong>{{ modifica.campo }}</strong>:
                   {% if voce.azione == "Modifica" %}{{ modifica.prima }} → {{ modifica.dopo }}{% elif voce.azione == "Eliminazione" %}{{ modifica.prima }}{% else %}{{ modifica.dopo }}{% endif %}
                 </div>
               {% endfor %}

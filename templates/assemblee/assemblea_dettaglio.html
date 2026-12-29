@@ -47,7 +47,7 @@
         {% csrf_token %}
         {% if assemblea.email_solo_mailpit %}
           <input type="hidden" name="email_solo_mailpit" value="0">
-          <button type="submit" class="btn-outline theme-warning btn-sm">Invia le email davvero ai destinatari</button>
+          <button type="submit" class="btn-outline theme-warning btn-sm" data-conferma-titolo="Email ai destinatari veri" data-conferma="Da ora i codici di voto e gli inviti di questa assemblea di prova arrivano davvero ai capi. Si può tornare a mandarle solo su Mailpit, ma le email già arrivate non si richiamano.">Invia le email davvero ai destinatari</button>
         {% else %}
           <input type="hidden" name="email_solo_mailpit" value="1">
           <button type="submit" class="btn-outline theme-primary btn-sm">Manda le email solo su Mailpit</button>
@@ -145,7 +145,10 @@
     {% if assemblea.voto_catello %}Votano tutti in app: chi è presente riceve un codice per votare dal telefono o al seggio. Si passa a carta solo in caso di problemi.{% else %}Tracciato per l'app del Nazionale e risultati copiati a mano; su carta chi ha problemi.{% endif %}
   </p>
   {% if puo_gestire and not assemblea.conclusa %}
-    <form method="post" action="{% url 'voto:sistema' assemblea.pk %}" class="row g-3 align-items-end mb-7">
+    {% if sistema_modificabile or assemblea.voto_catello %}
+    <details class="mb-7">
+      <summary>Cambia il sistema di voto</summary>
+    <form method="post" action="{% url 'voto:sistema' assemblea.pk %}" class="row g-3 align-items-end mt-3">
       {% csrf_token %}
       {% if sistema_modificabile %}
         <div class="md:col-4">
@@ -167,10 +170,10 @@
           </div>
         </div>
       {% endif %}
-      {% if sistema_modificabile or assemblea.voto_catello %}
-        <div class="md:col-auto"><button type="submit" class="btn-outline theme-primary">Salva</button></div>
-      {% endif %}
+      <div class="md:col-auto"><button type="submit" class="btn-outline theme-primary"{% if sistema_modificabile and assemblea.voto_catello %} data-conferma-titolo="Sistema di voto" data-conferma="Se passi all'app del Nazionale, i codici di voto già dati non valgono più e non si recuperano. Se cambi solo la modalità, i codici restano validi."{% endif %}>Salva</button></div>
     </form>
+    </details>
+    {% endif %}
     {% if not sistema_modificabile %}<p class="fg-2 mb-7">Le votazioni sono iniziate: il sistema di voto non si cambia più.</p>{% endif %}
   {% endif %}
 
@@ -194,13 +197,16 @@
   {% endif %}
 
   <h2 class="fs-xl">Comitato elettorale</h2>
-  <p class="fg-2">
+  <details class="fg-2 mb-3">
+    <summary>Chi sono e che cosa possono fare</summary>
+    <p class="mt-3">
     Capi con diritto di voto in questa assemblea; l'elenco va nel verbale. Chi ha l'accesso
     registra presenze, deleghe e risultati delle votazioni, ma non modifica l'elenco degli
     aventi diritto: l'account si crea da solo e il capo riceve per email l'invito ad attivarlo.
-  </p>
+    </p>
+  </details>
   <div class="table-responsive mb-5">
-  <table class="table table-sm">
+  <table class="table table-sm sm:table-stacked">
     <thead>
       <tr><th>Capo</th><th>Gruppo</th><th>Accesso a Segreteria Hirpinia</th><th>Nominato il</th>{% if puo_gestire %}<th></th>{% endif %}</tr>
     </thead>
@@ -208,25 +214,25 @@
       {% for operatore in operatori %}
         <tr>
           <td>{{ operatore.nome_completo }}</td>
-          <td>{{ operatore.avente.gruppo.nome|default:"—" }}</td>
-          <td>
+          <td class="d-inline-block sm:d-table-cell">{{ operatore.avente.gruppo.nome|default:"—" }}</td>
+          <td class="d-inline-block sm:d-table-cell" data-cell="Accesso">
             {% if not operatore.utente %}{% ag_chip "Senza accesso" variant="secondary" %}
             {% elif operatore.utente.has_usable_password %}{% ag_chip "Attivo" variant="success" %}
             {% else %}{% ag_chip "Invito da attivare" variant="warning" %}{% endif %}
           </td>
-          <td>{{ operatore.nominato_il|date:"d/m/Y H:i" }}</td>
+          <td class="d-inline-block sm:d-table-cell">{{ operatore.nominato_il|date:"d/m/Y H:i" }}</td>
           {% if puo_gestire %}
-            <td class="text-end">
+            <td class="sm:text-end">
               {% if not assemblea.conclusa %}
                 {% if operatore.avente and not operatore.utente.has_usable_password %}
                   <form method="post" action="{% url 'assemblee:operatore_accesso' assemblea.pk operatore.pk %}" class="d-inline">
                     {% csrf_token %}
-                    <button type="submit" class="btn-outline theme-primary btn-sm">{% if operatore.utente %}Invia invito{% else %}Crea account e invia invito{% endif %}</button>
+                    <button type="submit" class="btn-outline theme-primary btn-sm" data-conferma-titolo="Invito all'accesso" data-conferma="{% if assemblea.email_solo_mailpit %}L'email con l'invito resta su Mailpit{% else %}Parte un'email con l'invito ad attivare l'account{% endif %} per {{ operatore.nome_completo }}. Un invito mandato prima non vale più.">{% if operatore.utente %}Invia invito{% else %}Crea account e invia invito{% endif %}</button>
                   </form>
                 {% endif %}
                 <form method="post" action="{% url 'assemblee:operatore_rimuovi' assemblea.pk operatore.pk %}" class="d-inline">
                   {% csrf_token %}
-                  <button type="submit" class="btn-outline theme-danger btn-sm">Rimuovi</button>
+                  <button type="submit" class="btn-outline theme-danger btn-sm" data-conferma-titolo="Rimuovi dal comitato elettorale" data-conferma="{{ operatore.nome_completo }} esce dal comitato elettorale e, se era scrutatore, anche da quell'incarico. {% if operatore.utente %}Con questo incarico non entra più nell'assemblea, ma l'account resta. {% endif %}Si può aggiungere di nuovo.">Rimuovi</button>
                 </form>
               {% endif %}
             </td>
@@ -259,47 +265,50 @@
           </div>
         </div>
       </div>
-      <button type="submit" class="btn-solid theme-primary">Aggiungi al comitato</button>
+      <button type="submit" class="btn-outline theme-primary">Aggiungi al comitato</button>
     </form>
   {% endif %}
 
   <h2 class="fs-xl mt-7" id="presidenza">Ufficio di presidenza e comitato mozioni</h2>
-  <p class="fg-2">
+  <details class="fg-2 mb-3">
+    <summary>Chi sono e che cosa possono fare</summary>
+    <p class="mt-3">
     Si indicano in preparazione e precompilano il verbale di ogni convocazione, dove restano
     modificabili. Presidenti (al massimo due, di sesso diverso) e segretario possono avere
     l'accesso a Segreteria Hirpinia: vedono risultati, presenze e ordine del giorno e compilano il verbale. Gli
     scrutatori sono due, scelti fra i componenti del comitato elettorale.
-  </p>
+    </p>
+  </details>
   {% if avvisi_presidenza and not assemblea.conclusa %}
     <div class="alert theme-info" role="note"><div><ul class="mb-0">{% for avviso in avvisi_presidenza %}<li>{{ avviso.testo }}</li>{% endfor %}</ul></div></div>
   {% endif %}
   <div class="table-responsive mb-5">
-  <table class="table table-sm">
-    <thead><tr><th>Incarico</th><th>Capo</th><th>Accesso a Segreteria Hirpinia</th>{% if puo_gestire %}<th></th>{% endif %}</tr></thead>
+  <table class="table table-sm sm:table-stacked">
+    <thead><tr><th>Capo</th><th>Incarico</th><th>Accesso a Segreteria Hirpinia</th>{% if puo_gestire %}<th></th>{% endif %}</tr></thead>
     <tbody>
       {% for ruolo, incarichi in incarichi_per_ruolo %}
         {% for incarico in incarichi %}
           <tr>
-            <td>{{ ruolo.label }}</td>
             <td>{{ incarico.avente.cognome }} {{ incarico.avente.nome }}{% if incarico.avente.sesso %} ({{ incarico.avente.sesso }}){% endif %}</td>
-            <td>
+            <td class="d-inline-block sm:d-table-cell">{{ ruolo.label }}</td>
+            <td class="{% if incarico.ruolo != "PRESIDENTE" and incarico.ruolo != "SEGRETARIO" %}d-none{% else %}d-inline-block{% endif %} sm:d-table-cell" data-cell="Accesso">
               {% if incarico.ruolo != "PRESIDENTE" and incarico.ruolo != "SEGRETARIO" %}—
               {% elif not incarico.utente %}{% ag_chip "Senza accesso" variant="secondary" %}
               {% elif incarico.utente.has_usable_password %}{% ag_chip "Attivo" variant="success" %}
               {% else %}{% ag_chip "Invito da attivare" variant="warning" %}{% endif %}
             </td>
             {% if puo_gestire %}
-              <td class="text-end">
+              <td class="sm:text-end">
                 {% if not assemblea.conclusa %}
                   {% if incarico.ruolo == "PRESIDENTE" or incarico.ruolo == "SEGRETARIO" %}{% if not incarico.utente.has_usable_password %}
                     <form method="post" action="{% url 'assemblee:incarico_accesso' assemblea.pk incarico.pk %}" class="d-inline">
                       {% csrf_token %}
-                      <button type="submit" class="btn-outline theme-primary btn-sm">{% if incarico.utente %}Invia invito{% else %}Crea account e invia invito{% endif %}</button>
+                      <button type="submit" class="btn-outline theme-primary btn-sm" data-conferma-titolo="Invito all'accesso" data-conferma="{% if assemblea.email_solo_mailpit %}L'email con l'invito resta su Mailpit{% else %}Parte un'email con l'invito ad attivare l'account{% endif %} per {{ incarico.avente.cognome }} {{ incarico.avente.nome }}. Un invito mandato prima non vale più.">{% if incarico.utente %}Invia invito{% else %}Crea account e invia invito{% endif %}</button>
                     </form>
                   {% endif %}{% endif %}
                   <form method="post" action="{% url 'assemblee:incarico_rimuovi' assemblea.pk incarico.pk %}" class="d-inline">
                     {% csrf_token %}
-                    <button type="submit" class="btn-outline theme-danger btn-sm">Rimuovi</button>
+                    <button type="submit" class="btn-outline theme-danger btn-sm" data-conferma-titolo="Rimuovi l'incarico" data-conferma="{{ incarico.avente.cognome }} {{ incarico.avente.nome }} non ha più l'incarico: {{ ruolo.label }}. {% if incarico.utente %}Con questo incarico non entra più nell'assemblea, ma l'account resta. {% endif %}I verbali già preparati non cambiano. Si può aggiungere di nuovo.">Rimuovi</button>
                   </form>
                 {% endif %}
               </td>
@@ -339,7 +348,7 @@
           </div>
         </div>
       </div>
-      <button type="submit" class="btn-solid theme-primary">Aggiungi</button>
+      <button type="submit" class="btn-outline theme-primary">Aggiungi</button>
     </form>
   {% endif %}
 {% endblock %}

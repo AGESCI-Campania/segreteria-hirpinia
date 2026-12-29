@@ -16,7 +16,7 @@
       <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <div class="d-flex gap-3">
+        <div class="d-flex flex-wrap gap-3">
           <button type="submit" class="btn-solid theme-primary">Crea la votazione</button>
           <a href="{% url 'assemblee:votazioni' assemblea.pk seduta.pk %}" class="btn-outline theme-secondary">Annulla</a>
         </div>

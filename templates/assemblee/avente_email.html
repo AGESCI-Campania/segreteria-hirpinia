@@ -16,7 +16,7 @@
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ ritorno }}">
         {{ form.as_p }}
-        <div class="d-flex gap-3">
+        <div class="d-flex flex-wrap gap-3">
           <button type="submit" class="btn-solid theme-primary">Salva</button>
           <a href="{{ ritorno }}" class="btn-outline theme-secondary">Annulla</a>
         </div>

@@ -13,7 +13,7 @@
       <form method="post">
         {% csrf_token %}
         {{ form.as_p }}
-        <div class="d-flex gap-3">
+        <div class="d-flex flex-wrap gap-3">
           <button type="submit" class="btn-solid theme-primary">Crea convocazione</button>
           <a href="{% url 'assemblee:assemblea_dettaglio' assemblea.pk %}" class="btn-outline theme-secondary">Annulla</a>
         </div>

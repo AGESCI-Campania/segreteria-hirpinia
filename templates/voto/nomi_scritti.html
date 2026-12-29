@@ -14,7 +14,7 @@
   {% if messages %}{% for messaggio in messages %}<div class="alert theme-danger mb-5" role="alert">{{ messaggio }}</div>{% endfor %}{% endif %}
 
   <div class="table-responsive">
-    <table class="table">
+    <table class="table sm:table-stacked">
       <thead><tr><th>Nome scritto</th><th>Schede</th><th>Interpretazione</th><th></th></tr></thead>
       <tbody>
         {% for nome in nomi %}

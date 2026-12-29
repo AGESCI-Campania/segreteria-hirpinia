@@ -130,13 +130,13 @@
           <div class="md:col-4"><div class="form-field">{{ campo.label_tag }}{{ campo }}{{ campo.errors }}</div></div>
         {% endfor %}
       </div>
-      <button type="submit" class="btn-solid theme-primary mt-5">Registra e chiudi la votazione</button>
+      <button type="submit" class="btn-solid theme-primary mt-5" data-conferma-titolo="Registra e chiudi" data-conferma="I voti si registrano e la votazione si chiude. Dopo non si possono più correggere e la votazione non si può annullare: controlla i numeri.">Registra e chiudi la votazione</button>
     </form>
 
     {% if not votazione.segreta %}
       <form method="post" action="{% url 'assemblee:votazione_azione' assemblea.pk seduta.pk votazione.pk %}" class="d-flex flex-wrap align-items-center gap-3 mt-5">
         {% csrf_token %}<input type="hidden" name="azione" value="palese">
-        <button type="submit" class="btn-solid theme-success">Palese</button>
+        <button type="submit" class="btn-outline theme-success" data-conferma-titolo="Approvata a voto palese" data-conferma="La votazione si chiude come approvata, senza contare i voti. Non si può tornare indietro.">Palese</button>
         <span class="fg-2">Approvata senza contare: alla richiesta nessun contrario e nessun astenuto.</span>
       </form>
     {% endif %}

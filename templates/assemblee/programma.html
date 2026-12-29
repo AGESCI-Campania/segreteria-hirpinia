@@ -16,7 +16,7 @@
   </div>
 
   <div class="table-responsive mb-7">
-  <table class="table">
+  <table class="table sm:table-stacked">
     <thead><tr><th>Ora</th><th>Attività</th><th>Punti dell'OdG</th>{% if puo_modificare %}<th></th>{% endif %}</tr></thead>
     <tbody>
       {% for riga in righe %}
@@ -25,14 +25,16 @@
           <td>{{ riga.descrizione }} <span class="badge theme-success" data-in-corso{% if riga.pk not in in_corso %} hidden{% endif %}>In corso</span></td>
           <td>{% if riga.attivita %}{% for p in riga.punti_ordinati %}{{ p.ordine }}. {{ p.titolo }}{% if not forloop.last %}<br>{% endif %}{% endfor %}{% else %}{{ riga.numeri_punti }}{% endif %}</td>
           {% if puo_modificare %}
-          <td class="text-nowrap">
+          <td>
+            <div class="d-flex flex-wrap sm:flex-nowrap gap-2">
             <a href="{% url 'assemblee:programma_riga' assemblea.pk seduta.pk riga.pk %}" class="btn-outline theme-primary btn-sm">Modifica</a>
-            <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="riga" value="{{ riga.pk }}"><button type="submit" name="azione" value="elimina" class="btn-outline theme-danger btn-sm">Elimina</button></form>
+            <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="riga" value="{{ riga.pk }}"><button type="submit" name="azione" value="elimina" class="btn-outline theme-danger btn-sm" data-conferma-titolo="Elimina la riga" data-conferma="Si elimina dal programma la riga delle {{ riga.inizio|time:"H:i" }}. L'ordine del giorno non cambia. Non si può tornare indietro.">Elimina</button></form>
+            </div>
           </td>
           {% endif %}
         </tr>
       {% empty %}
-        <tr><td colspan="{% if puo_modificare %}4{% else %}3{% endif %}">Nessuna riga nel programma.</td></tr>
+        <tr><td colspan="{% if puo_modificare %}4{% else %}3{% endif %}">Nessuna riga nel programma.{% if puo_modificare %} Aggiungi qui sotto la prima.{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

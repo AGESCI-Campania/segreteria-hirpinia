@@ -4,8 +4,8 @@
 {% block page_title %}Cruscotto — {{ seduta }}{% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
-    <h1>Cruscotto</h1>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="mb-0">Cruscotto</h1>
     <a href="{% url 'assemblee:proiettore' assemblea.pk seduta.pk %}" class="btn-outline theme-primary" target="_blank" rel="noopener">{% bs_icon "display" %} Vista proiettore</a>
   </div>
   <p class="fg-2 mb-5">
@@ -14,7 +14,7 @@
     <span class="fg-danger d-none" data-connessione>Aggiornamento non riuscito: controlla la connessione.</span>
   </p>
 
-  <div class="row row-cols-1 md:row-cols-4 g-7 mb-7">
+  <div class="row row-cols-2 md:row-cols-4 g-5 mb-7">
     <div class="col"><div class="card h-100"><div class="card-body">
       <h2 class="fs-lg">Aventi diritto</h2>
       <p class="fs-3xl mb-0" data-campo="aventi_diritto">{{ stato.aventi_diritto }}</p>
@@ -75,11 +75,12 @@
 
   <h2 class="fs-xl">Presenze</h2>
   <div class="table-responsive">
-  <table class="table table-sm">
-    <thead><tr><th>Ora</th><th>Cognome e nome</th><th>Gruppo</th><th>Voto</th><th>Per delega a</th></tr></thead>
+  {# Le righe le riscrive static/js/assemblea-cruscotto.js: stesse celle e stesse classi. #}
+  <table class="table table-sm sm:table-stacked">
+    <thead><tr><th>Cognome e nome</th><th>Ora</th><th>Gruppo</th><th>Voto</th><th>Per delega a</th></tr></thead>
     <tbody data-elenco>
       {% for p in stato.elenco %}
-        <tr><td>{{ p.ora }}</td><td>{{ p.cognome }} {{ p.nome }}</td><td>{{ p.gruppo }}</td><td>{{ p.voto }}</td><td>{{ p.delegato }}</td></tr>
+        <tr><td>{{ p.cognome }} {{ p.nome }}</td><td class="d-inline-block sm:d-table-cell">{{ p.ora }}</td><td class="d-inline-block sm:d-table-cell">{{ p.gruppo }}</td><td class="d-inline-block sm:d-table-cell">{{ p.voto }}</td><td class="{% if p.delegato %}d-inline-block{% else %}d-none{% endif %} sm:d-table-cell">{{ p.delegato }}</td></tr>
       {% endfor %}
     </tbody>
   </table>

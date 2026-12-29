@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 
+{% load agesci_components %}
+
 {% block page_title %}Assemblee{% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
-    <h1>Assemblee</h1>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <h1 class="mb-0">Assemblee</h1>
     {% if puo_gestire %}
       <div class="d-flex flex-wrap gap-3">
         <a href="{% url 'assemblee:partecipazione_serie' %}" class="btn-outline theme-primary">Statistiche di partecipazione</a>
@@ -13,7 +15,7 @@
     {% endif %}
   </div>
   <div class="table-responsive">
-  <table class="table">
+  <table class="table sm:table-stacked">
     <thead>
       <tr>
         <th>Assemblea</th>
@@ -31,15 +33,15 @@
           <td>{{ assemblea.get_sessione_display }}</td>
           <td>{% if prima %}{{ prima.data|date:"d/m/Y" }}{% if prima.luogo %} — {{ prima.luogo }}{% endif %}{% else %}—{% endif %}</td>
           <td>
-            {% if assemblea.conclusa %}Conclusa{% elif assemblea.seduta_aperta %}
+            {% if assemblea.conclusa %}{% ag_chip "Conclusa" variant="secondary" %}{% elif assemblea.seduta_aperta %}
               <a href="{% url 'assemblee:seduta' assemblea.pk assemblea.seduta_aperta.pk %}" class="btn-solid theme-success btn-sm">{{ assemblea.seduta_aperta.get_convocazione_display }} aperta: vai</a>
-            {% elif assemblea.lavori_chiusi %}Lavori chiusi, da concludere{% else %}In preparazione{% endif %}
+            {% elif assemblea.lavori_chiusi %}{% ag_chip "Lavori chiusi, da concludere" variant="warning" %}{% else %}{% ag_chip "In preparazione" variant="info" %}{% endif %}
           </td>
           <td><a href="{% url 'assemblee:assemblea_dettaglio' assemblea.pk %}" class="btn-outline theme-primary btn-sm">Apri</a></td>
         </tr>
         {% endwith %}
       {% empty %}
-        <tr><td colspan="5">Nessuna assemblea.</td></tr>
+        <tr><td colspan="5">Nessuna assemblea.{% if puo_gestire %} Creane una con «Nuova assemblea».{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

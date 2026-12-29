@@ -16,12 +16,12 @@
     {% if anteprima.anomalie %}
       <h2 class="fs-xl">Anomalie</h2>
       <div class="table-responsive mb-5">
-        <table class="table table-sm">
+        <table class="table table-sm sm:table-stacked">
           <thead><tr><th>Riga</th><th>Avente</th><th>Tipo</th><th>Messaggio</th></tr></thead>
           <tbody>
             {% for anomalia in anteprima.anomalie %}
               <tr>
-                <td>{{ anomalia.riga }}</td>
+                <td><span class="sm:d-none">Riga </span>{{ anomalia.riga }}</td>
                 <td>{{ anomalia.avente|default:"—" }}</td>
                 <td>{% if anomalia.bloccante %}<span class="badge theme-danger">Bloccante</span>{% else %}<span class="badge theme-warning">Avviso</span>{% endif %}</td>
                 <td>{{ anomalia.messaggio }}</td>
@@ -51,7 +51,7 @@
     {% endif %}
   {% endif %}
 
-  <div class="d-flex gap-3">
+  <div class="d-flex flex-wrap align-items-center gap-3">
     {% if anteprima.bloccata %}
       <div class="alert theme-warning" role="note">Il file ha anomalie bloccanti: correggile nel file e ricaricalo.</div>
     {% else %}

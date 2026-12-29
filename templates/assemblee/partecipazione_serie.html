@@ -18,15 +18,15 @@
     <div class="text-ag-viola mb-7">{% include "assemblee/_grafico_linee.html" %}</div>
 
     <div class="table-responsive">
-      <table class="table">
+      <table class="table sm:table-stacked">
         <thead>
           <tr>
             <th>Gruppo</th>
             {% for p in serie.assemblee %}
-              <th class="text-end"><a href="{% url 'assemblee:partecipazione' p.assemblea.pk %}" title="{{ p.assemblea }}">{{ p.assemblea }}</a></th>
+              <th class="sm:text-end"><a href="{% url 'assemblee:partecipazione' p.assemblea.pk %}" title="{{ p.assemblea }}">{{ p.assemblea }}</a></th>
             {% endfor %}
-            <th class="text-end">Complessivo</th>
-            <th class="text-end">Rappresentato</th>
+            <th class="sm:text-end">Complessivo</th>
+            <th class="sm:text-end">Rappresentato</th>
           </tr>
         </thead>
         <tbody>
@@ -37,15 +37,16 @@
             {% include "assemblee/_partecipazione_serie_riga.html" with riga=serie.comitato mostra_rappresentato=False %}
           {% endif %}
         </tbody>
-        <tfoot>
+        {# Un secondo corpo e non un tfoot: sul telefono diventa anche lui una scheda, e non si ordina. #}
+        <tbody>
           <tr class="fw-bold">
             <td>Totale di Zona</td>
             {% for c in serie.totali %}
-              <td class="text-end">{% if c.percentuale is not None %}{{ c.percentuale|floatformat:1 }}%{% else %}—{% endif %}<br><span class="fg-2 fw-normal">{{ c.presenti }}/{{ c.aventi_diritto }}</span></td>
+              <td class="d-inline-block sm:d-table-cell sm:text-end">{% if c.percentuale is not None %}{{ c.percentuale|floatformat:1 }}%{% else %}—{% endif %}<br><span class="fg-2 fw-normal">{{ c.presenti }}/{{ c.aventi_diritto }}</span></td>
             {% endfor %}
-            <td></td><td></td>
+            <td class="d-none sm:d-table-cell"></td><td class="d-none sm:d-table-cell"></td>
           </tr>
-        </tfoot>
+        </tbody>
       </table>
     </div>
   {% endif %}

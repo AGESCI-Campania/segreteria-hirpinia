@@ -1,8 +1,8 @@
 (function () {
   "use strict";
 
-  // Elenco degli aventi diritto: la casella in testa alla colonna seleziona
-  // tutte le righe visibili (quelle del filtro corrente), e sopra la tabella
+  // Elenco degli aventi diritto: la casella «Seleziona tutti» sopra la tabella
+  // seleziona tutte le righe visibili (quelle del filtro corrente), e accanto
   // si vede quanti sono selezionati. Solo un aiuto: cosa eliminare lo decide
   // comunque il service layer.
   document.addEventListener("DOMContentLoaded", function () {
@@ -34,7 +34,10 @@
 
     tutti.addEventListener("change", function () {
       caselle.forEach(function (casella) {
-        casella.checked = tutti.checked;
+        // Mai le righe nascoste da «Filtra…»: si eliminerebbero senza vederle.
+        if (casella.closest("tr").style.display !== "none") {
+          casella.checked = tutti.checked;
+        }
       });
       aggiorna();
     });
