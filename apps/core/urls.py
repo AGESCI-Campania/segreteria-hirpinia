@@ -5,7 +5,7 @@ from django.views.static import serve
 from apps.core.views import (
     CaricaImmagineTemplateEmailView,
     HomeView,
-    ImpostazioniPiattaformaView,
+    ImpostazioniView,
     PrivacyPolicyView,
     TemplateEmailListaView,
     TemplateEmailModificaView,
@@ -28,7 +28,7 @@ urlpatterns = [
         name="template_email_immagine_serve",
     ),
     path("privacy/", PrivacyPolicyView.as_view(), name="privacy"),
-    path("impostazioni/", ImpostazioniPiattaformaView.as_view(), name="impostazioni"),
+    path("impostazioni/", ImpostazioniView.as_view(), name="impostazioni"),
     path(
         "impostazioni/template-email/",
         TemplateEmailListaView.as_view(),

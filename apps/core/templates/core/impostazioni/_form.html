@@ -1,0 +1,13 @@
+{# Il form di una sezione: i partial lo estendono e scrivono solo i campi. #}
+<form method="post" action="{% url 'core:impostazioni' %}#{{ sezione.codice }}">
+  {% csrf_token %}
+  <input type="hidden" name="sezione" value="{{ sezione.codice }}">
+  {{ form.non_field_errors }}
+  {% block campi %}
+    {% for field in form %}
+      <div class="form-field mb-5">{% include "core/impostazioni/_campo.html" %}</div>
+    {% endfor %}
+  {% endblock %}
+  <button type="submit" class="btn-solid theme-primary">Salva</button>
+</form>
+{% block dopo %}{% endblock %}

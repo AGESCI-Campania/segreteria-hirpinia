@@ -1,0 +1,6 @@
+{% load static %}
+{# Un campo HTML con l'editor: lo prepara static/js/editor-email.js, senza JavaScript resta il campo di testo. #}
+<div data-editor-email data-altezza="{{ altezza }}"{% if tabelle %} data-tabelle{% endif %}
+     data-base="{% get_static_prefix %}vendor/tinymce" data-carica-immagine="{% url 'core:template_email_carica_immagine' %}">
+  {{ field }}
+</div>

@@ -244,6 +244,7 @@ class ImpostazioniNoteSpeseForm(forms.ModelForm):
         label="Giorni di invio",
         choices=GiornoSettimana.choices,
         required=False,
+        help_text="Se non scegli nessun giorno il report resta spento.",
         widget=SelectMultiploADiscesa(placeholder="Nessun giorno selezionato (report disattivato)"),
     )
 
@@ -258,6 +259,16 @@ class ImpostazioniNoteSpeseForm(forms.ModelForm):
             "report_destinatari_admin",
         ]
         widgets = {"report_orario": forms.TimeInput(attrs={"type": "time"})}
+        labels = {
+            "autorizzazione_rdz": "Autorizzazione degli RdZ",
+            "report_orario": "Orario di invio",
+            "report_destinatari_rdz": "Responsabili di Zona",
+            "report_destinatari_admin": "Amministratori",
+        }
+        help_texts = {
+            "autorizzazione_rdz": "Quante firme dei Responsabili di Zona servono per una nota.",
+            "report_orario": "Serve se hai scelto almeno un giorno.",
+        }
 
     def clean_report_giorni_settimana(self):
         # ChoiceFieldMultiploOpzionale restituisce stringhe (submit HTML):

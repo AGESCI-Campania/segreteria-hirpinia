@@ -3,6 +3,7 @@ diretti, D-11), anteprima senza salvataggio, invio di test riusa
 invia_email_template (nessun percorso parallelo), auditlog."""
 
 import datetime
+import re
 
 import pytest
 from allauth.mfa.models import Authenticator
@@ -234,32 +235,22 @@ class TestAuditlog:
 
 
 class TestLista:
-    def test_lista_mostra_tutti_i_template(self, client, segreteria):
+    def test_ogni_testo_nella_sezione_email(self, client, segreteria):
         """6 dei flussi originali di M8 + 6 introdotti da F7 per il modulo
         Nota Spese (D-62/D-63/D-64) + il codice di voto (D-71) + la nomina per
-        l'assemblea. Le 3 del modulo Pattuglie (D-72) solo quando è acceso."""
+        l'assemblea. Quelli del modulo Pattuglie (D-72) solo quando è acceso."""
         client.force_login(segreteria)
-        response = client.get("/impostazioni/template-email/")
-        assert response.status_code == 200
-        assert len(response.context["template_email"]) == 14
+        html = client.get("/impostazioni/").content.decode()
+        assert len(re.findall(r'href="/impostazioni/template-email/\d+/"', html)) == 14
 
-    def test_lista_ha_link_di_ritorno_a_impostazioni(self, client, segreteria):
+    def test_il_vecchio_elenco_rimanda_alla_sezione(self, client, segreteria):
         client.force_login(segreteria)
         response = client.get("/impostazioni/template-email/")
-        assert 'href="/impostazioni/"' in response.content.decode()
+        assert response.status_code == 302
+        assert response.url == "/impostazioni/#email"
 
 
 class TestBreadcrumb:
-    def test_lista_breadcrumb(self, client, segreteria):
-        client.force_login(segreteria)
-        response = client.get("/impostazioni/template-email/")
-        assert response.context["breadcrumb_items"] == [
-            {"label": "Home", "url": "/"},
-            {"label": "Amministrazione"},
-            {"label": "Impostazioni", "url": "/impostazioni/"},
-            {"label": "Template email"},
-        ]
-
     def test_modifica_breadcrumb(self, client, segreteria, template_delega_creata):
         client.force_login(segreteria)
         response = client.get(f"/impostazioni/template-email/{template_delega_creata.pk}/")
@@ -267,6 +258,6 @@ class TestBreadcrumb:
             {"label": "Home", "url": "/"},
             {"label": "Amministrazione"},
             {"label": "Impostazioni", "url": "/impostazioni/"},
-            {"label": "Template email", "url": "/impostazioni/template-email/"},
-            {"label": "Modifica template"},
+            {"label": "Testi delle email", "url": "/impostazioni/#email"},
+            {"label": "Modifica"},
         ]

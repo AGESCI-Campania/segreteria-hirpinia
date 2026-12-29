@@ -1,45 +1,32 @@
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.core.exceptions import ValidationError
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.http import JsonResponse
+from django.forms import ModelForm
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
-from django.views.generic import ListView, TemplateView
+from django.views.generic import TemplateView
 
 from apps.accounts.mixins import RuoloRequiredMixin
-from apps.accounts.models import Ruolo
-from apps.pattuglie import mailing_list
-from apps.pattuglie import modulo as modulo_pattuglie
+from apps.accounts.models import Utente
 
-from .forms import (
-    CAMPI_MAILING_LIST,
-    CaricaImmagineTemplateEmailForm,
-    ImpostazioniPiattaformaForm,
-    TemplateEmailForm,
+from .forms import CaricaImmagineTemplateEmailForm, TemplateEmailForm
+from .impostazioni import (
+    RUOLI_GESTIONE_IMPOSTAZIONI,
+    SEZIONI,
+    indirizzo_sezione,
+    sezioni_consentite,
+    template_email_in_uso,
 )
 from .invio_email import comporre_contenuto, invia_email_template, sanifica_html
 from .mixins import BreadcrumbExtraMixin
-from .models import (
-    CODICI_PATTUGLIE,
-    ImmagineTemplateEmail,
-    ImpostazioniPiattaforma,
-    TemplateEmail,
-)
+from .models import ImmagineTemplateEmail, TemplateEmail
 from .template_email import VARIABILI_GLOBALI, VARIABILI_PER_CODICE, contesto_esempio
 
-RUOLI_GESTIONE_IMPOSTAZIONI = frozenset({Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA, Ruolo.Tipo.RDZ})
-
 DIMENSIONE_MASSIMA_IMMAGINE_BYTES = 5 * 1024 * 1024
-
-
-def template_email_in_uso():
-    """Senza quelli del modulo Pattuglie quando è spento."""
-    if modulo_pattuglie.attivo():
-        return TemplateEmail.objects.all()
-    return TemplateEmail.objects.exclude(codice__in=CODICI_PATTUGLIE)
 
 
 class HomeView(LoginRequiredMixin, TemplateView):
@@ -52,60 +39,70 @@ class PrivacyPolicyView(TemplateView):
     template_name = "core/privacy.html"
 
 
-class ImpostazioniPiattaformaView(RuoloRequiredMixin, View):
-    # D-11: stesso perimetro dei parametri di campagna, esclusi i delegati.
-    ruoli_ammessi = RUOLI_GESTIONE_IMPOSTAZIONI
-    ruoli_ammessi_solo_diretti = True
+class ImpostazioniView(LoginRequiredMixin, UserPassesTestMixin, View):
+    """Una sezione per modulo (`impostazioni.SEZIONI`), ognuna con il suo form e il suo
+    «Salva». Ciascuno vede e salva solo le sue: a chi non ne ha nessuna, 403."""
+
+    request: HttpRequest
     template_name = "core/impostazioni.html"
 
-    def _pagina(self, request, form):
-        contesto = {"form": form, "ruoli_da_nomina": modulo_pattuglie.persone_con_ruolo_da_nomina()}
-        return render(request, self.template_name, contesto)
+    def test_func(self) -> bool:
+        assert isinstance(self.request.user, Utente)
+        self.sezioni = sezioni_consentite(self.request.user)
+        return bool(self.sezioni)
+
+    def _pagina(self, aperta: str = "", con_errori: ModelForm | None = None) -> HttpResponse:
+        voci = []
+        for sezione in self.sezioni:
+            attuali = sezione.modello.corrente()
+            form = con_errori if sezione.codice == aperta else None
+            voci.append(
+                {
+                    "sezione": sezione,
+                    "aperta": sezione.codice == aperta or len(self.sezioni) == 1,
+                    # Lo stato viene dai valori salvati, non da quelli rifiutati.
+                    "stato": sezione.stato(attuali),
+                    "attuali": attuali,
+                    "form": form or sezione.form(instance=attuali),
+                    **sezione.contesto(),
+                }
+            )
+        contesto = {"voci": voci, "messaggi_nella_sezione": any(v["aperta"] for v in voci)}
+        return render(self.request, self.template_name, contesto)
 
     def get(self, request):
-        return self._pagina(
-            request, ImpostazioniPiattaformaForm(instance=ImpostazioniPiattaforma.corrente())
-        )
+        return self._pagina(request.GET.get("sezione", ""))
 
     @transaction.atomic
     def post(self, request):
-        form = ImpostazioniPiattaformaForm(
-            request.POST, instance=ImpostazioniPiattaforma.corrente()
-        )
-        if not form.is_valid():
-            return self._pagina(request, form)
-        prima = ImpostazioniPiattaforma.corrente()
-        if any(getattr(prima, c) != getattr(form.instance, c) for c in CAMPI_MAILING_LIST):
-            mailing_list.verifica_cambio_impostazioni(request)
-        if "modulo_pattuglie_attivo" in form.changed_data:
+        codice = request.POST.get("sezione", "")
+        if codice not in {s.codice for s in SEZIONI}:
+            raise Http404("Sezione sconosciuta.")
+        sezione = next((s for s in self.sezioni if s.codice == codice), None)
+        if sezione is None:
+            raise PermissionDenied("Non puoi modificare queste impostazioni.")
+        form = sezione.form(request.POST, instance=sezione.modello.corrente())
+        if form.is_valid():
             try:
-                modulo_pattuglie.imposta(
-                    request, acceso=form.cleaned_data["modulo_pattuglie_attivo"]
-                )
+                sezione.salva(request, form)
             except ValidationError as errore:
-                form.add_error("modulo_pattuglie_attivo", errore)
-                return self._pagina(request, form)
-        form.save()
-        messages.success(request, "Impostazioni aggiornate.")
-        return redirect(reverse("core:impostazioni"))
+                form.add_error(None, errore)
+            else:
+                messages.success(request, f"Impostazioni salvate: {sezione.titolo}.")
+                # Il parametro riapre la sezione anche senza JavaScript.
+                pagina = reverse("core:impostazioni")
+                return HttpResponseRedirect(f"{pagina}?sezione={codice}#{codice}")
+        return self._pagina(codice, form)
 
 
-class TemplateEmailListaView(BreadcrumbExtraMixin, RuoloRequiredMixin, ListView):
+class TemplateEmailListaView(RuoloRequiredMixin, View):
+    """L'elenco sta nella sezione «Email» delle impostazioni: qui resta l'indirizzo."""
+
     ruoli_ammessi = RUOLI_GESTIONE_IMPOSTAZIONI
     ruoli_ammessi_solo_diretti = True
-    template_name = "core/template_email_lista.html"
-    context_object_name = "template_email"
 
-    @classmethod
-    def breadcrumb_extra(cls, request):
-        return [
-            {"label": "Amministrazione"},
-            {"label": "Impostazioni", "url": reverse("core:impostazioni")},
-            {"label": "Template email"},
-        ]
-
-    def get_queryset(self):
-        return template_email_in_uso()
+    def get(self, request):
+        return HttpResponseRedirect(indirizzo_sezione("email"))
 
 
 class TemplateEmailModificaView(BreadcrumbExtraMixin, RuoloRequiredMixin, View):
@@ -122,8 +119,8 @@ class TemplateEmailModificaView(BreadcrumbExtraMixin, RuoloRequiredMixin, View):
         return [
             {"label": "Amministrazione"},
             {"label": "Impostazioni", "url": reverse("core:impostazioni")},
-            {"label": "Template email", "url": reverse("core:template_email_lista")},
-            {"label": "Modifica template"},
+            {"label": "Testi delle email", "url": indirizzo_sezione("email")},
+            {"label": "Modifica"},
         ]
 
     def _contesto_pagina(self, template: TemplateEmail, form: TemplateEmailForm, **extra) -> dict:
@@ -185,7 +182,7 @@ class TemplateEmailModificaView(BreadcrumbExtraMixin, RuoloRequiredMixin, View):
 
 class CaricaImmagineTemplateEmailView(RuoloRequiredMixin, View):
     """Upload immagini per l'editor Rich Text (M-tabelle-immagini): stesso
-    perimetro di `ImpostazioniPiattaformaView`, mai un accesso pubblico. A
+    perimetro della sezione «Email» delle impostazioni, mai un accesso pubblico. A
     differenza delle altre `FileField` del progetto, qui `.url` è pensato per
     essere pubblico (i client email dei destinatari lo scaricano senza
     sessione Django) — vedi `ImmagineTemplateEmail`."""

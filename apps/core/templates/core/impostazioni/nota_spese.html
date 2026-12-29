@@ -1,0 +1,18 @@
+{% extends "core/impostazioni/_form.html" %}
+
+{% block campi %}
+  <div class="form-field mb-5">{% include "core/impostazioni/_campo.html" with field=form.autorizzazione_rdz %}</div>
+
+  <h3 class="h6 mt-7">Report periodico ai gestori</h3>
+  <p class="fg-2">
+    Un'email con tutte le note non ancora liquidate, nei giorni e all'orario scelti qui sotto.
+  </p>
+  <div class="form-field mb-5">{% include "core/impostazioni/_campo.html" with field=form.report_giorni_settimana %}</div>
+  <div class="form-field mb-5">{% include "core/impostazioni/_campo.html" with field=form.report_orario %}</div>
+  <fieldset class="mb-5">
+    <legend class="form-label fs-6">Destinatari</legend>
+    <div class="form-field">{% include "core/impostazioni/_campo.html" with field=form.report_destinatari_segreteria %}</div>
+    <div class="form-field">{% include "core/impostazioni/_campo.html" with field=form.report_destinatari_rdz %}</div>
+    <div class="form-field">{% include "core/impostazioni/_campo.html" with field=form.report_destinatari_admin %}</div>
+  </fieldset>
+{% endblock %}

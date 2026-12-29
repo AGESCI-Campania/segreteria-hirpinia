@@ -1,13 +1,15 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block page_title %}Template email — {{ template }}{% endblock %}
+{% block page_title %}Testo dell'email — {{ template }}{% endblock %}
 
 {% block content %}
-  <h1>Template email — {{ template }}</h1>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <h1 class="mb-0">{{ template }}</h1>
+  </div>
 
   <p class="fg-2">
-    Variabili disponibili per questo template:
+    Variabili disponibili in questa email:
     {% for variabile in variabili %}
       <code>{% templatetag openvariable %} {{ variabile }} {% templatetag closevariable %}</code>{% if not forloop.last %}, {% endif %}
     {% empty %}
@@ -15,12 +17,12 @@
     {% endfor %}
   </p>
   <p class="fg-2">
-    Variabili globali, disponibili in corpo HTML e testo di ogni template (mai
+    Variabili comuni a tutte le email, solo nel corpo HTML e nel testo (mai
     nell'oggetto):
     {% for variabile in variabili_globali %}
       <code>{% templatetag openvariable %} {{ variabile }} {% templatetag closevariable %}</code>{% if not forloop.last %}, {% endif %}
     {% endfor %}
-    — valorizzata da <a href="{% url 'core:impostazioni' %}">Impostazioni di piattaforma</a>.
+    — il valore si scrive in <a href="{% url 'core:impostazioni' %}#email">Impostazioni, sezione Email</a>.
   </p>
 
   {% if form.non_field_errors %}
@@ -36,26 +38,30 @@
     </div>
     <div class="form-field mb-5">
       {{ form.corpo_html.label_tag }}
-      {{ form.corpo_html }}
+      {% include "core/_editor_email.html" with field=form.corpo_html altezza=400 tabelle=True %}
       {{ form.corpo_html.errors }}
     </div>
     <div class="form-field mb-5">
       {{ form.corpo_testo.label_tag }}
-      <div class="form-text">Fallback testuale, sempre inviato insieme all'HTML.</div>
-      <button type="button" id="genera-testo-da-html" class="btn-outline theme-secondary btn-sm mb-1 justify-self-start">
+      <div class="form-text">Per i programmi di posta che mostrano solo il testo: parte sempre insieme all'HTML.</div>
+      <button type="button" class="btn-outline theme-secondary btn-sm mb-1 justify-self-start"
+              data-testo-da="{{ form.corpo_html.id_for_label }}" data-testo-in="{{ form.corpo_testo.id_for_label }}">
         Genera dal contenuto HTML
       </button>
       {{ form.corpo_testo }}
       {{ form.corpo_testo.errors }}
     </div>
 
-    <button type="submit" name="azione" value="salva" class="btn-solid theme-primary">Salva</button>
-    <button type="submit" name="azione" value="anteprima" class="btn-outline theme-secondary">
-      Anteprima
-    </button>
-    <button type="submit" name="azione" value="test" class="btn-outline theme-secondary">
-      Invia email di test a me stesso
-    </button>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" name="azione" value="salva" class="btn-solid theme-primary">Salva</button>
+      <button type="submit" name="azione" value="anteprima" class="btn-outline theme-secondary">
+        Anteprima
+      </button>
+      <button type="submit" name="azione" value="test" class="btn-outline theme-secondary"
+              data-conferma="Il testo viene salvato e poi parte un'email di prova, con dati di esempio, al tuo indirizzo.">
+        Salva e invia una prova a me
+      </button>
+    </div>
   </form>
 
   {% if anteprima %}
@@ -76,71 +82,5 @@
 {% block extra_js %}
   {{ block.super }}
   <script src="{% static 'vendor/tinymce/tinymce.min.js' %}"></script>
-  <script>
-    // Pattern standard Django per leggere un cookie non-HttpOnly da JS
-    // (CSRF_COOKIE_HTTPONLY è False, mai cambiato in questo progetto):
-    // serve solo qui, per allegare X-CSRFToken all'upload immagini via fetch,
-    // che non passa da un <form> e quindi non ha {% csrf_token %}.
-    function leggiCookie(nome) {
-      const valore = document.cookie
-        .split("; ")
-        .find((riga) => riga.startsWith(nome + "="));
-      return valore ? decodeURIComponent(valore.split("=")[1]) : "";
-    }
-
-    document.getElementById("genera-testo-da-html")?.addEventListener("click", () => {
-      if (window.tinymce && tinymce.get("id_corpo_html")) {
-        document.getElementById("id_corpo_testo").value =
-          tinymce.get("id_corpo_html").getContent({ format: "text" });
-      }
-    });
-
-    if (window.tinymce) {
-      tinymce.init({
-        selector: "#id_corpo_html",
-        license_key: "gpl",
-        base_url: "{% get_static_prefix %}vendor/tinymce",
-        suffix: ".min",
-        plugins: "lists link autolink table image code",
-        toolbar:
-          "undo redo | bold italic underline | bullist numlist | link table image | code",
-        menubar: false,
-        branding: false,
-        height: 400,
-        // Tabelle "email-safe" (M-tabelle-immagini): attributi HTML classici
-        // invece di CSS dove possibile, più compatibili coi client di posta.
-        // Vedi apps/core/invio_email.py::_ATTRIBUTI_AMMESSI, che deve
-        // ammettere esattamente ciò che TinyMCE produce con questa config.
-        table_default_attributes: { border: "1" },
-        table_style_by_css: false,
-        table_use_colgroups: true,
-        table_sizing_mode: "fixed",
-        // TinyMCE per default riscrive gli URL assoluti come relativi alla
-        // pagina di modifica (relative_urls/convert_urls, entrambi true di
-        // default): un client email non ha alcuna base URL da cui risolverli.
-        // L'URL assoluto restituito dall'upload deve restare tale.
-        relative_urls: false,
-        convert_urls: false,
-        images_upload_handler: (blobInfo) =>
-          new Promise((resolve, reject) => {
-            const formData = new FormData();
-            formData.append("file", blobInfo.blob(), blobInfo.filename());
-            fetch("{% url 'core:template_email_carica_immagine' %}", {
-              method: "POST",
-              headers: { "X-CSRFToken": leggiCookie("csrftoken") },
-              body: formData,
-            })
-              .then((risposta) => risposta.json())
-              .then((dati) => {
-                if (dati.location) {
-                  resolve(dati.location);
-                } else {
-                  reject(dati.error || "Errore di caricamento.");
-                }
-              })
-              .catch(() => reject("Errore di rete durante il caricamento."));
-          }),
-      });
-    }
-  </script>
+  <script src="{% static 'js/editor-email.js' %}"></script>
 {% endblock %}

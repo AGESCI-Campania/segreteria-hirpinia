@@ -1,0 +1,60 @@
+{% extends "core/impostazioni/_form.html" %}
+
+{% block campi %}
+  {% if attuali.email_su_mailpit %}
+    <div class="alert theme-danger" role="alert">
+      Mailpit è acceso: nessuna email raggiunge i destinatari. Finite le prove, spegnilo qui sotto.
+    </div>
+  {% endif %}
+  <div class="form-field mb-5">{% include "core/impostazioni/_campo.html" with field=form.prefisso_oggetto_email %}</div>
+  <div class="form-field mb-5">
+    {{ form.firma_html.label_tag }}
+    {% include "core/_editor_email.html" with field=form.firma_html altezza=200 %}
+    <div class="form-text" id="{{ form.firma_html.auto_id }}_helptext">{{ form.firma_html.help_text }}</div>
+    {{ form.firma_html.errors }}
+  </div>
+  <div class="form-field mb-5">
+    {{ form.firma_testo.label_tag }}
+    <button type="button" class="btn-outline theme-secondary btn-sm mb-1 justify-self-start"
+            data-testo-da="{{ form.firma_html.id_for_label }}" data-testo-in="{{ form.firma_testo.id_for_label }}">
+      Genera dalla firma HTML
+    </button>
+    {{ form.firma_testo }}
+    <div class="form-text" id="{{ form.firma_testo.auto_id }}_helptext">{{ form.firma_testo.help_text }}</div>
+    {{ form.firma_testo.errors }}
+  </div>
+  <div class="form-field mb-5"{% if not attuali.email_su_mailpit %} data-conferma-se="acceso"
+       data-conferma-testo="Finché Mailpit resta acceso nessuna email raggiunge i destinatari, compresi inviti e recupero della password. Puoi spegnerlo da qui quando vuoi: le email inviate nel frattempo non partono di nuovo."{% endif %}>
+    {% include "core/impostazioni/_campo.html" with field=form.email_su_mailpit avviso=True %}
+  </div>
+{% endblock %}
+
+{% block dopo %}
+  <h3 class="h6 mt-9">Testi delle email</h3>
+  <p class="fg-2">Una riga per ogni email che la piattaforma invia da sola.</p>
+  <div class="table-responsive">
+    <table class="table sm:table-stacked">
+      <thead>
+        <tr>
+          <th>Email</th>
+          <th>Oggetto</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for template in voce.template_email %}
+          <tr>
+            <td>{{ template }}</td>
+            <td>{{ template.oggetto }}</td>
+            <td>
+              <a href="{% url 'core:template_email_modifica' template.pk %}" class="btn-sm btn-outline theme-primary"
+                 aria-label="Modifica «{{ template }}»">Modifica</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="3">Nessun testo da modificare.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

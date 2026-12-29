@@ -22,11 +22,8 @@ from apps.anagrafica.tirocinio import puo_vedere as puo_vedere_tirocinanti
 from apps.anagrafica.visibilita import capi_senza_incarichi
 from apps.assemblee.permessi import accede_assemblee, puo_gestire_assemblee
 from apps.contributi.inserimento import RUOLI_LETTURA_PARTECIPAZIONI
-from apps.core.views import RUOLI_GESTIONE_IMPOSTAZIONI
+from apps.core.impostazioni import sezioni_consentite
 from apps.note_spese.permessi import accede_note_spese, puo_gestire_note
-from apps.note_spese.permessi import (
-    puo_modificare_impostazioni as puo_modificare_impostazioni_note_spese,
-)
 from apps.organizzazione.gruppi import RUOLI_GESTIONE_GRUPPI
 from apps.pattuglie import modulo as modulo_pattuglie
 from apps.pattuglie.models import TipoOrgano
@@ -78,8 +75,8 @@ def _modulo(etichetta: str, icona: str, voci: list[VoceMenu], url_name: str = ""
 def sezione_della_pagina(sezioni: list[SezioneMenu], percorso: str) -> SezioneMenu | None:
     """La sezione da tenere aperta nella sidebar per la pagina `percorso`: quella
     della voce col prefisso di URL più lungo, così anche una pagina "sotto" una voce
-    (dettaglio, creazione…) apre la sua sezione, e `/note-spese/impostazioni/`
-    (Amministrazione) vince su `/note-spese/` (Nota Spese).
+    (dettaglio, creazione…) apre la sua sezione, e fra due voci vince la
+    più precisa.
 
     Regola diversa, di proposito, da quella del breadcrumb
     (`context_processors.breadcrumb`), che usa solo la corrispondenza esatta."""
@@ -258,12 +255,8 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
         )
     if consentito(RUOLI_GESTIONE_RUOLI, solo_diretti=True):
         voci_amministrazione.append(_voce("Ruoli", "accounts:ruolo_lista", "person-badge"))
-    if consentito(RUOLI_GESTIONE_IMPOSTAZIONI, solo_diretti=True):
+    if sezioni_consentite(utente):
         voci_amministrazione.append(_voce("Impostazioni", "core:impostazioni", "sliders"))
-    if puo_modificare_impostazioni_note_spese(utente):
-        voci_amministrazione.append(
-            _voce("Impostazioni Nota spese", "note_spese:impostazioni", "sliders")
-        )
     if consentito(RUOLI_GESTIONE_SESSIONI, solo_diretti=True):
         voci_amministrazione.append(
             _voce("Sessioni utente", "accounts:sessioni_tutte_lista", "hdd-stack")

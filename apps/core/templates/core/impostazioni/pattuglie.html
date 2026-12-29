@@ -1,0 +1,21 @@
+{% extends "core/impostazioni/_form.html" %}
+
+{% block campi %}
+  {% for field in form %}
+    {% if field.name == "modulo_pattuglie_attivo" %}
+      <div class="form-field mb-5"{% if attuali.modulo_pattuglie_attivo %} data-conferma-se="spento"
+           data-conferma-testo="Nessuno vedrà più il modulo e chi ha un Ruolo in Zona ricevuto con una nomina lo perde subito, con le deleghe che ha dato. I dati restano: riaccendendolo tornano i ruoli, le deleghe vanno rifatte."{% endif %}>
+        {% include "core/impostazioni/_campo.html" %}
+        {% if attuali.modulo_pattuglie_attivo and voce.ruoli_da_nomina %}
+          <div class="form-text fg-warning">
+            Attenzione: spegnendolo, chi ha un Ruolo in Zona ricevuto con una nomina
+            (ora {{ voce.ruoli_da_nomina }}) lo perde subito, con le deleghe che ha dato.
+            Riaccendendolo i ruoli tornano, le deleghe vanno rifatte.
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="form-field mb-5">{% include "core/impostazioni/_campo.html" %}</div>
+    {% endif %}
+  {% endfor %}
+{% endblock %}
