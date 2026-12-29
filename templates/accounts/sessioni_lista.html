@@ -10,7 +10,7 @@
     valida. Termina una sessione se non la riconosci o non ti serve più.
   </p>
   <div class="table-responsive">
-  <table class="table">
+  <table class="table sm:table-stacked">
     <thead>
       <tr>
         <th>Accesso effettuato il</th>
@@ -33,7 +33,9 @@
             {% else %}
               <form method="post" action="{% url 'accounts:sessione_termina' sessione.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="btn-outline theme-danger btn-sm">Termina</button>
+                <button type="submit" class="btn-outline theme-danger btn-sm"
+                        data-conferma="Su quel dispositivo dovrai accedere di nuovo. Ciò che non è stato salvato va perso."
+                        data-conferma-titolo="Terminare la sessione?">Termina</button>
               </form>
             {% endif %}
           </td>

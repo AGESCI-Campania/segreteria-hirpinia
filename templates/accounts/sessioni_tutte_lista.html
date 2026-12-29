@@ -9,7 +9,7 @@
     Tutte le sessioni ancora valide di tutti gli utenti della piattaforma.
   </p>
   <div class="table-responsive">
-  <table class="table">
+  <table class="table sm:table-stacked">
     <thead>
       <tr>
         <th>Utente</th>
@@ -35,7 +35,9 @@
             <form method="post" action="{% url 'accounts:sessione_termina_altrui' sessione.pk %}"
                   class="d-inline">
               {% csrf_token %}
-              <button type="submit" class="btn-outline theme-danger btn-sm">Termina</button>
+              <button type="submit" class="btn-outline theme-danger btn-sm"
+                      data-conferma="{% if sessione.is_current %}È la sessione che stai usando: esci subito dalla piattaforma.{% else %}{{ sessione.user }} dovrà accedere di nuovo da quel dispositivo. Ciò che non ha salvato va perso.{% endif %}"
+                      data-conferma-titolo="Terminare la sessione?">Termina</button>
             </form>
           </td>
         </tr>

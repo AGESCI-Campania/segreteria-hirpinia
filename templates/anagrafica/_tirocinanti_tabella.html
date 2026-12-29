@@ -1,11 +1,10 @@
 {# Una sezione di «Tirocinanti»: `righe` e `tabella`, il codice della sezione o GIA_CORRETTI. #}
 <div class="table-responsive position-relative mb-7">
-  <table class="table table-sm">
+  <table class="table sm:table-stacked table-sm">
     <thead>
       <tr>
+        <th>Capo</th>
         <th>Codice socio</th>
-        <th>Cognome</th>
-        <th>Nome</th>
         <th>Gruppo</th>
         <th>Unità e branca</th>
         <th>Livello Fo.Ca.</th>
@@ -18,9 +17,8 @@
       {% for r in righe %}
         {% with codice=r.capo.codice_socio %}
         <tr>
+          <td>{{ r.capo.cognome }} {{ r.capo.nome }}</td>
           <td>{{ codice }}</td>
-          <td>{{ r.capo.cognome }}</td>
-          <td>{{ r.capo.nome }}</td>
           <td>{{ r.censimento.gruppo.nome }}</td>
           <td>{% for u in r.unita %}{{ u }}{% if not forloop.last %}<br>{% endif %}{% empty %}Nessun incarico{% endfor %}</td>
           <td>{{ r.livello_esteso }}</td>
@@ -32,7 +30,7 @@
                 {% if tabella == "DA_VERIFICARE" %}
                   <form method="post" action="{% url 'anagrafica:tirocinio_conferma' codice %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn-solid theme-primary btn-sm">Conferma tirocinante</button>
+                    <button type="submit" class="btn-outline theme-primary btn-sm">Conferma tirocinante</button>
                   </form>
                 {% endif %}
                 <form method="post" action="{% url 'anagrafica:tirocinio_livello' codice %}" class="d-flex flex-wrap gap-3">
@@ -52,7 +50,7 @@
                 {% if tabella == "POTENZIALI" %}
                   <form method="post" action="{% url 'anagrafica:tirocinio_in_corso' codice %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn-solid theme-primary btn-sm">Ancora in tirocinio</button>
+                    <button type="submit" class="btn-outline theme-primary btn-sm">Ancora in tirocinio</button>
                   </form>
                 {% endif %}
                 {% if tabella != "COMPLETATI" %}
@@ -67,7 +65,10 @@
                   <form method="post" action="{% url 'anagrafica:tirocinio_annulla' codice %}">
                     {% csrf_token %}
                     <input type="hidden" name="decisione" value="{{ r.decisione.pk|stringformat:'d' }}">
-                    <button type="submit" class="btn-outline theme-danger btn-sm">{% if tabella == "COMPLETATI" %}Annulla{% else %}Annulla «ancora in tirocinio»{% endif %}</button>
+                    <button type="submit" class="btn-outline theme-danger btn-sm"
+                            data-conferma="{{ r.capo.cognome }} {{ r.capo.nome }} torna nella sezione che spetta senza questa decisione, che resta registrata come annullata. Si può decidere di nuovo."
+                            data-conferma-titolo="Annullare la decisione?"
+                            data-conferma-azione="Sì, annulla la decisione">{% if tabella == "COMPLETATI" %}Annulla il completamento{% else %}Annulla «ancora in tirocinio»{% endif %}</button>
                   </form>
                 {% endif %}
               </div>

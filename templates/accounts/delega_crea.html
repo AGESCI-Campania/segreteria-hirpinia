@@ -8,6 +8,7 @@
       <h1>Concedi una delega</h1>
       <form method="post">
         {% csrf_token %}
+        {{ form.non_field_errors }}
         {% for field in form %}
           <div class="form-field mb-5">
             {{ field.label_tag }}
@@ -15,7 +16,9 @@
             {{ field.errors }}
           </div>
         {% endfor %}
-        <button type="submit" class="btn-solid theme-primary">Crea delega</button>
+        <button type="submit" class="btn-solid theme-primary"
+                data-conferma="La persona potrà operare con il tuo ruolo fino alla scadenza. Parte subito un'email: l'invito ad attivare l'account se non ne ha uno, altrimenti la conferma a te. Puoi revocare la delega quando vuoi."
+                data-conferma-titolo="Concedere la delega?">Crea delega</button>
       </form>
     </div>
   </div>

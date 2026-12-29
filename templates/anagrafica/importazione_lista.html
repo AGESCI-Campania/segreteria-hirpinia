@@ -4,15 +4,15 @@
 
 {% block content %}
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
-    <h1>Importazioni CSV BuonaStrada</h1>
+    <h1 class="mb-0">Importazioni CSV BuonaStrada</h1>
     <a href="{% url 'anagrafica:importazione_anteprima' %}" class="btn-solid theme-primary">Nuova importazione</a>
   </div>
   <div class="table-responsive">
-  <table data-paginata class="table">
+  <table data-paginata class="table sm:table-stacked">
     <thead>
       <tr>
-        <th>Anno scout</th>
         <th>Eseguita il</th>
+        <th>Anno scout</th>
         <th>Utente</th>
         <th>Capi disattivati</th>
         <th>Trasferimenti</th>
@@ -23,16 +23,16 @@
         <tr>
           <td>
             <a href="{% url 'anagrafica:importazione_dettaglio' importazione.pk %}">
-              {{ importazione.anno_scout }}
+              {{ importazione.eseguita_il|date:"d/m/Y H:i" }}
             </a>
           </td>
-          <td>{{ importazione.eseguita_il }}</td>
+          <td>{{ importazione.anno_scout }}</td>
           <td>{{ importazione.utente|default:"—" }}</td>
           <td>{{ importazione.conteggi.capi_disattivati|default:0 }}</td>
           <td>{{ importazione.conteggi.trasferimenti_rilevati|default:0 }}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="5">Nessuna importazione.</td></tr>
+        <tr><td colspan="5">Nessuna importazione. Per caricare un file premi «Nuova importazione».</td></tr>
       {% endfor %}
     </tbody>
   </table>

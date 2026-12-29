@@ -6,7 +6,7 @@
   <h1>Incarichi di {{ capo }} — anno {{ anno_scout }}</h1>
 
   <div class="table-responsive">
-  <table class="table table-sm">
+  <table class="table sm:table-stacked table-sm">
     <thead>
       <tr>
         <th>Gruppo di servizio</th>
@@ -24,12 +24,14 @@
           <td>{{ incarico.codice_unita }} {{ incarico.nome_unita }}</td>
           <td>{{ incarico.get_funzione_display }}</td>
           <td>{{ incarico.get_origine_display }}</td>
-          <td>{{ incarico.cessato_il|default:"—" }}</td>
+          <td>{{ incarico.cessato_il|date:"d/m/Y"|default:"—" }}</td>
           <td>
             {% if incarico.pk in cessabili %}
               <form method="post" action="{% url 'anagrafica:cessa_incarico' incarico.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="btn-sm btn-outline theme-danger">Cessa</button>
+                <button type="submit" class="btn-sm btn-outline theme-danger"
+                        data-conferma="L'incarico si chiude oggi, resta nello storico e non si può riaprire: per ridarlo va assegnato di nuovo.{% if incarico.funzione == "CAPO_GRUPPO" %} Si chiude anche l'accesso da capogruppo.{% endif %} Parte un'email al gruppo di censimento e alla Segreteria."
+                        data-conferma-titolo="Cessare l'incarico?">Cessa</button>
               </form>
             {% endif %}
           </td>

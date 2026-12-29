@@ -5,7 +5,7 @@
 {% block content %}
   <h1>Importazione autorizzazioni anno {{ importazione.anno_scout }}</h1>
   <p>
-    Eseguita da {{ importazione.utente|default:"—" }} il {{ importazione.eseguita_il }}.
+    Eseguita da {{ importazione.utente|default:"—" }} il {{ importazione.eseguita_il|date:"d/m/Y H:i" }}.
     <a href="{% url 'anagrafica:importazione_autorizzazioni_report' importazione.pk %}">
       Scarica report CSV
     </a>
@@ -29,7 +29,7 @@
     <h2>PDF applicati</h2>
     <ul>
       {% for file in importazione.file_pdf.all %}
-        <li>{{ file.gruppo }} — {{ file.data_aggiornamento }} ({{ file.nome_file_originale }})</li>
+        <li>{{ file.gruppo }} — {{ file.data_aggiornamento|date:"d/m/Y" }} ({{ file.nome_file_originale }})</li>
       {% endfor %}
     </ul>
   {% endif %}
@@ -37,21 +37,21 @@
   {% if importazione.anomalie %}
     <h2>Anomalie</h2>
     <div class="table-responsive">
-    <table class="table table-sm">
+    <table class="table sm:table-stacked table-sm">
       <thead>
         <tr>
+          <th>Dettaglio</th>
           <th>Livello</th>
           <th>Campo</th>
-          <th>Dettaglio</th>
           <th>Codice socio</th>
         </tr>
       </thead>
       <tbody>
         {% for anomalia in importazione.anomalie %}
           <tr>
+            <td>{{ anomalia.dettaglio }}</td>
             <td>{{ anomalia.livello }}</td>
             <td>{{ anomalia.campo }}</td>
-            <td>{{ anomalia.dettaglio }}</td>
             <td>{{ anomalia.codice_socio }}</td>
           </tr>
         {% endfor %}

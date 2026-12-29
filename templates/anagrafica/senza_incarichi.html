@@ -13,12 +13,11 @@
   {% for gruppo in gruppi %}
     <h2 class="fs-lg">{{ gruppo.grouper.nome }}</h2>
     <div class="table-responsive mb-7">
-    <table class="table table-sm">
+    <table class="table sm:table-stacked table-sm">
       <thead>
         <tr>
+          <th>Capo</th>
           <th>Codice socio</th>
-          <th>Cognome</th>
-          <th>Nome</th>
           <th>Livello Fo.Ca.</th>
           <th>Ultimo censimento</th>
           <th></th>
@@ -27,9 +26,8 @@
       <tbody>
         {% for censimento in gruppo.list %}
           <tr>
+            <td>{{ censimento.capo.cognome }} {{ censimento.capo.nome }}</td>
             <td>{{ censimento.capo_id }}</td>
-            <td>{{ censimento.capo.cognome }}</td>
-            <td>{{ censimento.capo.nome }}</td>
             <td>{{ censimento.livello_foca|default_if_none:"—" }}</td>
             <td>
               {{ censimento.anno_scout }}
@@ -38,7 +36,7 @@
               {% endif %}
             </td>
             <td>
-              <a href="{% url 'anagrafica:assegna_incarico' %}?codice_socio={{ censimento.capo_id }}&amp;gruppo={{ censimento.gruppo_id }}">
+              <a href="{% url 'anagrafica:assegna_incarico' %}?codice_socio={{ censimento.capo_id }}&amp;gruppo={{ censimento.gruppo_id }}" class="btn-outline theme-primary btn-sm">
                 Assegna incarico
               </a>
             </td>

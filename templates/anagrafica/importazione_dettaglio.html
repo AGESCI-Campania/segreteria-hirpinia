@@ -5,7 +5,7 @@
 {% block content %}
   <h1>Importazione anno {{ importazione.anno_scout }}</h1>
   <p>
-    Eseguita da {{ importazione.utente|default:"—" }} il {{ importazione.eseguita_il }}.
+    Eseguita da {{ importazione.utente|default:"—" }} il {{ importazione.eseguita_il|date:"d/m/Y H:i" }}.
     <a href="{% url 'anagrafica:importazione_report' importazione.pk %}">Scarica report CSV</a>
   </p>
 
@@ -24,25 +24,30 @@
   </div>
 
   {% if importazione.capi_disattivati.all %}
-    <h2>Capi disattivati</h2>
+    <details class="mb-5">
+    <summary><h2 class="d-inline fs-lg">Capi disattivati ({{ importazione.capi_disattivati.all|length }})</h2></summary>
     <ul>
       {% for capo in importazione.capi_disattivati.all %}
         <li>{{ capo }}</li>
       {% endfor %}
     </ul>
+    </details>
   {% endif %}
 
   {% if importazione.capi_riattivati.all %}
-    <h2>Capi riattivati</h2>
+    <details class="mb-5">
+    <summary><h2 class="d-inline fs-lg">Capi riattivati ({{ importazione.capi_riattivati.all|length }})</h2></summary>
     <ul>
       {% for capo in importazione.capi_riattivati.all %}
         <li>{{ capo }}</li>
       {% endfor %}
     </ul>
+    </details>
   {% endif %}
 
   {% if importazione.trasferimenti.all %}
-    <h2>Trasferimenti rilevati</h2>
+    <details class="mb-5">
+    <summary><h2 class="d-inline fs-lg">Trasferimenti rilevati ({{ importazione.trasferimenti.all|length }})</h2></summary>
     <ul>
       {% for trasferimento in importazione.trasferimenti.all %}
         <li>
@@ -51,28 +56,29 @@
         </li>
       {% endfor %}
     </ul>
+    </details>
   {% endif %}
 
   {% if importazione.anomalie %}
     <h2>Anomalie</h2>
     <div class="table-responsive">
-    <table class="table table-sm">
+    <table class="table sm:table-stacked table-sm">
       <thead>
         <tr>
+          <th>Dettaglio</th>
           <th>Riga</th>
           <th>Livello</th>
           <th>Campo</th>
-          <th>Dettaglio</th>
           <th>Codice socio</th>
         </tr>
       </thead>
       <tbody>
         {% for anomalia in importazione.anomalie %}
           <tr>
+            <td>{{ anomalia.dettaglio }}</td>
             <td>{{ anomalia.numero_riga }}</td>
             <td>{{ anomalia.livello }}</td>
             <td>{{ anomalia.campo }}</td>
-            <td>{{ anomalia.dettaglio }}</td>
             <td>{{ anomalia.codice_socio }}</td>
           </tr>
         {% endfor %}

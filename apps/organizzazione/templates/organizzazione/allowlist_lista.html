@@ -1,24 +1,26 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block page_title %}Allowlist gruppi{% endblock %}
 
 {% block content %}
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
-    <h1>Allowlist gruppi</h1>
-    <a href="{% url 'organizzazione:allowlist_crea' %}" class="btn-solid theme-primary">Nuova voce</a>
+    <h1 class="mb-0">Allowlist gruppi</h1>
+    <a href="{% url 'organizzazione:allowlist_crea' %}" class="btn-{% if numero_candidati %}outline{% else %}solid{% endif %} theme-primary">Nuova voce</a>
   </div>
   <form method="post" action="{% url 'organizzazione:allowlist_invita_massivo' %}">
     {% csrf_token %}
+    {% if numero_candidati %}
+      <div class="d-flex flex-wrap align-items-center gap-3 mb-5">
+        <input type="checkbox" id="seleziona-tutti" class="check" checked>
+        <label for="seleziona-tutti">Seleziona tutti quelli mai entrati</label>
+        <span class="fg-2" id="conteggio-inviti" aria-live="polite"></span>
+      </div>
+    {% endif %}
     <div class="table-responsive mb-5">
-    <table class="table">
+    <table class="table sm:table-stacked">
       <thead>
         <tr>
-          <th>
-            {% if numero_candidati %}
-              <input type="checkbox" id="seleziona-tutti" checked
-                     onclick="document.querySelectorAll('.voce-candidata').forEach(function(c) { c.checked = this.checked; }, this)">
-            {% endif %}
-          </th>
           <th>Email</th>
           <th>Gruppo</th>
           <th>Origine</th>
@@ -32,13 +34,17 @@
           <tr>
             <td>
               {% if voce.mai_effettuato_accesso %}
-                <input type="checkbox" class="voce-candidata" name="voce_id" value="{{ voce.pk }}" checked>
+                <div class="d-flex align-items-center gap-3">
+                  <input type="checkbox" class="check voce-candidata" name="voce_id" value="{{ voce.pk }}" id="voce-{{ voce.pk }}" checked>
+                  <label for="voce-{{ voce.pk }}" class="text-break">{{ voce.email }}</label>
+                </div>
+              {% else %}
+                {{ voce.email }}
               {% endif %}
             </td>
-            <td>{{ voce.email }}</td>
             <td>{{ voce.codice_gruppo }}</td>
             <td>{{ voce.get_origine_display }}</td>
-            <td>{{ voce.creata_il }}</td>
+            <td>{{ voce.creata_il|date:"d/m/Y" }}</td>
             <td>
               {% if voce.mai_effettuato_accesso %}
                 Mai effettuato l'accesso
@@ -49,19 +55,26 @@
               {% endif %}
             </td>
             <td>
-              <a href="{% url 'organizzazione:allowlist_elimina' voce.pk %}" class="btn-sm btn-solid theme-danger">
+              <a href="{% url 'organizzazione:allowlist_elimina' voce.pk %}" class="btn-sm btn-outline theme-danger">
                 Elimina
               </a>
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="7">Nessuna voce in allowlist.</td></tr>
+          <tr><td colspan="6">Nessuna voce in allowlist. Con «Nuova voce» autorizzi un'email a registrarsi per un gruppo.</td></tr>
         {% endfor %}
       </tbody>
     </table>
     </div>
     {% if numero_candidati %}
-      <button type="submit" class="btn-solid theme-primary">Invia inviti selezionati</button>
+      <button type="submit" id="invia-inviti" class="btn-solid theme-primary"
+              data-conferma="A ogni indirizzo selezionato parte subito un'email con il codice di attivazione. I codici inviati prima agli stessi indirizzi smettono di valere."
+              data-conferma-titolo="Inviare gli inviti?">Invia inviti selezionati</button>
     {% endif %}
   </form>
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/allowlist-selezione.js' %}" defer></script>
 {% endblock %}

@@ -8,6 +8,7 @@
       <h1>Invia un invito di attivazione</h1>
       <form method="post">
         {% csrf_token %}
+        {{ form.non_field_errors }}
         {% for field in form %}
           <div class="form-field mb-5">
             {{ field.label_tag }}
@@ -15,7 +16,9 @@
             {{ field.errors }}
           </div>
         {% endfor %}
-        <button type="submit" class="btn-solid theme-primary">Invia invito</button>
+        <button type="submit" class="btn-solid theme-primary"
+                data-conferma="Parte subito un'email con il codice di attivazione. Un codice già inviato allo stesso indirizzo smette di valere."
+                data-conferma-titolo="Inviare l'invito?">Invia invito</button>
       </form>
     </div>
   </div>

@@ -14,7 +14,7 @@
   </form>
 
   <div class="table-responsive">
-  <table data-paginata class="table table-sm">
+  <table data-paginata class="table sm:table-stacked table-sm">
     <thead>
       <tr>
         <th>Email</th>
@@ -30,7 +30,7 @@
           <td>{{ utente.email }}</td>
           <td>{{ utente.get_full_name|default:"—" }}</td>
           <td>{{ utente.get_tipo_display }}</td>
-          <td>{{ utente.get_stato_display }}</td>
+          <td><span class="badge theme-{% if utente.stato == "ATTIVO" %}success{% elif utente.stato == "IN_ATTESA" %}warning{% else %}secondary{% endif %}">{{ utente.get_stato_display }}</span></td>
           <td>
             {% if request.user|can_hijack:utente %}
               <form method="post" action="{% url 'hijack:acquire' %}" class="d-inline">
