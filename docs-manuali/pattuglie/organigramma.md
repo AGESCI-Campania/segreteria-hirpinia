@@ -26,41 +26,49 @@ restano quelli.
 
 ## Le deleghe
 
-Una delega è un incarico dell'area **Deleghe**. Si può dare a qualunque capo, anche fuori dal
+Una delega è un tema affidato a una o più persone. Si può dare a qualunque capo, anche fuori dal
 Comitato, e se serve guida una pattuglia. Non dà un posto in Comitato né un Ruolo in Zona. Chi è
 in Comitato e ha una delega la vede scritta accanto al proprio nome.
 
+Premi **Nuova delega**, scrivi il nome e rispondi alle domande.
+
+- **Quante persone**: una sola, un uomo e una donna in diarchia, oppure più persone.
+- **Scelta preferenziale nel Comitato**: quando scegli a chi affidarla vedi prima i membri del
+  Comitato, e basta un clic sul nome. Puoi sempre cercare un altro capo.
+- **Ha una pattuglia**: con **Sì** chi riceve la delega ne guida una.
+- **Gestisce la Formazione Capi**: di norma no, vedi più sotto.
+
+![Una nuova delega](img/delega-nuova.jpg)
+
+!!! example "La Formazione Capi affidata a due membri di Comitato"
+    1. Premi **Nuova delega** e scrivi il nome, per esempio «Formazione Capi».
+    2. In **Quante persone** scegli la diarchia, una sola o più persone, come avete deciso.
+    3. In **Scelta preferenziale nel Comitato** e in **Gestisce la Formazione Capi** scegli **Sì**.
+    4. In **Invitato al Comitato di Zona Allargato** scegli **No**: chi è in Comitato c'è già.
+    5. Salva e scegli le persone.
+
 ## Creare un incarico
 
-Premi **Nuovo incarico** e scegli per prima cosa l'**area**: la pagina mostra solo i campi che
-le servono.
+Per tutto ciò che non è una delega premi **Nuovo incarico** e scegli per prima cosa l'**area**: la
+pagina mostra solo i campi che le servono.
 
 - **Quante persone**: una sola, un uomo e una donna in diarchia, oppure più persone senza un
   numero fisso.
 - **Ruolo in Zona**, solo per Branche e Settori: gli accessi che la nomina apre in piattaforma.
 - **Pattuglia**: se chi riceve l'incarico ne guida una.
 
-![Un nuovo incarico fra le deleghe](img/incarico-nuovo.jpg)
-
-!!! example "La Formazione Capi affidata a due membri di Comitato"
-    1. Crea un incarico nell'area **Deleghe**, per esempio «Formazione Capi».
-    2. In **Quante persone** scegli la diarchia, una sola o più persone, come avete deciso.
-    3. Spunta **Gestisce la Formazione Capi** e scegli la pattuglia, se c'è.
-    4. In **Invitato al Comitato di Zona Allargato** scegli **No**: chi è in Comitato c'è già.
-    5. Dai la delega alle due persone dalla loro scheda, come spiegato più sotto.
-
-Per le aree **Deleghe** e **Supporto tecnico** bisogna anche dire se chi avrà l'incarico è
-invitato al **Comitato di Zona Allargato**. Gli incaricati di Branche e Settori lo sono sempre.
+Per l'area **Supporto tecnico** bisogna anche dire se chi avrà l'incarico è invitato al **Comitato
+di Zona Allargato**. Gli incaricati di Branche e Settori lo sono sempre.
 
 ![La scheda di un incarico](img/incarico.jpg)
 
 ### Chi segue la Formazione Capi
 
-Con la casella **Gestisce la Formazione Capi** chi riceve l'incarico apre **Formazione Capi →
+Con **Gestisce la Formazione Capi** chi riceve la delega o l'incarico apre **Formazione Capi →
 Tirocinanti** per tutta la Zona: decide chi è ancora in tirocinio e chi lo ha completato,
 corregge il livello Fo.Ca. dei capi nuovi e scarica l'elenco.
 
-- Si può scegliere solo per le aree **Deleghe**, **Settori** e **Supporto tecnico**.
+- Si può scegliere solo per le deleghe e per le aree **Settori** e **Supporto tecnico**.
 - L'accesso parte dal primo giorno della nomina e si chiude con lei, o se si spegne il modulo.
 - Se l'incarico ha anche un Ruolo in Zona, vale solo mentre si opera con quel ruolo.
 
@@ -96,7 +104,9 @@ La piattaforma propone la fine partendo dal primo giorno e dagli anni già fatti
 | Prima nomina | 4 anni dopo |
 | Rinomina in continuità | Quanto manca a 6 anni in tutto, con un massimo di 4 |
 | Assistente Ecclesiastico di Zona | Sempre 3 anni dopo, senza limite di mandati |
-| Delega di chi è in Comitato | La fine del suo mandato |
+| Delega di chi è in Comitato | La fine del suo mandato, oppure 4 anni: scegli tu con i due pulsanti |
+
+![A chi affidare la delega, con le due date proposte](img/delega-nomina.jpg)
 
 - C'è **continuità** se l'incarico di prima è finito da meno di 6 mesi. Dopo una pausa più lunga
   si riparte da zero.
@@ -109,6 +119,9 @@ Un mandato di più anni compare da solo negli organigrammi degli anni successivi
 quello dell'anno nuovo è ancora vuoto, prima di nominare va **copiato** da quello precedente: la
 piattaforma lo ricorda.
 
+Per prolungare un incarico premi **Cambia la scadenza**, scegli il nuovo ultimo giorno e conferma.
+Per farlo finire prima usa **Cessa l'incarico**.
+
 I mandati **finiti prima di usare la piattaforma** si aggiungono nella scheda della persona, in
 **Aggiungi un mandato già finito**. Servono solo al conteggio e non aprono accessi.
 
@@ -116,15 +129,16 @@ I mandati **finiti prima di usare la piattaforma** si aggiungono nella scheda de
 
 Nell'organigramma premi il nome di una persona del Comitato. Dalla sua scheda puoi:
 
-- **aggiungere una delega** già definita: la fine proposta è quella del mandato, e può essere
-  anticipata;
+- **aggiungere una delega** già definita: la fine proposta è quella del mandato, e si può
+  cambiare;
 - indicare **i gruppi di cui è tutor**, uno o più insieme;
 - vedere i mandati, anche quelli passati.
 
 ![La scheda di una persona del Comitato](img/persona.jpg)
 
-Deleghe e gruppi finiscono al più tardi con il mandato in Comitato. Se chiudi il mandato prima si
-chiudono insieme, e la pagina li elenca prima della conferma. Il tutoraggio serve per sapere chi
+I gruppi in tutoraggio finiscono con l'anno associativo, il 30 settembre, o prima con il mandato in
+Comitato. Una delega invece può continuare: se chiudi il mandato prima, la pagina elenca le deleghe
+con una spunta, e la togli a quelle da lasciare fino alla loro data. Il tutoraggio serve per sapere chi
 segue un gruppo: non apre accessi.
 
 ## Rivedere deleghe e tutoraggi ogni anno
@@ -138,5 +152,9 @@ loro deleghe, e per ogni gruppo chi è il tutor. I gruppi scoperti sono segnati 
 - Per **passare una delega** da un membro del Comitato a un altro, premi **Cambia**, scegli la
   persona e il giorno: chi la lascia finisce il giorno prima, e le due nomine restano nello
   storico. Se il passaggio parte oggi, chi la lascia finisce oggi.
-- Per cambiare il tutor di un gruppo scegli la persona e il giorno. Togli la spunta a **al posto
-  di chi c'è** se devono seguirlo in due.
+- I tutor si scelgono nella tabella **Tutor dei gruppi**: prima l'anno, poi per ogni gruppo la
+  persona e il giorno da cui parte, infine **Salva**, una volta sola. Un gruppo ha un solo tutor:
+  chi c'era smette il giorno prima. **Nessun tutor** chiude quello in corso.
+- **Data di partenza comune** mette la stessa data nei gruppi ancora senza tutor.
+- Per l'anno nuovo trovi già scelto chi seguiva il gruppo l'anno prima: è una proposta e vale solo
+  quando salvi. Se una riga ha un errore non viene salvato nulla.

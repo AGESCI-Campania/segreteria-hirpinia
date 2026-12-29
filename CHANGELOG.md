@@ -15,11 +15,26 @@ completa resta disponibile con `git log`.
 - Mailing list: in Impostazioni si indicano le **caselle della Zona** che
   scrivono a tutte le liste. Alcune ne ricevono anche i messaggi, altre
   scrivono soltanto (per esempio una casella condivisa). Due migrazioni.
+- Organigramma: **Nuova delega**, con un modulo più semplice e la scelta
+  preferenziale nel Comitato. Una migrazione, che la attiva per le deleghe della
+  Formazione Capi.
+- Organigramma: **Cambia la scadenza** prolunga un incarico già assegnato.
 
 ### Modificato
 
 - Menu: **ogni modulo è una voce principale**, senza più «Moduli». Contributo
   Fo.Ca. e Tirocinanti stanno insieme in «Formazione Capi».
+- I **tutor dei gruppi** si assegnano in un'unica tabella con un solo «Salva»,
+  per l'anno in corso o il prossimo. Un gruppo ha un solo tutor, fino alla fine
+  dell'anno associativo o del mandato in Comitato se finisce prima. Una
+  migrazione adegua i tutoraggi già salvati.
+- Una delega può finire dopo il mandato in Comitato: si propongono entrambe le
+  date. Chiudendo un mandato si sceglie quali deleghe chiudere.
+
+### Corretto
+
+- Il filtro sopra le tabelle guarda la voce scelta nei menu a tendina, e Invio
+  nel filtro non spedisce più il modulo che contiene la tabella.
 
 ## [2.3.0] - 2026-12-29
 

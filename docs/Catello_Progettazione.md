@@ -2005,13 +2005,26 @@ da capo se ci sono mandati che continuano: prima si copia.
 
 **Tutoraggi.** Un gruppo lo segue una persona in Comitato (RdZ, Assistente, eletti, Consigliere
 Generale), non un incarico: `Tutoraggio` sostituisce il vecchio elenco di gruppi sull'incarico,
-mai usato in produzione. È solo informativo. Più tutor per lo stesso gruppo sono ammessi.
+mai usato in produzione. È solo informativo. Un gruppo ha un solo
+tutor alla volta: chi viene sostituito smette il giorno prima e resta nello storico. Il tutoraggio
+finisce con l'anno associativo (30 settembre), o prima con il mandato in Comitato. Si assegnano in
+una tabella per anno, in corso o prossimo, con un solo salvataggio; per l'anno nuovo è proposto il
+tutor dell'anno prima, che vale solo se si salva.
 
-**Fine del mandato.** Deleghe e tutoraggi di chi è in Comitato finiscono al più tardi con il
-mandato, ma possono finire prima. Chiudendo o anticipando il mandato si chiudono insieme, e la
-pagina li elenca prima; un altro mandato in corso o consecutivo li tiene aperti. Chi non è in
-Comitato può avere una delega, con la regola dei 4 anni: se poi entra in Comitato con un mandato
-più corto la delega non cambia da sola, un avviso lo segnala.
+**Fine del mandato.** Gli incaricati Fo.Ca. sono membri di Comitato per tradizione di Zona, non per
+regola: una delega può finire dopo il mandato, con un avviso. Si propongono due date, la fine del
+mandato e la durata della delega. Chiudendo o anticipando un mandato, chi lo chiude sceglie quali
+deleghe chiudere, tutte già spuntate; i tutoraggi si chiudono comunque. Un altro mandato in corso o
+consecutivo li tiene aperti. Se chi ha una delega entra poi in Comitato con un mandato più corto,
+la delega non cambia: un avviso lo segnala.
+
+**Prolungare.** La scadenza di una nomina in corso o futura si può spostare più avanti, in tutti gli
+organigrammi, senza chiedere di nuovo il livello Fo.Ca. Se il capo non è più attivo non si prolunga
+*(dedotto, detto ad Andrea)*.
+
+**Nuova delega.** Le deleghe si creano con un modulo loro; un incarico non diventa una delega, né il
+contrario. Con la scelta preferenziale nel Comitato chi nomina vede prima i membri del Comitato, ma
+può scegliere chiunque.
 
 **Revisione annuale.** La pagina «Deleghe e tutoraggi» mostra tutto il Comitato, le deleghe di chi
 non ne fa parte e i gruppi senza tutor. Una delega passa da una persona all'altra a una data

@@ -496,15 +496,21 @@ Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
   lì passano ruoli.
 
 - **Durata degli incarichi solo da `durata.py`** (D-77): fine proposta, anni in continuità e
-  avviso dei 6 anni. Propone e avvisa, non blocca mai; l'unico blocco è in `verifica_nomina()`
-  (una delega non supera il mandato in Comitato). `nomine.fine_anno()` è la chiusura dell'anno
-  associativo, non la fine da proporre.
+  avviso dei 6 anni. Propone e avvisa, non blocca mai: anche una delega può superare il mandato in
+  Comitato. `nomine.fine_anno()` è la chiusura dell'anno associativo, non la fine da proporre.
+- **Prolungare solo con `nomine.cambia_scadenza()`, anticipare solo con `cessa()`**: valgono per
+  tutta la catena dei riporti e riallineano il ruolo. Un riporto chiuso anticipando si riapre, non
+  se ne crea un altro.
+- **Le deleghe hanno il loro modulo** (`DelegaForm`); un incarico non diventa delega né il
+  contrario. `preferenza_comitato` cambia solo l'ordine delle proposte e il testo di un avviso.
 - **Una nomina vale in più organigrammi** (D-77): posti occupati e persone già nominate si cercano su
   `incarico.in_ogni_anno()`, mai solo su `incarico.nomine`; negli anni già preparati la porta
   `nomine.riporta()`. `manca_la_copia()` impedisce di iniziare da capo un anno con mandati che
   continuano: toglierla permetterebbe due persone sullo stesso posto.
-- **Tutoraggi, mandati passati e passaggio di una delega solo da `persone.py`**; alla fine del
-  mandato deleghe e tutoraggi li chiude `nomine.cessa()`. `Tutoraggio` è della persona e non apre
+- **Tutoraggi, mandati passati e passaggio di una delega solo da `persone.py`**; chiudendo
+  prima un mandato, `nomine.cessa()` chiude i tutoraggi e le deleghe, tranne quelle in
+  `deleghe_da_tenere`. Un gruppo ha un solo tutor e la fine la calcola `persone.fine_tutoraggio()`;
+  la tabella dell'anno si salva solo con `persone.salva_tutor()`. `Tutoraggio` è della persona e non apre
   accessi; uno annullato prima di iniziare ha `al` < `dal`: si legge con `alla()` o con
   `_tutoraggi_aperti()`. `MandatoPassato` serve solo a contare: mai ricavarne un ruolo.
 - **Componenti solo da `composizione.py`** (`componenti_al()`, `ricalcola_tutto()`): si
