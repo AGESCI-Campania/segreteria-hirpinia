@@ -21,7 +21,13 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
-from django.http import FileResponse, HttpRequest, HttpResponse, JsonResponse
+from django.http import (
+    FileResponse,
+    HttpRequest,
+    HttpResponse,
+    HttpResponseRedirect,
+    JsonResponse,
+)
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -31,6 +37,7 @@ from openpyxl import Workbook
 
 from apps.accounts.models import Utente
 from apps.anagrafica.models import Capo, CensimentoCapo, IncaricoUnita
+from apps.core.impostazioni import indirizzo_sezione
 from apps.core.messaggi import messaggi_per_campo, messaggio_utente
 from apps.core.richiesta import intero_o_nulla
 
@@ -51,7 +58,6 @@ from .forms import (
     EsportazioneNoteForm,
     EventoFondiForm,
     EventoForm,
-    ImpostazioniNoteSpeseForm,
     LiquidaNotaForm,
     NotaCreaForm,
     RespingiNotaForm,
@@ -816,23 +822,10 @@ class NotaVerificaListaView(RichiedeGestioneNoteMixin, View):
 
 
 class ImpostazioniNoteSpeseView(RichiedeModificaImpostazioniMixin, View):
-    """D-35/D-64: unica pagina per l'autorizzazione RdZ e per la
-    schedulazione del report ai gestori — nessuna delle due aveva finora
-    un'interfaccia dedicata (solo Django admin)."""
-
-    template_name = "note_spese/impostazioni.html"
+    """Sono una sezione di `/impostazioni/`: qui resta solo il vecchio indirizzo."""
 
     def get(self, request):
-        form = ImpostazioniNoteSpeseForm(instance=ImpostazioniNoteSpese.corrente())
-        return render(request, self.template_name, {"form": form})
-
-    def post(self, request):
-        form = ImpostazioniNoteSpeseForm(request.POST, instance=ImpostazioniNoteSpese.corrente())
-        if not form.is_valid():
-            return render(request, self.template_name, {"form": form})
-        form.save()
-        messages.success(request, "Impostazioni aggiornate.")
-        return redirect(reverse("note_spese:impostazioni"))
+        return HttpResponseRedirect(indirizzo_sezione("nota-spese"))
 
 
 def _esportazione_csv(risultato, nome_file: str) -> HttpResponse:

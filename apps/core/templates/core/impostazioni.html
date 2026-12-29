@@ -3,134 +3,39 @@
 
 {% block page_title %}Impostazioni{% endblock %}
 
+{# Dopo un salvataggio la pagina si apre sulla sezione: il messaggio sta lì, in cima non si vedrebbe. #}
+{% block messages %}{% if not messaggi_nella_sezione %}{{ block.super }}{% endif %}{% endblock %}
+
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
-    <h1>Impostazioni di piattaforma</h1>
-    <a href="{% url 'core:template_email_lista' %}" class="btn-outline theme-secondary">
-      Template email
-    </a>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <h1 class="mb-0">Impostazioni</h1>
   </div>
+  <p class="fg-2">Ogni sezione si salva da sola: «Salva» non tocca le altre.</p>
 
-  {% if form.non_field_errors %}
-    {{ form.non_field_errors }}
-  {% endif %}
-
-  <form method="post">
-    {% csrf_token %}
-    {% for field in form %}
-      <div class="form-field mb-5">
-        {{ field.label_tag }}
-        {% if field.name == "firma_testo" %}
-          <button type="button" id="genera-firma-testo-da-html"
-                  class="btn-outline theme-secondary btn-sm mb-1 justify-self-start">
-            Genera dalla firma HTML
-          </button>
-        {% endif %}
-        {{ field }}
-        {% if field.name == "prefisso_oggetto_email" or field.name == "firma_html" or field.name == "firma_testo" %}
-          <div class="form-text">
-            Disponibile come <code>{% templatetag openvariable %} subjectPrefix {% templatetag closevariable %}</code>
-            nel corpo e nella firma dei template email (mai nell'oggetto, dove è già
-            applicato automaticamente).
-          </div>
-        {% endif %}
-        {% if field.name == "email_su_mailpit" %}
-          <div class="form-text fg-warning">
-            Attenzione: mentre è attivo, nessuna email (verifica registrazione, reset
-            password, inviti, notifiche) raggiunge davvero i destinatari — finisce tutta
-            su Mailpit. Ricordarsi di disattivarlo a test conclusi.
-          </div>
-        {% endif %}
-        {% if field.name == "durata_inattivita_minuti" %}
-          <div class="form-text">
-            Trascorso questo tempo senza alcuna richiesta, l'utente autenticato viene
-            disconnesso automaticamente e deve accedere di nuovo.
-          </div>
-        {% endif %}
-        {% if field.name == "modulo_pattuglie_attivo" %}
-          <div class="form-text">
-            Organigramma e nomine, pattuglie, Consiglio e Comitato, riunioni, verbali e calendario.
-            Quando è spento nessuno vede il modulo, non partono email né promemoria, i link al
-            calendario e la registrazione con codice socio non funzionano. I dati restano: li
-            ritrovi riaccendendolo.
-          </div>
-          {% if form.instance.modulo_pattuglie_attivo and ruoli_da_nomina %}
-            <div class="form-text fg-warning">
-              Attenzione: spegnendolo, chi ha un Ruolo in Zona ricevuto con una nomina
-              (ora {{ ruoli_da_nomina }}) lo perde subito, con le deleghe che ha dato.
-              Riaccendendolo i ruoli tornano, le deleghe vanno rifatte.
-            </div>
+  <div class="accordion">
+    {% for voce in voci %}
+      <details class="accordion-item" id="{{ voce.sezione.codice }}"{% if voce.aperta %} open{% endif %}>
+        <summary class="accordion-header gap-3">
+          <h2 class="h6 mb-0">{{ voce.sezione.titolo }}</h2>
+          <span class="badge theme-{{ voce.stato.colore }} text-wrap text-start">{{ voce.stato.testo }}</span>
+          <svg class="accordion-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 5 6 6 6-6"/></svg>
+        </summary>
+        <div class="accordion-body">
+          {% if voce.aperta %}
+            {% for message in messages %}
+              <div class="alert mb-5 theme-{% if message.level_tag == 'error' %}danger{% else %}{{ message.level_tag|default:'info' }}{% endif %}" role="alert">{{ message }}</div>
+            {% endfor %}
           {% endif %}
-        {% endif %}
-        {% if "mailing_list_" in field.name %}
-          <div class="form-text">{{ field.help_text }}</div>
-        {% endif %}
-        {{ field.errors }}
-      </div>
+          {% include voce.sezione.template with form=voce.form attuali=voce.attuali sezione=voce.sezione %}
+        </div>
+      </details>
     {% endfor %}
-    <button type="submit" class="btn-solid theme-primary">Salva</button>
-  </form>
+  </div>
 {% endblock %}
 
 {% block extra_js %}
   {{ block.super }}
   <script src="{% static 'vendor/tinymce/tinymce.min.js' %}"></script>
-  <script>
-    // Pattern standard Django per leggere un cookie non-HttpOnly da JS
-    // (CSRF_COOKIE_HTTPONLY è False, mai cambiato in questo progetto):
-    // serve solo qui, per allegare X-CSRFToken all'upload immagini via fetch,
-    // che non passa da un <form> e quindi non ha {% csrf_token %}.
-    function leggiCookie(nome) {
-      const valore = document.cookie
-        .split("; ")
-        .find((riga) => riga.startsWith(nome + "="));
-      return valore ? decodeURIComponent(valore.split("=")[1]) : "";
-    }
-
-    document.getElementById("genera-firma-testo-da-html")?.addEventListener("click", () => {
-      if (window.tinymce && tinymce.get("id_firma_html")) {
-        document.getElementById("id_firma_testo").value =
-          tinymce.get("id_firma_html").getContent({ format: "text" });
-      }
-    });
-
-    if (window.tinymce) {
-      tinymce.init({
-        selector: "#id_firma_html",
-        license_key: "gpl",
-        base_url: "{% get_static_prefix %}vendor/tinymce",
-        suffix: ".min",
-        plugins: "lists link autolink image code",
-        toolbar: "undo redo | bold italic underline | bullist numlist | link image | code",
-        menubar: false,
-        branding: false,
-        height: 200,
-        // TinyMCE per default riscrive gli URL assoluti come relativi alla
-        // pagina di modifica (relative_urls/convert_urls, entrambi true di
-        // default): un client email non ha alcuna base URL da cui risolverli.
-        // L'URL assoluto restituito dall'upload deve restare tale.
-        relative_urls: false,
-        convert_urls: false,
-        images_upload_handler: (blobInfo) =>
-          new Promise((resolve, reject) => {
-            const formData = new FormData();
-            formData.append("file", blobInfo.blob(), blobInfo.filename());
-            fetch("{% url 'core:template_email_carica_immagine' %}", {
-              method: "POST",
-              headers: { "X-CSRFToken": leggiCookie("csrftoken") },
-              body: formData,
-            })
-              .then((risposta) => risposta.json())
-              .then((dati) => {
-                if (dati.location) {
-                  resolve(dati.location);
-                } else {
-                  reject(dati.error || "Errore di caricamento.");
-                }
-              })
-              .catch(() => reject("Errore di rete durante il caricamento."));
-          }),
-      });
-    }
-  </script>
+  <script src="{% static 'js/editor-email.js' %}"></script>
+  <script src="{% static 'js/impostazioni.js' %}"></script>
 {% endblock %}

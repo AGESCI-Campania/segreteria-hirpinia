@@ -23,7 +23,7 @@ IMPOSTAZIONI = reverse("core:impostazioni")
 
 def salva(client, utente, *, acceso):
     client.force_login(utente)
-    dati = {"durata_inattivita_minuti": 60}
+    dati = {"sezione": "pattuglie"}
     if acceso:
         dati["modulo_pattuglie_attivo"] = "on"
     return client.post(IMPOSTAZIONI, dati)
@@ -68,15 +68,18 @@ def test_da_spento_nessuna_pagina_risponde(client, segreteria):
 
 def test_menu_e_template_email(client, segreteria):
     totale = TemplateEmail.objects.count()
-    lista = reverse("core:template_email_lista")
+
+    def testi_delle_email():
+        return client.get(IMPOSTAZIONI).text.count("/impostazioni/template-email/") - 1
+
     client.force_login(segreteria)
     assert "Pattuglie e Consiglio" in etichette(segreteria)
-    assert len(client.get(lista).context["template_email"]) == totale
+    assert testi_delle_email() == totale
     assert "Registrati con il codice socio" in type(client)().get(reverse("account_login")).text
 
     modulo.imposta(richiesta(segreteria), acceso=False)
     assert "Pattuglie e Consiglio" not in etichette(segreteria)
-    assert len(client.get(lista).context["template_email"]) == totale - 4
+    assert testi_delle_email() == totale - 4
     email = TemplateEmail.objects.get(codice="pattuglie_verbale")
     pagina = reverse("core:template_email_modifica", args=[email.pk])
     assert client.get(pagina).status_code == 404

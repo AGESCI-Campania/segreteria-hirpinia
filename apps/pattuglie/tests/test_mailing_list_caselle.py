@@ -159,7 +159,7 @@ def test_pagine(client, google, segreteria, accendi):  # noqa: F811
     risposta = client.post(
         "/impostazioni/",
         {
-            "durata_inattivita_minuti": 60,
+            "sezione": "pattuglie",
             "modulo_pattuglie_attivo": "on",
             "mailing_list_dominio": "example.org",
             "mailing_list_proprietario": PROPRIETARIO,

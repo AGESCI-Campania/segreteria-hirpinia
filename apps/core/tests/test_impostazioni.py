@@ -69,7 +69,7 @@ class TestPermessi:
         client.force_login(segreteria)
         response = client.post(
             "/impostazioni/",
-            {"causale_bonifico_default": "Nuova causale", "durata_inattivita_minuti": 60},
+            {"sezione": "contributo-foca", "causale_bonifico_default": "Nuova causale"},
         )
         assert response.status_code == 302
         assert ImpostazioniPiattaforma.corrente().causale_bonifico_default == "Nuova causale"
@@ -86,7 +86,10 @@ class TestPermessi:
             data_fine=datetime.date.today() + datetime.timedelta(days=30),
         )
         client.force_login(delegato)
-        response = client.post("/impostazioni/", {"causale_bonifico_default": "Non deve passare"})
+        response = client.post(
+            "/impostazioni/",
+            {"sezione": "contributo-foca", "causale_bonifico_default": "Non deve passare"},
+        )
         assert response.status_code == 403
 
 
@@ -94,9 +97,7 @@ class TestEmailSuMailpit:
     def test_attivazione_rifiutata_senza_host_configurato(self, client, segreteria, settings):
         settings.EMAIL_MAILPIT_HOST = ""
         client.force_login(segreteria)
-        response = client.post(
-            "/impostazioni/", {"causale_bonifico_default": "", "email_su_mailpit": "on"}
-        )
+        response = client.post("/impostazioni/", {"sezione": "email", "email_su_mailpit": "on"})
         assert response.status_code == 200  # form non valido, ripresentato
         assert not ImpostazioniPiattaforma.corrente().email_su_mailpit
 
@@ -105,11 +106,7 @@ class TestEmailSuMailpit:
         client.force_login(segreteria)
         response = client.post(
             "/impostazioni/",
-            {
-                "causale_bonifico_default": "",
-                "email_su_mailpit": "on",
-                "durata_inattivita_minuti": 60,
-            },
+            {"sezione": "email", "email_su_mailpit": "on"},
         )
         assert response.status_code == 302
         assert ImpostazioniPiattaforma.corrente().email_su_mailpit
@@ -121,11 +118,10 @@ class TestPrefissoEFirma:
         response = client.post(
             "/impostazioni/",
             {
-                "causale_bonifico_default": "",
+                "sezione": "email",
                 "prefisso_oggetto_email": "Zona Hirpinia",
                 "firma_html": "<p>Segreteria</p>",
                 "firma_testo": "Segreteria",
-                "durata_inattivita_minuti": 60,
             },
         )
         assert response.status_code == 302
@@ -141,7 +137,7 @@ class TestBrancaTemaDefault:
         response = client.post(
             "/impostazioni/",
             {
-                "causale_bonifico_default": "",
+                "sezione": "generale",
                 "branca_tema_default": "lc",
                 "durata_inattivita_minuti": 60,
             },
@@ -156,7 +152,7 @@ class TestBrancaTemaDefault:
         Ruolo.objects.create(utente=utente, tipo=Ruolo.Tipo.CG, gruppo=gruppo)
         client.force_login(utente)
         response = client.post(
-            "/impostazioni/", {"causale_bonifico_default": "", "branca_tema_default": "lc"}
+            "/impostazioni/", {"sezione": "generale", "branca_tema_default": "lc"}
         )
         assert response.status_code == 403
         assert ImpostazioniPiattaforma.corrente().branca_tema_default == ""
@@ -169,7 +165,7 @@ class TestDurataInattivita:
     def test_valore_nel_range_salvato(self, client, segreteria):
         client.force_login(segreteria)
         response = client.post(
-            "/impostazioni/", {"causale_bonifico_default": "", "durata_inattivita_minuti": 30}
+            "/impostazioni/", {"sezione": "generale", "durata_inattivita_minuti": 30}
         )
         assert response.status_code == 302
         assert ImpostazioniPiattaforma.corrente().durata_inattivita_minuti == 30
@@ -177,7 +173,7 @@ class TestDurataInattivita:
     def test_valore_sotto_il_minimo_rifiutato(self, client, segreteria):
         client.force_login(segreteria)
         response = client.post(
-            "/impostazioni/", {"causale_bonifico_default": "", "durata_inattivita_minuti": 1}
+            "/impostazioni/", {"sezione": "generale", "durata_inattivita_minuti": 1}
         )
         assert response.status_code == 200  # form non valido, ripresentato
         assert ImpostazioniPiattaforma.corrente().durata_inattivita_minuti == 60
@@ -185,7 +181,7 @@ class TestDurataInattivita:
     def test_valore_sopra_il_massimo_rifiutato(self, client, segreteria):
         client.force_login(segreteria)
         response = client.post(
-            "/impostazioni/", {"causale_bonifico_default": "", "durata_inattivita_minuti": 481}
+            "/impostazioni/", {"sezione": "generale", "durata_inattivita_minuti": 481}
         )
         assert response.status_code == 200  # form non valido, ripresentato
         assert ImpostazioniPiattaforma.corrente().durata_inattivita_minuti == 60
@@ -197,7 +193,7 @@ class TestAuditlog:
         client.force_login(segreteria)
         client.post(
             "/impostazioni/",
-            {"causale_bonifico_default": "Causale tracciata", "durata_inattivita_minuti": 60},
+            {"sezione": "contributo-foca", "causale_bonifico_default": "Causale tracciata"},
         )
 
         ct = ContentType.objects.get_for_model(ImpostazioniPiattaforma)

@@ -25,10 +25,10 @@ SENZA_LIMITE = {
     "apps.pattuglie.forms.VerbaleForm.varie_ed_eventuali": "testo lungo del verbale",
     "apps.core.forms.TemplateEmailForm.corpo_html": "HTML con tabelle e immagini",
     "apps.core.forms.TemplateEmailForm.corpo_testo": "corpo di un'email",
-    "apps.core.forms.ImpostazioniPiattaformaForm.firma_html": "HTML con immagini",
-    "apps.core.forms.ImpostazioniPiattaformaForm.firma_testo": "firma di un'email",
-    "apps.core.forms.ImpostazioniPiattaformaForm.mailing_list_caselle": "un indirizzo per riga",
-    "apps.core.forms.ImpostazioniPiattaformaForm.mailing_list_caselle_solo_invio": (
+    "apps.core.forms.ImpostazioniEmailForm.firma_html": "HTML con immagini",
+    "apps.core.forms.ImpostazioniEmailForm.firma_testo": "firma di un'email",
+    "apps.core.forms.ImpostazioniPattuglieForm.mailing_list_caselle": "un indirizzo per riga",
+    "apps.core.forms.ImpostazioniPattuglieForm.mailing_list_caselle_solo_invio": (
         "un indirizzo per riga"
     ),
 }

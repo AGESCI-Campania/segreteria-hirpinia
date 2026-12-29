@@ -102,13 +102,11 @@ class TestSidebarFisarmonica:
         assert html.count('class="collapse list-unstyled ps-7 show"') == 1
         assert 'href="/note-spese/elenco/" class="ag-sidebar__nav-link active"' in html
 
-    def test_impostazioni_nota_spese_aprono_amministrazione(self, client):
-        # La voce "Impostazioni Nota spese" è solo di ADMIN/RdZ: per loro
-        # /note-spese/impostazioni/ vince su /note-spese/ (Nota Spese).
+    def test_impostazioni_aprono_amministrazione(self, client):
         admin = _persona("admin@campania.agesci.it")
         Ruolo.objects.create(utente=admin, tipo=Ruolo.Tipo.ADMIN)
         client.force_login(_con_mfa_configurata(admin))
-        response = client.get("/note-spese/impostazioni/")
+        response = client.get("/impostazioni/")
         assert response.context["sezione_menu_aperta"] == "Amministrazione"
 
     def test_home_tutte_chiuse(self, client, segreteria):

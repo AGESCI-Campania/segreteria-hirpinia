@@ -1,4 +1,4 @@
-"""F7/D-64: vista Impostazioni Nota spese (autorizzazione RdZ + report ai
+"""F7/D-64: sezione «Nota Spese» delle impostazioni (autorizzazione RdZ + report ai
 gestori)."""
 
 import pytest
@@ -51,13 +51,15 @@ class TestImpostazioniNoteSpeseView:
     def test_rdz_accede(self, client, rdz) -> None:
         client.force_login(rdz)
         response = client.get("/note-spese/impostazioni/")
-        assert response.status_code == 200
+        assert response.status_code == 302
+        assert response.url == "/impostazioni/#nota-spese"
 
     def test_salva_giorni_orario_e_destinatari(self, client, rdz) -> None:
         client.force_login(rdz)
         response = client.post(
-            "/note-spese/impostazioni/",
+            "/impostazioni/",
             {
+                "sezione": "nota-spese",
                 "autorizzazione_rdz": AutorizzazioneRdzConfig.SINGOLA,
                 "report_giorni_settimana": ["0", "3"],
                 "report_orario": "09:00",
@@ -79,15 +81,16 @@ class TestImpostazioniNoteSpeseView:
     def test_giorni_senza_orario_respinto(self, client, rdz) -> None:
         client.force_login(rdz)
         response = client.post(
-            "/note-spese/impostazioni/",
+            "/impostazioni/",
             {
+                "sezione": "nota-spese",
                 "autorizzazione_rdz": AutorizzazioneRdzConfig.NESSUNA,
                 "report_giorni_settimana": ["0"],
                 "report_orario": "",
             },
         )
         assert response.status_code == 200
-        assert "report_orario" in response.context["form"].errors
+        assert "Obbligatorio se sono selezionati giorni per il report." in response.text
         impostazioni = ImpostazioniNoteSpese.corrente()
         assert impostazioni.report_giorni_settimana == []
 
@@ -97,8 +100,9 @@ class TestImpostazioniNoteSpeseView:
         )
         client.force_login(rdz)
         response = client.post(
-            "/note-spese/impostazioni/",
+            "/impostazioni/",
             {
+                "sezione": "nota-spese",
                 "autorizzazione_rdz": AutorizzazioneRdzConfig.NESSUNA,
                 "report_giorni_settimana": [],
                 "report_orario": "",

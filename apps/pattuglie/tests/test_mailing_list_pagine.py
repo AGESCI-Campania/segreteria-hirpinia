@@ -228,7 +228,7 @@ class TestPaginaDellaPattuglia:
 class TestImpostazioni:
     def _dati(self, **altri):
         return {
-            "durata_inattivita_minuti": 60,
+            "sezione": "pattuglie",
             "modulo_pattuglie_attivo": "on",
             "mailing_list_dominio": "example.org",
             "mailing_list_proprietario": PROPRIETARIO,
