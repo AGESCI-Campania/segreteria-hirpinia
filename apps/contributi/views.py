@@ -11,7 +11,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
 from django.db.models import Q
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -222,7 +222,10 @@ class CampagnaRiepilogoGruppiView(RuoloRequiredMixin, BreadcrumbExtraMixin, View
         if not puo_gestire_partecipazioni(request.user):
             raise PermissionDenied
         campagna = get_object_or_404(Campagna, pk=pk)
-        gruppo = get_object_or_404(Gruppo, pk=request.POST.get("gruppo"))
+        codice = request.POST.get("gruppo", "")
+        if "\x00" in codice:
+            raise Http404("Gruppo non valido.")
+        gruppo = get_object_or_404(Gruppo, pk=codice)
         azione = request.POST.get("azione")
         try:
             if azione == "dichiara":
@@ -406,7 +409,11 @@ class PartecipazioniImportAnteprimaView(RuoloRequiredMixin, BreadcrumbExtraMixin
 
         file = form.cleaned_data["file"]
         contenuto = file.read()
-        righe = _leggi_righe(file.name, contenuto)
+        try:
+            righe = _leggi_righe(file.name, contenuto)
+        except Exception:  # file corrotto o di altro tipo: openpyxl solleva tipi diversi
+            form.add_error("file", "Il file non è un Excel (.xlsx) o un CSV leggibile.")
+            return render(request, self.template_name, {"campagna": campagna, "form": form})
         piano = costruisci_piano_partecipazioni(righe, campagna=campagna, utente=request.user)
 
         request.session[_SESSION_FILE_B64] = base64.b64encode(contenuto).decode("ascii")

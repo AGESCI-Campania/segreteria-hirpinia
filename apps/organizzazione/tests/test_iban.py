@@ -33,3 +33,7 @@ class TestValidaIban:
     def test_caratteri_non_ammessi_rifiutati(self):
         with pytest.raises(ValidationError):
             valida_iban("IT60 X054 2811 1010 0000 0123 456")
+
+    def test_cifre_di_altri_alfabeti_rifiutate(self):
+        with pytest.raises(ValidationError):
+            valida_iban("IT60X054281110100000012345²")

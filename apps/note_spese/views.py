@@ -32,6 +32,7 @@ from openpyxl import Workbook
 from apps.accounts.models import Utente
 from apps.anagrafica.models import Capo, CensimentoCapo, IncaricoUnita
 from apps.core.messaggi import messaggi_per_campo, messaggio_utente
+from apps.core.richiesta import intero_o_nulla
 
 from .allegati import carica_allegato
 from .anno_associativo import anno_associativo_per_data
@@ -298,8 +299,10 @@ class NotaCreaView(LoginRequiredMixin, View):
                         }
                     )
             elif request.user.codice_socio is not None:
-                beneficiario = Capo.objects.get(pk=request.user.codice_socio)
+                beneficiario = Capo.objects.filter(pk=request.user.codice_socio).first()
             else:
+                beneficiario = None
+            if beneficiario is None:
                 raise ValidationError(
                     "Il tuo account non è associato a un capo: indica un codice socio beneficiario."
                 )
@@ -531,7 +534,7 @@ def _etichette_localita(dati_post) -> dict[str, str]:
     schermo con Andrea."""
     etichette = {}
     for campo in ("localita_partenza", "localita_arrivo"):
-        pk = dati_post.get(campo)
+        pk = intero_o_nulla(dati_post.get(campo))
         localita = Localita.objects.filter(pk=pk).first() if pk else None
         etichette[campo] = str(localita) if localita else ""
     return etichette

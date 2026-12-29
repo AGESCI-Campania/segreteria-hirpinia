@@ -107,7 +107,7 @@ def valida_iban(iban: str) -> None:
         raise ValidationError("IBAN mancante.")
     if not (iban[:2].isalpha() and iban[:2].isupper() and iban[2:4].isdigit()):
         raise ValidationError(f"{iban}: formato non valido (attesi 2 lettere + 2 cifre iniziali).")
-    if not iban.isalnum():
+    if not (iban.isascii() and iban.isalnum()):
         raise ValidationError(f"{iban}: contiene caratteri non ammessi (spazi o simboli).")
 
     paese = iban[:2]

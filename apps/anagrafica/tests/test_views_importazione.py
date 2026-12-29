@@ -163,3 +163,12 @@ class TestFlussoAnteprimaConferma:
 
         assert response.status_code == 302
         assert ImportazioneCSV.objects.count() == 0
+
+
+@pytest.mark.parametrize("contenuto", [b"\xff\xfe\x00a", b"\xef\xbb\xbf", b"a,b\x00c"])
+def test_un_file_illeggibile_da_un_messaggio_sul_campo(client, segreteria, contenuto):
+    client.force_login(segreteria)
+    file = SimpleUploadedFile("soci.csv", contenuto, content_type="text/csv")
+    risposta = client.post("/anagrafica/importazioni/nuova/", {"file": file})
+    assert risposta.status_code == 200
+    assert risposta.context["form"].errors["file"]

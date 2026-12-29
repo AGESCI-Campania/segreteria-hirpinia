@@ -1,7 +1,9 @@
 from agesci_theme.forms import SelectMultiploADiscesa
 from django import forms
 
-from .foca import SCELTE_LIVELLO_FOCA
+from apps.core.validatori import ANNO_MASSIMO, ANNO_MINIMO
+
+from .foca import LIVELLI_FOCA, SCELTE_LIVELLO_FOCA
 from .models import (
     A_DISPOSIZIONE,
     BrancaUnita,
@@ -59,7 +61,9 @@ class RicercaCapoForm(forms.Form):
 
 class IncaricoManualeForm(forms.Form):
     codice_socio = forms.CharField(max_length=20, widget=forms.HiddenInput)
-    anno_scout = forms.IntegerField(widget=forms.HiddenInput)
+    anno_scout = forms.IntegerField(
+        min_value=ANNO_MINIMO, max_value=ANNO_MASSIMO, widget=forms.HiddenInput
+    )
     gruppo_servizio = forms.CharField(max_length=8)
     codice_unita = forms.CharField(max_length=10)
     nome_unita = forms.CharField(max_length=100, required=False)
@@ -71,7 +75,9 @@ class IncaricoManualeForm(forms.Form):
     )
     genere_unita = forms.CharField(max_length=10, required=False)
     funzione = forms.ChoiceField(choices=FunzioneIncarico.choices)
-    livello_foca = forms.IntegerField(required=False)
+    livello_foca = forms.IntegerField(
+        required=False, min_value=min(LIVELLI_FOCA), max_value=max(LIVELLI_FOCA)
+    )
 
     def __init__(self, *args, gruppi_queryset=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -104,7 +110,9 @@ class EsportazioneAnagraficaForm(forms.Form):
 
     FORMATO_CHOICES = [("csv", "CSV"), ("xlsx", "XLSX")]
 
-    anno_scout = forms.IntegerField(label="Anno scout")
+    anno_scout = forms.IntegerField(
+        label="Anno scout", min_value=ANNO_MINIMO, max_value=ANNO_MASSIMO
+    )
     gruppo = ChoiceFieldMultiploOpzionale(
         label="Gruppo",
         choices=[],
