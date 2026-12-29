@@ -18,6 +18,7 @@ from django.utils.crypto import constant_time_compare, salted_hmac
 from apps.accounts.models import Utente
 from apps.assemblee.models import Seduta
 from apps.assemblee.permessi import puo_operare
+from apps.core.richiesta import intero_o_nulla, verifica_testo
 
 from .models import Postazione
 
@@ -46,6 +47,7 @@ def crea(seduta: Seduta, nome: str, utente: Utente) -> tuple[Postazione, str]:
     nome = " ".join(nome.split())
     if not nome:
         raise ValidationError("Dai un nome alla postazione (es. «Seggio 1»).")
+    verifica_testo(nome, 100, campo="Nome della postazione")
     segreto = secrets.token_urlsafe(24)
     postazione = Postazione.objects.create(
         seduta=seduta, nome=nome, attivazione_hash=_hash(segreto), creata_da=utente
@@ -76,10 +78,11 @@ def dal_cookie(valore: str | None) -> Postazione | None:
     if not valore or ":" not in valore:
         return None
     pk, token = valore.split(":", 1)
-    if not pk.isdigit():
+    postazione_id = intero_o_nulla(pk)
+    if postazione_id is None:
         return None
     postazione = (
-        Postazione.objects.filter(pk=int(pk), attiva=True, attivata_il__isnull=False)
+        Postazione.objects.filter(pk=postazione_id, attiva=True, attivata_il__isnull=False)
         .select_related("seduta__assemblea")
         .first()
     )

@@ -18,6 +18,8 @@ from django.utils import timezone
 from apps.accounts.models import Utente
 from apps.anagrafica.models import Capo, CensimentoCapo
 from apps.anagrafica.sesso import sesso_da_capo
+from apps.core.richiesta import verifica_testo
+from apps.core.validatori import EMAIL_MASSIMA
 from apps.organizzazione.models import Gruppo
 
 from .models import (
@@ -207,6 +209,7 @@ def aggiungi_da_anagrafica(
     """Un singolo censito nell'elenco (D18/D20), come se fosse stato importato."""
     _verifica_gestore(utente)
     _verifica_modificabile(assemblea)
+    verifica_testo(codice_socio, 20, campo="Codice socio")
     censimento = censiti_aggiungibili(assemblea).filter(capo_id=codice_socio).first()
     if censimento is None:
         if assemblea.aventi_diritto.filter(codice_socio=codice_socio).exists():
@@ -331,6 +334,7 @@ def normalizza_email(email: str) -> str:
     email = email.strip().lower()
     if email:
         validate_email(email)
+        verifica_testo(email, EMAIL_MASSIMA, campo="Email")
     return email
 
 

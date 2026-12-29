@@ -6,6 +6,16 @@ from typing import cast
 from django import forms
 
 from apps.anagrafica.models import BrancaUnita, FunzioneIncarico
+from apps.core.richiesta import verifica_testo
+from apps.core.validatori import (
+    ANNO_MASSIMO,
+    ANNO_MINIMO,
+    EMAIL_MASSIMA,
+    FormatoSeCambiatoMixin,
+    valida_cap,
+    valida_codice_fiscale,
+    valida_provincia,
+)
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from .models import (
@@ -24,11 +34,22 @@ from .models import (
 from .verbale import note_finali_html, sanifica_note_finali
 from .votazioni import voci as voci_risultati
 
+# Limiti larghi: servono solo a rifiutare un numero scritto per sbaglio, che la
+# colonna non conterrebbe. Le regole vere restano nel service layer.
+POSTI_MASSIMI = 100
+VOTI_MASSIMI = 100_000
+
 
 class AssembleaCreaForm(forms.ModelForm):
     """Creazione dell'assemblea insieme alla sua prima convocazione: le
     successive si aggiungono solo se la precedente non ha il quorum (D-70)."""
 
+    anno_scout = forms.IntegerField(
+        label="Anno associativo",
+        min_value=ANNO_MINIMO,
+        max_value=ANNO_MASSIMO,
+        help_text=Assemblea._meta.get_field("anno_scout").help_text,
+    )
     data_convocazione = forms.DateField(
         label="Data della prima convocazione", widget=forms.DateInput(attrs={"type": "date"})
     )
@@ -49,7 +70,6 @@ class AssembleaCreaForm(forms.ModelForm):
             "di_prova",
             "email_solo_mailpit",
         ]
-        labels = {"anno_scout": "Anno associativo"}
         help_texts = {
             "sistema_voto": (
                 "Per le votazioni a scrutinio segreto. Si può cambiare fino all'apertura della "
@@ -174,6 +194,7 @@ class AventeInserisciForm(forms.Form):
     )
     email = forms.EmailField(
         required=False,
+        max_length=EMAIL_MASSIMA,
         help_text="Facoltativa. Serve per il tracciato e per ricevere il codice di voto.",
     )
     sesso = forms.ChoiceField(
@@ -194,6 +215,7 @@ class AventeInserisciForm(forms.Form):
 class EmailAventeForm(forms.Form):
     email = forms.EmailField(
         required=False,
+        max_length=EMAIL_MASSIMA,
         help_text="Vale solo per questa assemblea: l'anagrafica non cambia.",
     )
     sesso = forms.ChoiceField(
@@ -292,11 +314,16 @@ class PosizioneForm(forms.Form):
         max_length=200,
         help_text="Es. membro del Comitato di Zona, Responsabile di Zona.",
     )
-    posti_maschili = forms.IntegerField(label="Posti maschili", min_value=0, initial=0)
-    posti_femminili = forms.IntegerField(label="Posti femminili", min_value=0, initial=0)
+    posti_maschili = forms.IntegerField(
+        label="Posti maschili", min_value=0, max_value=POSTI_MASSIMI, initial=0
+    )
+    posti_femminili = forms.IntegerField(
+        label="Posti femminili", min_value=0, max_value=POSTI_MASSIMI, initial=0
+    )
     posti_indifferenti = forms.IntegerField(
         label="Posti indifferenti",
         min_value=0,
+        max_value=POSTI_MASSIMI,
         initial=0,
         help_text="Posti che può occupare un candidato di qualunque sesso.",
     )
@@ -375,6 +402,7 @@ class VotazioneForm(forms.Form):
     posti = forms.IntegerField(
         label="Posti da eleggere",
         min_value=1,
+        max_value=POSTI_MASSIMI,
         initial=1,
         required=False,
         help_text="Solo per le elezioni non preparate.",
@@ -388,6 +416,7 @@ class VotazioneForm(forms.Form):
     altri_candidati = forms.CharField(
         label="Altri candidati",
         required=False,
+        max_length=5000,
         widget=forms.Textarea(attrs={"rows": 3}),
         help_text="Uno per riga, se non sono nell'elenco degli aventi diritto.",
     )
@@ -403,6 +432,12 @@ class VotazioneForm(forms.Form):
             .select_related("gruppo")
             .order_by("cognome", "nome")
         )
+
+    def clean_altri_candidati(self) -> str:
+        testo = self.cleaned_data["altri_candidati"]
+        for numero, nome in enumerate(testo.splitlines(), start=1):
+            verifica_testo(nome.strip(), 200, campo=f"Riga {numero}")
+        return testo
 
     def clean(self):
         dati = super().clean()
@@ -435,13 +470,17 @@ def form_risultati(votazione, canali_voto: list[str], data=None) -> forms.Form:
                 campi[f"candidato_{candidato.pk}_{chiave}"] = forms.IntegerField(
                     label=f"{candidato.nome} ({etichette[canale].lower()})",
                     min_value=0,
+                    max_value=VOTI_MASSIMI,
                     initial=0,
                 )
     for canale in canali_voto:
         for voce in voci_risultati(votazione, canale):
             nome = ETICHETTE_VOCI.get((votazione.tipo, voce), voce.capitalize())
             campi[f"{canale}_{voce}"] = forms.IntegerField(
-                label=f"{nome} ({etichette[canale].lower()})", min_value=0, initial=0
+                label=f"{nome} ({etichette[canale].lower()})",
+                min_value=0,
+                max_value=VOTI_MASSIMI,
+                initial=0,
             )
     classe = type("RisultatiForm", (forms.Form,), campi)
     return classe(data)
@@ -560,7 +599,16 @@ class VerbaleForm(forms.ModelForm):
         return sanifica_note_finali(self.cleaned_data["note_finali"]).strip()
 
 
-class VariazioneRappresentanteForm(forms.ModelForm):
+class VariazioneRappresentanteForm(FormatoSeCambiatoMixin, forms.ModelForm):
+    formati = {
+        "codice_fiscale": valida_codice_fiscale,
+        "provincia_nascita": valida_provincia,
+        "cap": valida_cap,
+        "provincia_residenza": valida_provincia,
+        "sede_cap": valida_cap,
+        "sede_provincia": valida_provincia,
+    }
+
     class Meta:
         model = VariazioneRappresentante
         fields = [

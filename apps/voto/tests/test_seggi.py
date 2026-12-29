@@ -151,3 +151,15 @@ def test_al_seggio_l_accesso_scade(client, elezione, costituita, assemblea, segr
         views_urna.time, "time", return_value=adesso + views_urna.SECONDI_ACCESSO_SEGGIO + 1
     ):
         assert client.get("/voto/scheda/").url == "/voto/"
+
+
+def test_nome_della_postazione(costituita, segreteria):
+    for nome in ("x" * 101, "Seggio\x00"):
+        with pytest.raises(ValidationError):
+            postazioni.crea(costituita, nome, segreteria)
+    assert not Postazione.objects.exists()
+
+
+@pytest.mark.parametrize("valore", ["²:x", "abc:x", "9" * 30 + ":x", "1:\x00"])
+def test_un_cookie_impossibile_non_e_un_seggio(valore):
+    assert postazioni.dal_cookie(valore) is None

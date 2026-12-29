@@ -9,7 +9,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
-from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -19,7 +19,9 @@ from django.views.generic import ListView
 
 from apps.accounts.models import Utente
 from apps.core.email import mailpit_api
+from apps.core.messaggi import errori_form
 from apps.core.mixins import BreadcrumbExtraMixin
+from apps.core.richiesta import id_o_404, interi_validi, intero_o_nulla
 from apps.organizzazione.models import Gruppo
 from apps.voto import codici as codici_voto
 from apps.voto import scrutinio as scrutinio_voto
@@ -324,7 +326,7 @@ class ElezioniView(GestisceAssembleeMixin, BreadcrumbExtraMixin, View):
         posizione = None
         if request.POST.get("posizione"):
             posizione = get_object_or_404(
-                PosizioneVoto, pk=request.POST["posizione"], assemblea=assemblea
+                PosizioneVoto, pk=id_o_404(request.POST["posizione"]), assemblea=assemblea
             )
         try:
             if azione == "nuova_posizione":
@@ -336,7 +338,7 @@ class ElezioniView(GestisceAssembleeMixin, BreadcrumbExtraMixin, View):
             elif azione == "modifica_posizione" and posizione is not None:
                 form = PosizioneForm(request.POST, assemblea=assemblea, prefix=f"p{posizione.pk}")
                 if not form.is_valid():
-                    raise ValidationError("Controlla incarico e posti.")
+                    raise ValidationError(errori_form(form))
                 candidature.modifica_posizione(posizione, request.user, **form.cleaned_data)
                 messages.success(request, f"Posizione aggiornata: {posizione.incarico}.")
             elif azione == "elimina_posizione" and posizione is not None:
@@ -345,14 +347,16 @@ class ElezioniView(GestisceAssembleeMixin, BreadcrumbExtraMixin, View):
             elif azione == "candidatura" and posizione is not None:
                 form = CandidaturaForm(request.POST, assemblea=assemblea)
                 if not form.is_valid():
-                    raise ValidationError("Controlla i dati della candidatura.")
+                    raise ValidationError(errori_form(form))
                 candidatura = candidature.aggiungi_candidatura(
                     posizione, request.user, **form.cleaned_data
                 )
                 messages.success(request, f"Candidatura di {candidatura} aggiunta.")
             elif azione == "rimuovi_candidatura":
                 candidatura = get_object_or_404(
-                    Candidatura, pk=request.POST.get("candidatura"), posizione__assemblea=assemblea
+                    Candidatura,
+                    pk=id_o_404(request.POST.get("candidatura")),
+                    posizione__assemblea=assemblea,
                 )
                 candidature.rimuovi_candidatura(candidatura, request.user)
                 messages.success(request, f"Candidatura di {candidatura} tolta.")
@@ -629,7 +633,7 @@ class IncaricoAggiungiView(GestisceAssembleeMixin, View):
         if assemblea.conclusa:
             raise PermissionDenied("L'assemblea è conclusa.")
         avente = AventeDiritto.objects.filter(
-            pk=request.POST.get("avente") or None, assemblea=assemblea
+            pk=intero_o_nulla(request.POST.get("avente")), assemblea=assemblea
         ).first()
         ruolo = request.POST.get("ruolo", "")
         if avente is None:
@@ -708,7 +712,7 @@ def _torna_all_elenco(request: HttpRequest, assemblea: Assemblea):
     if destinazione and url_has_allowed_host_and_scheme(
         destinazione, allowed_hosts={request.get_host()}
     ):
-        return redirect(destinazione)
+        return HttpResponseRedirect(destinazione)
     return redirect(reverse("assemblee:elenco", args=[assemblea.pk]))
 
 
@@ -796,7 +800,9 @@ class ElencoView(AccedeAssembleeMixin, BreadcrumbExtraMixin, View):
 class EliminaView(GestisceAssembleeMixin, View):
     def post(self, request, pk):
         assemblea = get_object_or_404(Assemblea, pk=pk)
-        aventi = assemblea.aventi_diritto.filter(pk__in=request.POST.getlist("aventi"))
+        aventi = assemblea.aventi_diritto.filter(
+            pk__in=interi_validi(request.POST.getlist("aventi"))
+        )
         if not aventi:
             messages.error(request, "Seleziona almeno un capo da eliminare.")
             return _torna_all_elenco(request, assemblea)
@@ -976,7 +982,7 @@ class AggiornaGruppoView(GestisceAssembleeMixin, BreadcrumbExtraMixin, View):
                 assemblea,
                 gruppo,
                 request.user,
-                omonimi_confermati=[int(x) for x in request.POST.getlist("omonimi")],
+                omonimi_confermati=interi_validi(request.POST.getlist("omonimi")),
             )
         except ValidationError as errore:
             messages.error(request, " ".join(errore.messages))
@@ -1255,7 +1261,7 @@ class SedutaAzioneView(LoginRequiredMixin, View):
         if destinazione and url_has_allowed_host_and_scheme(
             destinazione, allowed_hosts={request.get_host()}
         ):
-            return redirect(destinazione)
+            return HttpResponseRedirect(destinazione)
         return redirect(reverse("assemblee:seduta", args=[pk, seduta_pk]))
 
 
@@ -1759,7 +1765,7 @@ class ProiettoreRisultatiView(AccedeAssembleeMixin, View):
 
     def get(self, request, pk, seduta_pk):
         seduta = _seduta_visibile(request, pk, seduta_pk)
-        scelte = [int(v) for v in request.GET.getlist("v") if v.isdigit()]
+        scelte = interi_validi(request.GET.getlist("v"))
         try:
             votazioni = voto.da_proiettare(seduta, scelte)
         except ValidationError as errore:
@@ -1846,7 +1852,7 @@ class CreaElezioniView(LoginRequiredMixin, View):
 
     def post(self, request, pk, seduta_pk):
         seduta = _seduta_visibile(request, pk, seduta_pk)
-        scelte = [v for v in request.POST.getlist("posizioni") if v.isdigit()]
+        scelte = interi_validi(request.POST.getlist("posizioni"))
         posizioni = list(seduta.assemblea.posizioni.filter(pk__in=scelte).order_by("creata_il"))
         apri_urne = request.POST.get("apri_urne") == "1" and seduta.assemblea.voto_catello
         try:
@@ -2058,8 +2064,10 @@ class VotazioneAzioneView(LoginRequiredMixin, View):
             if azione == "punto":
                 valore = request.POST.get("punto", "")
                 punto = (
-                    get_object_or_404(PuntoOdG, pk=valore, assemblea=votazione.seduta.assemblea)
-                    if valore.isdigit()
+                    get_object_or_404(
+                        PuntoOdG, pk=id_o_404(valore), assemblea=votazione.seduta.assemblea
+                    )
+                    if valore
                     else None
                 )
                 voto.collega_punto(votazione, request.user, punto)
@@ -2115,7 +2123,7 @@ class OdgView(AccedeAssembleeMixin, BreadcrumbExtraMixin, View):
                 odg.aggiungi_punto(assemblea, request.user, request.POST.get("titolo", ""))
             elif azione in ("su", "giu", "elimina"):
                 punto = get_object_or_404(
-                    PuntoOdG, pk=request.POST.get("punto"), assemblea=assemblea
+                    PuntoOdG, pk=id_o_404(request.POST.get("punto")), assemblea=assemblea
                 )
                 if azione == "elimina":
                     odg.elimina_punto(punto, request.user)
@@ -2123,12 +2131,14 @@ class OdgView(AccedeAssembleeMixin, BreadcrumbExtraMixin, View):
                     odg.sposta_punto(punto, request.user, su=azione == "su")
             elif azione == "aggiungi_sottopunto":
                 punto = get_object_or_404(
-                    PuntoOdG, pk=request.POST.get("punto"), assemblea=assemblea
+                    PuntoOdG, pk=id_o_404(request.POST.get("punto")), assemblea=assemblea
                 )
                 odg.aggiungi_sottopunto(punto, request.user, request.POST.get("titolo", ""))
             elif azione in ("sotto_su", "sotto_giu", "sotto_elimina"):
                 sottopunto = get_object_or_404(
-                    SottopuntoOdG, pk=request.POST.get("sottopunto"), punto__assemblea=assemblea
+                    SottopuntoOdG,
+                    pk=id_o_404(request.POST.get("sottopunto")),
+                    punto__assemblea=assemblea,
                 )
                 if azione == "sotto_elimina":
                     odg.elimina_sottopunto(sottopunto, request.user)
@@ -2288,7 +2298,9 @@ class ProgrammaView(CompilaVerbaleMixin, BreadcrumbExtraMixin, View):
         azione = request.POST.get("azione")
         try:
             if azione == "elimina":
-                riga = get_object_or_404(RigaProgramma, pk=request.POST.get("riga"), seduta=seduta)
+                riga = get_object_or_404(
+                    RigaProgramma, pk=id_o_404(request.POST.get("riga")), seduta=seduta
+                )
                 programma.elimina_riga(riga, request.user)
                 return redirect(url)
             if azione == "copia":
@@ -2513,7 +2525,7 @@ class VariazioneRappresentanteView(GestisceAssembleeMixin, BreadcrumbExtraMixin,
         url = reverse("assemblee:variazione_rappresentante", args=[pk, seduta_pk])
         if request.POST.get("azione") == "precompila":
             avente = get_object_or_404(
-                AventeDiritto, pk=request.POST.get("avente"), assemblea_id=pk
+                AventeDiritto, pk=id_o_404(request.POST.get("avente")), assemblea_id=pk
             )
             try:
                 verbale_assemblea.precompila_rappresentante(variazione, avente, request.user)

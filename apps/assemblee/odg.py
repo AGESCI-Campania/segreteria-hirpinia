@@ -10,9 +10,13 @@ from django.db import transaction
 from django.db.models import Max
 
 from apps.accounts.models import Utente
+from apps.core.richiesta import verifica_testo
 
 from .models import Assemblea, PuntoOdG, SottopuntoOdG
 from .permessi import puo_compilare_verbale, puo_gestire_assemblee
+
+# Colonna `titolo` di PuntoOdG e SottopuntoOdG.
+TITOLO_MASSIMO = 500
 
 # Punti ricorrenti del modello nazionale di verbale dell'Assemblea di Zona.
 PUNTI_TIPICI = [
@@ -29,6 +33,14 @@ PUNTI_TIPICI = [
 ]
 
 
+def _titolo(testo: str, di_che: str) -> str:
+    titolo = testo.strip()
+    if not titolo:
+        raise ValidationError(f"Il {di_che} deve avere un titolo.")
+    verifica_testo(titolo, TITOLO_MASSIMO, campo="Titolo")
+    return titolo
+
+
 def _verifica(utente: Utente, assemblea: Assemblea) -> None:
     if not puo_gestire_assemblee(utente):
         raise PermissionDenied
@@ -39,9 +51,7 @@ def _verifica(utente: Utente, assemblea: Assemblea) -> None:
 @transaction.atomic
 def aggiungi_punto(assemblea: Assemblea, utente: Utente, titolo: str) -> PuntoOdG:
     _verifica(utente, assemblea)
-    titolo = titolo.strip()
-    if not titolo:
-        raise ValidationError("Il punto deve avere un titolo.")
+    titolo = _titolo(titolo, "punto")
     ultimo = assemblea.punti_odg.aggregate(m=Max("ordine"))["m"] or 0
     return PuntoOdG.objects.create(assemblea=assemblea, ordine=ultimo + 1, titolo=titolo)
 
@@ -49,9 +59,7 @@ def aggiungi_punto(assemblea: Assemblea, utente: Utente, titolo: str) -> PuntoOd
 @transaction.atomic
 def modifica_punto(punto: PuntoOdG, utente: Utente, *, titolo: str, testo: str) -> None:
     _verifica(utente, punto.assemblea)
-    if not titolo.strip():
-        raise ValidationError("Il punto deve avere un titolo.")
-    punto.titolo = titolo.strip()
+    punto.titolo = _titolo(titolo, "punto")
     punto.testo = testo.strip()
     punto.save(update_fields=["titolo", "testo"])
 
@@ -104,9 +112,7 @@ def _salva_ordine(punti: Sequence[PuntoOdG | SottopuntoOdG]) -> None:
 @transaction.atomic
 def aggiungi_sottopunto(punto: PuntoOdG, utente: Utente, titolo: str) -> SottopuntoOdG:
     _verifica(utente, punto.assemblea)
-    titolo = titolo.strip()
-    if not titolo:
-        raise ValidationError("Il sottopunto deve avere un titolo.")
+    titolo = _titolo(titolo, "sottopunto")
     ultimo = punto.sottopunti.aggregate(m=Max("ordine"))["m"] or 0
     return SottopuntoOdG.objects.create(punto=punto, ordine=ultimo + 1, titolo=titolo)
 
@@ -114,9 +120,7 @@ def aggiungi_sottopunto(punto: PuntoOdG, utente: Utente, titolo: str) -> Sottopu
 @transaction.atomic
 def modifica_sottopunto(sottopunto: SottopuntoOdG, utente: Utente, titolo: str) -> None:
     _verifica(utente, sottopunto.punto.assemblea)
-    if not titolo.strip():
-        raise ValidationError("Il sottopunto deve avere un titolo.")
-    sottopunto.titolo = titolo.strip()
+    sottopunto.titolo = _titolo(titolo, "sottopunto")
     sottopunto.save(update_fields=["titolo"])
 
 

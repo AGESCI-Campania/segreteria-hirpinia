@@ -185,6 +185,8 @@ def valida_scelte(votazione: Votazione, scelte: Scelte) -> Scelte:
             raise ValidationError(
                 f"Un nome scritto può avere al massimo {LUNGHEZZA_NOME_LIBERO} caratteri."
             )
+        if "\x00" in nome:
+            raise ValidationError("Un nome scritto contiene un carattere non ammesso.")
         if quote and sesso not in Sesso.values:
             raise ValidationError(f"Indica se «{nome}» è per un posto maschile o femminile.")
         if nome.casefold() not in (n.casefold() for n in liberi):
