@@ -7,24 +7,24 @@
   <p class="fg-2 mb-5">{{ assemblea }}. Per ogni punto si scrive la discussione per il verbale; le votazioni si collegano al punto quando si aprono.{% if not puo_gestire %} I punti li cambiano solo i gestori dell'assemblea.{% endif %}</p>
 
   <div class="table-responsive mb-7">
-  <table class="table">
+  <table class="table sm:table-stacked">
     <tbody>
       {% for punto in punti %}
         <tr>
-          <td class="fs-lg">{{ punto.ordine }}.</td>
           <td>
-            <strong>{{ punto.titolo }}</strong><br>
+            <strong>{{ punto.ordine }}. {{ punto.titolo }}</strong>
+            <div class="fw-normal">
             {% if punto.sottopunti.all %}
               <ol class="mb-3" type="a">
                 {% for sotto in punto.sottopunti.all %}
                   <li>
                     {{ sotto.titolo }}
                     {% if puo_gestire %}
-                      <span class="text-nowrap ms-3">
+                      <span class="d-inline-flex flex-wrap gap-2 ms-3">
                         <a href="{% url 'assemblee:sottopunto' assemblea.pk sotto.pk %}" class="btn-outline theme-primary btn-sm">Modifica</a>
                         <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="sottopunto" value="{{ sotto.pk }}"><button type="submit" name="azione" value="sotto_su" class="btn-outline theme-secondary btn-sm" aria-label="Sposta su"{% if forloop.first %} disabled{% endif %}>↑</button></form>
                         <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="sottopunto" value="{{ sotto.pk }}"><button type="submit" name="azione" value="sotto_giu" class="btn-outline theme-secondary btn-sm" aria-label="Sposta giù"{% if forloop.last %} disabled{% endif %}>↓</button></form>
-                        <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="sottopunto" value="{{ sotto.pk }}"><button type="submit" name="azione" value="sotto_elimina" class="btn-outline theme-danger btn-sm">Elimina</button></form>
+                        <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="sottopunto" value="{{ sotto.pk }}"><button type="submit" name="azione" value="sotto_elimina" class="btn-outline theme-danger btn-sm" data-conferma-titolo="Elimina il sottopunto" data-conferma="Si elimina il sottopunto «{{ sotto.titolo }}». Non si può tornare indietro.">Elimina</button></form>
                       </span>
                     {% endif %}
                   </li>
@@ -39,21 +39,24 @@
                 <button type="submit" class="btn-outline theme-primary btn-sm text-nowrap">+ Sottopunto</button>
               </form>
             {% endif %}
+            </div>
           </td>
           {% if not puo_gestire %}
           <td class="text-nowrap"><a href="{% url 'assemblee:punto' assemblea.pk punto.pk %}" class="btn-outline theme-primary btn-sm">Discussione</a></td>
           {% endif %}
           {% if puo_gestire %}
-          <td class="text-nowrap">
+          <td>
+            <div class="d-flex flex-wrap sm:flex-nowrap sm:justify-content-end gap-2">
             <a href="{% url 'assemblee:punto' assemblea.pk punto.pk %}" class="btn-outline theme-primary btn-sm">Modifica</a>
             <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="punto" value="{{ punto.pk }}"><button type="submit" name="azione" value="su" class="btn-outline theme-secondary btn-sm" aria-label="Sposta su"{% if forloop.first %} disabled{% endif %}>↑</button></form>
             <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="punto" value="{{ punto.pk }}"><button type="submit" name="azione" value="giu" class="btn-outline theme-secondary btn-sm" aria-label="Sposta giù"{% if forloop.last %} disabled{% endif %}>↓</button></form>
-            <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="punto" value="{{ punto.pk }}"><button type="submit" name="azione" value="elimina" class="btn-outline theme-danger btn-sm">Elimina</button></form>
+            <form method="post" class="d-inline">{% csrf_token %}<input type="hidden" name="punto" value="{{ punto.pk }}"><button type="submit" name="azione" value="elimina" class="btn-outline theme-danger btn-sm" data-conferma-titolo="Elimina il punto" data-conferma="Si eliminano il punto «{{ punto.titolo }}», i suoi sottopunti e la discussione scritta. Le votazioni collegate restano, senza punto. Non si può tornare indietro.">Elimina</button></form>
+            </div>
           </td>
           {% endif %}
         </tr>
       {% empty %}
-        <tr><td>Nessun punto all'ordine del giorno.</td></tr>
+        <tr><td>Nessun punto all'ordine del giorno.{% if puo_gestire %} Scrivine uno qui sotto o scegli fra quelli tipici.{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

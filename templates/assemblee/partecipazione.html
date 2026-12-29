@@ -43,7 +43,7 @@
   {% endif %}
 
   <div class="table-responsive">
-    <table class="table">
+    <table class="table sm:table-stacked">
       <thead>{% include "assemblee/_partecipazione_intestazione.html" %}</thead>
       <tbody>
         {% for riga in p.gruppi %}
@@ -55,9 +55,10 @@
           {% include "assemblee/_partecipazione_riga.html" with nome=p.comitato.gruppo.nome c=p.comitato.conteggio mostra_rappresentato=False classe="" %}
         {% endif %}
       </tbody>
-      <tfoot>
+      {# Un secondo corpo e non un tfoot: sul telefono diventa anche lui una scheda, e non si ordina. #}
+      <tbody>
         {% include "assemblee/_partecipazione_riga.html" with nome="Totale di Zona" c=p.totale mostra_rappresentato=False classe="fw-bold" %}
-      </tfoot>
+      </tbody>
     </table>
   </div>
   {% if p.comitato %}<p class="fg-2">Il Comitato di Zona conta nel totale di Zona, non fra i gruppi rappresentati.</p>{% endif %}

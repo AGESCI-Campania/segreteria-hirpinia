@@ -54,7 +54,7 @@
         <ul>{% for a in anteprima.restano_eliminati %}<li>{{ a.cognome }} {{ a.nome }} ({{ a.codice_socio }})</li>{% endfor %}</ul>
       {% endif %}
 
-      <div class="d-flex gap-3 mt-5">
+      <div class="d-flex flex-wrap gap-3 mt-5">
         <button type="submit" class="btn-solid theme-primary">Applica</button>
         <a href="{% url 'assemblee:elenco' assemblea.pk %}?gruppo={{ anteprima.gruppo.pk }}" class="btn-outline theme-secondary">Annulla</a>
       </div>

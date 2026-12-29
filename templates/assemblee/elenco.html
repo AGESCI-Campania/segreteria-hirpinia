@@ -4,8 +4,8 @@
 {% block page_title %}Aventi diritto — {{ assemblea }}{% endblock %}
 
 {% block content %}
-  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
-    <h1>Aventi diritto</h1>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h1 class="mb-0">Aventi diritto</h1>
     {% if puo_gestire %}
       <div class="d-flex flex-wrap gap-3">
         {% if not assemblea.conclusa %}
@@ -83,19 +83,22 @@
   </form>
 
   {% if puo_gestire %}
-    <form method="post" action="{% url 'assemblee:elimina' assemblea.pk %}" id="form-elimina" class="mb-3">
+    <form method="post" action="{% url 'assemblee:elimina' assemblea.pk %}" id="form-elimina" class="d-flex flex-wrap align-items-center gap-3 mb-3">
       {% csrf_token %}
       <input type="hidden" name="next" value="{{ request.get_full_path }}">
-      <button type="submit" class="btn-outline theme-danger btn-sm">Elimina i selezionati</button>
-      <span id="conteggio-selezionati" class="fg-2 ms-3" aria-live="polite" hidden></span>
+      <div class="form-field mb-0">
+        <input type="checkbox" id="seleziona-tutti" class="check">
+        <label for="seleziona-tutti">Seleziona tutti</label>
+      </div>
+      <button type="submit" class="btn-outline theme-danger btn-sm" data-conferma-titolo="Elimina dall'elenco" data-conferma="I capi selezionati escono dall'elenco degli aventi diritto di questa assemblea; l'anagrafica non cambia. Si può tornare indietro: con «Mostra anche gli usciti» compare «Ripristina».">Elimina i selezionati</button>
+      <span id="conteggio-selezionati" class="fg-2" aria-live="polite" hidden></span>
     </form>
   {% endif %}
 
   <div class="table-responsive">
-  <table class="table table-sm">
+  <table class="table table-sm sm:table-stacked">
     <thead>
       <tr>
-        {% if puo_gestire %}<th><input type="checkbox" id="seleziona-tutti" class="check" aria-label="Seleziona tutti gli aventi diritto visibili"></th>{% endif %}
         <th>Cognome e nome</th>
         <th>Codice socio</th>
         <th>Sesso</th>
@@ -109,26 +112,29 @@
     <tbody>
       {% for riga in righe %}
         <tr>
-          {% if puo_gestire %}
-            <td>{% if not riga.eliminato %}<input type="checkbox" name="aventi" value="{{ riga.pk }}" form="form-elimina" class="check" aria-label="Seleziona {{ riga }}">{% endif %}</td>
-          {% endif %}
           <td>
+            <div class="d-flex gap-2">
+            {% if puo_gestire and not riga.eliminato %}<input type="checkbox" name="aventi" value="{{ riga.pk }}" form="form-elimina" class="check" aria-label="Seleziona {{ riga }}">{% endif %}
+            <div>
             {{ riga.cognome }} {{ riga.nome }}
             {% if riga.pk in ae_gruppo_ids %}{% ag_chip "AE" variant="info" %}{% endif %}
             {% if riga.ae_zona %}{% ag_chip "AE di Zona" variant="info" %}{% endif %}
             {% if riga.rdz %}{% ag_chip "RdZ" variant="primary" %}{% elif riga.comitato %}{% ag_chip "Comitato" variant="primary" %}{% endif %}
+            </div>
+            </div>
           </td>
-          <td>{{ riga.codice_socio|default:"—" }}</td>
-          <td>{% if riga.sesso %}{{ riga.sesso }}{% elif not riga.eliminato %}{% ag_chip "Manca" variant="warning" %}{% else %}—{% endif %}</td>
-          <td>{% if riga.email %}{{ riga.email }}{% elif not riga.eliminato %}{% ag_chip "Manca" variant="warning" %}{% else %}—{% endif %}</td>
-          <td>
+          {# data-cell vuoto: sul telefono niente etichetta dove il dato si capisce da solo. #}
+          <td class="d-inline-block sm:d-table-cell"{% if riga.codice_socio %} data-cell=""{% endif %}>{{ riga.codice_socio|default:"—" }}</td>
+          <td class="d-inline-block sm:d-table-cell"{% if riga.sesso %} data-cell=""{% endif %}>{% if riga.sesso %}{{ riga.sesso }}{% elif not riga.eliminato %}{% ag_chip "Manca" variant="warning" %}{% else %}—{% endif %}</td>
+          <td class="d-inline-block sm:d-table-cell text-break"{% if riga.email %} data-cell=""{% endif %}>{% if riga.email %}{{ riga.email }}{% elif not riga.eliminato %}{% ag_chip "Manca" variant="warning" %}{% else %}—{% endif %}</td>
+          <td class="d-inline-block sm:d-table-cell" data-cell="">
             {{ riga.gruppo.nome }}
             {% if riga.trasferito %}<br><small class="fg-2">da {{ riga.gruppo_origine.nome }}</small>{% endif %}
           </td>
-          <td>
+          <td class="d-inline-block sm:d-table-cell" data-cell="">
             {% if riga.origine == "IMPORT" %}Censimento {{ riga.anno_censimento|add:"-1" }}/{{ riga.anno_censimento }}{% else %}Inserito a mano<br><small class="fg-2">{{ riga.get_provenienza_display }}</small>{% endif %}
           </td>
-          <td>
+          <td class="d-inline-block sm:d-table-cell" data-cell="">
             {% if riga.eliminato %}
               {% ag_chip riga.get_uscita_display variant="secondary" %}
             {% elif riga.vota_in_app %}
@@ -139,7 +145,8 @@
               {% ag_chip "Carta" variant="secondary" %}
             {% endif %}
           </td>
-          <td class="text-nowrap">
+          <td>
+            <div class="d-flex flex-wrap sm:flex-nowrap gap-2 text-nowrap">
             {% if riga.eliminato %}
               {% if puo_gestire %}
                 <form method="post" action="{% url 'assemblee:ripristina' assemblea.pk riga.pk %}" class="d-inline">
@@ -159,7 +166,7 @@
                   <form method="post" action="{% url 'assemblee:passa_a_carta' assemblea.pk riga.pk %}" class="d-inline">
                     {% csrf_token %}
                     <input type="hidden" name="next" value="{{ request.get_full_path }}">
-                    <button type="submit" class="btn-outline theme-warning btn-sm">Passa a carta</button>
+                    <button type="submit" class="btn-outline theme-warning btn-sm" data-conferma-titolo="Passa a carta" data-conferma="{{ riga.cognome }} {{ riga.nome }} voterà su carta{% if assemblea.voto_catello %} e il codice di voto che ha già ricevuto non vale più{% else %}: va tolto a mano dall'app nazionale{% endif %}. Si può tornare indietro con «Torna in app»{% if assemblea.voto_catello %}, poi serve un codice nuovo{% endif %}.">Passa a carta</button>
                   </form>
                 {% elif riga.passato_a_carta %}
                   <form method="post" action="{% url 'assemblee:passa_a_carta' assemblea.pk riga.pk %}" class="d-inline">
@@ -171,10 +178,11 @@
                 {% endif %}
               {% endif %}
             {% endif %}
+            </div>
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="9">Nessun capo corrisponde ai filtri.</td></tr>
+        <tr><td colspan="8">Nessun capo corrisponde ai filtri.</td></tr>
       {% endfor %}
     </tbody>
   </table>

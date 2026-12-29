@@ -19,7 +19,7 @@
           <input type="checkbox" name="conferma" value="1" id="conferma-elimina" class="check" required>
           <label for="conferma-elimina">Ho capito, elimina l'assemblea di prova</label>
         </div>
-        <div class="d-flex gap-3">
+        <div class="d-flex flex-wrap gap-3">
           <button type="submit" class="btn-solid theme-danger">Elimina</button>
           <a href="{% url 'assemblee:assemblea_dettaglio' assemblea.pk %}" class="btn-outline theme-secondary">Annulla</a>
         </div>

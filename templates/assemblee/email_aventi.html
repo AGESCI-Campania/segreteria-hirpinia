@@ -12,11 +12,11 @@
   </p>
 
   <div class="d-flex flex-wrap gap-3 mb-5">
-    <a href="{% url 'assemblee:email_zip' assemblea.pk %}" class="btn-solid theme-primary">{% bs_icon "file-earmark-zip" %} Tutti i gruppi (.zip)</a>
+    <a href="{% url 'assemblee:email_zip' assemblea.pk %}" class="btn-outline theme-primary">{% bs_icon "file-earmark-zip" %} Tutti i gruppi (.zip)</a>
   </div>
 
   <div class="table-responsive mb-7">
-    <table class="table table-sm">
+    <table class="table table-sm sm:table-stacked">
       <thead>
         <tr><th>Gruppo</th><th>Aventi diritto</th><th>Senza email</th><th></th></tr>
       </thead>
@@ -24,8 +24,8 @@
         {% for riga in gruppi %}
           <tr>
             <td>{{ riga.gruppo.nome }}</td>
-            <td>{{ riga.aventi }}</td>
-            <td>{% if riga.senza_email %}<strong>{{ riga.senza_email }}</strong>{% else %}0{% endif %}</td>
+            <td class="d-inline-block sm:d-table-cell">{{ riga.aventi }}</td>
+            <td class="d-inline-block sm:d-table-cell">{% if riga.senza_email %}<strong>{{ riga.senza_email }}</strong>{% else %}0{% endif %}</td>
             <td><a href="{% url 'assemblee:email_gruppo' assemblea.pk riga.gruppo.pk %}" class="btn-outline theme-primary btn-sm">{% bs_icon "file-earmark-spreadsheet" %} Excel</a></td>
           </tr>
         {% empty %}
@@ -47,7 +47,7 @@
 
   <h2 class="fs-xl">Importazioni</h2>
   <div class="table-responsive">
-    <table class="table table-sm">
+    <table class="table table-sm sm:table-stacked">
       <thead>
         <tr><th>File</th><th>Importato</th><th>Righe</th><th>Email aggiornate</th><th>Avvisi</th></tr>
       </thead>
@@ -56,9 +56,9 @@
           <tr>
             <td>{{ importazione.nome_file }}</td>
             <td>{{ importazione.importata_il|date:"d/m/Y H:i" }}{% if importazione.utente %}<br><small class="fg-2">{{ importazione.utente }}</small>{% endif %}</td>
-            <td>{{ importazione.righe_lette }}</td>
-            <td>{{ importazione.email_aggiornate }}</td>
-            <td>
+            <td class="d-inline-block sm:d-table-cell">{{ importazione.righe_lette }}</td>
+            <td class="d-inline-block sm:d-table-cell">{{ importazione.email_aggiornate }}</td>
+            <td class="d-inline-block sm:d-table-cell">
               {% if importazione.anomalie %}
                 <a href="{% url 'assemblee:email_import_report' assemblea.pk importazione.pk %}">{{ importazione.anomalie|length }} (CSV)</a>
               {% else %}—{% endif %}

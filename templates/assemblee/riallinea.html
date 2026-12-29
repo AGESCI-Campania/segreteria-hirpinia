@@ -16,23 +16,23 @@
     <a href="{% url 'assemblee:elenco' assemblea.pk %}" class="btn-outline theme-secondary">Torna all'elenco</a>
   {% else %}
     <div class="table-responsive mb-5">
-      <table class="table table-sm">
+      <table class="table table-sm sm:table-stacked">
         <thead><tr><th>Capo</th><th>Dato</th><th>Ora</th><th>Dopo</th></tr></thead>
         <tbody>
           {% for riga in righe %}
             {% for modifica in riga.modifiche %}
               <tr>
-                {% if forloop.first %}<td rowspan="{{ riga.modifiche|length }}">{{ riga.avente.cognome }} {{ riga.avente.nome }} ({{ riga.avente.codice_socio }})</td>{% endif %}
-                <td>{{ modifica.etichetta }}</td>
-                <td>{{ modifica.prima }}</td>
-                <td>{{ modifica.dopo }}</td>
+                <td>{{ riga.avente.cognome }} {{ riga.avente.nome }} ({{ riga.avente.codice_socio }})</td>
+                <td class="d-inline-block sm:d-table-cell">{{ modifica.etichetta }}</td>
+                <td class="d-inline-block sm:d-table-cell">{{ modifica.prima }}</td>
+                <td class="d-inline-block sm:d-table-cell">{{ modifica.dopo }}</td>
               </tr>
             {% endfor %}
           {% endfor %}
         </tbody>
       </table>
     </div>
-    <form method="post" class="d-flex gap-3">
+    <form method="post" class="d-flex flex-wrap gap-3">
       {% csrf_token %}
       <button type="submit" class="btn-solid theme-primary">Applica a {{ righe|length }} capi</button>
       <a href="{% url 'assemblee:elenco' assemblea.pk %}" class="btn-outline theme-secondary">Annulla</a>
