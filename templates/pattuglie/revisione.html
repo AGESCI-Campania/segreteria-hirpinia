@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block page_title %}Deleghe e tutoraggi{% endblock %}
 
@@ -23,7 +24,8 @@
                 <ul class="list-unstyled">{% for n in m.deleghe %}{% include "pattuglie/_passa_delega.html" %}{% endfor %}</ul>
               {% else %}<p class="fg-2">Nessuna.</p>{% endif %}
               <p class="fw-bold mb-1">Gruppi di cui è tutor</p>
-              <p class="mb-0">{% for t in m.tutoraggi %}{{ t.gruppo.nome }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="fg-2">Nessuno.</span>{% endfor %}</p>
+              {% regroup m.tutoraggi by gruppo.nome as seguiti %}
+              <p class="mb-0">{% for g in seguiti %}{{ g.grouper }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="fg-2">Nessuno.</span>{% endfor %}</p>
             </div>
           </div>
         </div>
@@ -45,40 +47,70 @@
 
   <section class="mb-9" id="gruppi">
     <h2 class="fs-lg">Tutor dei gruppi</h2>
-    <div class="table-responsive">
-      <table class="table">
-        <thead><tr><th>Gruppo</th><th>Tutor</th><th>Assegna</th></tr></thead>
-        <tbody>
-          {% for g, tutoraggi in gruppi %}
-            <tr>
-              <td>{{ g.nome }}</td>
-              <td>
-                {% for t in tutoraggi %}
-                  <form method="post" class="d-flex flex-wrap align-items-center gap-3 mb-1">
-                    {% csrf_token %}<input type="hidden" name="id" value="{{ t.pk }}">
-                    <span>{{ t.capo.nome }} {{ t.capo.cognome }} <span class="fg-2">{% if t.dal > oggi %}dal {{ t.dal|date:"d/m/Y" }} {% endif %}fino al {{ t.al|date:"d/m/Y" }}</span></span>
-                    <button type="submit" name="azione" value="tutor_chiudi" class="btn-outline theme-danger btn-sm" aria-label="Chiudi {{ t.capo.nome }} {{ t.capo.cognome }} per {{ g.nome }}">Chiudi</button>
-                  </form>
-                {% empty %}<span class="badge theme-warning">Senza tutor</span>{% endfor %}
-              </td>
-              <td>
-                {% if membri %}
-                  <form method="post" class="d-flex flex-wrap align-items-center gap-3">
-                    {% csrf_token %}<input type="hidden" name="id" value="{{ g.pk }}">
-                    <select name="persona" class="form-control w-auto" aria-label="Nuovo tutor di {{ g.nome }}" required>
-                      <option value="">Scegli…</option>
-                      {% for m in membri %}<option value="{{ m.capo.pk }}">{{ m.capo.nome }} {{ m.capo.cognome }}</option>{% endfor %}
-                    </select>
-                    <input type="date" name="dal" class="form-control w-auto" value="{{ oggi|date:'Y-m-d' }}" aria-label="Dal" required>
-                    {% if tutoraggi %}<label><input type="checkbox" class="check" name="al_posto" value="1" checked> al posto di chi c'è</label>{% endif %}
-                    <button type="submit" name="azione" value="tutor" class="btn-outline theme-primary btn-sm">Assegna</button>
-                  </form>
-                {% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <p>Ogni gruppo ha un solo tutor, fino alla fine dell'anno associativo o del mandato in Comitato se finisce prima. Chi viene sostituito smette il giorno prima.</p>
+    <div class="d-flex flex-wrap gap-3 mb-5" role="group" aria-label="Anno associativo">
+      {% for valore, etichetta in anni %}
+        <a href="?anno={{ valore|stringformat:'d' }}#gruppi" class="{% if valore == anno %}btn-solid theme-primary{% else %}btn-outline theme-secondary{% endif %} btn-sm"{% if valore == anno %} aria-current="page"{% endif %}>{{ etichetta }}</a>
+      {% endfor %}
     </div>
+
+    <div id="data-comune" hidden>
+      <div class="d-flex flex-wrap align-items-end gap-3 mb-5">
+        <div class="form-field">
+          <label for="data-comune-valore">Data di partenza comune</label>
+          <input type="date" id="data-comune-valore" class="form-control" value="{{ data_comune|date:'Y-m-d' }}" min="{{ inizio_anno|date:'Y-m-d' }}" max="{{ fine_anno|date:'Y-m-d' }}">
+        </div>
+        <button type="button" class="btn-outline theme-secondary">Metti nelle righe senza tutor salvato</button>
+      </div>
+    </div>
+
+    <form method="post" action="?anno={{ anno|stringformat:'d' }}">
+      {% csrf_token %}
+      <div class="table-responsive">
+        <table class="table">
+          <thead><tr><th>Gruppo</th><th>Tutor</th><th>Dal</th><th>Fino al</th><th>Stato</th></tr></thead>
+          <tbody>
+            {% for r in righe %}
+              <tr>
+                <th scope="row">{{ r.gruppo.nome }}</th>
+                <td>
+                  {{ r.form.visto }}
+                  <div class="form-field">
+                    <label class="visually-hidden" for="{{ r.form.tutor.id_for_label }}">Tutor di {{ r.gruppo.nome }}</label>
+                    {{ r.form.tutor }}
+                  </div>
+                  {% if r.errore %}<div class="fg-danger fs-sm" role="alert">{{ r.errore }}</div>{% endif %}
+                </td>
+                <td>
+                  <div class="form-field">
+                    <label class="visually-hidden" for="{{ r.form.dal.id_for_label }}">Data di partenza per {{ r.gruppo.nome }}</label>
+                    <input type="date" name="{{ r.form.dal.html_name }}" id="{{ r.form.dal.id_for_label }}" class="form-control" value="{% if r.form.is_bound %}{{ r.form.dal.value }}{% else %}{{ r.dal|date:'Y-m-d' }}{% endif %}" min="{{ inizio_anno|date:'Y-m-d' }}" max="{{ fine_anno|date:'Y-m-d' }}"{% if not r.tutoraggio %} data-senza-tutor{% endif %}>
+                  </div>
+                </td>
+                <td>{{ r.al|date:"d/m/Y"|default:"—" }}</td>
+                <td>
+                  {% if not r.tutoraggio %}
+                    <span class="badge theme-warning">Senza tutor</span>
+                    {% if r.proposta %}<div class="fs-sm">Proposta: {{ r.proposta.nome }} {{ r.proposta.cognome }}, tutor l'anno prima. Vale solo se salvi.</div>{% endif %}
+                  {% elif r.tutoraggio.dal > oggi %}
+                    <span class="badge theme-secondary">Dal {{ r.tutoraggio.dal|date:"d/m/Y" }}</span>
+                  {% endif %}
+                  {% with p=r.precedente %}{% if p %}<div class="fs-sm">Fino al {{ p.al|date:"d/m/Y" }}: {{ p.capo.nome }} {{ p.capo.cognome }}</div>{% endif %}{% endwith %}
+                  {% if r.fine_mandato %}<div class="fs-sm">Il mandato in Comitato finisce prima dell'anno associativo.</div>{% endif %}
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5" class="fg-2">Non ci sono gruppi attivi.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if righe %}<button type="submit" name="azione" value="tutor_salva" class="btn-solid theme-primary">Salva</button>{% endif %}
+    </form>
   </section>
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/tutor-data-comune.js' %}" defer></script>
 {% endblock %}
