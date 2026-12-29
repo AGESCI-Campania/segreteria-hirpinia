@@ -139,7 +139,7 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
     censimento_piu_recente: dict[str, CensimentoCapo] = {}
     for c in (
         CensimentoCapo.objects.filter(anno_scout__lte=anno)
-        .select_related("capo")
+        .select_related("capo", "gruppo")
         .order_by("capo_id", "-anno_scout")
     ):
         censimento_piu_recente.setdefault(c.capo_id, c)
@@ -241,14 +241,18 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
                     0,
                     AVVISO,
                     "EMAIL GRUPPO",
-                    f"Nessuna email istituzionale per {ordinale}: allowlist non aggiornata.",
+                    f"Nessuna email istituzionale per {op.defaults['nome']}: "
+                    "l'elenco degli indirizzi ammessi non è stato aggiornato.",
                     "",
                 )
             )
             continue
         allowlist.append(OperazioneAllowlist(ordinale=ordinale, email=email))
 
-    anomalie.extend(_avvisi_incarichi_da_cessare(censimenti))
+    nomi_gruppi = dict(Gruppo.objects.values_list("codice", "nome")) | {
+        codice: op.defaults["nome"] for codice, op in gruppi.items()
+    }
+    anomalie.extend(_avvisi_incarichi_da_cessare(censimenti, nomi_gruppi))
 
     # Non esce chi è nell'autorizzazione dello stesso anno e la ricerca soci non
     # contiene ancora, né chi risulta già presente in un anno successivo (D-75).
@@ -275,7 +279,7 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
                     0,
                     AVVISO,
                     "In attesa",
-                    f"{c.capo}: è nell'autorizzazione di {c.gruppo_id} ma non in questa "
+                    f"{c.capo}: è nell'autorizzazione di {c.gruppo.nome} ma non in questa "
                     "ricerca soci. Resta in attesa.",
                     capo_id,
                 )
@@ -307,15 +311,17 @@ def _incarichi_lasciati(op: OperazioneCensimento):
     )
 
 
-def _avvisi_incarichi_da_cessare(censimenti: list[OperazioneCensimento]) -> list[AnomaliaRiga]:
+def _avvisi_incarichi_da_cessare(
+    censimenti: list[OperazioneCensimento], nomi_gruppi: dict[str, str]
+) -> list[AnomaliaRiga]:
     return [
         AnomaliaRiga(
             0,
             AVVISO,
             "Trasferimento",
-            f"Passa da {op.trasferimento_da} a {op.ordinale}: l'incarico di "
+            f"Passa da {nomi_gruppi[op.trasferimento_da]} a {nomi_gruppi[op.ordinale]}: l'incarico di "
             f"{incarico.get_funzione_display()} in {incarico.codice_unita} "
-            f"{incarico.nome_unita} ({op.trasferimento_da}) verrà chiuso.",
+            f"{incarico.nome_unita} ({nomi_gruppi[op.trasferimento_da]}) verrà chiuso.",
             op.codice_socio,
         )
         for op in censimenti

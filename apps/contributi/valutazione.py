@@ -103,7 +103,7 @@ def carica_allegato(
     verifica_gestione_partecipazioni(utente)
     visibili = {g.codice for g in gruppi_visibili(utente, partecipazione.campagna.anno)}
     if partecipazione.gruppo_id not in visibili:
-        raise PermissionDenied(f"{partecipazione.gruppo_id} non è nel perimetro di {utente}.")
+        raise PermissionDenied(f"{partecipazione.gruppo.nome} non è nel perimetro di {utente}.")
     if partecipazione.stato != StatoPartecipazione.DOCUMENTI_RICHIESTI:
         raise ValidationError("Nessun documento richiesto per questa partecipazione al momento.")
     allegato = AllegatoPartecipazione(

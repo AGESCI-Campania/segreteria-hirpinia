@@ -103,7 +103,7 @@ class Utente(AbstractUser):
                 raise ValidationError(
                     {
                         "gruppo": (
-                            f"Il gruppo {self.gruppo_id} ha già {attuali} account "
+                            f"Il gruppo {self.gruppo.nome} ha già {attuali} account "
                             f"funzionali su {consentiti} consentiti."
                         )
                     }
@@ -169,8 +169,8 @@ class Ruolo(models.Model):
 
     def __str__(self) -> str:
         etichetta = self.get_tipo_display()
-        if self.gruppo_id:
-            etichetta += f" - {self.gruppo_id}"
+        if self.gruppo:
+            etichetta += f" - {self.gruppo.nome}"
         if self.branca:
             etichetta += f" ({self.get_branca_display()})"
         return f"{etichetta} — {self.utente}"

@@ -18,10 +18,12 @@ from django.utils import timezone
 
 from apps.accounts.models import Ruolo, Utente
 from apps.accounts.ruoli_derivati import sincronizza_ruoli_cg
+from apps.core.messaggi import messaggio_utente
 from apps.organizzazione.models import Gruppo
 
 from .derivazioni import ricalcola_derivati_capo
 from .disattivazione import anni_di_uscita, riattiva
+from .foca import etichetta_livello
 from .models import (
     BrancaUnita,
     Capo,
@@ -62,6 +64,10 @@ _MAPPATURA_FUNZIONE_PDF: dict[str, str] = {
     "SERVIZIO DI FORMATORE": FunzioneIncarico.FORMATORE,
     "MAESTRO DEI NOVIZI": FunzioneIncarico.MAESTRO_NOVIZI,
 }
+
+
+def _persona(capo: Capo) -> str:
+    return f"{capo.cognome} {capo.nome}".strip()
 
 
 @dataclass(frozen=True)
@@ -246,7 +252,7 @@ def costruisci_piano_autorizzazioni(pdf_caricati: list[PdfCaricato]) -> PianoAut
                     ERRORE,
                     "Autorizzazione",
                     f"{pdf.nome_file}: data aggiornamento {nuova:%d/%m/%Y} precedente "
-                    f"all'ultima registrata per {codice} ({registrata:%d/%m/%Y}). Scartato.",
+                    f"all'ultima registrata per {gruppo.nome} ({registrata:%d/%m/%Y}). Scartato.",
                     "",
                 )
             )
@@ -415,7 +421,7 @@ def _censisci_provvisoriamente(
                     dell_anno.save()
         except ValidationError as exc:
             falliti.add(codice)
-            anomalie.append(AnomaliaRiga(0, ERRORE, "Capo", str(exc), codice))
+            anomalie.append(AnomaliaRiga(0, ERRORE, "Capo", messaggio_utente(exc), codice))
             continue
         creati += codice not in esistenti
     return creati, falliti
@@ -465,13 +471,15 @@ def _anomalie_incarichi_manuali_sovrascritti(
             0,
             AVVISO,
             "Incarico manuale",
-            f"{incarico.capo_id} — {incarico.get_funzione_display()} in "
-            f"{incarico.codice_unita} {incarico.nome_unita} ({incarico.gruppo_servizio_id}, "
+            f"{_persona(incarico.capo)}: {incarico.get_funzione_display()} in "
+            f"{incarico.codice_unita} {incarico.nome_unita} ({incarico.gruppo_servizio.nome}, "
             f"{incarico.anno_scout}): incarico assegnato manualmente, verrà sostituito "
             "dall'autorizzazione importata. Conferma per procedere.",
             incarico.capo_id,
         )
-        for incarico in manuali_sovrascritti.order_by("capo_id")
+        for incarico in manuali_sovrascritti.select_related("capo", "gruppo_servizio").order_by(
+            "capo_id"
+        )
     ]
 
 
@@ -528,6 +536,11 @@ def applica_piano_autorizzazioni(
             if op.funzione == FunzioneIncarico.CAPO_GRUPPO
         }
         cg_attivi_per_gruppo: dict[tuple[str, int], list[str]] = {}
+        # Nei messaggi del report si scrivono i nomi, non i codici.
+        nomi_gruppi = dict(Gruppo.objects.values_list("codice", "nome"))
+        nomi_capi = {
+            c.pk: _persona(c) for c in Capo.objects.filter(codice_socio__in=genere_per_capo)
+        }
 
         for op in piano.incarichi:
             if op.codice_socio in falliti:
@@ -549,9 +562,10 @@ def applica_piano_autorizzazioni(
                             AnomaliaRiga(
                                 0,
                                 ERRORE,
-                                "CapoGruppo",
-                                f"{op.codice_socio}: stesso sesso di {conflitto}, già "
-                                f"capogruppo attivo di {op.gruppo_codice}. "
+                                "Capogruppo",
+                                f"{nomi_capi[op.codice_socio]}: stesso sesso di "
+                                f"{nomi_capi[conflitto]}, già capogruppo di "
+                                f"{nomi_gruppi[op.gruppo_codice]}. "
                                 "Incarico non creato.",
                                 op.codice_socio,
                             )
@@ -575,7 +589,9 @@ def applica_piano_autorizzazioni(
                     incarico.full_clean()
                     incarico.save()
             except ValidationError as exc:
-                anomalie.append(AnomaliaRiga(0, ERRORE, "IncaricoUnita", str(exc), op.codice_socio))
+                anomalie.append(
+                    AnomaliaRiga(0, ERRORE, "Incarico", messaggio_utente(exc), op.codice_socio)
+                )
                 continue
             capi_impattati.add((op.codice_socio, op.anno_scout))
             conteggi["incarichi_creati"] += 1
@@ -590,9 +606,9 @@ def applica_piano_autorizzazioni(
                     AnomaliaRiga(
                         0,
                         AVVISO,
-                        "CapoGruppo",
-                        f"{gruppo_codice} ({anno}): un solo capogruppo attivo "
-                        f"({codici[0]}), posto vacante.",
+                        "Capogruppo",
+                        f"{nomi_gruppi[gruppo_codice]} ({anno}): c'è un solo capogruppo, "
+                        f"{nomi_capi[codici[0]]}. L'altro posto è vacante.",
                         codici[0],
                     )
                 )
@@ -607,10 +623,11 @@ def applica_piano_autorizzazioni(
                         AnomaliaRiga(
                             0,
                             AVVISO,
-                            "CapoGruppo",
-                            f"{codice_socio}: capogruppo di {gruppo_codice} ({anno}) con "
-                            f"Livello Fo.Ca. {livelli.get(codice_socio) or 'assente'}, "
-                            "diverso da 5.",
+                            "Capogruppo",
+                            f"{nomi_capi[codice_socio]}, capogruppo di "
+                            f"{nomi_gruppi[gruppo_codice]} ({anno}): livello Fo.Ca. "
+                            f"«{etichetta_livello(livelli.get(codice_socio))}», "
+                            f"mentre è atteso «{etichetta_livello(5)}».",
                             codice_socio,
                         )
                     )
@@ -644,10 +661,10 @@ def applica_piano_autorizzazioni(
                     AnomaliaRiga(
                         0,
                         AVVISO,
-                        "CapoGruppo",
-                        f"{capo_id}: capogruppo attivo su più gruppi reali "
-                        f"contemporaneamente ({', '.join(sorted(gruppi_capogruppo))}), "
-                        "atteso un solo gruppo.",
+                        "Capogruppo",
+                        f"{_persona(capi_map[capo_id])}: risulta capogruppo di più gruppi "
+                        f"({', '.join(sorted(nomi_gruppi[g] for g in gruppi_capogruppo))}), "
+                        "mentre può esserlo di uno solo.",
                         capo_id,
                     )
                 )

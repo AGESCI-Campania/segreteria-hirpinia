@@ -62,11 +62,13 @@ def risolvi_gruppo_competente(utente: Utente, codice_socio: str, *, anno_scout: 
     if not censimento.capo.attivo:
         raise ValidationError(f"{codice_socio}: capo non attivo.")
     if censimento.gruppo.is_comitato_zona:
-        raise ValidationError(f"{codice_socio}: censito in E9001, escluso dal contributo (A-8).")
+        raise ValidationError(
+            f"{codice_socio}: censito nel Comitato di Zona, escluso dal contributo (A-8)."
+        )
 
     visibili = {g.codice for g in gruppi_visibili(utente, anno_scout)}
     if censimento.gruppo_id not in visibili:
-        raise PermissionDenied(f"{censimento.gruppo_id} non è nel perimetro di {utente}.")
+        raise PermissionDenied(f"{censimento.gruppo.nome} non è nel perimetro di {utente}.")
     return censimento.gruppo
 
 

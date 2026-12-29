@@ -417,7 +417,7 @@ class TestVincoloCapogruppo:
             == 1
         )
         assert any(
-            a["livello"] == ERRORE and a["campo"] == "CapoGruppo" for a in importazione.anomalie
+            a["livello"] == ERRORE and a["campo"] == "Capogruppo" for a in importazione.anomalie
         )
 
     def test_due_cg_sessi_diversi_entrambi_creati_nessuna_anomalia(
@@ -439,7 +439,7 @@ class TestVincoloCapogruppo:
             ).count()
             == 2
         )
-        assert not any(a["campo"] == "CapoGruppo" for a in importazione.anomalie)
+        assert not any(a["campo"] == "Capogruppo" for a in importazione.anomalie)
 
     def test_un_solo_cg_produce_anomalia_non_bloccante(self, capo, gruppo):
         pdf = _pdf(records=[self._record_cg(codice_socio="10001", genere="M")])
@@ -455,7 +455,7 @@ class TestVincoloCapogruppo:
         )
         assert any(
             a["livello"] == AVVISO
-            and a["campo"] == "CapoGruppo"
+            and a["campo"] == "Capogruppo"
             and "un solo capogruppo" in a["dettaglio"]
             for a in importazione.anomalie
         )
@@ -478,7 +478,7 @@ class TestVincoloCapogruppo:
             == 2
         )
         assert not any(
-            a["livello"] == ERRORE and a["campo"] == "CapoGruppo" for a in importazione.anomalie
+            a["livello"] == ERRORE and a["campo"] == "Capogruppo" for a in importazione.anomalie
         )
 
     def test_livello_foca_diverso_da_5_produce_anomalia(self, gruppo):
@@ -489,9 +489,11 @@ class TestVincoloCapogruppo:
 
         importazione = applica_piano_autorizzazioni(piano, utente=None)
 
-        assert any(
-            a["campo"] == "CapoGruppo" and "Livello Fo.Ca." in a["dettaglio"]
-            for a in importazione.anomalie
+        avviso = next(a for a in importazione.anomalie if "livello Fo.Ca." in a["dettaglio"])
+        assert avviso["campo"] == "Capogruppo"
+        assert avviso["dettaglio"] == (
+            f"VERDI LUCA, capogruppo di {gruppo.nome} ({ANNO}): livello Fo.Ca. «3 - CFM», "
+            "mentre è atteso «5 - Brevetto Nomina a Capo»."
         )
 
     def test_capo_capogruppo_su_due_gruppi_reali_produce_anomalia(self, capo, gruppo, altro_gruppo):
@@ -512,7 +514,7 @@ class TestVincoloCapogruppo:
         importazione = applica_piano_autorizzazioni(piano, utente=None)
 
         assert any(
-            a["campo"] == "CapoGruppo" and "più gruppi reali" in a["dettaglio"]
+            a["campo"] == "Capogruppo" and "più gruppi" in a["dettaglio"]
             for a in importazione.anomalie
         )
 

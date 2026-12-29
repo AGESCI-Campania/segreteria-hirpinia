@@ -10,6 +10,12 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+### Modificato
+
+- Avvisi ed errori mostrano il nome del gruppo al posto del codice. Nei report
+  delle importazioni anche il nome del capo, e il livello Fo.Ca. per esteso.
+  I report già salvati restano come sono.
+
 ## [2.1.0] - 2026-12-29
 
 ### Prima di aggiornare

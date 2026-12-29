@@ -34,7 +34,7 @@ def verifica_ruolo_gestione_dati_gruppo(utente: Utente, gruppo: Gruppo) -> None:
     ):
         return
     raise PermissionDenied(
-        f"{utente}: azione riservata a SEGRETERIA/ADMIN/RDZ o al capogruppo di {gruppo.codice}."
+        f"{utente}: azione riservata a SEGRETERIA/ADMIN/RDZ o al capogruppo di {gruppo.nome}."
     )
 
 
@@ -79,7 +79,7 @@ def disattiva_gruppo(*, utente: Utente, gruppo: Gruppo, motivo: str) -> StatoGru
 
     anno = anno_scout_corrente()
     if StatoGruppoAnno.objects.filter(gruppo=gruppo, anno_scout=anno).exists():
-        raise ValidationError(f"Esiste già una disposizione per {gruppo.codice} nell'anno {anno}.")
+        raise ValidationError(f"Esiste già una disposizione per {gruppo.nome} nell'anno {anno}.")
 
     stato = StatoGruppoAnno(
         gruppo=gruppo, anno_scout=anno, attivo=False, motivo=motivo, disposto_da=utente
@@ -102,12 +102,12 @@ def riattiva_gruppo(
     ultimo = gruppo.stati_annuali.order_by("-anno_scout").first()
     if ultimo is not None and not ultimo.attivo and anno_scout <= ultimo.anno_scout:
         raise ValidationError(
-            f"{gruppo.codice} è stato disattivato per l'anno {ultimo.anno_scout}: la "
+            f"{gruppo.nome} è stato disattivato per l'anno {ultimo.anno_scout}: la "
             f"riattivazione può valere al più presto dall'anno {ultimo.anno_scout + 1}."
         )
     if StatoGruppoAnno.objects.filter(gruppo=gruppo, anno_scout=anno_scout).exists():
         raise ValidationError(
-            f"Esiste già una disposizione per {gruppo.codice} nell'anno {anno_scout}."
+            f"Esiste già una disposizione per {gruppo.nome} nell'anno {anno_scout}."
         )
 
     stato = StatoGruppoAnno(

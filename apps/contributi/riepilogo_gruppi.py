@@ -134,7 +134,7 @@ def gruppi_azionabili(utente: Utente, campagna: Campagna) -> set[str]:
 
 def _verifica_permesso_gruppo(utente: Utente, campagna: Campagna, gruppo: Gruppo) -> None:
     if gruppo.codice not in gruppi_azionabili(utente, campagna):
-        raise PermissionDenied(f"{gruppo.codice} non è nel perimetro di {utente}.")
+        raise PermissionDenied(f"{gruppo.nome} non è nel perimetro di {utente}.")
 
 
 def dichiara_nessun_rimborso(
