@@ -9,7 +9,8 @@
     {% if puo_gestire %}
       <div class="d-flex flex-wrap gap-3">
         <a href="{% url 'pattuglie:revisione' %}" class="btn-outline theme-primary">Deleghe e tutoraggi</a>
-        <a href="{% url 'pattuglie:incarico_crea' %}?anno={{ anno }}" class="btn-solid theme-primary">Nuovo incarico</a>
+        <a href="{% url 'pattuglie:incarico_crea' %}?anno={{ anno }}" class="btn-outline theme-primary">Nuovo incarico</a>
+        <a href="{% url 'pattuglie:delega_crea' %}?anno={{ anno }}" class="btn-solid theme-primary">Nuova delega</a>
       </div>
     {% endif %}
   </div>

@@ -11,7 +11,9 @@
       return;
     }
     var ruolo = document.getElementById("id_ruolo_tipo");
-    var ruoli = JSON.parse(document.getElementById("ruoli-per-area").textContent);
+    // Il modulo di una delega non ha area né ruoli: solo la pattuglia.
+    var datiRuoli = document.getElementById("ruoli-per-area");
+    var ruoli = datiRuoli ? JSON.parse(datiRuoli.textContent) : {};
 
     function mostra(blocco, visibile) {
       blocco.hidden = !visibile;

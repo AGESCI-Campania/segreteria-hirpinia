@@ -18,6 +18,7 @@
     <dd class="sm:col-8">{% if incarico.controlla_foca %}{{ incarico.livello_foca_minimo|livello_foca }}{% else %}Non richiesto per l'Assistente Ecclesiastico{% endif %}</dd>
     <dt class="sm:col-4">Ruolo in Zona</dt>
     <dd class="sm:col-8">{{ incarico.get_ruolo_tipo_display|default:"Nessuno" }}{% if incarico.ruolo_branca %} — {{ incarico.get_ruolo_branca_display }}{% endif %}{% if incarico.ruolo_settore %} — {{ incarico.ruolo_settore }}{% endif %}</dd>
+    {% if incarico.area == "DELEGHE" %}<dt class="sm:col-4">Scelta preferenziale nel Comitato</dt><dd class="sm:col-8">{{ incarico.preferenza_comitato|yesno:"Sì,No" }}</dd>{% endif %}
     <dt class="sm:col-4">Pattuglia</dt><dd class="sm:col-8">{{ incarico.get_pattuglia_display }}</dd>
     <dt class="sm:col-4">Comitato di Zona</dt><dd class="sm:col-8">{{ incarico.get_partecipa_comitato_display }}</dd>
     <dt class="sm:col-4">Comitato di Zona Allargato</dt><dd class="sm:col-8">{{ incarico.partecipazione_allargato }}</dd>

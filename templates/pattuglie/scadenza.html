@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block page_title %}Cambia la scadenza — {{ nomina.incarico.nome }}{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="lg:col-8">
+      <h1>Cambia la scadenza</h1>
+      <p class="mb-1"><strong>{{ nomina.capo.nome }} {{ nomina.capo.cognome }}</strong>, {{ nomina.incarico.nome }}</p>
+      <p class="fg-2">Dal {{ nomina.data_inizio|date:"d/m/Y" }} al {{ nomina.data_fine|date:"d/m/Y" }}{% if conferma %}. Nuovo ultimo giorno: {{ form.cleaned_data.nuova_fine|date:"d/m/Y" }}{% endif %}</p>
+      {{ form.non_field_errors }}
+      {% for testo in blocchi %}<div class="alert theme-danger" role="alert">{{ testo }}</div>{% endfor %}
+      {% for testo in avvisi %}<div class="alert theme-warning" role="status">{{ testo }}</div>{% endfor %}
+
+      <form method="post">
+        {% csrf_token %}
+        {% if conferma %}
+          {{ form.nuova_fine.as_hidden }}
+          <p>Vale anche negli organigrammi degli anni dopo già preparati{% if nomina.incarico.ruolo_tipo %}, e il ruolo in piattaforma scade con l'incarico{% endif %}.{% if in_comitato %} Deleghe e gruppi in tutoraggio tengono la loro data.{% endif %}</p>
+          <div class="d-flex flex-wrap gap-3">
+            <button type="submit" name="conferma" value="1" class="btn-solid theme-primary">Conferma la nuova scadenza</button>
+            <button type="submit" name="cambia" value="1" class="btn-outline theme-secondary">Scegli un'altra data</button>
+          </div>
+        {% else %}
+          <div class="form-field mb-5">
+            <label for="id_nuova_fine">{{ form.nuova_fine.label }}</label>
+            <input type="date" name="nuova_fine" id="id_nuova_fine" class="form-control" value="{{ form.nuova_fine.value|default:'' }}" min="{{ minimo|date:'Y-m-d' }}" required>
+            <div class="form-text">Solo una data più lontana. Per finire prima usa «Cessa l'incarico».</div>
+            {{ form.nuova_fine.errors }}
+          </div>
+          <div class="d-flex flex-wrap gap-3">
+            <button type="submit" class="btn-solid theme-primary">Continua</button>
+            <a href="{% url 'pattuglie:incarico' nomina.incarico_id %}" class="btn-outline theme-secondary">Annulla</a>
+          </div>
+        {% endif %}
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -152,6 +152,7 @@ urlpatterns = [
     path("organigramma/revisione/", persone.RevisioneView.as_view(), name="revisione"),
     path("organigramma/persone/<str:pk>/", persone.PersonaView.as_view(), name="persona"),
     path("organigramma/nuovo/", organigramma.IncaricoCreaView.as_view(), name="incarico_crea"),
+    path("organigramma/nuova-delega/", organigramma.DelegaCreaView.as_view(), name="delega_crea"),
     path("organigramma/<int:pk>/", organigramma.IncaricoDettaglioView.as_view(), name="incarico"),
     path(
         "organigramma/<int:pk>/modifica/",
@@ -178,6 +179,7 @@ urlpatterns = [
         organigramma.CapiAutocompleteView.as_view(),
         name="cerca_capi",
     ),
+    path("nomine/<int:pk>/scadenza/", organigramma.ScadenzaView.as_view(), name="nomina_scadenza"),
     path("nomine/<int:pk>/cessa/", organigramma.NominaCessaView.as_view(), name="nomina_cessa"),
     path(
         "nomine/<int:pk>/accesso/", organigramma.NominaAccessoView.as_view(), name="nomina_accesso"

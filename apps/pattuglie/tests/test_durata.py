@@ -110,14 +110,36 @@ class TestProposta:
         _periodo(eletti, capo, D(2024, 12, 1), D(2025, 12, 1), "VARI")
         assert str(durata.gia_fatto(capo, rdz, D(2026, 12, 1))) == "2 anni"
 
-    def test_delega_di_chi_e_in_comitato_finisce_con_il_mandato(self, capo, eletti):
+    def test_delega_di_chi_e_in_comitato(self, capo, eletti):
+        """Si propone la fine del mandato, ma può durare i suoi 4 anni."""
         delega = crea_incarico("Fo.Ca.", area=AreaIncarico.DELEGHE, ruolo_tipo="", ruolo_branca="")
         inizio = D(ANNO - 1, 12, 1)
         assert durata.proposta(delega, capo, inizio).fine == D(ANNO + 3, 12, 1)
         _periodo(eletti, capo, inizio, D(ANNO + 1, 5, 1), "VARI")
-        assert durata.proposta(delega, capo, inizio).fine == D(ANNO + 1, 5, 1)
-        blocchi = nomine.verifica_nomina(delega, capo, "M", inizio, D(ANNO + 1, 5, 2)).blocchi
-        assert any("prima, non dopo" in b for b in blocchi)
+        proposta = durata.proposta(delega, capo, inizio)
+        assert proposta.fine == D(ANNO + 1, 5, 1)
+        assert [fine for _, fine in proposta.scelte] == [D(ANNO + 1, 5, 1), D(ANNO + 3, 12, 1)]
+        esito = nomine.verifica_nomina(delega, capo, "M", inizio, D(ANNO + 1, 5, 2))
+        assert not esito.blocchi
+        assert any("continua anche dopo" in a for a in esito.avvisi)
+        esito = nomine.verifica_nomina(delega, capo, "M", inizio, D(ANNO + 1, 5, 1))
+        assert not any("continua anche dopo" in a for a in esito.avvisi)
+
+    def test_delega_una_data_sola_se_coincidono(self, capo, eletti):
+        delega = crea_incarico("Fo.Ca.", area=AreaIncarico.DELEGHE, ruolo_tipo="", ruolo_branca="")
+        inizio = D(ANNO - 1, 12, 1)
+        _periodo(eletti, capo, inizio, D(ANNO + 3, 12, 1), "VARI")
+        proposta = durata.proposta(delega, capo, inizio)
+        assert proposta.fine == D(ANNO + 3, 12, 1) and proposta.scelte == ()
+
+    def test_delega_con_gli_anni_gia_fatti(self, capo, eletti):
+        """La seconda data conta gli anni in continuità nella delega."""
+        delega = crea_incarico("Fo.Ca.", area=AreaIncarico.DELEGHE, ruolo_tipo="", ruolo_branca="")
+        inizio = D(ANNO - 1, 12, 1)
+        _periodo(delega, capo, durata.sposta(inizio, -48), inizio, "M")
+        _periodo(eletti, capo, inizio, D(ANNO, 5, 1), "VARI")
+        scelte = durata.proposta(delega, capo, inizio).scelte
+        assert [fine for _, fine in scelte] == [D(ANNO, 5, 1), D(ANNO + 1, 12, 1)]
 
 
 class TestAvvisi:
@@ -192,6 +214,24 @@ class TestPagina:
         assert client.get(url, {"dal": "2026-12-18", "capo": "1"}).json()["fine"] == "2030-12-18"
         for dati in ({"dal": "boh"}, {}):
             assert client.get(url, dati).json()["fine"] is None
+
+    def test_le_due_date_di_una_delega(self, client, capo, eletti, segreteria):
+        delega = crea_incarico("Fo.Ca.", area=AreaIncarico.DELEGHE, ruolo_tipo="", ruolo_branca="")
+        inizio = D(ANNO - 1, 12, 1)
+        _periodo(eletti, capo, inizio, D(ANNO + 1, 5, 1), "VARI")
+        client.force_login(segreteria)
+        dati = {"dal": inizio.isoformat(), "capo": "1"}
+        risposta = client.get(f"/pattuglie/organigramma/{delega.pk}/durata/", dati).json()
+        assert risposta["scelte"] == [
+            {
+                "etichetta": f"Con il mandato in Comitato: 01/05/{ANNO + 1}",
+                "fine": f"{ANNO + 1}-05-01",
+            },
+            {
+                "etichetta": f"Con la durata della delega: 01/12/{ANNO + 3}",
+                "fine": f"{ANNO + 3}-12-01",
+            },
+        ]
 
     def test_solo_i_gestori(self, client, rdz):
         client.force_login(persona("mcz@campania.agesci.it", Ruolo.Tipo.MCZ))

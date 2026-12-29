@@ -135,23 +135,24 @@ class TestForm:
     def _dati(self, **kwargs):
         return {
             "nome": "Stampa",
-            "area": "DELEGHE",
+            "area": "SUPPORTO",
             "livello_foca_minimo": "3",
             "quante_persone": "PIU",
             "pattuglia": "NESSUNA",
             "partecipa_comitato": "NO",
             "partecipa_consiglio": "NO",
+            "preferenza_comitato": "False",
             "ordine": "0",
             **kwargs,
         }
 
-    @pytest.mark.parametrize("area", ["DELEGHE", "SUPPORTO"])
-    def test_la_scelta_e_obbligatoria(self, client, segreteria, area):
+    @pytest.mark.parametrize("pagina", ["incarico_crea", "delega_crea"])
+    def test_la_scelta_e_obbligatoria(self, client, segreteria, pagina):
         client.force_login(segreteria)
-        url = reverse("pattuglie:incarico_crea")
+        url = reverse(f"pattuglie:{pagina}")
         campo = client.get(url).context["form"]["invitato_allargato"]
         assert campo.value() is None  # nessun valore già scelto
-        risposta = client.post(url, self._dati(area=area))
+        risposta = client.post(url, self._dati())
         assert "invitato_allargato" in risposta.context["form"].errors
         assert not IncaricoZona.objects.exists()
 

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_title %}{% if incarico %}Modifica {{ incarico.nome }}{% else %}Nuova delega{% endif %}{% endblock %}
+
+{% block content %}
+  <div class="row justify-content-center">
+    <div class="lg:col-8">
+      <h1>{% if incarico %}Modifica delega{% else %}Nuova delega{% endif %}</h1>
+      <p class="fg-2">Un tema affidato a una o più persone, come la Formazione Capi. Non dà un posto in Comitato.</p>
+      <form method="post" id="form-incarico">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for campo in form.principali %}{% include "pattuglie/_campo.html" %}{% endfor %}
+        <details class="mb-7"{% if form.altre_aperte %} open{% endif %}>
+          <summary class="mb-5">Altre opzioni</summary>
+          {% for campo in form.altre %}{% include "pattuglie/_campo.html" %}{% endfor %}
+        </details>
+        <div class="d-flex gap-3">
+          <button type="submit" class="btn-solid theme-primary">Salva</button>
+          <a href="{{ url_annulla }}" class="btn-outline theme-secondary">Annulla</a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/incarico-form.js' %}" defer></script>
+{% endblock %}
