@@ -3,12 +3,12 @@
 <p class="mb-1">Livello alla nomina: {{ n.livello_foca_alla_nomina|livello_foca }}</p>
 {% if n.motivo_deroga %}<p class="mb-1">Sotto il minimo, motivo: {{ n.motivo_deroga }}</p>{% endif %}
 <p class="fg-2">Dal {{ n.data_inizio|date:"d/m/Y" }} al {{ n.data_fine|date:"d/m/Y" }}</p>
-{% if not n.capo.attivo %}<div class="alert theme-warning">Non è più attivo in anagrafica.</div>{% endif %}
+{% if not n.capo.attivo %}<div class="alert theme-warning mb-5">Non è più attivo in anagrafica.</div>{% endif %}
 {% if n.cessata_il is None %}
   {% if not n.capo.utente %}
-    <div class="alert theme-warning">Nessun account collegato{% if incarico.ruolo_tipo %}: il Ruolo in Zona si apre solo quando c'è{% elif incarico.gestisce_foca %}: gli accessi si aprono solo quando c'è{% endif %}.</div>
+    <div class="alert theme-warning mb-5">Nessun account collegato{% if incarico.ruolo_tipo %}: il Ruolo in Zona si apre solo quando c'è{% elif incarico.gestisce_foca %}: gli accessi si aprono solo quando c'è{% endif %}.</div>
   {% elif not n.capo.utente.has_usable_password %}
-    <div class="alert theme-info">L'account non è ancora stato attivato.</div>
+    <div class="alert theme-info mb-5">L'account non è ancora stato attivato.</div>
   {% endif %}
   {% if incarico.area == "COMITATO" %}<p><a href="{% url 'pattuglie:persona' n.capo_id %}" class="btn-outline theme-primary btn-sm">Deleghe e gruppi</a></p>{% endif %}
   {% if not n.capo.utente or not n.capo.utente.has_usable_password %}

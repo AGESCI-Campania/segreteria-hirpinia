@@ -39,6 +39,7 @@ from apps.accounts.models import Utente
 from apps.anagrafica.models import Capo, CensimentoCapo, IncaricoUnita
 from apps.core.impostazioni import indirizzo_sezione
 from apps.core.messaggi import messaggi_per_campo, messaggio_utente
+from apps.core.mixins import BreadcrumbExtraMixin
 from apps.core.richiesta import intero_o_nulla
 
 from .allegati import carica_allegato
@@ -127,6 +128,41 @@ class RichiedeModificaImpostazioniMixin(LoginRequiredMixin, UserPassesTestMixin)
         return puo_modificare_impostazioni(self.request.user)
 
 
+class _PercorsoNotaMixin(BreadcrumbExtraMixin):
+    """Percorso delle pagine su una nota. Il numero non compare: il percorso si calcola senza sapere
+    se chi guarda può vedere la nota."""
+
+    titolo = ""
+
+    @classmethod
+    def breadcrumb_extra(cls, request):
+        voci = [
+            {"label": "Nota Spese", "url": reverse("note_spese:panoramica")},
+            {"label": "Note spese", "url": reverse("note_spese:nota_lista")},
+        ]
+        parametri = request.resolver_match.kwargs
+        pk = parametri.get("nota_pk") or parametri.get("pk")
+        if pk and cls.titolo:
+            voci.append({"label": "Nota", "url": reverse("note_spese:nota_dettaglio", args=[pk])})
+        return [*voci, {"label": cls.titolo or "Nota"}]
+
+
+class _PercorsoEventoMixin(BreadcrumbExtraMixin):
+    titolo = ""
+
+    @classmethod
+    def breadcrumb_extra(cls, request):
+        # L'elenco degli eventi è solo di chi gestisce le note; un evento lo crea anche un capo.
+        eventi = {"label": "Eventi"}
+        if puo_gestire_note(request.user):
+            eventi["url"] = reverse("note_spese:evento_lista")
+        return [
+            {"label": "Nota Spese", "url": reverse("note_spese:panoramica")},
+            eventi,
+            {"label": cls.titolo},
+        ]
+
+
 class PanoramicaView(LoginRequiredMixin, View):
     """Landing page del modulo (voce unica "Nota Spese" in "Moduli"): un
     cruscotto con un pulsante per ciascuna funzione a cui l'utente ha
@@ -155,7 +191,7 @@ class NotaListaView(LoginRequiredMixin, ListView):
         )
 
 
-class NotaDettaglioView(LoginRequiredMixin, View):
+class NotaDettaglioView(_PercorsoNotaMixin, LoginRequiredMixin, View):
     template_name = "note_spese/nota_dettaglio.html"
 
     def get(self, request, pk):
@@ -264,11 +300,12 @@ class BeneficiarioRicercaAutocompleteView(RichiedeGestioneNoteMixin, View):
         return JsonResponse({"risultati": risultati})
 
 
-class NotaCreaView(LoginRequiredMixin, View):
+class NotaCreaView(_PercorsoNotaMixin, LoginRequiredMixin, View):
     """F6c: creazione della testata in `BOZZA`. Nessuna riga qui — si
     aggiungono dal dettaglio, una volta creata la nota (D-44: le righe
     seguono la testata, non il contrario)."""
 
+    titolo = "Nuova nota"
     template_name = "note_spese/nota_crea.html"
 
     def _incarichi_disponibili(self, request):
@@ -336,10 +373,11 @@ class NotaCreaView(LoginRequiredMixin, View):
         return redirect(reverse("note_spese:nota_dettaglio", args=[nota.pk]))
 
 
-class EventoCreaView(LoginRequiredMixin, View):
+class EventoCreaView(_PercorsoEventoMixin, LoginRequiredMixin, View):
     """D-49: un evento creato da un capo entra subito nell'elenco comune,
     marcato non validato (default già in `Evento.validato`)."""
 
+    titolo = "Nuovo evento"
     template_name = "note_spese/evento_crea.html"
 
     def get(self, request):
@@ -381,10 +419,11 @@ class EventoValidaView(RichiedeGestioneNoteMixin, View):
         return redirect(reverse("note_spese:evento_lista"))
 
 
-class EventoModificaView(RichiedeGestioneNoteMixin, View):
+class EventoModificaView(_PercorsoEventoMixin, RichiedeGestioneNoteMixin, View):
     """D-49: correzione di un evento (nome/date), non una transizione FSM —
     stesso `EventoForm` già usato in creazione."""
 
+    titolo = "Modifica evento"
     template_name = "note_spese/evento_modifica.html"
 
     def get(self, request, pk):
@@ -402,10 +441,11 @@ class EventoModificaView(RichiedeGestioneNoteMixin, View):
         return redirect(reverse("note_spese:evento_lista"))
 
 
-class EventoFondiView(RichiedeGestioneNoteMixin, View):
+class EventoFondiView(_PercorsoEventoMixin, RichiedeGestioneNoteMixin, View):
     """D-49: fonde `pk` (origine) in un altro evento a scelta — tutte le
     note di origine passano alla destinazione, origine viene eliminato."""
 
+    titolo = "Fondi evento"
     template_name = "note_spese/evento_fondi.html"
 
     def get(self, request, pk):
@@ -434,10 +474,11 @@ class EventoFondiView(RichiedeGestioneNoteMixin, View):
         return redirect(reverse("note_spese:evento_lista"))
 
 
-class RigaCreaView(LoginRequiredMixin, View):
+class RigaCreaView(_PercorsoNotaMixin, LoginRequiredMixin, View):
     """F6c: solo categorie documentali (D-45) — le categorie chilometriche
     hanno un'interfaccia dedicata, non ancora scritta."""
 
+    titolo = "Aggiungi riga"
     template_name = "note_spese/riga_crea.html"
 
     def get(self, request, pk):
@@ -474,12 +515,13 @@ class RigaCreaView(LoginRequiredMixin, View):
         return redirect(reverse("note_spese:nota_dettaglio", args=[nota.pk]))
 
 
-class AllegatoCaricaView(LoginRequiredMixin, View):
+class AllegatoCaricaView(_PercorsoNotaMixin, LoginRequiredMixin, View):
     """F6c: carica un giustificativo su una riga già esistente della nota.
     Un solo file per volta, collegato a una sola riga — il caso "documento
     cumulativo su più righe" (D-58) resta un'estensione futura di questa
     stessa vista, non necessaria per il primo giro di compilazione."""
 
+    titolo = "Carica giustificativo"
     template_name = "note_spese/allegato_carica.html"
 
     def _riga(self, request, nota_pk, riga_pk):
@@ -552,9 +594,10 @@ def _etichette_localita(dati_post) -> dict[str, str]:
     return etichette
 
 
-class RigaAutoCreaView(LoginRequiredMixin, View):
+class RigaAutoCreaView(_PercorsoNotaMixin, LoginRequiredMixin, View):
     """F6c, continuazione: righe di categoria chilometrica (D-52/D-53)."""
 
+    titolo = "Aggiungi riga auto"
     template_name = "note_spese/riga_auto_crea.html"
 
     def get(self, request, pk):
@@ -598,10 +641,11 @@ class RigaAutoCreaView(LoginRequiredMixin, View):
         return redirect(reverse("note_spese:nota_dettaglio", args=[nota.pk]))
 
 
-class RigaDuplicaView(LoginRequiredMixin, View):
+class RigaDuplicaView(_PercorsoNotaMixin, LoginRequiredMixin, View):
     """D-53: crea il viaggio di ritorno da una riga 'Auto andata e ritorno'
     già inserita."""
 
+    titolo = "Duplica riga"
     template_name = "note_spese/riga_duplica.html"
 
     def _riga(self, request, nota_pk, riga_pk):
@@ -688,10 +732,11 @@ class NotaAnnullaView(_TransizioneSemplicePostView):
     messaggio_successo = "Nota annullata."
 
 
-class NotaRespingiView(LoginRequiredMixin, View):
+class NotaRespingiView(_PercorsoNotaMixin, LoginRequiredMixin, View):
     """F6d: causale sempre obbligatoria (D-24), nessun percorso automatico
     che la aggiri."""
 
+    titolo = "Respingi"
     template_name = "note_spese/nota_respingi.html"
 
     def get(self, request, pk):
@@ -715,7 +760,7 @@ class NotaRespingiView(LoginRequiredMixin, View):
         return redirect(reverse("note_spese:nota_dettaglio", args=[nota.pk]))
 
 
-class _RilievoView(LoginRequiredMixin, View):
+class _RilievoView(_PercorsoNotaMixin, LoginRequiredMixin, View):
     """F6d: base comune a `richiedi_integrazione` e `richiedi_conferma`
     (D-38) — stessa forma di input (riga + testo), la funzione di
     `transizioni.py` chiamata determina la condizione di sblocco."""
@@ -763,10 +808,11 @@ class NotaRichiediConfermaView(_RilievoView):
     titolo = "Richiedi conferma"
 
 
-class NotaLiquidaView(LoginRequiredMixin, View):
+class NotaLiquidaView(_PercorsoNotaMixin, LoginRequiredMixin, View):
     """F6d: unico punto che valorizza `anno_contabilizzazione` (D-41),
     transizione terminale (D-40)."""
 
+    titolo = "Liquida"
     template_name = "note_spese/nota_liquida.html"
 
     def get(self, request, pk):

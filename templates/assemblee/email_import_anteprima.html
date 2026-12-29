@@ -6,7 +6,7 @@
   <h1 class="mb-3">Anteprima dell'import</h1>
 
   {% if anteprima.errore %}
-    <div class="alert theme-danger" role="alert">{{ anteprima.errore }}</div>
+    <div class="alert theme-danger mb-5" role="alert">{{ anteprima.errore }}</div>
   {% else %}
     <p class="fg-2 mb-5">
       Gruppo {{ anteprima.gruppo.nome }}: {{ anteprima.righe_lette }} righe lette,
@@ -53,7 +53,7 @@
 
   <div class="d-flex flex-wrap align-items-center gap-3">
     {% if anteprima.bloccata %}
-      <div class="alert theme-warning" role="note">Il file ha anomalie bloccanti: correggile nel file e ricaricalo.</div>
+      <div class="alert theme-warning mb-5" role="note">Il file ha anomalie bloccanti: correggile nel file e ricaricalo.</div>
     {% else %}
       <form method="post" action="{% url 'assemblee:email_import_conferma' assemblea.pk %}">
         {% csrf_token %}

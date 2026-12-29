@@ -22,7 +22,7 @@
   </p>
 
   {% if gruppi_da_aggiornare %}
-    <div class="alert theme-info" role="note">
+    <div class="alert theme-info mb-5" role="note">
       <div>
         <p class="mb-1"><strong>Dati {{ assemblea.anno_scout|add:"-1" }}/{{ assemblea.anno_scout }} disponibili</strong> per gruppi ancora fermi all'anno precedente:</p>
         <ul class="mb-0">
@@ -35,7 +35,7 @@
   {% endif %}
 
   {% if da_togliere_dall_app and not assemblea.voto_catello %}
-    <div class="alert theme-warning" role="note">
+    <div class="alert theme-warning mb-5" role="note">
       <div>
         <p class="mb-1"><strong>Da togliere dall'app nazionale</strong>: votano su carta, verifica che non abbiano già votato in app.</p>
         <ul class="mb-0">

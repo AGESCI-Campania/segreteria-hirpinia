@@ -38,7 +38,7 @@
   {% if seduta.costituita %}
     <h2 class="fs-xl mt-7">Verifica del quorum</h2>
     {% if verifica_senza_quorum %}
-      <div class="alert theme-danger" role="alert"><p class="mb-0">La verifica delle {{ verifica_senza_quorum.chiuso_il|time:"H:i" }} non ha confermato il quorum costitutivo ({{ verifica_senza_quorum.presenti_rilevati }} presenti su una soglia di {{ verifica_senza_quorum.soglia }}): l'Assemblea è stata dichiarata chiusa. Le votazioni precedenti restano valide.</p></div>
+      <div class="alert theme-danger mb-5" role="alert"><p class="mb-0">La verifica delle {{ verifica_senza_quorum.chiuso_il|time:"H:i" }} non ha confermato il quorum costitutivo ({{ verifica_senza_quorum.presenti_rilevati }} presenti su una soglia di {{ verifica_senza_quorum.soglia }}): l'Assemblea è stata dichiarata chiusa. Le votazioni precedenti restano valide.</p></div>
     {% endif %}
     <p class="fg-2">
       Si può chiedere in qualsiasi momento (art. 4 c.5). Durante la verifica si rifà l'appello
@@ -46,7 +46,7 @@
       fatte restano valide.
     </p>
     {% if verifica %}
-      <div class="alert theme-warning" role="status">
+      <div class="alert theme-warning mb-5" role="status">
         <div>
           <p><strong>Verifica in corso</strong>, chiesta da: {{ verifica.get_richiedente_display|lower }} (ore {{ verifica.aperto_il|time:"H:i" }}).
           Rilevati finora {{ stato_verifica.presenti }} presenti{% if stato_verifica.soglia is not None %} su una soglia di {{ stato_verifica.soglia }}{% endif %}.</p>

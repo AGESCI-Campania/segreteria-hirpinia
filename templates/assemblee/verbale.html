@@ -22,7 +22,7 @@
     — si modifica dalla <a href="{% url 'assemblee:assemblea_dettaglio' assemblea.pk %}">pagina dell'assemblea</a>.
   </p>
   {% if votazioni_aperte %}
-    <div class="alert theme-warning" role="note"><p class="mb-0">{{ votazioni_aperte }} votazioni non hanno ancora i risultati: nel verbale non compaiono.</p></div>
+    <div class="alert theme-warning mb-5" role="note"><p class="mb-0">{{ votazioni_aperte }} votazioni non hanno ancora i risultati: nel verbale non compaiono.</p></div>
   {% endif %}
 
   <form method="post" class="mb-5">

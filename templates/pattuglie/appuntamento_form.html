@@ -11,7 +11,7 @@
         {% csrf_token %}
         {{ form.non_field_errors }}
         {% if sovrapposti %}
-          <div class="alert theme-warning" role="alert">
+          <div class="alert theme-warning mb-5" role="alert">
             <div>
               <p class="mb-1">Negli stessi orari c'è già:</p>
               <ul class="mb-3">{% for testo in sovrapposti %}<li>{{ testo }}</li>{% endfor %}</ul>

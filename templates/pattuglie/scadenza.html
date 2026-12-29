@@ -9,8 +9,8 @@
       <p class="mb-1"><strong>{{ nomina.capo.nome }} {{ nomina.capo.cognome }}</strong>, {{ nomina.incarico.nome }}</p>
       <p class="fg-2">Dal {{ nomina.data_inizio|date:"d/m/Y" }} al {{ nomina.data_fine|date:"d/m/Y" }}{% if conferma %}. Nuovo ultimo giorno: {{ form.cleaned_data.nuova_fine|date:"d/m/Y" }}{% endif %}</p>
       {{ form.non_field_errors }}
-      {% for testo in blocchi %}<div class="alert theme-danger" role="alert">{{ testo }}</div>{% endfor %}
-      {% for testo in avvisi %}<div class="alert theme-warning" role="status">{{ testo }}</div>{% endfor %}
+      {% for testo in blocchi %}<div class="alert theme-danger mb-5" role="alert">{{ testo }}</div>{% endfor %}
+      {% for testo in avvisi %}<div class="alert theme-warning mb-5" role="status">{{ testo }}</div>{% endfor %}
 
       <form method="post">
         {% csrf_token %}

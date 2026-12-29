@@ -105,7 +105,7 @@
   {% endif %}
 
   {% if votazione.chiusa %}
-    <div class="alert {% if esito.approvata is False or esito.posti_vacanti %}theme-warning{% else %}theme-success{% endif %}" role="status">
+    <div class="alert {% if esito.approvata is False or esito.posti_vacanti %}theme-warning{% else %}theme-success{% endif %} mb-5" role="status">
       <p class="mb-0 fs-lg">{{ frase_esito }}</p>
     </div>
     {% if puo_ballottaggio and puo_operare %}

@@ -12,7 +12,7 @@
   </div>
   <p class="fg-2 mb-5">{{ seduta.get_convocazione_display }} — {{ assemblea }}</p>
   {% if seduta.costituita is not True %}
-    <div class="alert theme-info" role="note"><p class="mb-0">Si vota solo dopo aver dichiarato la seduta validamente costituita.</p></div>
+    <div class="alert theme-info mb-5" role="note"><p class="mb-0">Si vota solo dopo aver dichiarato la seduta validamente costituita.</p></div>
   {% endif %}
 
   {% if puo_votare and posizioni_da_votare %}
@@ -41,7 +41,7 @@
   {% endif %}
 
   {% if puo_votare and urne_aperte %}
-    <div class="alert theme-success" role="status"><p class="mb-0">
+    <div class="alert theme-success mb-5" role="status"><p class="mb-0">
       Urne aperte: {% for v in urne_aperte %}«<a href="{% url 'assemblee:votazione' assemblea.pk seduta.pk v.pk %}">{{ v.oggetto }}</a>»{% if not forloop.last %}, {% endif %}{% endfor %}. Chi ha votato e chi manca si vede nella pagina di ciascuna votazione e nel cruscotto. Per aprirne altre, prima chiudile (dalla pagina di una delle votazioni).
     </p></div>
   {% elif puo_votare and apribili %}

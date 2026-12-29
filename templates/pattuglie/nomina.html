@@ -18,8 +18,8 @@
             <p class="fg-2 mb-0">Dal {{ form.cleaned_data.data_inizio|date:"d/m/Y" }} al {{ form.cleaned_data.data_fine|date:"d/m/Y" }}</p>
           </div>
         </div>
-        {% for testo in esito.blocchi %}<div class="alert theme-danger" role="alert">{{ testo }}</div>{% endfor %}
-        {% for testo in esito.avvisi %}<div class="alert theme-warning" role="status">{{ testo }}</div>{% endfor %}
+        {% for testo in esito.blocchi %}<div class="alert theme-danger mb-5" role="alert">{{ testo }}</div>{% endfor %}
+        {% for testo in esito.avvisi %}<div class="alert theme-warning mb-5" role="status">{{ testo }}</div>{% endfor %}
 
         {% if in_comitato %}<p><a href="{% url 'pattuglie:persona' capo.pk %}">Mandati di {{ capo.nome }} {{ capo.cognome }}</a>: aggiungi lì quelli finiti prima di usare la piattaforma, così gli anni si contano giusti.</p>{% endif %}
 

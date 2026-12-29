@@ -10,7 +10,7 @@
   </p>
 
   {% if anteprima.vuota %}
-    <div class="alert theme-info" role="note"><p class="mb-0">Il gruppo è già allineato: non c'è niente da aggiornare.</p></div>
+    <div class="alert theme-info mb-5" role="note"><p class="mb-0">Il gruppo è già allineato: non c'è niente da aggiornare.</p></div>
     <a href="{% url 'assemblee:elenco' assemblea.pk %}?gruppo={{ anteprima.gruppo.pk }}" class="btn-outline theme-secondary">Torna all'elenco</a>
   {% else %}
     <form method="post">

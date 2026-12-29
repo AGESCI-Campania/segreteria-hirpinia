@@ -176,6 +176,8 @@ def test_schermate_contributo(live_server, browser):  # noqa: F811
     # Senza IBAN la chiusura si ferma.
     browser.find_element(By.XPATH, "//button[normalize-space()='Chiudi campagna']").click()
     time.sleep(0.6)
+    browser.find_element(By.CSS_SELECTOR, "dialog[open] .btn-solid").click()
+    time.sleep(0.8)
     assert "IBAN mancante" in browser.page_source
     scatta("chiusura-bloccata")
 
@@ -184,6 +186,8 @@ def test_schermate_contributo(live_server, browser):  # noqa: F811
         gruppo.save()
     browser.find_element(By.XPATH, "//button[normalize-space()='Chiudi campagna']").click()
     time.sleep(0.6)
+    browser.find_element(By.CSS_SELECTOR, "dialog[open] .btn-solid").click()
+    time.sleep(0.8)
     scatta("campagna-chiusa")
     apri("campagna_bonifici", campagna.pk)
     scatta("bonifici")

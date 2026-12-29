@@ -10,10 +10,10 @@
     account sono reali.
   </p>
   {% if not assemblea.email_solo_mailpit %}
-    <div class="alert theme-info" role="note"><p class="mb-0">Ora le email di questa assemblea arrivano davvero ai destinatari: qui restano solo quelle mandate prima su Mailpit.</p></div>
+    <div class="alert theme-info mb-5" role="note"><p class="mb-0">Ora le email di questa assemblea arrivano davvero ai destinatari: qui restano solo quelle mandate prima su Mailpit.</p></div>
   {% endif %}
   {% if errore %}
-    <div class="alert theme-danger" role="alert"><p class="mb-0">Mailpit non risponde o non è configurato sul server: le email non si possono leggere.</p></div>
+    <div class="alert theme-danger mb-5" role="alert"><p class="mb-0">Mailpit non risponde o non è configurato sul server: le email non si possono leggere.</p></div>
   {% elif not messaggi %}
     <p>Nessuna email.</p>
   {% else %}

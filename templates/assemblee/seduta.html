@@ -54,7 +54,7 @@
   {% include "assemblee/_azioni_seduta.html" %}
 
   {% if puo_nuova_convocazione %}
-    <div class="alert theme-info mt-7" role="note">
+    <div class="alert theme-info mt-7 mb-5" role="note">
       <div>
         <p>La seduta non ha raggiunto il quorum. Il Consiglio di Zona può fissare la convocazione successiva.</p>
         <a href="{% url 'assemblee:convocazione_nuova' assemblea.pk %}" class="btn-solid theme-primary btn-sm">Crea la {{ seduta.convocazione|add:"1" }}ª convocazione</a>

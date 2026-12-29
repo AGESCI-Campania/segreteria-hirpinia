@@ -39,7 +39,7 @@
   {% if puo_operare %}
     <h2 class="fs-xl">Registra una delega</h2>
     {% if nessun_ae %}
-      <div class="alert theme-info" role="note"><p class="mb-0">Nessun AE nell'elenco: l'AE di gruppo si ricava dagli incarichi, l'AE di Zona si segna nelle qualifiche dell'elenco.</p></div>
+      <div class="alert theme-info mb-5" role="note"><p class="mb-0">Nessun AE nell'elenco: l'AE di gruppo si ricava dagli incarichi, l'AE di Zona si segna nelle qualifiche dell'elenco.</p></div>
     {% else %}
       <form method="post" class="row g-3 align-items-end">
         {% csrf_token %}

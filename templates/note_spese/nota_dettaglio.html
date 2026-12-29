@@ -17,10 +17,10 @@
   </div>
 
   {% if nota.causale_respinta %}
-    <div class="alert theme-danger"><div>Motivo del respingimento: {{ nota.causale_respinta }}</div></div>
+    <div class="alert theme-danger mb-5"><div>Motivo del respingimento: {{ nota.causale_respinta }}</div></div>
   {% endif %}
   {% if nota.rilievo_nota %}
-    <div class="alert {% if nota.stato == "DA_INTEGRARE" or nota.stato == "DA_CONFERMARE" %}theme-warning{% else %}theme-secondary{% endif %}">
+    <div class="alert {% if nota.stato == "DA_INTEGRARE" or nota.stato == "DA_CONFERMARE" %}theme-warning{% else %}theme-secondary{% endif %} mb-5">
       <div>
         Rilievo{% if nota.rilievo_riga %} su «{{ nota.rilievo_riga.categoria }}» del {{ nota.rilievo_riga.data|date:"d/m/Y" }}{% endif %}: {{ nota.rilievo_nota }}
       </div>

@@ -118,6 +118,20 @@ def _etichetta_campagna(pk) -> str:
     return f"Campagna {anno}" if anno else str(pk)
 
 
+def _voce_sezione() -> dict:
+    return {"label": _ETICHETTA_SEZIONE, "url": reverse("contributi:campagna_lista")}
+
+
+def _voce_campagna(pk) -> dict:
+    """La campagna come passo intermedio del percorso: si può tornare alla sua pagina."""
+    if pk is None:  # importazione inesistente: il percorso compare anche nella pagina di errore
+        return {"label": "Campagna"}
+    return {
+        "label": _etichetta_campagna(pk),
+        "url": reverse("contributi:campagna_dettaglio", args=[pk]),
+    }
+
+
 class CampagnaListaView(RuoloRequiredMixin, ListView):
     ruoli_ammessi = RUOLI_LETTURA_PARTECIPAZIONI
     template_name = "contributi/campagna_lista.html"
@@ -151,7 +165,7 @@ class CampagnaCreaView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
 
     @classmethod
     def breadcrumb_extra(cls, request):
-        return [{"label": _ETICHETTA_SEZIONE}, {"label": "Nuova campagna"}]
+        return [_voce_sezione(), {"label": "Nuova campagna"}]
 
     def get(self, request):
         return render(request, self.template_name, {"form": CampagnaForm()})
@@ -180,8 +194,8 @@ class CampagnaModificaView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
     def breadcrumb_extra(cls, request):
         pk = request.resolver_match.kwargs.get("pk")
         return [
-            {"label": _ETICHETTA_SEZIONE},
-            {"label": _etichetta_campagna(pk)},
+            _voce_sezione(),
+            _voce_campagna(pk),
             {"label": "Modifica la campagna"},
         ]
 
@@ -226,7 +240,7 @@ class CampagnaDettaglioView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
     @classmethod
     def breadcrumb_extra(cls, request):
         pk = request.resolver_match.kwargs.get("pk")
-        return [{"label": _ETICHETTA_SEZIONE}, {"label": _etichetta_campagna(pk)}]
+        return [_voce_sezione(), {"label": _etichetta_campagna(pk)}]
 
     def get(self, request, pk):
         campagna = get_object_or_404(Campagna, pk=pk)
@@ -261,8 +275,8 @@ class CampagnaRiepilogoGruppiView(RuoloRequiredMixin, BreadcrumbExtraMixin, View
     def breadcrumb_extra(cls, request):
         pk = request.resolver_match.kwargs.get("pk")
         return [
-            {"label": _ETICHETTA_SEZIONE},
-            {"label": _etichetta_campagna(pk)},
+            _voce_sezione(),
+            _voce_campagna(pk),
             {"label": "Riepilogo gruppi"},
         ]
 
@@ -308,8 +322,8 @@ class PartecipazioneInserisciView(RuoloRequiredMixin, BreadcrumbExtraMixin, View
     def breadcrumb_extra(cls, request):
         campagna_id = request.resolver_match.kwargs.get("campagna_id")
         return [
-            {"label": _ETICHETTA_SEZIONE},
-            {"label": _etichetta_campagna(campagna_id)},
+            _voce_sezione(),
+            _voce_campagna(campagna_id),
             {"label": "Inserisci partecipazione"},
         ]
 
@@ -445,8 +459,8 @@ class PartecipazioniImportAnteprimaView(RuoloRequiredMixin, BreadcrumbExtraMixin
     def breadcrumb_extra(cls, request):
         campagna_id = request.resolver_match.kwargs.get("campagna_id")
         return [
-            {"label": _ETICHETTA_SEZIONE},
-            {"label": _etichetta_campagna(campagna_id)},
+            _voce_sezione(),
+            _voce_campagna(campagna_id),
             {"label": "Carica da xlsx/CSV"},
         ]
 
@@ -544,8 +558,8 @@ class ImportazionePartecipazioniDettaglioView(RuoloRequiredMixin, BreadcrumbExtr
             .first()
         )
         return [
-            {"label": _ETICHETTA_SEZIONE},
-            {"label": _etichetta_campagna(campagna_id)},
+            _voce_sezione(),
+            _voce_campagna(campagna_id),
             {"label": "Registro importazioni"},
         ]
 
@@ -656,8 +670,8 @@ class BonificiGeneraView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
     def breadcrumb_extra(cls, request):
         pk = request.resolver_match.kwargs.get("pk")
         return [
-            {"label": _ETICHETTA_SEZIONE},
-            {"label": _etichetta_campagna(pk)},
+            _voce_sezione(),
+            _voce_campagna(pk),
             {"label": "Genera bonifici"},
         ]
 
@@ -695,8 +709,8 @@ class CampagnaLiquidaView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
     def breadcrumb_extra(cls, request):
         pk = request.resolver_match.kwargs.get("pk")
         return [
-            {"label": _ETICHETTA_SEZIONE},
-            {"label": _etichetta_campagna(pk)},
+            _voce_sezione(),
+            _voce_campagna(pk),
             {"label": "Liquida campagna"},
         ]
 
@@ -790,8 +804,8 @@ class PartecipazioneRespingiView(RuoloRequiredMixin, BreadcrumbExtraMixin, View)
     def breadcrumb_extra(cls, request):
         campagna_id = request.resolver_match.kwargs.get("campagna_id")
         return [
-            {"label": _ETICHETTA_SEZIONE},
-            {"label": _etichetta_campagna(campagna_id)},
+            _voce_sezione(),
+            _voce_campagna(campagna_id),
             {"label": "Respingi partecipazione"},
         ]
 
@@ -834,8 +848,8 @@ class PartecipazioneRichiediDocumentiView(RuoloRequiredMixin, BreadcrumbExtraMix
     def breadcrumb_extra(cls, request):
         campagna_id = request.resolver_match.kwargs.get("campagna_id")
         return [
-            {"label": _ETICHETTA_SEZIONE},
-            {"label": _etichetta_campagna(campagna_id)},
+            _voce_sezione(),
+            _voce_campagna(campagna_id),
             {"label": "Richiedi documenti"},
         ]
 
@@ -875,8 +889,8 @@ class AllegatoPartecipazioneCaricaView(RuoloRequiredMixin, BreadcrumbExtraMixin,
     def breadcrumb_extra(cls, request):
         campagna_id = request.resolver_match.kwargs.get("campagna_id")
         return [
-            {"label": _ETICHETTA_SEZIONE},
-            {"label": _etichetta_campagna(campagna_id)},
+            _voce_sezione(),
+            _voce_campagna(campagna_id),
             {"label": "Carica allegato"},
         ]
 

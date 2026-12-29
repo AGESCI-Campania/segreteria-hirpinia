@@ -5,7 +5,7 @@
 {% block content %}
   <h1>Carica documentazione — {{ partecipazione.capo }}</h1>
   {% if partecipazione.motivo_documenti %}
-    <div class="alert theme-info"><div><strong>Che cosa serve:</strong> {{ partecipazione.motivo_documenti|linebreaksbr }}</div></div>
+    <div class="alert theme-info mb-5"><div><strong>Che cosa serve:</strong> {{ partecipazione.motivo_documenti|linebreaksbr }}</div></div>
   {% endif %}
 
   {% if form.non_field_errors %}
