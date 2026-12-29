@@ -40,6 +40,24 @@ def ultimi_censimenti(anno: int) -> QuerySet[CensimentoCapo]:
     return CensimentoCapo.objects.filter(pk__in=ultimi)
 
 
+def incarichi_in_vigore(codici: Collection[str], anno: int) -> dict[str, list[IncaricoUnita]]:
+    """Per ogni capo indicato, gli incarichi che valgono ancora, in un gruppo
+    qualunque (D-34), in ordine di unità."""
+    incarichi = list(
+        IncaricoUnita.objects.filter(
+            capo_id__in=codici, anno_scout__lte=anno, cessato_il__isnull=True
+        )
+        .select_related("gruppo_servizio")
+        .order_by("capo_id", "codice_unita", "-anno_scout")
+    )
+    riferimento = anni_di_riferimento({i.gruppo_servizio_id for i in incarichi}, anno)
+    per_capo: dict[str, list[IncaricoUnita]] = {}
+    for i in incarichi:
+        if i.anno_scout >= riferimento.get(i.gruppo_servizio_id, anno):
+            per_capo.setdefault(i.capo_id, []).append(i)
+    return per_capo
+
+
 def _con_incarico(anno: int, gruppi_esclusi: Collection[str] = ()) -> set[str]:
     """Capi con un incarico che vale ancora, in un gruppo qualunque (D-34)."""
     incarichi = list(

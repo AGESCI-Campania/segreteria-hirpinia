@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, views_tirocinio
 
 app_name = "anagrafica"
 
@@ -80,6 +80,37 @@ urlpatterns = [
     ),
     path("senza-incarichi/", views.SenzaIncarichiView.as_view(), name="senza_incarichi"),
     path("archivio/", views.ArchivioCapiView.as_view(), name="archivio"),
+    path("tirocinanti/", views_tirocinio.TirocinantiView.as_view(), name="tirocinanti"),
+    path(
+        "tirocinanti/esporta/",
+        views_tirocinio.TirocinantiEsportaView.as_view(),
+        name="tirocinanti_esporta",
+    ),
+    path(
+        "tirocinanti/<str:codice_socio>/completato/",
+        views_tirocinio.TirocinioCompletatoView.as_view(),
+        name="tirocinio_completato",
+    ),
+    path(
+        "tirocinanti/<str:codice_socio>/in-corso/",
+        views_tirocinio.TirocinioInCorsoView.as_view(),
+        name="tirocinio_in_corso",
+    ),
+    path(
+        "tirocinanti/<str:codice_socio>/annulla/",
+        views_tirocinio.TirocinioAnnullaView.as_view(),
+        name="tirocinio_annulla",
+    ),
+    path(
+        "tirocinanti/<str:codice_socio>/conferma/",
+        views_tirocinio.TirocinioConfermaView.as_view(),
+        name="tirocinio_conferma",
+    ),
+    path(
+        "tirocinanti/<str:codice_socio>/livello/",
+        views_tirocinio.TirocinioLivelloView.as_view(),
+        name="tirocinio_livello",
+    ),
     path("export/", views.EsportazioneAnagraficaView.as_view(), name="esportazione"),
     path(
         "export/registro/",

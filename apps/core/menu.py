@@ -18,6 +18,7 @@ from apps.accounts.sessioni import RUOLI_GESTIONE_SESSIONI
 from apps.anagrafica.esportazione import RUOLI_EXPORT_ANAGRAFICA, RUOLI_VISUALIZZAZIONE_ESPORTAZIONI
 from apps.anagrafica.importazione import RUOLI_IMPORT_ANAGRAFICA
 from apps.anagrafica.incarichi import RUOLI_ASSEGNAZIONE_INCARICHI, RUOLI_RICERCA_CAPO
+from apps.anagrafica.tirocinio import puo_vedere as puo_vedere_tirocinanti
 from apps.anagrafica.visibilita import capi_senza_incarichi
 from apps.assemblee.permessi import accede_assemblee, puo_gestire_assemblee
 from apps.contributi.inserimento import RUOLI_LETTURA_PARTECIPAZIONI
@@ -191,6 +192,8 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
         voci_contributi.append(
             _voce("Contributo Fo.Ca.", "contributi:campagna_lista", "calendar2-check")
         )
+    if puo_vedere_tirocinanti(utente):
+        voci_contributi.append(_voce("Tirocinanti", "anagrafica:tirocinanti", "book"))
     # Nota Spese è un unico modulo agli occhi dell'utente: una sola voce
     # "Nota Spese" in "Moduli", con le singole funzioni come sottovoci —
     # stesso pattern da riusare per ogni futuro modulo con più funzioni,

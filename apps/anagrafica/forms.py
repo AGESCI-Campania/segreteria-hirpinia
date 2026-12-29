@@ -1,6 +1,7 @@
 from agesci_theme.forms import SelectMultiploADiscesa
 from django import forms
 
+from .foca import SCELTE_LIVELLO_FOCA
 from .models import (
     A_DISPOSIZIONE,
     BrancaUnita,
@@ -8,6 +9,7 @@ from .models import (
     ProfiloColonneEsportazione,
     RaggruppamentoEsportazione,
 )
+from .tirocinio import Formato, Scelta
 
 
 class ImportazioneCSVForm(forms.Form):
@@ -174,3 +176,29 @@ class EsportazioneAnagraficaForm(forms.Form):
     def clean_livello_foca(self):
         valori = {v for v in self.cleaned_data["livello_foca"] if v not in (None, "")}
         return tuple(sorted(int(v) for v in valori))
+
+
+# ── Tirocinanti (D-76) ──────────────────────────────────────────────────────
+
+
+class CompletamentoTirocinioForm(forms.Form):
+    data_completamento = forms.DateField()
+
+
+class AnnullaDecisioneForm(forms.Form):
+    decisione = forms.IntegerField()
+
+
+class LivelloFocaForm(forms.Form):
+    livello = forms.TypedChoiceField(choices=SCELTE_LIVELLO_FOCA, coerce=int)
+
+
+class EsportaTirocinantiForm(forms.Form):
+    """Senza scelta si esportano solo i confermati, senza formato il PDF."""
+
+    scelta = forms.TypedChoiceField(
+        choices=Scelta.choices, coerce=Scelta, empty_value=Scelta.CONFERMATI, required=False
+    )
+    formato = forms.TypedChoiceField(
+        choices=Formato.choices, coerce=Formato, empty_value=Formato.PDF, required=False
+    )

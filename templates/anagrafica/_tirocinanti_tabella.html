@@ -1,0 +1,81 @@
+{# Una sezione di «Tirocinanti»: `righe` e `tabella`, il codice della sezione o GIA_CORRETTI. #}
+<div class="table-responsive mb-7">
+  <table class="table table-sm">
+    <thead>
+      <tr>
+        <th>Codice socio</th>
+        <th>Cognome</th>
+        <th>Nome</th>
+        <th>Gruppo</th>
+        <th>Unità e branca</th>
+        <th>Livello Fo.Ca.</th>
+        <th>Ingresso in Co.Ca.</th>
+        {% if tabella == "COMPLETATI" %}<th>Completato il</th>{% endif %}
+        {% if puo_decidere or tabella == "DA_VERIFICARE" or tabella == "GIA_CORRETTI" %}<th>Azioni</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in righe %}
+        {% with codice=r.capo.codice_socio %}
+        <tr>
+          <td>{{ codice }}</td>
+          <td>{{ r.capo.cognome }}</td>
+          <td>{{ r.capo.nome }}</td>
+          <td>{{ r.censimento.gruppo.nome }}</td>
+          <td>{% for u in r.unita %}{{ u }}{% if not forloop.last %}<br>{% endif %}{% empty %}Nessun incarico{% endfor %}</td>
+          <td>{{ r.livello_esteso }}</td>
+          <td>{{ r.ingresso_esteso }}</td>
+          {% if tabella == "COMPLETATI" %}<td>{{ r.decisione.data_completamento|date:"d/m/Y" }}</td>{% endif %}
+          {% if tabella == "DA_VERIFICARE" or tabella == "GIA_CORRETTI" %}
+            <td>
+              <div class="d-flex flex-wrap gap-3">
+                {% if tabella == "DA_VERIFICARE" %}
+                  <form method="post" action="{% url 'anagrafica:tirocinio_conferma' codice %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-solid theme-primary btn-sm">Conferma tirocinante</button>
+                  </form>
+                {% endif %}
+                <form method="post" action="{% url 'anagrafica:tirocinio_livello' codice %}" class="d-flex flex-wrap gap-3">
+                  {% csrf_token %}
+                  <label for="livello-{{ tabella|lower }}-{{ codice }}" class="visually-hidden">Livello Fo.Ca. di {{ r.capo.cognome }} {{ r.capo.nome }}</label>
+                  <select name="livello" id="livello-{{ tabella|lower }}-{{ codice }}" class="form-control w-auto" required>
+                    <option value="">Scegli…</option>
+                    {% for numero, etichetta in livelli %}<option value="{{ numero }}">{{ etichetta }}</option>{% endfor %}
+                  </select>
+                  <button type="submit" class="btn-outline theme-primary btn-sm">Correggi livello</button>
+                </form>
+              </div>
+            </td>
+          {% elif puo_decidere %}
+            <td>
+              <div class="d-flex flex-wrap gap-3">
+                {% if tabella == "POTENZIALI" %}
+                  <form method="post" action="{% url 'anagrafica:tirocinio_in_corso' codice %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-solid theme-primary btn-sm">Ancora in tirocinio</button>
+                  </form>
+                {% endif %}
+                {% if tabella != "COMPLETATI" %}
+                  <form method="post" action="{% url 'anagrafica:tirocinio_completato' codice %}" class="d-flex flex-wrap gap-3">
+                    {% csrf_token %}
+                    <label for="data-{{ codice }}" class="visually-hidden">Data di completamento di {{ r.capo.cognome }} {{ r.capo.nome }}</label>
+                    <input type="date" name="data_completamento" id="data-{{ codice }}" class="form-control w-auto" max="{{ oggi|date:'Y-m-d' }}" required>
+                    <button type="submit" class="btn-outline theme-success btn-sm">Completato</button>
+                  </form>
+                {% endif %}
+                {% if r.decisione %}
+                  <form method="post" action="{% url 'anagrafica:tirocinio_annulla' codice %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="decisione" value="{{ r.decisione.pk|stringformat:'d' }}">
+                    <button type="submit" class="btn-outline theme-danger btn-sm">{% if tabella == "COMPLETATI" %}Annulla{% else %}Annulla «ancora in tirocinio»{% endif %}</button>
+                  </form>
+                {% endif %}
+              </div>
+            </td>
+          {% endif %}
+        </tr>
+        {% endwith %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

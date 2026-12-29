@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block page_title %}Tirocinanti{% endblock %}
+
+{% block content %}
+  <h1>Tirocinanti</h1>
+  <p class="fg-2">Anno associativo {{ etichetta_anno }}.</p>
+
+  <form method="post" action="{% url 'anagrafica:tirocinanti_esporta' %}" class="mb-7">
+    {% csrf_token %}
+    <div class="form-field mb-5">
+      <label for="id_scelta">Che cosa esportare</label>
+      <select name="scelta" id="id_scelta" class="form-control">
+        <option value="confermati" selected>Solo confermati</option>
+        <option value="tutti">Tutti: anche potenziali e da verificare</option>
+      </select>
+      <div class="form-text">I completati non si esportano. Ogni esportazione viene registrata.</div>
+    </div>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" name="formato" value="pdf" class="btn-solid theme-primary">Scarica PDF</button>
+      <button type="submit" name="formato" value="xlsx" class="btn-outline theme-primary">Scarica Excel</button>
+    </div>
+  </form>
+
+  {% for sezione, frase, righe in sezioni %}
+    <section class="mb-9" aria-labelledby="sezione-{{ sezione.value|lower }}">
+      <h2 class="fs-lg" id="sezione-{{ sezione.value|lower }}">{{ sezione.label }} ({{ righe|length }})</h2>
+      <p class="fg-2">{{ frase }}</p>
+      {% if righe %}
+        {% include "anagrafica/_tirocinanti_tabella.html" with tabella=sezione.value %}
+      {% else %}
+        <p>Nessuna persona in questa sezione.</p>
+      {% endif %}
+      {% if sezione.value == "DA_VERIFICARE" and gia_corretti %}
+        <h3 class="fs-lg">Livello già indicato a mano ({{ gia_corretti|length }})</h3>
+        <p class="fg-2">Si può ancora correggere, finché la ricerca soci non dà il livello ufficiale.</p>
+        {% include "anagrafica/_tirocinanti_tabella.html" with righe=gia_corretti tabella="GIA_CORRETTI" %}
+      {% endif %}
+    </section>
+  {% endfor %}
+{% endblock %}
