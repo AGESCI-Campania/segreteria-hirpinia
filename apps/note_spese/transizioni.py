@@ -20,6 +20,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
+from django_fsm import can_proceed
 
 from apps.accounts.models import Utente
 from apps.accounts.permessi import vale_da_superutente
@@ -71,7 +72,40 @@ def _richiedi_permesso_gestione(utente: Utente) -> None:
         raise PermissionDenied("Serve un ruolo di segreteria, RdZ o admin per questa azione.")
 
 
+_GIA_FATTO = {
+    StatoNota.BOZZA: "Questa nota è ancora in bozza.",
+    StatoNota.INVIATA: "Questa nota è già stata inviata.",
+    StatoNota.IN_VERIFICA: "Questa nota è già in verifica.",
+    StatoNota.DA_INTEGRARE: "Per questa nota è già stata chiesta un'integrazione.",
+    StatoNota.DA_CONFERMARE: "Per questa nota è già stata chiesta una conferma.",
+    StatoNota.APPROVATA: "Questa nota è già stata approvata.",
+    StatoNota.AUTORIZZATA_RDZ: "Questa nota è già stata autorizzata.",
+    StatoNota.LIQUIDATA: "Questa nota è già stata liquidata.",
+    StatoNota.RESPINTA: "Questa nota è già stata respinta.",
+    StatoNota.ANNULLATA: "Questa nota è già stata annullata.",
+    StatoNota.DECADUTA: "Questa nota è decaduta.",
+}
+
+
+def _blocca(nota: NotaSpese) -> NotaSpese:
+    """La nota riletta e bloccata fino alla fine della transazione: due richieste
+    insieme si mettono in fila e la seconda vede lo stato nuovo, senza rifare
+    numero, email o copie. Una copia nuova, non `refresh_from_db()`: con
+    django-fsm quella sblocca per un momento il campo `stato` di tutti i thread."""
+    return NotaSpese.objects.select_for_update().get(pk=nota.pk)
+
+
+def _verifica_transizione(nota: NotaSpese, transizione) -> None:
+    """Un messaggio, non un errore, per chi ripete un'operazione già fatta."""
+    if not can_proceed(transizione):
+        raise ValidationError(_GIA_FATTO[StatoNota(nota.stato)])
+
+
 def _genera_numero(anno_spesa: int) -> str:
+    # Due note diverse inviate insieme prenderebbero lo stesso numero: si passa uno
+    # alla volta, bloccando la riga unica delle impostazioni.
+    ImpostazioniNoteSpese.corrente()
+    ImpostazioniNoteSpese.objects.select_for_update().get(pk=1)
     prefisso = f"{anno_spesa}/"
     ultima = NotaSpese.objects.filter(numero__startswith=prefisso).order_by("-numero").first()
     progressivo = int(ultima.numero.split("/")[1]) + 1 if ultima and ultima.numero else 1
@@ -110,6 +144,8 @@ def invia_nota(nota: NotaSpese, utente: Utente) -> NotaSpese:
     `inviata_il` è la "data di presentazione" richiesta in stampa dal PDF
     della nota (D-67, F8)."""
     _richiedi_permesso_capo(utente, nota)
+    nota = _blocca(nota)
+    _verifica_transizione(nota, nota.invia)
     date_righe = list(nota.righe.values_list("data", flat=True))
     if not date_righe:
         raise ValidationError("Una nota senza righe di spesa non può essere inviata.")
@@ -127,6 +163,8 @@ def invia_nota(nota: NotaSpese, utente: Utente) -> NotaSpese:
 @transaction.atomic
 def prendi_in_carico(nota: NotaSpese, utente: Utente) -> NotaSpese:
     _richiedi_permesso_gestione(utente)
+    nota = _blocca(nota)
+    _verifica_transizione(nota, nota.prendi_in_carico)
     nota.prendi_in_carico()
     nota.save()
     return nota
@@ -138,6 +176,8 @@ def richiedi_integrazione(
 ) -> NotaSpese:
     """D-38: si sblocca **solo** con un nuovo allegato sulla riga."""
     _richiedi_permesso_gestione(utente)
+    nota = _blocca(nota)
+    _verifica_transizione(nota, nota.richiedi_integrazione)
     if riga.nota_id != nota.pk:
         raise ValidationError("La riga indicata non appartiene a questa nota.")
     # Senza motivo e link il capo non saprebbe cosa correggere né dove.
@@ -159,6 +199,8 @@ def richiedi_integrazione(
 def richiedi_conferma(nota: NotaSpese, utente: Utente, riga: RigaSpesa, testo: str) -> NotaSpese:
     """D-38: si sblocca con un semplice assenso del capo, nessun allegato."""
     _richiedi_permesso_gestione(utente)
+    nota = _blocca(nota)
+    _verifica_transizione(nota, nota.richiedi_conferma)
     if riga.nota_id != nota.pk:
         raise ValidationError("La riga indicata non appartiene a questa nota.")
     # Senza motivo e link il capo non saprebbe cosa correggere né dove.
@@ -189,6 +231,8 @@ def conferma_integrazione(nota: NotaSpese, utente: Utente) -> NotaSpese:
     all'interfaccia — un nuovo allegato caricato dopo il rilievo, sulla
     riga oggetto del rilievo."""
     _richiedi_permesso_capo(utente, nota)
+    nota = _blocca(nota)
+    _verifica_transizione(nota, nota.conferma_integrazione)
     if nota.rilievo_riga is None or nota.rilievo_il is None:
         raise ValidationError("Nessun rilievo da sbloccare su questa nota.")
     if not integrazione_pronta(nota):
@@ -204,6 +248,8 @@ def conferma_integrazione(nota: NotaSpese, utente: Utente) -> NotaSpese:
 def conferma_correzione(nota: NotaSpese, utente: Utente) -> NotaSpese:
     """D-38: si sblocca con un semplice assenso, nessun controllo su allegati."""
     _richiedi_permesso_capo(utente, nota)
+    nota = _blocca(nota)
+    _verifica_transizione(nota, nota.conferma_correzione)
     nota.conferma_correzione()
     nota.save()
     return nota
@@ -231,6 +277,7 @@ def imputa_centro_costo(nota: NotaSpese, utente: Utente, centro_costo: CentroCos
     perché a quel punto il consumo del budget (D-47/D-48) è già calcolato
     sul nodo precedente e cambiarlo lo renderebbe incoerente col passato."""
     _richiedi_permesso_gestione(utente)
+    nota = _blocca(nota)
     if nota.stato == StatoNota.LIQUIDATA:
         raise ValidationError("Non si può cambiare il centro di costo di una nota già liquidata.")
     nota.centro_costo = centro_costo
@@ -241,6 +288,8 @@ def imputa_centro_costo(nota: NotaSpese, utente: Utente, centro_costo: CentroCos
 @transaction.atomic
 def approva(nota: NotaSpese, utente: Utente) -> NotaSpese:
     _richiedi_permesso_gestione(utente)
+    nota = _blocca(nota)
+    _verifica_transizione(nota, nota.approva)
     nota.approva()
     nota.save()
     _notifica_capo(nota, codice_template=CodiceTemplateEmail.NOTA_SPESE_APPROVATA)
@@ -260,6 +309,8 @@ def autorizza_rdz(nota: NotaSpese, utente: Utente) -> NotaSpese:
     config = ImpostazioniNoteSpese.corrente().autorizzazione_rdz
     if config == AutorizzazioneRdzConfig.NESSUNA:
         raise ValidationError("L'autorizzazione RdZ non è attiva per questa configurazione.")
+    nota = _blocca(nota)
+    _verifica_transizione(nota, nota.autorizza_rdz)
 
     if vale_da_superutente(utente):
         nota.autorizza_rdz()
@@ -271,7 +322,9 @@ def autorizza_rdz(nota: NotaSpese, utente: Utente) -> NotaSpese:
         raise ValidationError(
             "L'account non corrisponde a nessuna delle caselle di funzione RdZ configurate."
         )
-    AutorizzazioneRdz.objects.get_or_create(nota=nota, genere=genere, defaults={"utente": utente})
+    _, nuova = AutorizzazioneRdz.objects.get_or_create(
+        nota=nota, genere=genere, defaults={"utente": utente}
+    )
 
     firme = set(nota.autorizzazioni_rdz.values_list("genere", flat=True))
     if config == AutorizzazioneRdzConfig.SINGOLA:
@@ -279,6 +332,10 @@ def autorizza_rdz(nota: NotaSpese, utente: Utente) -> NotaSpese:
     else:  # DOPPIA
         pronta = {GenereRdz.MASCHILE, GenereRdz.FEMMINILE}.issubset(firme)
 
+    if not pronta and not nuova:
+        raise ValidationError(
+            "La tua autorizzazione è già registrata: manca quella dell'altro Responsabile di Zona."
+        )
     if not pronta:
         return nota  # Firma registrata, ma la transizione scatta solo a quorum raggiunto.
 
@@ -308,6 +365,8 @@ def liquida(
     liquidazione del PDF, D-67): chi liquida li fornisce qui, nessun altro
     percorso li scrive."""
     _richiedi_permesso_gestione(utente)
+    nota = _blocca(nota)
+    _verifica_transizione(nota, nota.liquida)
     config = ImpostazioniNoteSpese.corrente().autorizzazione_rdz
     if config != AutorizzazioneRdzConfig.NESSUNA and nota.stato != StatoNota.AUTORIZZATA_RDZ:
         raise ValidationError(
@@ -341,6 +400,8 @@ def liquida(
 @transaction.atomic
 def respingi(nota: NotaSpese, utente: Utente, causale: str) -> NotaSpese:
     _richiedi_permesso_gestione(utente)
+    nota = _blocca(nota)
+    _verifica_transizione(nota, nota.respingi)
     if not causale.strip():
         raise ValidationError("Un respingimento richiede sempre una causale.")
     # La causale deve arrivare anche al capo (D-24), non solo restare sulla nota.
@@ -359,6 +420,8 @@ def respingi(nota: NotaSpese, utente: Utente, causale: str) -> NotaSpese:
 @transaction.atomic
 def annulla(nota: NotaSpese, utente: Utente) -> NotaSpese:
     _richiedi_permesso_capo(utente, nota)
+    nota = _blocca(nota)
+    _verifica_transizione(nota, nota.annulla)
     nota.annulla()
     nota.save()
     return nota

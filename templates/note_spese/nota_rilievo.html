@@ -4,6 +4,7 @@
 
 {% block content %}
   <h1>{{ titolo }} — nota {{ nota.numero|default:nota.pk }}</h1>
+  <p class="fg-2">Il motivo arriva al beneficiario per email, con il link alla nota.</p>
 
   {% if form.non_field_errors %}
     {{ form.non_field_errors }}
@@ -18,7 +19,9 @@
         {{ field.errors }}
       </div>
     {% endfor %}
-    <button type="submit" class="btn-solid theme-warning">Invia</button>
-    <a href="{% url 'note_spese:nota_dettaglio' nota.pk %}" class="btn-outline theme-secondary">Annulla</a>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Invia</button>
+      <a href="{% url 'note_spese:nota_dettaglio' nota.pk %}" class="btn-outline theme-secondary">Annulla</a>
+    </div>
   </form>
 {% endblock %}

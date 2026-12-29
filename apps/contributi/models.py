@@ -167,6 +167,11 @@ class Partecipazione(FSMModelMixin, models.Model):
         default=StatoPartecipazione.INSERITA, choices=StatoPartecipazione.choices, protected=True
     )
     motivazione_respingimento = models.TextField(blank=True)
+    motivo_documenti = models.TextField(
+        "documenti richiesti",
+        blank=True,
+        help_text="Quali documenti servono, scritto da chi li ha richiesti.",
+    )
     inserita_da = models.ForeignKey(
         "accounts.Utente",
         on_delete=models.SET_NULL,

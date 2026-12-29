@@ -31,7 +31,8 @@ class CodiceTemplateEmail(models.TextChoices):
     `apps/accounts/inviti.py`, `apps/accounts/deleghe.py`,
     `apps/accounts/signals.py`, `apps/anagrafica/incarichi.py`,
     `apps/note_spese/transizioni.py`, `apps/note_spese/promemoria.py`,
-    `apps/note_spese/report_gestori.py`, `apps/voto/codici.py`,
+    `apps/note_spese/report_gestori.py`, `apps/contributi/avvisi_email.py`,
+    `apps/voto/codici.py`,
     `apps/assemblee/nomina.py`, `apps/pattuglie/avvisi_email.py`,
     `apps/pattuglie/mailing_list.py`. Vocabolario chiuso: nessun valore
     va aggiunto senza collegarlo a un vero punto di invio."""
@@ -48,6 +49,8 @@ class CodiceTemplateEmail(models.TextChoices):
     NOTA_SPESE_LIQUIDATA = "nota_spese_liquidata", "Nota spese — liquidata"
     NOTA_SPESE_PROMEMORIA = "nota_spese_promemoria", "Nota spese — promemoria"
     NOTA_SPESE_REPORT_GESTORI = "nota_spese_report_gestori", "Nota spese — report gestori"
+    CONTRIBUTO_DOCUMENTI = "contributo_documenti", "Contributo Fo.Ca. — documenti richiesti"
+    CONTRIBUTO_RESPINTA = "contributo_respinta", "Contributo Fo.Ca. — partecipazione respinta"
     CODICE_VOTO = "codice_voto", "Assemblea — codice di voto"
     NOMINA_ASSEMBLEA = "nomina_assemblea", "Assemblea — nomina"
     PATTUGLIE_CONVOCAZIONE = "pattuglie_convocazione", "Pattuglie e Consiglio — convocazione"

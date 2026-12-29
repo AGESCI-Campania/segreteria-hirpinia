@@ -12,7 +12,7 @@
     {{ form.non_field_errors }}
   {% endif %}
 
-  <form method="post">
+  <form method="post" data-file>
     {% csrf_token %}
     {% for field in form %}
       <div class="form-field mb-5">
@@ -21,6 +21,9 @@
         {{ field.errors }}
       </div>
     {% endfor %}
-    <button type="submit" class="btn-solid theme-primary">Esporta</button>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Esporta</button>
+      <a href="{% url 'note_spese:panoramica' %}" class="btn-outline theme-secondary">Annulla</a>
+    </div>
   </form>
 {% endblock %}

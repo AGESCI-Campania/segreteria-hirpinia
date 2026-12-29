@@ -140,7 +140,11 @@ def test_schermate_contributo(live_server, browser):  # noqa: F811
                 motivazione="Il campo non rientra fra quelli di formazione capi.",
             )
         else:
-            valutazione.richiedi_documenti(utente=comitato, partecipazione=partecipazione)
+            valutazione.richiedi_documenti(
+                utente=comitato,
+                partecipazione=partecipazione,
+                motivo="Manca l'attestato di partecipazione al campo.",
+            )
 
     foto.accedi(capogruppo)
     apri("campagna_dettaglio", campagna.pk)

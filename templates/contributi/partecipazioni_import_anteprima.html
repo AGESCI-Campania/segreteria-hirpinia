@@ -14,7 +14,7 @@
         {{ field.errors }}
       </div>
     {% endfor %}
-    <button type="submit" class="btn-solid theme-primary">Analizza file</button>
+    <button type="submit" class="{% if piano.valido %}btn-outline{% else %}btn-solid{% endif %} theme-primary">Analizza file</button>
   </form>
 
   {% if piano %}
@@ -48,7 +48,7 @@
     {% if piano.anomalie %}
       <h3>Anomalie</h3>
       <div class="table-responsive">
-      <table class="table table-sm">
+      <table class="table table-sm sm:table-stacked">
         <thead>
           <tr>
             <th>Riga</th>
@@ -76,7 +76,7 @@
     {% if piano.valido %}
       <form method="post" action="{% url 'contributi:partecipazioni_import_conferma' campagna.pk %}">
         {% csrf_token %}
-        <button type="submit" class="btn-solid theme-success">Conferma importazione</button>
+        <button type="submit" class="btn-solid theme-primary">Conferma importazione</button>
       </form>
     {% else %}
       <p class="fg-danger">

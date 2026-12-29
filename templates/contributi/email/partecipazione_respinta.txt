@@ -1,0 +1,9 @@
+Ciao,
+
+la partecipazione di {{ capo }} ({{ gruppo }}) a «{{ tipologia }}», contributo Fo.Ca. {{ campagna }}, è stata respinta.
+
+Motivo: {{ causale }}
+
+Dettagli: {{ link }}
+
+— Segreteria Hirpinia, AGESCI Zona Hirpinia

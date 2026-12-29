@@ -6,89 +6,114 @@
 {% endblock %}
 
 {% block content %}
-  <h1>
-    {% if nota.numero %}Nota spese {{ nota.numero }}{% else %}Nota spese #{{ nota.pk }}{% endif %}
-    — {{ nota.get_stato_display }}
-  </h1>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <h1 class="mb-0">
+      {% if nota.numero %}Nota spese {{ nota.numero }}{% else %}Nota spese #{{ nota.pk }}{% endif %}
+      {% include "note_spese/_stato.html" %}
+    </h1>
+    <a href="{% url 'note_spese:nota_pdf' nota.pk %}" class="btn-outline theme-secondary" target="_blank">
+      {% bs_icon "file-earmark-pdf" %} Scarica PDF
+    </a>
+  </div>
 
-  <a href="{% url 'note_spese:nota_pdf' nota.pk %}" class="btn-sm btn-outline theme-secondary mb-5" target="_blank">
-    {% bs_icon "file-earmark-pdf" %} Scarica PDF
-  </a>
+  {% if nota.causale_respinta %}
+    <div class="alert theme-danger"><div>Motivo del respingimento: {{ nota.causale_respinta }}</div></div>
+  {% endif %}
+  {% if nota.rilievo_nota %}
+    <div class="alert {% if nota.stato == "DA_INTEGRARE" or nota.stato == "DA_CONFERMARE" %}theme-warning{% else %}theme-secondary{% endif %}">
+      <div>
+        Rilievo{% if nota.rilievo_riga %} su «{{ nota.rilievo_riga.categoria }}» del {{ nota.rilievo_riga.data|date:"d/m/Y" }}{% endif %}: {{ nota.rilievo_nota }}
+      </div>
+    </div>
+  {% endif %}
 
-  <div class="mb-5">
+  <div class="d-flex flex-wrap gap-3 mb-5">
     {% if nota.stato == "BOZZA" and agisce_come_capo %}
-      <form method="post" action="{% url 'note_spese:nota_invia' nota.pk %}" class="d-inline">
+      <form method="post" action="{% url 'note_spese:nota_invia' nota.pk %}">
         {% csrf_token %}
-        <button type="submit" class="btn-sm btn-solid theme-primary">Invia</button>
-      </form>
-      <form method="post" action="{% url 'note_spese:nota_annulla' nota.pk %}" class="d-inline">
-        {% csrf_token %}
-        <button type="submit" class="btn-sm btn-outline theme-danger">Annulla</button>
+        <button
+          type="submit"
+          class="btn-solid theme-primary"
+          data-conferma-titolo="Inviare la nota?"
+          data-conferma="La nota prende un numero e non potrai più aggiungere righe o giustificativi. Finché nessuno la prende in carico puoi ancora annullarla."
+        >Invia</button>
       </form>
     {% endif %}
 
-    {% if nota.stato == "INVIATA" %}
-      {% if puo_gestire_note %}
-        <form method="post" action="{% url 'note_spese:nota_prendi_in_carico' nota.pk %}" class="d-inline">
-          {% csrf_token %}
-          <button type="submit" class="btn-sm btn-solid theme-primary">Prendi in carico</button>
-        </form>
-      {% endif %}
-      {% if agisce_come_capo %}
-        <form method="post" action="{% url 'note_spese:nota_annulla' nota.pk %}" class="d-inline">
-          {% csrf_token %}
-          <button type="submit" class="btn-sm btn-outline theme-danger">Annulla</button>
-        </form>
-      {% endif %}
+    {% if nota.stato == "INVIATA" and puo_gestire_note %}
+      <form method="post" action="{% url 'note_spese:nota_prendi_in_carico' nota.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-solid theme-primary">Prendi in carico</button>
+      </form>
+    {% endif %}
+
+    {% if agisce_come_capo and nota.stato == "BOZZA" or agisce_come_capo and nota.stato == "INVIATA" %}
+      <form method="post" action="{% url 'note_spese:nota_annulla' nota.pk %}">
+        {% csrf_token %}
+        <button
+          type="submit"
+          class="btn-outline theme-danger"
+          data-conferma-titolo="Annullare la nota?"
+          data-conferma="La nota resta in elenco come annullata e non si può più modificare né inviare. Non si può tornare indietro: per chiedere il rimborso ne servirà una nuova."
+        >Annulla la nota</button>
+      </form>
     {% endif %}
 
     {% if nota.stato == "IN_VERIFICA" and puo_gestire_note %}
-      <form method="post" action="{% url 'note_spese:nota_approva' nota.pk %}" class="d-inline">
+      <form method="post" action="{% url 'note_spese:nota_approva' nota.pk %}">
         {% csrf_token %}
-        <button type="submit" class="btn-sm btn-solid theme-success">Approva</button>
+        <button
+          type="submit"
+          class="btn-solid theme-success"
+          data-conferma-titolo="Approvare la nota?"
+          data-conferma="Il beneficiario riceve un'email. Dopo l'approvazione non si possono più chiedere integrazioni né respingere la nota."
+        >Approva</button>
       </form>
-      <a href="{% url 'note_spese:nota_richiedi_integrazione' nota.pk %}" class="btn-sm btn-outline theme-warning">
+      <a href="{% url 'note_spese:nota_richiedi_integrazione' nota.pk %}" class="btn-outline theme-secondary">
         Richiedi integrazione
       </a>
-      <a href="{% url 'note_spese:nota_richiedi_conferma' nota.pk %}" class="btn-sm btn-outline theme-warning">
+      <a href="{% url 'note_spese:nota_richiedi_conferma' nota.pk %}" class="btn-outline theme-secondary">
         Richiedi conferma
       </a>
-      <a href="{% url 'note_spese:nota_respingi' nota.pk %}" class="btn-sm btn-solid theme-danger">Respingi</a>
+      <a href="{% url 'note_spese:nota_respingi' nota.pk %}" class="btn-outline theme-danger">Respingi</a>
     {% endif %}
 
     {% if nota.stato == "DA_INTEGRARE" and agisce_come_capo and not integrazione_pronta %}
-      <a href="{% url 'note_spese:allegato_carica' nota.pk nota.rilievo_riga_id %}" class="btn-sm btn-solid theme-primary">
+      <a href="{% url 'note_spese:allegato_carica' nota.pk nota.rilievo_riga_id %}" class="btn-solid theme-primary">
         Carica il nuovo giustificativo
       </a>
     {% elif nota.stato == "DA_INTEGRARE" and agisce_come_capo %}
-      <form method="post" action="{% url 'note_spese:nota_conferma_integrazione' nota.pk %}" class="d-inline">
+      <form method="post" action="{% url 'note_spese:nota_conferma_integrazione' nota.pk %}">
         {% csrf_token %}
-        <button type="submit" class="btn-sm btn-solid theme-primary">
+        <button type="submit" class="btn-solid theme-primary">
           Rimanda in verifica
         </button>
       </form>
     {% endif %}
 
     {% if nota.stato == "DA_CONFERMARE" and agisce_come_capo %}
-      <form method="post" action="{% url 'note_spese:nota_conferma_correzione' nota.pk %}" class="d-inline">
+      <form method="post" action="{% url 'note_spese:nota_conferma_correzione' nota.pk %}">
         {% csrf_token %}
-        <button type="submit" class="btn-sm btn-solid theme-primary">Confermo la correzione</button>
+        <button type="submit" class="btn-solid theme-primary">Confermo la correzione</button>
       </form>
     {% endif %}
 
-    {% if nota.stato == "APPROVATA" %}
-      {% if richiede_autorizzazione_rdz and puo_autorizzare_rdz %}
-        <form method="post" action="{% url 'note_spese:nota_autorizza_rdz' nota.pk %}" class="d-inline">
-          {% csrf_token %}
-          <button type="submit" class="btn-sm btn-solid theme-primary">Autorizza (RdZ)</button>
-        </form>
-      {% elif not richiede_autorizzazione_rdz and puo_gestire_note %}
-        <a href="{% url 'note_spese:nota_liquida' nota.pk %}" class="btn-sm btn-solid theme-success">Liquida</a>
-      {% endif %}
+    {% if nota.stato == "APPROVATA" and richiede_autorizzazione_rdz and puo_autorizzare_rdz %}
+      <form method="post" action="{% url 'note_spese:nota_autorizza_rdz' nota.pk %}">
+        {% csrf_token %}
+        <button
+          type="submit"
+          class="btn-solid theme-primary"
+          data-conferma-titolo="Autorizzare la nota?"
+          data-conferma="La tua autorizzazione resta registrata sulla nota e non si può ritirare."
+        >Autorizza (RdZ)</button>
+      </form>
     {% endif %}
 
-    {% if nota.stato == "AUTORIZZATA_RDZ" and puo_gestire_note %}
-      <a href="{% url 'note_spese:nota_liquida' nota.pk %}" class="btn-sm btn-solid theme-success">Liquida</a>
+    {% if puo_gestire_note %}
+      {% if nota.stato == "AUTORIZZATA_RDZ" or nota.stato == "APPROVATA" and not richiede_autorizzazione_rdz %}
+        <a href="{% url 'note_spese:nota_liquida' nota.pk %}" class="btn-solid theme-primary">Liquida</a>
+      {% endif %}
     {% endif %}
   </div>
 
@@ -106,15 +131,9 @@
     {% if nota.stato == "LIQUIDATA" %}
       <li>
         Liquidata
-        {% if nota.data_pagamento %}il {{ nota.data_pagamento }}{% endif %}
+        {% if nota.data_pagamento %}il {{ nota.data_pagamento|date:"d/m/Y" }}{% endif %}
         {% if nota.riferimento_tracciabilita %}— riferimento: {{ nota.riferimento_tracciabilita }}{% endif %}
       </li>
-    {% endif %}
-    {% if nota.causale_respinta %}
-      <li>Motivo del respingimento: {{ nota.causale_respinta }}</li>
-    {% endif %}
-    {% if nota.rilievo_nota %}
-      <li>Rilievo su "{{ nota.rilievo_riga }}": {{ nota.rilievo_nota }}</li>
     {% endif %}
   </ul>
 
@@ -127,58 +146,72 @@
     </ul>
   {% endif %}
 
-  <h2>Righe</h2>
-  {% if puo_modificare %}
-    <a href="{% url 'note_spese:riga_crea' nota.pk %}" class="btn-sm btn-solid theme-primary mb-3">Aggiungi riga</a>
-    <a href="{% url 'note_spese:riga_auto_crea' nota.pk %}" class="btn-sm btn-solid theme-primary mb-3">Aggiungi riga auto</a>
-  {% endif %}
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <h2 class="mb-0">Righe</h2>
+    {% if puo_modificare %}
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'note_spese:riga_crea' nota.pk %}" class="btn-outline theme-primary">Aggiungi riga</a>
+        <a href="{% url 'note_spese:riga_auto_crea' nota.pk %}" class="btn-outline theme-primary">Aggiungi riga auto</a>
+      </div>
+    {% endif %}
+  </div>
   <div class="table-responsive">
-  <table class="table table-sm">
+  <table class="table table-sm sm:table-stacked">
     <thead>
       <tr>
-        <th>Data</th>
         <th>Categoria</th>
+        <th>Data</th>
         <th>Descrizione / tratta</th>
         <th>Importo richiesto</th>
         <th>Importo riconosciuto</th>
         <th>Giustificativi</th>
-        <th></th>
+        {% if puo_modificare %}<th></th>{% endif %}
       </tr>
     </thead>
     <tbody>
       {% for riga in righe %}
         <tr>
-          <td>{{ riga.data }}</td>
           <td>{{ riga.categoria }}</td>
+          <td>{{ riga.data|date:"d/m/Y" }}</td>
           <td>
             {% if riga.localita_partenza %}
               {{ riga.localita_partenza }} → {{ riga.localita_arrivo }}
             {% else %}
-              {{ riga.tratta_testo|default:riga.descrizione }}
+              {{ riga.tratta_testo|default:riga.descrizione|default:"—" }}
             {% endif %}
           </td>
-          <td>{{ riga.importo_originale|default:riga.importo }}</td>
-          <td>{{ riga.importo }}</td>
+          <td>{% if riga.importo is None %}—{% else %}{{ riga.importo_originale|default_if_none:riga.importo }} €{% endif %}</td>
+          <td>{% if riga.importo is None %}—{% else %}{{ riga.importo }} €{% endif %}</td>
           <td>
-            {% for allegato in riga.allegati.all %}
-              <a href="{% url 'note_spese:allegato_scarica' allegato.pk %}">{% bs_icon "paperclip" %}</a>
-            {% endfor %}
-            {% if riga.allegabile %}
-              <a href="{% url 'note_spese:allegato_carica' nota.pk riga.pk %}" class="btn-sm btn-outline theme-secondary">
-                Carica
-              </a>
-            {% endif %}
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              {% for allegato in riga.allegati.all %}
+                <a href="{% url 'note_spese:allegato_scarica' allegato.pk %}" aria-label="Apri il giustificativo {{ forloop.counter }}">{% bs_icon "paperclip" %}</a>
+              {% empty %}
+                {% if not riga.allegabile %}—{% endif %}
+              {% endfor %}
+              {% if riga.allegabile %}
+                <a href="{% url 'note_spese:allegato_carica' nota.pk riga.pk %}" class="btn-sm btn-outline theme-secondary">
+                  Carica
+                </a>
+              {% endif %}
+            </div>
           </td>
-          <td>
-            {% if puo_modificare and riga.categoria.sottotipo_chilometrico == "ANDATA_RITORNO" %}
-              <a href="{% url 'note_spese:riga_duplica' nota.pk riga.pk %}" class="btn-sm btn-outline theme-secondary">
-                Duplica
-              </a>
-            {% endif %}
-          </td>
+          {% if puo_modificare %}
+            <td>
+              {% if riga.categoria.sottotipo_chilometrico == "ANDATA_RITORNO" %}
+                <a href="{% url 'note_spese:riga_duplica' nota.pk riga.pk %}" class="btn-sm btn-outline theme-secondary">
+                  Duplica
+                </a>
+              {% endif %}
+            </td>
+          {% endif %}
         </tr>
       {% empty %}
-        <tr><td colspan="7">Nessuna riga.</td></tr>
+        <tr>
+          <td colspan="7">
+            Nessuna riga.{% if puo_modificare %} Aggiungi almeno una spesa prima di inviare la nota.{% endif %}
+          </td>
+        </tr>
       {% endfor %}
     </tbody>
   </table>

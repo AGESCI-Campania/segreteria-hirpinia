@@ -29,8 +29,8 @@ VARIABILI_GLOBALI: list[str] = [VARIABILE_PREFISSO_OGGETTO]
 # legenda (M8.2). Deve restare sincronizzato a mano con il contesto
 # effettivamente costruito in ogni punto di invio (apps/accounts/inviti.py,
 # apps/accounts/deleghe.py, apps/accounts/signals.py,
-# apps/anagrafica/incarichi.py, apps/note_spese/transizioni.py) — nessun
-# meccanismo automatico lo verifica.
+# apps/anagrafica/incarichi.py, apps/note_spese/transizioni.py,
+# apps/contributi/avvisi_email.py) — nessun meccanismo automatico lo verifica.
 VARIABILI_PER_CODICE: dict[str, list[str]] = {
     CodiceTemplateEmail.INVITO_ATTIVAZIONE: [
         "codice",
@@ -56,6 +56,22 @@ VARIABILI_PER_CODICE: dict[str, list[str]] = {
     CodiceTemplateEmail.NOTA_SPESE_RESPINTA: ["numero", "evento", "causale", "link"],
     CodiceTemplateEmail.NOTA_SPESE_LIQUIDATA: ["numero", "evento", "link"],
     CodiceTemplateEmail.NOTA_SPESE_PROMEMORIA: ["elenco", "elenco_html", "link"],
+    CodiceTemplateEmail.CONTRIBUTO_DOCUMENTI: [
+        "capo",
+        "gruppo",
+        "tipologia",
+        "campagna",
+        "motivo",
+        "link",
+    ],
+    CodiceTemplateEmail.CONTRIBUTO_RESPINTA: [
+        "capo",
+        "gruppo",
+        "tipologia",
+        "campagna",
+        "causale",
+        "link",
+    ],
     CodiceTemplateEmail.CODICE_VOTO: ["nome", "assemblea", "codice", "come_votare", "link"],
     CodiceTemplateEmail.NOMINA_ASSEMBLEA: [
         "nome",
@@ -143,6 +159,8 @@ PLACEHOLDER_OBBLIGATORI: dict[str, list[tuple[str, ...]]] = {
     CodiceTemplateEmail.NOTA_SPESE_RESPINTA: [("causale",)],
     CodiceTemplateEmail.NOTA_SPESE_PROMEMORIA: [("elenco", "elenco_html"), ("link",)],
     CodiceTemplateEmail.NOTA_SPESE_REPORT_GESTORI: [("elenco", "elenco_html"), ("link",)],
+    CodiceTemplateEmail.CONTRIBUTO_DOCUMENTI: [("motivo",), ("link",)],
+    CodiceTemplateEmail.CONTRIBUTO_RESPINTA: [("causale",)],
     CodiceTemplateEmail.NOMINA_ASSEMBLEA: [("link",)],
     CodiceTemplateEmail.PATTUGLIE_CONVOCAZIONE: [
         ("quando",),
@@ -165,7 +183,22 @@ _ESEMPIO_RIUNIONE = {
     "ordine_del_giorno_html": "<ol><li>Verifica del Campo di Zona</li><li>San Giorgio</li></ol>",
 }
 
+_ESEMPIO_PARTECIPAZIONE = {
+    "capo": "Mario Rossi",
+    "gruppo": "AVELLINO 1",
+    "tipologia": "Campo di formazione metodologica",
+    "campagna": "2027",
+}
+
 _CONTESTO_ESEMPIO_STATICO: dict[str, dict[str, str]] = {
+    CodiceTemplateEmail.CONTRIBUTO_DOCUMENTI: {
+        **_ESEMPIO_PARTECIPAZIONE,
+        "motivo": "Manca l'attestato di partecipazione al campo",
+    },
+    CodiceTemplateEmail.CONTRIBUTO_RESPINTA: {
+        **_ESEMPIO_PARTECIPAZIONE,
+        "causale": "Il campo non rientra fra quelli ammessi al contributo",
+    },
     CodiceTemplateEmail.CODICE_VOTO: {
         "nome": "Mario Rossi",
         "assemblea": "Assemblea primaverile 2026/2027",
@@ -282,6 +315,12 @@ def contesto_esempio(codice: str) -> dict[str, str]:
         contesto["link"] = f"{settings.SITE_URL}{reverse('note_spese:nota_dettaglio', args=[1])}"
     elif codice == CodiceTemplateEmail.NOTA_SPESE_PROMEMORIA:
         contesto["link"] = f"{settings.SITE_URL}{reverse('note_spese:nota_lista')}"
+    elif codice == CodiceTemplateEmail.CONTRIBUTO_DOCUMENTI:
+        percorso = reverse("contributi:partecipazione_allegato_carica", args=[1, 1])
+        contesto["link"] = f"{settings.SITE_URL}{percorso}"
+    elif codice == CodiceTemplateEmail.CONTRIBUTO_RESPINTA:
+        percorso = reverse("contributi:campagna_dettaglio", args=[1])
+        contesto["link"] = f"{settings.SITE_URL}{percorso}"
     elif codice == CodiceTemplateEmail.CODICE_VOTO:
         contesto["link"] = f"{settings.SITE_URL}{reverse('voto:urna')}#c=K7QMR4XP2W"
         contesto["come_votare"] = (

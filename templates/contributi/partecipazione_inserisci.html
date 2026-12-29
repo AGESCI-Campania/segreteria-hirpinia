@@ -53,7 +53,10 @@
         </div>
       {% endif %}
     {% endfor %}
-    <button type="submit" class="btn-solid theme-primary">Inserisci</button>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Inserisci</button>
+      <a href="{% url 'contributi:campagna_dettaglio' campagna.pk %}" class="btn-outline theme-secondary">Annulla</a>
+    </div>
   </form>
 {% endblock %}
 

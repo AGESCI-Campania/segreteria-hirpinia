@@ -238,10 +238,11 @@ class TestLista:
     def test_ogni_testo_nella_sezione_email(self, client, segreteria):
         """6 dei flussi originali di M8 + 6 introdotti da F7 per il modulo
         Nota Spese (D-62/D-63/D-64) + il codice di voto (D-71) + la nomina per
-        l'assemblea. Quelli del modulo Pattuglie (D-72) solo quando è acceso."""
+        l'assemblea + le 2 del contributo Fo.Ca. Quelli del modulo Pattuglie (D-72) solo quando è acceso.
+        """
         client.force_login(segreteria)
         html = client.get("/impostazioni/").content.decode()
-        assert len(re.findall(r'href="/impostazioni/template-email/\d+/"', html)) == 14
+        assert len(re.findall(r'href="/impostazioni/template-email/\d+/"', html)) == 16
 
     def test_il_vecchio_elenco_rimanda_alla_sezione(self, client, segreteria):
         client.force_login(segreteria)

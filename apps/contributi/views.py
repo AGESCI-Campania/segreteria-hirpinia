@@ -6,12 +6,13 @@ CLAUDE.md)."""
 import base64
 import csv
 import io
+import mimetypes
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
 from django.db.models import Q
-from django.http import HttpResponse, JsonResponse
+from django.http import FileResponse, Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -20,7 +21,7 @@ from django.views.generic import ListView
 from openpyxl import Workbook
 
 from apps.accounts.mixins import RuoloRequiredMixin
-from apps.accounts.permessi import gruppi_visibili, ruoli_effettivi
+from apps.accounts.permessi import gruppi_visibili, ha_perimetro_zona, ruoli_effettivi
 from apps.accounts.ruolo_in_uso import altre_scelte_che
 from apps.anagrafica.models import CensimentoCapo
 from apps.core.messaggi import messaggi_per_campo, messaggio_utente
@@ -31,14 +32,18 @@ from apps.core.richiesta import codice_o_404
 from apps.core.views import RUOLI_GESTIONE_IMPOSTAZIONI
 from apps.organizzazione.models import Gruppo
 
-from .bonifici import RigaBonifico, genera_righe_bonifici
+from .avvisi_email import destinatari
+from .bonifici import RigaBonifico, genera_righe_bonifici, verifica_iban
 from .campagne import (
     RUOLI_GESTIONE_CAMPAGNA,
+    anno_modificabile,
     apri_campagna,
     avvia_valutazione,
     chiudi_campagna,
     liquida_campagna,
+    modifica_campagna,
     puo_gestire_campagna,
+    puo_modificare_campagna,
     riapri_campagna,
 )
 from .forms import (
@@ -47,8 +52,10 @@ from .forms import (
     CampagnaForm,
     ImportazionePartecipazioniForm,
     LiquidaCampagnaForm,
+    ModificaCampagnaForm,
     PartecipazioneManualeForm,
     RespingiPartecipazioneForm,
+    RichiediDocumentiForm,
 )
 from .importazione_partecipazioni import (
     COLONNE_TRACCIATO,
@@ -64,10 +71,12 @@ from .inserimento import (
     puo_gestire_partecipazioni,
 )
 from .models import (
+    AllegatoPartecipazione,
     Campagna,
     ImportazionePartecipazioni,
     Partecipazione,
     StatoCampagna,
+    StatoPartecipazione,
     TipologiaCampo,
 )
 from .riepilogo import calcola_riepilogo
@@ -88,6 +97,7 @@ from .valutazione import (
 )
 from .visibilita import (
     STATI_CON_VISIBILITA_CROSS_GRUPPO,
+    allegato_visibile,
     partecipazioni_visibili,
     totali_altri_gruppi,
 )
@@ -161,6 +171,54 @@ class CampagnaCreaView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
         return redirect(reverse("contributi:campagna_dettaglio", args=[campagna.pk]))
 
 
+class CampagnaModificaView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
+    ruoli_ammessi = RUOLI_GESTIONE_CAMPAGNA
+    ruoli_ammessi_solo_diretti = True
+    template_name = "contributi/campagna_modifica.html"
+
+    @classmethod
+    def breadcrumb_extra(cls, request):
+        pk = request.resolver_match.kwargs.get("pk")
+        return [
+            {"label": _ETICHETTA_SEZIONE},
+            {"label": _etichetta_campagna(pk)},
+            {"label": "Modifica la campagna"},
+        ]
+
+    def get(self, request, pk):
+        campagna = get_object_or_404(Campagna, pk=pk)
+        if not puo_modificare_campagna(request.user, campagna):
+            messages.error(
+                request,
+                f"La campagna è «{campagna.get_stato_display()}»: i suoi dati non si possono "
+                "più cambiare.",
+            )
+            return redirect(reverse("contributi:campagna_dettaglio", args=[campagna.pk]))
+        form = ModificaCampagnaForm(
+            instance=campagna, anno_modificabile=anno_modificabile(campagna)
+        )
+        return render(request, self.template_name, {"campagna": campagna, "form": form})
+
+    def post(self, request, pk):
+        campagna = get_object_or_404(Campagna, pk=pk)
+        form = ModificaCampagnaForm(
+            request.POST, instance=campagna, anno_modificabile=anno_modificabile(campagna)
+        )
+        contesto = {"campagna": campagna, "form": form}
+        if not form.is_valid():
+            return render(request, self.template_name, contesto)
+        try:
+            modifica_campagna(request, utente=request.user, campagna=campagna, **form.cleaned_data)
+        except (PermissionDenied, ValidationError) as exc:
+            campi = messaggi_per_campo(exc) if isinstance(exc, ValidationError) else None
+            for campo, messaggio in (campi or {"": messaggio_utente(exc)}).items():
+                form.add_error(campo if campo in form.fields else None, messaggio)
+            return render(request, self.template_name, contesto)
+
+        messages.success(request, "Dati della campagna aggiornati.")
+        return redirect(reverse("contributi:campagna_dettaglio", args=[pk]))
+
+
 class CampagnaDettaglioView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
     ruoli_ammessi = RUOLI_LETTURA_PARTECIPAZIONI
     template_name = "contributi/campagna_dettaglio.html"
@@ -175,12 +233,13 @@ class CampagnaDettaglioView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
         partecipazioni = (
             partecipazioni_visibili(request.user, campagna)
             .select_related("capo", "gruppo", "tipologia")
-            .prefetch_related("contributi")
+            .prefetch_related("contributi", "allegati")
         )
         contesto = {
             "campagna": campagna,
             "partecipazioni": partecipazioni,
             "puo_gestire_campagna": puo_gestire_campagna(request.user),
+            "puo_modificare_campagna": puo_modificare_campagna(request.user, campagna),
             "puo_gestire_partecipazioni": puo_gestire_partecipazioni(request.user),
             "puo_valutare_partecipazioni": puo_valutare_partecipazioni(request.user),
         }
@@ -494,6 +553,10 @@ class ImportazionePartecipazioniDettaglioView(RuoloRequiredMixin, BreadcrumbExtr
         importazione = get_object_or_404(
             ImportazionePartecipazioni.objects.select_related("campagna", "utente"), pk=pk
         )
+        # Le anomalie possono riguardare capi di altri gruppi: un capogruppo vede solo
+        # le importazioni che ha fatto.
+        if importazione.utente_id != request.user.pk and not ha_perimetro_zona(request.user):
+            raise PermissionDenied("Puoi vedere solo le importazioni che hai fatto tu.")
         return render(request, self.template_name, {"importazione": importazione})
 
 
@@ -614,6 +677,7 @@ class BonificiGeneraView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
 
         try:
             righe = genera_righe_bonifici(campagna, causale=form.cleaned_data["causale"])
+            verifica_iban(righe)
         except ValidationError as exc:
             form.add_error(None, messaggio_utente(exc))
             return render(request, self.template_name, {"campagna": campagna, "form": form})
@@ -694,6 +758,16 @@ class CampagnaReportPdfView(RuoloRequiredMixin, View):
         return response
 
 
+def _avvisa_se_nessuno_riceve(request, partecipazione: Partecipazione) -> None:
+    if not destinatari(partecipazione):
+        messages.warning(
+            request,
+            "L'email di avviso non è partita: né chi ha inserito la partecipazione né i "
+            f"capigruppo di {partecipazione.gruppo.nome} hanno un account attivo. "
+            "Avvisa tu il gruppo.",
+        )
+
+
 class PartecipazioneApprovaView(RuoloRequiredMixin, View):
     ruoli_ammessi = RUOLI_VALUTAZIONE_PARTECIPAZIONI
 
@@ -737,7 +811,7 @@ class PartecipazioneRespingiView(RuoloRequiredMixin, BreadcrumbExtraMixin, View)
                 request, self.template_name, {"partecipazione": partecipazione, "form": form}
             )
         try:
-            respingi_partecipazione(
+            partecipazione = respingi_partecipazione(
                 utente=request.user,
                 partecipazione=partecipazione,
                 motivazione=form.cleaned_data["motivazione"],
@@ -748,20 +822,48 @@ class PartecipazioneRespingiView(RuoloRequiredMixin, BreadcrumbExtraMixin, View)
                 request, self.template_name, {"partecipazione": partecipazione, "form": form}
             )
         messages.success(request, "Partecipazione respinta.")
+        _avvisa_se_nessuno_riceve(request, partecipazione)
         return redirect(reverse("contributi:campagna_dettaglio", args=[campagna_id]))
 
 
-class PartecipazioneRichiediDocumentiView(RuoloRequiredMixin, View):
+class PartecipazioneRichiediDocumentiView(RuoloRequiredMixin, BreadcrumbExtraMixin, View):
     ruoli_ammessi = RUOLI_VALUTAZIONE_PARTECIPAZIONI
+    template_name = "contributi/partecipazione_documenti.html"
+
+    @classmethod
+    def breadcrumb_extra(cls, request):
+        campagna_id = request.resolver_match.kwargs.get("campagna_id")
+        return [
+            {"label": _ETICHETTA_SEZIONE},
+            {"label": _etichetta_campagna(campagna_id)},
+            {"label": "Richiedi documenti"},
+        ]
+
+    def get(self, request, campagna_id, pk):
+        partecipazione = get_object_or_404(Partecipazione, pk=pk, campagna_id=campagna_id)
+        return render(
+            request,
+            self.template_name,
+            {"partecipazione": partecipazione, "form": RichiediDocumentiForm()},
+        )
 
     def post(self, request, campagna_id, pk):
         partecipazione = get_object_or_404(Partecipazione, pk=pk, campagna_id=campagna_id)
+        form = RichiediDocumentiForm(request.POST)
+        contesto = {"partecipazione": partecipazione, "form": form}
+        if not form.is_valid():
+            return render(request, self.template_name, contesto)
         try:
-            richiedi_documenti(utente=request.user, partecipazione=partecipazione)
+            partecipazione = richiedi_documenti(
+                utente=request.user,
+                partecipazione=partecipazione,
+                motivo=form.cleaned_data["motivo"],
+            )
         except (PermissionDenied, ValidationError) as exc:
-            messages.error(request, messaggio_utente(exc))
-        else:
-            messages.success(request, "Documentazione richiesta al gruppo.")
+            form.add_error(None, messaggio_utente(exc))
+            return render(request, self.template_name, contesto)
+        messages.success(request, "Documentazione richiesta al gruppo.")
+        _avvisa_se_nessuno_riceve(request, partecipazione)
         return redirect(reverse("contributi:campagna_dettaglio", args=[campagna_id]))
 
 
@@ -778,8 +880,17 @@ class AllegatoPartecipazioneCaricaView(RuoloRequiredMixin, BreadcrumbExtraMixin,
             {"label": "Carica allegato"},
         ]
 
+    def _partecipazione(self, request, campagna_id, pk) -> Partecipazione:
+        # La pagina mostra il nome del capo: solo a chi vede la partecipazione.
+        campagna = get_object_or_404(Campagna, pk=campagna_id)
+        return get_object_or_404(partecipazioni_visibili(request.user, campagna), pk=pk)
+
     def get(self, request, campagna_id, pk):
-        partecipazione = get_object_or_404(Partecipazione, pk=pk, campagna_id=campagna_id)
+        partecipazione = self._partecipazione(request, campagna_id, pk)
+        # Ci si arriva dal link dell'email, anche molto dopo.
+        if partecipazione.stato != StatoPartecipazione.DOCUMENTI_RICHIESTI:
+            messages.info(request, "Per questa partecipazione non servono altri documenti.")
+            return redirect(reverse("contributi:campagna_dettaglio", args=[campagna_id]))
         return render(
             request,
             self.template_name,
@@ -787,7 +898,7 @@ class AllegatoPartecipazioneCaricaView(RuoloRequiredMixin, BreadcrumbExtraMixin,
         )
 
     def post(self, request, campagna_id, pk):
-        partecipazione = get_object_or_404(Partecipazione, pk=pk, campagna_id=campagna_id)
+        partecipazione = self._partecipazione(request, campagna_id, pk)
         form = AllegatoPartecipazioneForm(request.POST, request.FILES)
         if not form.is_valid():
             return render(
@@ -807,6 +918,34 @@ class AllegatoPartecipazioneCaricaView(RuoloRequiredMixin, BreadcrumbExtraMixin,
             )
         messages.success(request, "Documento caricato.")
         return redirect(reverse("contributi:campagna_dettaglio", args=[campagna_id]))
+
+
+# I soli tipi che il browser apre nella pagina: un altro file caricato (un HTML, per
+# esempio) aperto dal sito potrebbe eseguire codice, quindi si scarica e basta.
+_TIPI_DA_APRIRE = frozenset({"application/pdf", "image/jpeg", "image/png"})
+
+
+class AllegatoPartecipazioneScaricaView(RuoloRequiredMixin, View):
+    """Unico accesso a un documento: `/media/` in produzione non è servita."""
+
+    ruoli_ammessi = RUOLI_LETTURA_PARTECIPAZIONI
+
+    def get(self, request, pk):
+        allegato = get_object_or_404(
+            AllegatoPartecipazione.objects.select_related("partecipazione__campagna"), pk=pk
+        )
+        if not allegato_visibile(request.user, allegato):
+            raise PermissionDenied("Il documento è di un gruppo fuori dal tuo perimetro.")
+        nome_file = (allegato.file.name or "").rsplit("/", 1)[-1]
+        try:
+            contenuto = allegato.file.open("rb")
+        except FileNotFoundError as exc:
+            raise Http404("Il file non c'è più.") from exc
+        return FileResponse(
+            contenuto,
+            filename=nome_file,
+            as_attachment=mimetypes.guess_type(nome_file)[0] not in _TIPI_DA_APRIRE,
+        )
 
 
 _COLONNE_BONIFICI = ["codice", "denominazione", "intestazione_conto", "iban", "importo", "causale"]

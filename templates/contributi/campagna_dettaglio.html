@@ -1,13 +1,27 @@
 {% extends "base.html" %}
+{% load bootstrap_icons %}
 
 {% block page_title %}Campagna {{ campagna.anno }}{% endblock %}
 
 {% block content %}
-  <h1>Campagna {{ campagna.anno }} — {{ campagna.get_stato_display }}</h1>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <h1 class="mb-0">Campagna {{ campagna.anno }} {% include "contributi/_stato.html" with oggetto=campagna %}</h1>
+    <div class="d-flex flex-wrap gap-3">
+      <a href="{% url 'contributi:campagna_riepilogo_gruppi' campagna.pk %}" class="btn-outline theme-primary">
+        Riepilogo gruppi
+      </a>
+      {% if puo_modificare_campagna %}
+        <a href="{% url 'contributi:campagna_modifica' campagna.pk %}" class="btn-outline theme-secondary">Modifica</a>
+      {% endif %}
+    </div>
+  </div>
   <ul>
     <li>Budget: {{ campagna.budget }} €</li>
     <li>Tetto per partecipazione: {{ campagna.tetto_per_partecipazione }} €</li>
-    <li>Finestra di inserimento: {{ campagna.data_inizio_inserimento }} – {{ campagna.data_fine_inserimento }}</li>
+    <li>Finestra di inserimento: {{ campagna.data_inizio_inserimento|date:"d/m/Y" }} – {{ campagna.data_fine_inserimento|date:"d/m/Y" }}</li>
+    {% if campagna.stato == "LIQUIDATA" %}
+      <li>Liquidata il {{ campagna.liquidata_il|date:"d/m/Y" }} — riferimento: {{ campagna.riferimento_bonifico }}</li>
+    {% endif %}
   </ul>
 
   {% if ruoli_per_inserire %}
@@ -19,67 +33,67 @@
     </div>
   {% endif %}
 
-  <div class="mb-5">
-    <a href="{% url 'contributi:campagna_riepilogo_gruppi' campagna.pk %}" class="btn-outline theme-primary">
-      Riepilogo gruppi
-    </a>
+  <div class="d-flex flex-wrap gap-3 mb-5">
     {% if campagna.stato == "APERTA" %}
       {% if puo_gestire_partecipazioni %}
-      <a href="{% url 'contributi:partecipazione_inserisci' campagna.pk %}" class="btn-solid theme-primary">
-        Inserisci partecipazione
-      </a>
-      <a href="{% url 'contributi:partecipazioni_import_anteprima' campagna.pk %}" class="btn-solid theme-secondary">
-        Carica da xlsx/CSV
-      </a>
-      <a href="{% url 'contributi:partecipazioni_modello_xlsx' campagna.pk %}" class="btn-outline theme-secondary">
-        Scarica modello
-      </a>
+        <a href="{% url 'contributi:partecipazione_inserisci' campagna.pk %}" class="btn-solid theme-primary">
+          Inserisci partecipazione
+        </a>
+        <a href="{% url 'contributi:partecipazioni_import_anteprima' campagna.pk %}" class="btn-outline theme-secondary">
+          Carica da xlsx/CSV
+        </a>
+        <a href="{% url 'contributi:partecipazioni_modello_xlsx' campagna.pk %}" class="btn-outline theme-secondary">
+          Scarica modello
+        </a>
       {% endif %}
       {% if puo_gestire_campagna %}
-        <form method="post" action="{% url 'contributi:campagna_avvia_valutazione' campagna.pk %}" class="d-inline">
+        <form method="post" action="{% url 'contributi:campagna_avvia_valutazione' campagna.pk %}">
           {% csrf_token %}
-          <button type="submit" class="btn-solid theme-warning">Avvia valutazione</button>
+          <button
+            type="submit"
+            class="btn-outline theme-primary"
+            data-conferma-titolo="Avviare la valutazione?"
+            data-conferma="Non si potranno più inserire partecipazioni e quelle delle tipologie ad approvazione automatica saranno approvate subito. Finché non la chiudi puoi riaprire la campagna, ma le approvazioni restano."
+          >Avvia valutazione</button>
         </form>
       {% endif %}
     {% elif campagna.stato == "IN_VALUTAZIONE" %}
       {% if puo_gestire_campagna %}
-        <form method="post" action="{% url 'contributi:campagna_simula' campagna.pk %}" class="d-inline">
+        <form method="post" action="{% url 'contributi:campagna_simula' campagna.pk %}">
           {% csrf_token %}
-          <button type="submit" class="btn-solid theme-secondary">Simula calcolo</button>
+          <button type="submit" class="btn-outline theme-secondary">Simula calcolo</button>
         </form>
-        <form method="post" action="{% url 'contributi:campagna_chiudi' campagna.pk %}" class="d-inline">
+        <form method="post" action="{% url 'contributi:campagna_riapri' campagna.pk %}">
           {% csrf_token %}
-          <button type="submit" class="btn-solid theme-danger">Chiudi campagna</button>
+          <button
+            type="submit"
+            class="btn-outline theme-secondary"
+            data-conferma-titolo="Riaprire la campagna?"
+            data-conferma="Si potranno di nuovo inserire partecipazioni, entro le date previste. Le valutazioni già fatte restano, le simulazioni si cancellano. Per valutare ancora dovrai riavviare la valutazione."
+          >Riapri campagna</button>
         </form>
-        <form method="post" action="{% url 'contributi:campagna_riapri' campagna.pk %}" class="d-inline">
+        <form method="post" action="{% url 'contributi:campagna_chiudi' campagna.pk %}">
           {% csrf_token %}
-          <button type="submit" class="btn-outline theme-warning">Riapri campagna</button>
+          <button
+            type="submit"
+            class="btn-solid theme-primary"
+            data-conferma-titolo="Chiudere la campagna?"
+            data-conferma="Gli importi si calcolano e si congelano: dopo non si possono più cambiare valutazioni, budget e tetto. Non si può tornare indietro."
+          >Chiudi campagna</button>
         </form>
       {% endif %}
-    {% elif campagna.stato == "CHIUSA" %}
-      {% if puo_gestire_campagna %}
-        <a href="{% url 'contributi:campagna_bonifici' campagna.pk %}" class="btn-solid theme-secondary">
-          Genera bonifici
-        </a>
-        <a href="{% url 'contributi:campagna_riepilogo_pdf' campagna.pk %}" class="btn-outline theme-secondary">
-          Scarica riepilogo PDF
-        </a>
-        <a href="{% url 'contributi:campagna_liquida' campagna.pk %}" class="btn-solid theme-danger">
+    {% elif puo_gestire_campagna %}
+      <a href="{% url 'contributi:campagna_bonifici' campagna.pk %}" class="btn-outline theme-primary">
+        Genera bonifici
+      </a>
+      <a href="{% url 'contributi:campagna_riepilogo_pdf' campagna.pk %}" class="btn-outline theme-secondary">
+        Scarica riepilogo PDF
+      </a>
+      {% if campagna.stato == "CHIUSA" %}
+        <a href="{% url 'contributi:campagna_liquida' campagna.pk %}" class="btn-solid theme-primary">
           Liquida campagna
         </a>
       {% endif %}
-    {% elif campagna.stato == "LIQUIDATA" %}
-      {% if puo_gestire_campagna %}
-        <a href="{% url 'contributi:campagna_bonifici' campagna.pk %}" class="btn-solid theme-secondary">
-          Genera bonifici
-        </a>
-        <a href="{% url 'contributi:campagna_riepilogo_pdf' campagna.pk %}" class="btn-outline theme-secondary">
-          Scarica riepilogo PDF
-        </a>
-      {% endif %}
-      <p class="mb-0">
-        Liquidata il {{ campagna.liquidata_il|date:"d/m/Y" }} — riferimento: {{ campagna.riferimento_bonifico }}
-      </p>
     {% endif %}
   </div>
 
@@ -94,32 +108,34 @@
   {% endif %}
 
   {% if totali_altri_gruppi %}
-    <h2>Totali altri gruppi</h2>
-    <div class="table-responsive">
-    <table class="table table-sm">
-      <thead>
-        <tr>
-          <th>Codice</th>
-          <th>Denominazione</th>
-          <th>Importo</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for totale in totali_altri_gruppi %}
+    <details class="mb-5">
+      <summary>Totali altri gruppi ({{ totali_altri_gruppi|length }})</summary>
+      <div class="table-responsive mt-3">
+      <table class="table table-sm">
+        <thead>
           <tr>
-            <td>{{ totale.gruppo_codice }}</td>
-            <td>{{ totale.denominazione }}</td>
-            <td>{{ totale.importo }} €</td>
+            <th>Codice</th>
+            <th>Denominazione</th>
+            <th>Importo</th>
           </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    </div>
+        </thead>
+        <tbody>
+          {% for totale in totali_altri_gruppi %}
+            <tr>
+              <td>{{ totale.gruppo_codice }}</td>
+              <td>{{ totale.denominazione }}</td>
+              <td>{{ totale.importo }} €</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    </details>
   {% endif %}
 
   <h2>Partecipazioni</h2>
   <div class="table-responsive">
-  <table class="table table-sm">
+  <table class="table table-sm sm:table-stacked">
     <thead>
       <tr>
         <th>Capo</th>
@@ -130,6 +146,7 @@
         <th>Quota versata</th>
         <th>Note</th>
         <th>Importo</th>
+        <th>Documenti</th>
         {% if campagna.stato == "IN_VALUTAZIONE" %}<th>Valutazione</th>{% endif %}
       </tr>
     </thead>
@@ -142,45 +159,68 @@
             {{ p.tipologia }}
             {% if p.descrizione_altro %}<br><small class="fg-2">{{ p.descrizione_altro }}</small>{% endif %}
           </td>
-          <td>{{ p.data_inizio }}</td>
+          <td>{{ p.data_inizio|date:"d/m/Y" }}</td>
           <td>
-            {{ p.get_stato_display }}
+            {% include "contributi/_stato.html" with oggetto=p %}
             {% if p.stato == "RESPINTA" and p.motivazione_respingimento %}
               <br><small class="fg-2">{{ p.motivazione_respingimento }}</small>
+            {% elif p.stato == "DOCUMENTI_RICHIESTI" and p.motivo_documenti %}
+              <br><small class="fg-2">{{ p.motivo_documenti }}</small>
             {% endif %}
           </td>
           <td>{{ p.quota_versata }} €</td>
-          <td>{{ p.note|truncatewords:15 }}</td>
+          <td>{{ p.note|truncatewords:15|default:"—" }}</td>
           <td>
             {% for c in p.contributi.all %}
               {{ c.importo }} €{% if c.is_simulazione %} (simulato){% endif %}<br>
+            {% empty %}
+              —
+            {% endfor %}
+          </td>
+          <td>
+            {% for allegato in p.allegati.all %}
+              <a href="{% url 'contributi:allegato_scarica' allegato.pk %}">{% bs_icon "paperclip" %} {{ allegato.tipo|default:"Documento" }}</a>
+              <small class="fg-2">{{ allegato.caricato_il|date:"d/m/Y" }}</small><br>
+            {% empty %}
+              —
             {% endfor %}
           </td>
           {% if campagna.stato == "IN_VALUTAZIONE" %}
             <td>
               {% if p.stato == "INSERITA" or p.stato == "DOCUMENTI_RICHIESTI" %}
+                <div class="d-flex flex-wrap gap-3">
                 {% if puo_valutare_partecipazioni %}
-                  <form method="post" action="{% url 'contributi:partecipazione_approva' campagna.pk p.pk %}" class="d-inline">
+                  <form method="post" action="{% url 'contributi:partecipazione_approva' campagna.pk p.pk %}">
                     {% csrf_token %}
-                    <button type="submit" class="btn-sm btn-solid theme-success">Approva</button>
+                    <button
+                      type="submit"
+                      class="btn-sm btn-solid theme-success"
+                      data-conferma-titolo="Approvare la partecipazione?"
+                      data-conferma="{{ p.capo }}: la partecipazione entrerà nel calcolo del contributo. Una volta approvata non si può più respingere da questa pagina."
+                    >Approva</button>
                   </form>
-                  <a href="{% url 'contributi:partecipazione_respingi' campagna.pk p.pk %}" class="btn-sm btn-solid theme-danger">Respingi</a>
                   {% if p.stato == "INSERITA" %}
-                    <form method="post" action="{% url 'contributi:partecipazione_richiedi_documenti' campagna.pk p.pk %}" class="d-inline">
-                      {% csrf_token %}
-                      <button type="submit" class="btn-sm btn-outline theme-secondary">Richiedi documenti</button>
-                    </form>
+                    <a href="{% url 'contributi:partecipazione_richiedi_documenti' campagna.pk p.pk %}" class="btn-sm btn-outline theme-secondary">Richiedi documenti</a>
                   {% endif %}
+                  <a href="{% url 'contributi:partecipazione_respingi' campagna.pk p.pk %}" class="btn-sm btn-outline theme-danger">Respingi</a>
                 {% endif %}
                 {% if p.stato == "DOCUMENTI_RICHIESTI" and puo_gestire_partecipazioni %}
                   <a href="{% url 'contributi:partecipazione_allegato_carica' campagna.pk p.pk %}" class="btn-sm btn-outline theme-secondary">Carica allegato</a>
                 {% endif %}
+                </div>
+              {% else %}
+                —
               {% endif %}
             </td>
           {% endif %}
         </tr>
       {% empty %}
-        <tr><td colspan="7">Nessuna partecipazione.</td></tr>
+        <tr>
+          <td colspan="10">
+            Nessuna partecipazione.
+            {% if campagna.stato == "APERTA" and puo_gestire_partecipazioni %}Aggiungi la prima con «Inserisci partecipazione» o carica un file.{% endif %}
+          </td>
+        </tr>
       {% endfor %}
     </tbody>
   </table>

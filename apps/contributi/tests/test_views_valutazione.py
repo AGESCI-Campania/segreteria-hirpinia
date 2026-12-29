@@ -203,7 +203,8 @@ class TestPartecipazioneValutazioneView:
         client.force_login(mcz)
         response = client.post(
             f"/contributi/campagne/{campagna_in_valutazione.pk}"
-            f"/partecipazioni/{p.pk}/richiedi-documenti/"
+            f"/partecipazioni/{p.pk}/richiedi-documenti/",
+            {"motivo": "Manca l'attestato."},
         )
         assert response.status_code == 302
         p.refresh_from_db()

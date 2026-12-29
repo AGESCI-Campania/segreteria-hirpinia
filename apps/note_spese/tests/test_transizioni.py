@@ -454,8 +454,9 @@ class TestAutorizzazioneRdzDoppia:
         nota = prendi_in_carico(nota, segreteria)
         nota = approva(nota, segreteria)
         nota = autorizza_rdz(nota, rdz_maschile)
-        nota = autorizza_rdz(nota, rdz_maschile)
-        assert nota.stato == StatoNota.APPROVATA
+        with pytest.raises(ValidationError, match="già registrata"):
+            autorizza_rdz(nota, rdz_maschile)
+        assert NotaSpese.objects.get(pk=nota.pk).stato == StatoNota.APPROVATA
 
     def test_liquida_blocca_senza_autorizzazione_rdz_richiesta(
         self, nota_con_riga: NotaSpese, capo_utente: Utente, segreteria: Utente

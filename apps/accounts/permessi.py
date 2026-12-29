@@ -174,6 +174,11 @@ def gruppi_visibili(utente: Utente, anno: int) -> QuerySet[Gruppo]:
     return Gruppo.objects.attivi(anno).filter(codice__in=codici_cg)
 
 
+def ha_perimetro_zona(utente: Utente) -> bool:
+    """Vero se con il ruolo in uso vede tutti i gruppi."""
+    return any(r.tipo in RUOLI_PERIMETRO_ZONA for r in ruoli_effettivi(utente))
+
+
 def _e_admin_diretto(utente: Utente) -> bool:
     """ADMIN diretto (o superuser), mai per delega, e in uso (D-73) — condizione
     comune a `puo_impersonare()` e `puo_impersonare_qualcuno()` (D-27)."""

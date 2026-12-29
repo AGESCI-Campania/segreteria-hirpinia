@@ -4,13 +4,13 @@
 {% block page_title %}Riepilogo gruppi — Campagna {{ campagna.anno }}{% endblock %}
 
 {% block content %}
-  <h1>Riepilogo gruppi — Campagna {{ campagna.anno }}</h1>
-  <p>
-    <a href="{% url 'contributi:campagna_dettaglio' campagna.pk %}">&larr; Torna alla campagna</a>
-  </p>
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+    <h1 class="mb-0">Riepilogo gruppi — Campagna {{ campagna.anno }}</h1>
+    <a href="{% url 'contributi:campagna_dettaglio' campagna.pk %}" class="btn-outline theme-secondary">Torna alla campagna</a>
+  </div>
 
   <div class="table-responsive">
-  <table class="table table-sm align-middle">
+  <table class="table table-sm align-middle sm:table-stacked">
     <thead>
       <tr>
         <th>Gruppo</th>
@@ -67,7 +67,12 @@
                   {% csrf_token %}
                   <input type="hidden" name="gruppo" value="{{ riga.gruppo_codice }}">
                   <input type="hidden" name="azione" value="revoca">
-                  <button type="submit" class="btn-sm btn-outline theme-secondary">Revoca dichiarazione</button>
+                  <button
+                    type="submit"
+                    class="btn-sm btn-outline theme-danger"
+                    data-conferma-titolo="Revocare la dichiarazione?"
+                    data-conferma="{{ riga.gruppo_nome }} non risulterà più senza rimborsi da chiedere. Finché la campagna è aperta la dichiarazione si può rifare."
+                  >Revoca dichiarazione</button>
                 </form>
               {% elif riga.capi_inseriti == 0 %}
                 <form method="post" class="d-inline">

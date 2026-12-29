@@ -1,0 +1,9 @@
+Ciao,
+
+per la partecipazione di {{ capo }} ({{ gruppo }}) a «{{ tipologia }}», contributo Fo.Ca. {{ campagna }}, servono dei documenti:
+
+{{ motivo }}
+
+Li carichi da qui: {{ link }}
+
+— Segreteria Hirpinia, AGESCI Zona Hirpinia

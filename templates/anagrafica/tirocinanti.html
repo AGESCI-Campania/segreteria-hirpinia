@@ -6,7 +6,7 @@
   <h1>Tirocinanti</h1>
   <p class="fg-2">Anno associativo {{ etichetta_anno }}.</p>
 
-  <form method="post" action="{% url 'anagrafica:tirocinanti_esporta' %}" class="mb-7">
+  <form method="post" action="{% url 'anagrafica:tirocinanti_esporta' %}" data-file class="mb-7">
     {% csrf_token %}
     <div class="form-field mb-5">
       <label for="id_scelta">Che cosa esportare</label>

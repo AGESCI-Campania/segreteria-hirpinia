@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block page_title %}Richiedi documenti{% endblock %}
+
+{% block content %}
+  <h1>Richiedi documenti — {{ partecipazione.capo }}</h1>
+  <p class="fg-2">
+    Quello che scrivi arriva per email a chi ha inserito la partecipazione e ai capigruppo di
+    {{ partecipazione.gruppo.nome }}, con il link per caricare i documenti. Il gruppo
+    lo ritrova anche nella pagina della campagna.
+  </p>
+
+  {% if form.non_field_errors %}
+    {{ form.non_field_errors }}
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-field mb-5">
+        {{ field.label_tag }}
+        {{ field }}
+        {{ field.errors }}
+      </div>
+    {% endfor %}
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Richiedi documenti</button>
+      <a href="{% url 'contributi:campagna_dettaglio' partecipazione.campagna_id %}" class="btn-outline theme-secondary">Annulla</a>
+    </div>
+  </form>
+{% endblock %}

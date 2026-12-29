@@ -34,10 +34,10 @@
       </div>
       <button type="submit" class="btn-solid theme-primary">Cerca</button>
       {% if righe_tabella %}
-        <button type="submit" formmethod="post" name="formato" value="csv" class="btn-outline theme-primary" data-esporta>
+        <button type="submit" formmethod="post" name="formato" value="csv" class="btn-outline theme-primary" data-esporta data-file>
           Esporta CSV
         </button>
-        <button type="submit" formmethod="post" name="formato" value="xlsx" class="btn-outline theme-primary" data-esporta>
+        <button type="submit" formmethod="post" name="formato" value="xlsx" class="btn-outline theme-primary" data-esporta data-file>
           Esporta XLSX
         </button>
       {% endif %}

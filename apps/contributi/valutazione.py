@@ -9,10 +9,15 @@ from __future__ import annotations
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
 from django.utils import timezone
+from django_fsm import can_proceed
 
 from apps.accounts.models import Ruolo, Utente
 from apps.accounts.permessi import gruppi_visibili, ruoli_effettivi
+from apps.core.invio_email import verifica_template
+from apps.core.models import CodiceTemplateEmail
 
+from .avvisi_email import avvisa_documenti_richiesti, avvisa_respinta
+from .campagne import blocca_campagna
 from .inserimento import verifica_gestione_partecipazioni
 from .models import AllegatoPartecipazione, Partecipazione, StatoCampagna, StatoPartecipazione
 
@@ -40,17 +45,37 @@ def puo_valutare_partecipazioni(utente: Utente) -> bool:
     return any(r.tipo in RUOLI_VALUTAZIONE_PARTECIPAZIONI for r in ruoli)
 
 
-def _verifica_in_valutazione(partecipazione: Partecipazione) -> None:
-    if partecipazione.campagna.stato != StatoCampagna.IN_VALUTAZIONE:
+_GIA_FATTO = {
+    StatoPartecipazione.APPROVATA: "Questa partecipazione è già stata approvata.",
+    StatoPartecipazione.RESPINTA: "Questa partecipazione è già stata respinta.",
+    StatoPartecipazione.DOCUMENTI_RICHIESTI: (
+        "Per questa partecipazione i documenti sono già stati richiesti."
+    ),
+}
+
+
+def _blocca_in_valutazione(partecipazione: Partecipazione) -> Partecipazione:
+    """La partecipazione riletta e bloccata, con la sua campagna (sempre prima la
+    campagna, come in `campagne.py`): due richieste insieme non fanno due volte
+    la stessa cosa e la campagna non si chiude a metà di una valutazione."""
+    campagna = blocca_campagna(partecipazione.campagna)
+    if campagna.stato != StatoCampagna.IN_VALUTAZIONE:
         raise ValidationError(
-            "La campagna non è IN_VALUTAZIONE: nessuna valutazione è possibile ora."
+            "La campagna non è in valutazione: nessuna valutazione è possibile ora."
         )
+    return Partecipazione.objects.select_for_update().get(pk=partecipazione.pk)
+
+
+def _verifica_transizione(partecipazione: Partecipazione, transizione) -> None:
+    if not can_proceed(transizione):
+        raise ValidationError(_GIA_FATTO[StatoPartecipazione(partecipazione.stato)])
 
 
 @transaction.atomic
 def approva_partecipazione(*, utente: Utente, partecipazione: Partecipazione) -> Partecipazione:
     _verifica_ruolo_valutazione(utente)
-    _verifica_in_valutazione(partecipazione)
+    partecipazione = _blocca_in_valutazione(partecipazione)
+    _verifica_transizione(partecipazione, partecipazione.approva)
     partecipazione.approva()
     partecipazione.valutata_da = utente
     partecipazione.data_valutazione = timezone.now()
@@ -64,7 +89,7 @@ def respingi_partecipazione(
     *, utente: Utente, partecipazione: Partecipazione, motivazione: str
 ) -> Partecipazione:
     _verifica_ruolo_valutazione(utente)
-    _verifica_in_valutazione(partecipazione)
+    partecipazione = _blocca_in_valutazione(partecipazione)
     if partecipazione.stato == StatoPartecipazione.APPROVATA:
         raise ValidationError(
             "Una partecipazione già approvata non può essere respinta dalla valutazione "
@@ -72,24 +97,41 @@ def respingi_partecipazione(
         )
     if not motivazione.strip():
         raise ValidationError("Un respingimento senza causale non è possibile, in nessun percorso.")
+    _verifica_transizione(partecipazione, partecipazione.respingi)
+    # Senza la causale nell'email il gruppo non saprebbe il perché.
+    verifica_template(
+        CodiceTemplateEmail.CONTRIBUTO_RESPINTA, cosa="Non si può respingere la partecipazione"
+    )
     partecipazione.respingi()
     partecipazione.motivazione_respingimento = motivazione
     partecipazione.valutata_da = utente
     partecipazione.data_valutazione = timezone.now()
     partecipazione.full_clean(exclude=["stato"])
     partecipazione.save()
+    avvisa_respinta(partecipazione)
     return partecipazione
 
 
 @transaction.atomic
-def richiedi_documenti(*, utente: Utente, partecipazione: Partecipazione) -> Partecipazione:
+def richiedi_documenti(
+    *, utente: Utente, partecipazione: Partecipazione, motivo: str
+) -> Partecipazione:
     """Non tocca `valutata_da`/`data_valutazione`: quei campi tracciano l'esito
-    finale (approvazione/respingimento), non la richiesta intermedia."""
+    finale (approvazione/respingimento), non la richiesta intermedia. `motivo`
+    (quali documenti servono) si salva e arriva al gruppo per email."""
     _verifica_ruolo_valutazione(utente)
-    _verifica_in_valutazione(partecipazione)
+    partecipazione = _blocca_in_valutazione(partecipazione)
+    _verifica_transizione(partecipazione, partecipazione.richiedi_documenti)
+    if not motivo.strip():
+        raise ValidationError("Indica quali documenti servono.")
+    verifica_template(
+        CodiceTemplateEmail.CONTRIBUTO_DOCUMENTI, cosa="Non si possono richiedere i documenti"
+    )
     partecipazione.richiedi_documenti()
+    partecipazione.motivo_documenti = motivo.strip()
     partecipazione.full_clean(exclude=["stato"])
     partecipazione.save()
+    avvisa_documenti_richiesti(partecipazione, motivo)
     return partecipazione
 
 
@@ -105,6 +147,7 @@ def carica_allegato(
     visibili = {g.codice for g in gruppi_visibili(utente, partecipazione.campagna.anno)}
     if partecipazione.gruppo_id not in visibili:
         raise PermissionDenied(f"{partecipazione.gruppo.nome} non è nel perimetro di {utente}.")
+    partecipazione = Partecipazione.objects.select_for_update().get(pk=partecipazione.pk)
     if partecipazione.stato != StatoPartecipazione.DOCUMENTI_RICHIESTI:
         raise ValidationError("Nessun documento richiesto per questa partecipazione al momento.")
     allegato = AllegatoPartecipazione(

@@ -10,7 +10,7 @@
   </div>
 
   <div class="table-responsive">
-  <table class="table table-sm">
+  <table class="table table-sm sm:table-stacked">
     <thead>
       <tr>
         <th>Nome</th>
@@ -25,8 +25,8 @@
       {% for evento in eventi %}
         <tr>
           <td>{{ evento.nome }}</td>
-          <td>{{ evento.data_inizio }}</td>
-          <td>{{ evento.data_fine|default:"—" }}</td>
+          <td>{{ evento.data_inizio|date:"d/m/Y" }}</td>
+          <td>{{ evento.data_fine|date:"d/m/Y"|default:"—" }}</td>
           <td>
             {% if evento.validato %}
               {% ag_chip "Validato" variant="success" %}
@@ -36,6 +36,7 @@
           </td>
           <td>{{ evento.note_spese.count }}</td>
           <td>
+            <div class="d-flex flex-wrap gap-3">
             {% if not evento.validato %}
               <form method="post" action="{% url 'note_spese:evento_valida' evento.pk %}" class="d-inline">
                 {% csrf_token %}
@@ -45,13 +46,14 @@
             <a href="{% url 'note_spese:evento_modifica' evento.pk %}" class="btn-sm btn-outline theme-secondary">
               Modifica
             </a>
-            <a href="{% url 'note_spese:evento_fondi' evento.pk %}" class="btn-sm btn-outline theme-warning">
+            <a href="{% url 'note_spese:evento_fondi' evento.pk %}" class="btn-sm btn-outline theme-danger">
               Fondi con...
             </a>
+            </div>
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="6">Nessun evento.</td></tr>
+        <tr><td colspan="6">Nessun evento. Creane uno con «Nuovo evento».</td></tr>
       {% endfor %}
     </tbody>
   </table>

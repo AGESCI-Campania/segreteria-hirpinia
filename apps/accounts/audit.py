@@ -19,6 +19,7 @@ AZIONI_PRECLUSE_IN_HIJACK = frozenset(
         "modifica_mfa",
         "cancellazione",
         "campagna_chiudi",
+        "campagna_modifica",
         "campagna_liquida",
         "nomina_zona",
         "pubblicazione_verbale",

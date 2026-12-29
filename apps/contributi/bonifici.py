@@ -13,6 +13,7 @@ from decimal import Decimal
 from django.core.exceptions import ValidationError
 from django.db.models import Sum
 
+from apps.organizzazione.iban import iban_da_correggere
 from apps.organizzazione.models import Gruppo
 
 from .models import Campagna, ContributoPartecipazione, StatoCampagna
@@ -28,6 +29,17 @@ class RigaBonifico:
     iban: str
     importo: Decimal
     causale: str
+
+
+def verifica_iban(righe: list[RigaBonifico]) -> None:
+    """Da chiamare prima di produrre il file: la chiusura ha già controllato gli
+    IBAN, ma dopo un gruppo può averlo tolto o cambiato, e una partecipazione può
+    essere passata a un gruppo che non l'aveva. Il messaggio non contiene l'IBAN."""
+    non_validi = [r.gruppo_codice for r in righe if not r.iban or iban_da_correggere(r.iban)]
+    if non_validi:
+        raise ValidationError(
+            "IBAN mancante o non valido per i gruppi: " + ", ".join(sorted(non_validi)) + "."
+        )
 
 
 def genera_righe_bonifici(campagna: Campagna, *, causale: str) -> list[RigaBonifico]:

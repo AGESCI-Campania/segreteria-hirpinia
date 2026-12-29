@@ -17,6 +17,7 @@ from django.db.models import Count, Sum
 
 from apps.accounts.models import TipoUtente, Utente
 from apps.accounts.permessi import gruppi_visibili
+from apps.organizzazione.iban import iban_da_correggere
 from apps.organizzazione.models import Gruppo
 
 from .inserimento import puo_gestire_partecipazioni
@@ -102,7 +103,7 @@ def riepilogo_gruppi(campagna: Campagna) -> list[RiepilogoGruppo]:
     righe = []
     for gruppo in gruppi:
         account_attivato = gruppo.codice in account_attivati
-        iban_caricato = bool(gruppo.iban)
+        iban_caricato = bool(gruppo.iban) and not iban_da_correggere(gruppo.iban)
         capi_inseriti = capi_per_gruppo.get(gruppo.codice, 0)
         nessun_rimborso_dichiarato = gruppo.codice in dichiarazioni
         stato = _stato_semaforo(

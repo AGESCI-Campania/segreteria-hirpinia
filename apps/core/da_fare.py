@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.urls import reverse
 from django.utils import timezone
 
@@ -119,12 +119,19 @@ def _contributo(utente: Utente) -> list[Voce]:
         url = reverse("contributi:campagna_dettaglio", args=[campagna.pk])
         if ruoli & RUOLI_VALUTAZIONE_PARTECIPAZIONI:
             if campagna.stato == StatoCampagna.IN_VALUTAZIONE and (
-                n := visibili.filter(stato=StatoPartecipazione.INSERITA).count()
+                n := visibili.filter(
+                    Q(stato=StatoPartecipazione.INSERITA)
+                    | Q(stato=StatoPartecipazione.DOCUMENTI_RICHIESTI, allegati__isnull=False)
+                )
+                .distinct()
+                .count()
             ):
                 testo = _quanti(n, "partecipazione da valutare", "partecipazioni da valutare")
                 voci.append(Voce(f"{testo} ({campagna.anno})", url, "calendar2-check", n))
         elif ruoli & RUOLI_GESTIONE_PARTECIPAZIONI:
-            if n := visibili.filter(stato=StatoPartecipazione.DOCUMENTI_RICHIESTI).count():
+            if n := visibili.filter(
+                stato=StatoPartecipazione.DOCUMENTI_RICHIESTI, allegati__isnull=True
+            ).count():
                 testo = _quanti(
                     n,
                     "partecipazione con un documento da caricare",

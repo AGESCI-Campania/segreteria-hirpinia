@@ -53,6 +53,25 @@ def verifica_ruolo_gestione_campagna(utente: Utente) -> None:
         )
 
 
+def blocca_campagna(campagna: Campagna) -> Campagna:
+    """La campagna riletta e bloccata fino alla fine della transazione: due
+    richieste insieme si mettono in fila e la seconda vede lo stato nuovo. Una
+    copia nuova, non `refresh_from_db()`: con django-fsm quella sblocca per un
+    momento il campo `stato` di tutti i thread del processo."""
+    return Campagna.objects.select_for_update().get(pk=campagna.pk)
+
+
+def _verifica_stato(campagna: Campagna, *, da: str, a: str, azione: str) -> None:
+    """La transizione `da` → `a` è possibile, altrimenti un messaggio per chi
+    ripete un'operazione già fatta o la fa da una pagina vecchia."""
+    if campagna.stato == da:
+        return
+    stato = campagna.get_stato_display()
+    if campagna.stato == a:
+        raise ValidationError(f"Questa campagna è già {stato.lower()}.")
+    raise ValidationError(f"La campagna è «{stato}»: non si può {azione}.")
+
+
 def puo_gestire_campagna(utente: Utente) -> bool:
     """Versione non-raising di `verifica_ruolo_gestione_campagna`, per
     decidere in UI se mostrare le azioni di gestione campagna (avvia
@@ -91,6 +110,69 @@ def apri_campagna(
     return campagna
 
 
+STATI_MODIFICABILI = frozenset({StatoCampagna.APERTA, StatoCampagna.IN_VALUTAZIONE})
+
+
+def puo_modificare_campagna(utente: Utente, campagna: Campagna) -> bool:
+    """Per mostrare «Modifica»: stessi ruoli di chi crea (mai per delega), a
+    campagna non ancora chiusa. Il controllo vero è in `modifica_campagna()`."""
+    try:
+        _verifica_ruolo_diretto_gestione_campagna(utente)
+    except PermissionDenied:
+        return False
+    return campagna.stato in STATI_MODIFICABILI
+
+
+def anno_modificabile(campagna: Campagna) -> bool:
+    """Gruppo, censimento e date delle partecipazioni dipendono dall'anno: con
+    almeno una partecipazione l'anno non si cambia più."""
+    return not campagna.partecipazioni.exists()
+
+
+@vieta_in_impersonificazione("campagna_modifica")
+@transaction.atomic
+def modifica_campagna(
+    request,
+    *,
+    utente: Utente,
+    campagna: Campagna,
+    anno: int,
+    budget: Decimal,
+    tetto_per_partecipazione: Decimal,
+    data_inizio_inserimento: datetime.date,
+    data_fine_inserimento: datetime.date,
+) -> Campagna:
+    """Corregge i dati finché gli importi non sono congelati: dopo la chiusura
+    il riepilogo si calcola ancora da budget e tetto e non tornerebbe più con
+    gli importi scritti. Prima esistono solo le simulazioni: se cambiano budget
+    o tetto si cancellano, come alla riapertura, perché non valgono più."""
+    _verifica_ruolo_diretto_gestione_campagna(utente)
+    campagna = blocca_campagna(campagna)
+    if campagna.stato not in STATI_MODIFICABILI:
+        raise ValidationError(
+            f"La campagna è «{campagna.get_stato_display()}»: i suoi dati non si possono "
+            "più cambiare."
+        )
+    if anno != campagna.anno and not anno_modificabile(campagna):
+        raise ValidationError(
+            {"anno": "Ci sono già partecipazioni: l'anno non si può più cambiare."}
+        )
+
+    if (budget, tetto_per_partecipazione) != (campagna.budget, campagna.tetto_per_partecipazione):
+        ContributoPartecipazione.objects.filter(
+            partecipazione__campagna=campagna, is_simulazione=True
+        ).delete()
+
+    campagna.anno = anno
+    campagna.budget = budget
+    campagna.tetto_per_partecipazione = tetto_per_partecipazione
+    campagna.data_inizio_inserimento = data_inizio_inserimento
+    campagna.data_fine_inserimento = data_fine_inserimento
+    campagna.full_clean(exclude=["stato"])
+    campagna.save()
+    return campagna
+
+
 @transaction.atomic
 def avvia_valutazione(*, utente: Utente, campagna: Campagna) -> Campagna:
     """APERTA → IN_VALUTAZIONE (D-12, §7 passo 3). Il blocco dell'inserimento
@@ -99,8 +181,13 @@ def avvia_valutazione(*, utente: Utente, campagna: Campagna) -> Campagna:
     approvazione automatica (CFM/CFA/CCG, D-11) passano subito ad APPROVATA,
     una per una così che ognuna passi da `full_clean(exclude=["stato"])`."""
     verifica_ruolo_gestione_campagna(utente)
-    if campagna.stato != StatoCampagna.APERTA:
-        raise ValidationError("La campagna non è APERTA: impossibile avviare la valutazione.")
+    campagna = blocca_campagna(campagna)
+    _verifica_stato(
+        campagna,
+        da=StatoCampagna.APERTA,
+        a=StatoCampagna.IN_VALUTAZIONE,
+        azione="avviare la valutazione",
+    )
 
     campagna.avvia_valutazione()
     campagna.full_clean(exclude=["stato"])
@@ -132,8 +219,10 @@ def riapri_campagna(*, utente: Utente, campagna: Campagna) -> Campagna:
     `@vieta_in_impersonificazione`: a differenza di chiudere/liquidare, non è
     un'operazione economicamente sensibile."""
     verifica_ruolo_gestione_campagna(utente)
-    if campagna.stato != StatoCampagna.IN_VALUTAZIONE:
-        raise ValidationError("La campagna non è IN_VALUTAZIONE: impossibile riaprirla.")
+    campagna = blocca_campagna(campagna)
+    _verifica_stato(
+        campagna, da=StatoCampagna.IN_VALUTAZIONE, a=StatoCampagna.APERTA, azione="riaprire"
+    )
 
     ContributoPartecipazione.objects.filter(
         partecipazione__campagna=campagna, is_simulazione=True
@@ -153,15 +242,17 @@ def chiudi_campagna(request, *, utente: Utente, campagna: Campagna) -> Campagna:
     modulo): `vieta_in_impersonificazione` lo richiede per riconoscere una
     sessione impersonata (D-27)."""
     verifica_ruolo_gestione_campagna(utente)
-    if campagna.stato != StatoCampagna.IN_VALUTAZIONE:
-        raise ValidationError("La campagna non è IN_VALUTAZIONE: impossibile chiuderla.")
+    campagna = blocca_campagna(campagna)
+    _verifica_stato(
+        campagna, da=StatoCampagna.IN_VALUTAZIONE, a=StatoCampagna.CHIUSA, azione="chiudere"
+    )
 
     if Partecipazione.objects.filter(
         campagna=campagna,
         stato__in=[StatoPartecipazione.INSERITA, StatoPartecipazione.DOCUMENTI_RICHIESTI],
     ).exists():
         raise ValidationError(
-            "Ci sono partecipazioni non ancora valutate (INSERITA o DOCUMENTI_RICHIESTI): "
+            "Ci sono partecipazioni non ancora valutate (inserite o con documenti richiesti): "
             "la chiusura non è consentita finché non sono tutte valutate."
         )
 
@@ -213,8 +304,10 @@ def liquida_campagna(
     segreteria: il bonifico è un'operazione manuale fuori da Catello (D-14),
     non il momento in cui si preme questo bottone."""
     verifica_ruolo_gestione_campagna(utente)
-    if campagna.stato != StatoCampagna.CHIUSA:
-        raise ValidationError("La campagna non è CHIUSA: impossibile liquidarla.")
+    campagna = blocca_campagna(campagna)
+    _verifica_stato(
+        campagna, da=StatoCampagna.CHIUSA, a=StatoCampagna.LIQUIDATA, azione="liquidare"
+    )
     if not riferimento_bonifico.strip():
         raise ValidationError("Il riferimento del bonifico è obbligatorio.")
 
