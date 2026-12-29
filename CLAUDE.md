@@ -621,6 +621,28 @@ Regole complete in D-71 e in `docs/plan_voto.md`. Qui ciò che il codice non dev
   `docs-manuali/pagine.toml`, aggiorna anche testo e schermate del manuale
   (`mise run manuali-schermate`); le schermate usano solo dati inventati.
 
+### Home, Impostazioni, app installabile
+
+- **Impostazioni è una pagina sola**, a sezioni: `apps/core/impostazioni.py::SEZIONI` è l'unico punto
+  da toccare per aggiungerne una (form, partial, chi la può usare, riassunto senza segreti né
+  indirizzi). Ogni sezione si salva da sola con `update_fields`. Un link usa `indirizzo_sezione()`.
+- **«Da fare» della Home** solo da `apps/core/da_fare.py`: conta con le funzioni di permesso dei moduli
+  e del ruolo in uso, mai con regole sue.
+- **L'app installabile è solo online**: nessun service worker (decisione di Andrea). Le pagine del voto
+  non hanno manifest né invito.
+- Nell'app su iPhone un file aperto normalmente blocca la persona su una pagina senza ritorno: ci pensa
+  `static/js/file-iphone.js`. Un link a un file si riconosce dall'indirizzo; un form che ne produce uno
+  porta `data-file`.
+
+### Contributo Fo.Ca.: campagne
+
+- Le transizioni passano da `campagne.blocca_campagna()` (nelle note spese il blocco equivalente è in
+  `transizioni.py`): senza, un doppio clic le ripete.
+- Una campagna si corregge solo con `modifica_campagna()`, fino alla chiusura; cancella le simulazioni.
+- Email al gruppo solo da `contributi/avvisi_email.py`, a chi ha inserito e ai capigruppo diretti.
+- Il file dei bonifici passa da `bonifici.verifica_iban()`; il messaggio riporta i codici dei gruppi,
+  mai l'IBAN. Gli allegati si aprono solo con `visibilita.allegato_visibile()`.
+
 ### Menu: ogni modulo è una voce principale
 
 Ogni modulo è una sezione della sidebar (`_modulo()` in `apps/core/menu.py`) con le sue funzioni come
@@ -667,7 +689,8 @@ readthedocs); in questo progetto:
 - Liste con `paginate_by`: `{% include "partials/paginazione.html" %}` e `data-paginata` sulla tabella.
 - Tabelle: sempre in `<div class="table-responsive">`; con più di tre o quattro colonne anche
   `sm:table-stacked` (Bootstrap 6), che sul telefono fa di ogni riga una scheda. I nomi dei dati li
-  mette `static/js/tabelle-telefono.js` dall'intestazione. Prima cella = ciò che identifica la riga,
+  mette `static/js/tabelle-telefono.js` dall'intestazione. Lo stesso script affianca i dati brevi e nasconde quelli mancanti; una cella
+  con una classe `d-*` nel template decide da sé. Prima cella = ciò che identifica la riga,
   solo `<td>` nel corpo; «Seleziona tutti» va fuori dall'intestazione, che lì non si vede.
 - Azioni pesanti o irreversibili: `data-conferma="Che cosa succede."` sul pulsante di invio (più
   `data-conferma-titolo` e `data-conferma-azione`), lo gestisce `static/js/conferma.js`. È un aiuto, i
@@ -677,7 +700,8 @@ readthedocs); in questo progetto:
 - Un pulsante pieno (`btn-solid`) per la sola azione principale della pagina; `theme-danger` per ciò
   che elimina, annulla o revoca.
 - Sul telefono c'è un solo menu, la sidebar aperta dal pulsante in alto (`static/js/menu-unico.js`), e
-  il percorso mostra solo la voce precedente: per questo `partials/breadcrumb.html` del tema è copiato.
+  il percorso mostra solo la voce precedente (perciò ogni passo intermedio di `breadcrumb_extra()` ha il
+  suo `url`): per questo `partials/breadcrumb.html` del tema è copiato.
 
 **Layout: estendere i partial, non replicarli.** Sidebar e footer del tema sono partial
 inclusi con `{% include %}`: i loro blocchi interni (`sidebar_items`,

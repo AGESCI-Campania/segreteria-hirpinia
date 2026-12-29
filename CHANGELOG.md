@@ -12,6 +12,17 @@ completa resta disponibile con `git log`.
 
 ### Aggiunto
 
+- **Segreteria Hirpinia si installa come app** su telefono, tablet e computer,
+  dalla Home o dal menu dell'account. Funziona solo online. Su iPhone un file si
+  apre con «Condividi o salva».
+- **Home**: in alto «Da fare», ciò che aspetta chi è entrato, e i prossimi
+  appuntamenti.
+- Contributo Fo.Ca.: **email al gruppo** quando si chiede un documento o si
+  respinge una partecipazione. Il motivo dei documenti richiesti resta visibile
+  al gruppo. Due migrazioni.
+- Contributo Fo.Ca.: anno, budget, tetto e date di una campagna si **correggono**
+  finché non è chiusa (l'anno solo se è vuota); gli allegati si aprono dalla pagina della campagna.
+- Le azioni pesanti o irreversibili chiedono **conferma** e dicono che cosa succede.
 - Mailing list: in Impostazioni si indicano le **caselle della Zona** che
   scrivono a tutte le liste. Alcune ne ricevono anche i messaggi, altre
   scrivono soltanto (per esempio una casella condivisa). Due migrazioni.
@@ -30,6 +41,15 @@ completa resta disponibile con `git log`.
 
 ### Modificato
 
+- **Impostazioni in un'unica pagina**, una sezione per modulo, ognuna con il suo
+  «Salva». Comprende i testi delle email e la Nota Spese; i vecchi indirizzi
+  portano alla sezione giusta.
+- **Telefono**: ogni riga di tabella è una scheda e nessuna pagina scorre più di
+  lato; un solo menu, dal pulsante in alto; il percorso riporta alla pagina
+  precedente.
+- Pulsanti, etichette di stato, date e intestazioni sono uguali in tutti i
+  moduli. Le liste lunghe sono divise in pagine.
+- Un capogruppo vede solo le importazioni di partecipazioni che ha fatto.
 - CAP, provincia, codice fiscale, date e anni sono controllati quando si
   scrivono, con il messaggio accanto al campo. I dati già salvati non bloccano.
 - Menu: **ogni modulo è una voce principale**, senza più «Moduli». Contributo
@@ -43,6 +63,11 @@ completa resta disponibile con `git log`.
 
 ### Corretto
 
+- Due clic sulla stessa operazione di una nota spese o di una campagna non danno
+  più errore e non la ripetono.
+- Il file dei bonifici non si genera se un gruppo ha l'IBAN mancante o non valido.
+- Scheda del gruppo: un vecchio IBAN non valido non impedisce più di salvare gli
+  altri dati.
 - Note spese: con la nota **Da integrare** si può caricare il giustificativo
   richiesto e rimandarla in verifica. Prima restava bloccata.
 - Gli incarichi di una persona si vedono solo per i capi del proprio perimetro:
