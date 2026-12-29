@@ -10,6 +10,11 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+### Corretto
+
+- Scheda di un incarico di Zona: la cessazione è separata dal pulsante
+  dell'account, con un titolo proprio e «Ultimo giorno dell'incarico».
+
 ## [2.2.0] - 2026-12-29
 
 ### Prima di aggiornare

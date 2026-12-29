@@ -10,27 +10,26 @@
   {% elif not n.capo.utente.has_usable_password %}
     <div class="alert theme-info">L'account non è ancora stato attivato.</div>
   {% endif %}
-  <div class="d-flex flex-wrap gap-3">
-    {% if not n.capo.utente or not n.capo.utente.has_usable_password %}
-      <form method="post" action="{% url 'pattuglie:nomina_accesso' n.pk %}">
-        {% csrf_token %}
-        <button type="submit" class="btn-solid theme-primary btn-sm">{% if n.capo.utente %}Rimanda l'invito{% else %}Collega o crea l'account{% endif %}</button>
-      </form>
-    {% endif %}
-    <form method="post" action="{% url 'pattuglie:nomina_cessa' n.pk %}">
+  {% if not n.capo.utente or not n.capo.utente.has_usable_password %}
+    <form method="post" action="{% url 'pattuglie:nomina_accesso' n.pk %}" class="mb-5">
       {% csrf_token %}
-      {% if not n.futura %}
-        <div class="form-field mb-3">
-          <label for="ultimo-giorno-{{ n.pk }}" class="form-label">Ultimo giorno</label>
-          <input type="date" name="ultimo_giorno" id="ultimo-giorno-{{ n.pk }}" class="form-control" value="{{ oggi|date:'Y-m-d' }}" min="{{ oggi|date:'Y-m-d' }}" max="{{ n.data_fine|date:'Y-m-d' }}" required>
-          <div class="form-text">Con la data di oggi si chiude subito.</div>
-        </div>
-      {% endif %}
-      <div class="form-field mb-3">
-        <input type="checkbox" id="conferma-cessa-{{ n.pk }}" class="check" required>
-        <label for="conferma-cessa-{{ n.pk }}">{% if n.futura %}Annulla la nomina{% else %}Chiudi l'incarico, con ruolo e deleghe{% endif %}</label>
-      </div>
-      <button type="submit" class="btn-outline theme-danger btn-sm">{% if n.futura %}Annulla la nomina{% else %}Cessa l'incarico{% endif %}</button>
+      <button type="submit" class="btn-solid theme-primary btn-sm">{% if n.capo.utente %}Rimanda l'invito{% else %}Collega o crea l'account{% endif %}</button>
     </form>
-  </div>
+  {% endif %}
+  <form method="post" action="{% url 'pattuglie:nomina_cessa' n.pk %}" class="border-top pt-5 mb-5">
+    {% csrf_token %}
+    {% if not n.futura %}
+      <p class="fw-bold mb-3">Cessazione dell'incarico</p>
+      <div class="form-field mb-3">
+        <label for="ultimo-giorno-{{ n.pk }}" class="form-label">Ultimo giorno dell'incarico</label>
+        <input type="date" name="ultimo_giorno" id="ultimo-giorno-{{ n.pk }}" class="form-control" value="{{ oggi|date:'Y-m-d' }}" min="{{ oggi|date:'Y-m-d' }}" max="{{ n.data_fine|date:'Y-m-d' }}" required>
+        <div class="form-text">Con la data di oggi si chiude subito.</div>
+      </div>
+    {% endif %}
+    <div class="form-field mb-3">
+      <input type="checkbox" id="conferma-cessa-{{ n.pk }}" class="check" required>
+      <label for="conferma-cessa-{{ n.pk }}">{% if n.futura %}Annulla la nomina{% else %}Chiudi l'incarico, con ruolo e deleghe{% endif %}</label>
+    </div>
+    <button type="submit" class="btn-outline theme-danger btn-sm">{% if n.futura %}Annulla la nomina{% else %}Cessa l'incarico{% endif %}</button>
+  </form>
 {% endif %}

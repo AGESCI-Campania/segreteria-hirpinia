@@ -45,6 +45,7 @@
               <p class="mb-1"><span class="badge theme-info">Prossima nomina</span></p>
               {% include "pattuglie/_nomina.html" %}
             {% endfor %}
+            {% if p.in_carica or p.prossime %}<hr>{% endif %}
             {% if not anno_finito %}<a href="{% url 'pattuglie:nomina' incarico.pk p.posto.value %}" class="{% if p.in_carica or p.prossime %}btn-outline{% else %}btn-solid{% endif %} theme-primary btn-sm mt-5">{% if p.piu_persone %}Aggiungi una persona{% elif p.in_carica or p.prossime %}Prepara un'altra nomina{% else %}Nomina{% endif %}</a>{% endif %}
           </div>
         </div>
