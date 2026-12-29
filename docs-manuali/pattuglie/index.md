@@ -42,8 +42,7 @@ lo fa la Segreteria.
 
 Chi ha più ruoli ne usa **uno alla volta**. Si entra con il più ampio; per cambiarlo si apre il
 menu con il proprio nome, in fondo alla barra laterale, e si sceglie sotto **Cambia ruolo**. Il
-ruolo in uso è scritto sotto il nome. Dal telefono la barra laterale si apre con il pulsante tondo
-in basso a sinistra.
+ruolo in uso è scritto sotto il nome. Dal telefono il menu si apre con il pulsante in alto a destra.
 
 Il ruolo scelto decide che cosa si vede. Per esempio, un capogruppo che è anche membro del Comitato
 vede riunioni e verbali del Comitato solo quando opera da membro del Comitato. Se il link di una

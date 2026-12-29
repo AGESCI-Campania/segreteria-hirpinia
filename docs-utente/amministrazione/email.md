@@ -5,25 +5,25 @@ amministratori, Segreteria e Responsabili di Zona, non chi opera su delega.
 
 ## Scegli l'email
 
-1. Apri **Amministrazione** → **Impostazioni** e premi **Template email**.
-2. Cerca il **Flusso** e premi **Modifica**.
+1. Apri **Amministrazione** → **Impostazioni** e tocca la sezione **Email**.
+2. In **Testi delle email** cerca l'email e premi **Modifica**.
 
-![Elenco «Template email» con flusso, oggetto e «Modifica»](img/email-elenco.jpg)
+![La sezione Email con, in fondo, l'elenco «Testi delle email»](img/email-elenco.jpg)
 
 Le email di Pattuglie e Consiglio compaiono solo se il modulo è acceso.
 
 ## Scrivi il testo
 
-In cima alla pagina trovi le **Variabili disponibili per questo template**. Scrivile come
+In cima alla pagina trovi le **Variabili disponibili in questa email**. Scrivile come
 sono, per esempio `{{ causale }}`: all'invio diventano il valore vero. Una variabile scritta
 male diventa vuota. `{{ subjectPrefix }}` è il prefisso scelto nelle
-[Impostazioni](impostazioni.md) e si usa solo nel testo, non nell'oggetto.
+[Impostazioni](impostazioni.md#email) e si usa nel corpo, non nell'oggetto.
 
 ![Modifica di un'email con oggetto, corpo HTML e corpo in solo testo](img/email-modifica.jpg)
 
-- **Corpo html**: la versione con la formattazione. Puoi inserire elenchi, collegamenti,
+- **Corpo (HTML)**: la versione con la formattazione. Puoi inserire elenchi, collegamenti,
   tabelle e immagini fino a 5 MB. Se lo lasci vuoto parte solo il testo.
-- **Corpo testo**: parte sempre insieme all'HTML. **Genera dal contenuto HTML** lo prepara
+- **Corpo (solo testo)**: parte sempre insieme all'HTML. **Genera dal contenuto HTML** lo prepara
   per te.
 
 Se lasci vuoti entrambi, parte il testo predefinito. La firma si aggiunge da sola.
@@ -42,6 +42,8 @@ esserci nel testo e, se c'è, anche nell'HTML, altrimenti non puoi salvare.
 | Invito di attivazione | `codice`, `link_attivazione` |
 | Assemblea, codice di voto | `codice` |
 | Assemblea, nomina | `link` |
+| Contributo Fo.Ca., documenti richiesti | `motivo`, `link` |
+| Contributo Fo.Ca., partecipazione respinta | `causale` |
 | Nota spese, rilievo | `motivo`, `link` |
 | Nota spese, respinta | `causale` |
 | Nota spese, promemoria e report | `elenco` o `elenco_html`, `link` |
@@ -51,7 +53,8 @@ esserci nel testo e, se c'è, anche nell'HTML, altrimenti non puoi salvare.
 | Pattuglie, mailing list ferma | `lista`, `link` |
 
 Se un testo già salvato ne è privo, alcune azioni si fermano finché non lo correggi: invito,
-codice di voto, rilievo e respingimento di una nota spese.
+codice di voto, rilievo e respingimento di una nota spese, richiesta di documenti e
+respingimento di una partecipazione al contributo.
 
 ## Controlla prima di salvare
 
@@ -62,5 +65,5 @@ codice di voto, rilievo e respingimento di una nota spese.
 **Salva** conferma le modifiche.
 
 !!! warning "Attenzione"
-    **Invia email di test a me stesso** prima salva il testo, poi lo manda al tuo indirizzo.
-    Controlla che il messaggio arrivi davvero: la conferma sulla pagina non lo garantisce.
+    **Salva e invia una prova a me** salva il testo e poi lo manda al tuo indirizzo, dopo una
+    conferma. Controlla che il messaggio arrivi davvero: la conferma sulla pagina non lo garantisce.

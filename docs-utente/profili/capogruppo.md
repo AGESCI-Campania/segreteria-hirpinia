@@ -26,8 +26,8 @@ capogruppo. In entrambi i casi vedi il tuo gruppo.
 1. **Autunno**: dopo che la Zona ha importato la vostra autorizzazione, controlla incarichi, capi senza
    incarichi e tirocinanti.
 2. **Quando apre la campagna Fo.Ca.**: verifica l'IBAN, poi inserisci le partecipazioni dei tuoi capi.
-3. **Durante la valutazione**: riapri la campagna ogni tanto. Se la Zona chiede un documento o respinge una
-   richiesta lo vedi lì, perché non parte un'email. I documenti si caricano prima della chiusura.
+3. **Durante la valutazione**: se la Zona chiede un documento o respinge una richiesta ti arriva
+   un'email, e lo vedi in **Da fare** o nella campagna. I documenti si caricano prima della chiusura.
 4. **Tutto l'anno**: leggi i verbali e guarda le presenze dei tuoi capi nelle pattuglie.
 
 !!! info "Cambia il capogruppo?"

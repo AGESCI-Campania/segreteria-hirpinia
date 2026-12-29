@@ -28,37 +28,41 @@ pensando al gruppo: la legge sotto lo stato **Respinta**.
 ![Pagina di respingimento con la causale compilata](img/respingi.jpg)
 
 !!! warning "Approvare e respingere non si annullano"
-    Dopo la scelta i pulsanti spariscono, anche se riapri la campagna. **Approva** agisce al primo
-    clic, senza conferma.
+    Dopo la scelta i pulsanti spariscono, anche se riapri la campagna. **Approva** chiede
+    conferma.
 
 ### Chiedere documenti
 
-**Richiedi documenti** porta la partecipazione in **Documenti richiesti**. Si può fare una volta
-sola e non c'è un campo per spiegare quale documento serve: diglielo tu.
+1. Premi **Richiedi documenti**.
+2. Scrivi quale documento serve.
+3. Premi **Richiedi documenti**.
+
+La partecipazione passa in **Documenti richiesti**. Si può fare una volta sola.
 
 ## Che cosa riceve il gruppo
 
-La piattaforma **non invia email**, né per i documenti né per i respingimenti. Il capogruppo vede
-tutto aprendo la campagna, solo per il proprio gruppo: lo stato, la causale e, per i documenti, il
-pulsante **Carica allegato**. Avvisalo tu.
+Per una richiesta di documenti o un respingimento parte un'email a chi ha inserito la
+partecipazione e ai capigruppo, se hanno un account attivo. Dentro ci sono il motivo o la causale
+e il link. Se nessuno può riceverla, la pagina te lo dice: avvisa tu il gruppo.
+
+Il capogruppo vede tutto anche aprendo la campagna, per il proprio gruppo: lo stato, il motivo o
+la causale e, per i documenti, il pulsante **Carica allegato**.
 
 ![La campagna vista dal capogruppo: una richiesta di documenti e una partecipazione respinta](img/vista-gruppo.jpg)
 
 Per caricare il documento:
 
 1. premi **Carica allegato**;
-2. scegli il file in **Documento** e, se vuoi, descrivilo in **Tipo**;
+2. leggi **Che cosa serve**, scegli il file in **Documento** e, se vuoi, descrivilo in **Tipo**;
 3. premi **Carica**.
 
-![Pagina Carica documentazione con i campi Documento e Tipo](img/carica-allegato.jpg)
+![Pagina Carica documentazione con il motivo e i campi Documento e Tipo](img/carica-allegato.jpg)
 
 Possono caricarlo anche Segreteria, Responsabili di Zona e amministratori. Si può fare solo mentre
 la campagna è in valutazione.
 
-!!! warning "L'allegato non si vede nella pagina della campagna"
-    Dopo il caricamento la riga resta **Documenti richiesti** e la pagina non mostra il documento
-    né permette di aprirlo. Accordati con il gruppo su come fartelo vedere, poi approva o
-    respingi.
+Dopo il caricamento la riga resta **Documenti richiesti**: apri il file dalla colonna
+**Documenti** della campagna, poi approva o respingi.
 
 ## Prima della chiusura
 

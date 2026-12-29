@@ -27,6 +27,7 @@ nav:
       - Incaricati ai settori: profili/settori.md
   - Accesso e account:
       - Accedere: accesso/accedere.md
+      - Installare l'app: accesso/installare-app.md
       - Cambia ruolo: accesso/cambia-ruolo.md
       - Delegare il proprio ruolo: accesso/deleghe.md
   - Per il capogruppo:

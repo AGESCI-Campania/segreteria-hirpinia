@@ -161,3 +161,9 @@ class TestPagina:
             client.force_login(utente)
             assert client.get(url).status_code == 403
             assert client.post(url, self._dati()).status_code == 403
+
+
+def test_una_nuova_campagna_propone_il_tetto_predefinito():
+    from apps.contributi.forms import CampagnaForm
+
+    assert CampagnaForm()["tetto_per_partecipazione"].value() == Decimal("50.00")

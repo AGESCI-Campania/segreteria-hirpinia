@@ -30,7 +30,9 @@ delle votazioni. Se l'hai conclusa per errore, **Riapri l'assemblea** dalla stes
 nell'elenco, i gestori lo aggiungono da **Modifica l'elenco degli aventi diritto** (nella
 seduta) o dal collegamento in cima alla pagina delle presenze. Con il voto in app il
 codice di voto parte subito per email; in alternativa **Rigenera e mostra** lo mostra a
-schermo, con l'etichetta da stampare. I dettagli sono nel manuale per il banco e i seggi.
+schermo, con l'etichetta da stampare. Se la persona ha già un codice valido, la piattaforma
+chiede conferma prima di darne uno nuovo. **Togli la presenza** corregge un errore di
+registrazione. I dettagli sono nel manuale per il banco e i seggi.
 
 Se l'email del codice di voto (Impostazioni › Template email, «Assemblea — codice di
 voto») non contiene `{{ codice }}`, nel testo o nella versione HTML, la pagina delle

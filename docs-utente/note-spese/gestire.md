@@ -20,7 +20,7 @@ Nella nota **In verifica** trovi quattro pulsanti.
 
 ![Nota in verifica con «Approva», «Richiedi integrazione», «Richiedi conferma», «Respingi»](img/in-verifica.jpg)
 
-- **Approva**: la nota passa al pagamento.
+- **Approva**, dopo la conferma: la nota passa al pagamento.
 - **Richiedi conferma**: scegli la **Riga oggetto del rilievo** e scrivi il **Motivo del
   rilievo**. La persona deve confermare.
 - **Richiedi integrazione**: per chiedere un altro giustificativo, sempre con la riga e il motivo.
@@ -36,7 +36,8 @@ Nella nota **In verifica** trovi quattro pulsanti.
 
 ## Autorizzazione dei Responsabili
 
-Se è richiesta, sulla nota **Approvata** un Responsabile di Zona preme **Autorizza (RdZ)**.
+Se è richiesta, sulla nota **Approvata** un Responsabile di Zona preme **Autorizza (RdZ)** e
+conferma.
 Deve accedere con una delle caselle di funzione dei Responsabili. Se ne servono due, la nota
 resta **Approvata** finché non ci sono entrambe le firme.
 
@@ -74,15 +75,9 @@ per il bilancio**) e **Formato** (**CSV** o **XLSX**), poi premi **Esporta**.
 
 ## Impostazioni della nota spese
 
-Le cambiano solo Responsabili di Zona e amministratori, da **Amministrazione** →
-**Impostazioni Nota spese**.
-
-- **Autorizzazione RdZ**: **Nessuna**, **Singola** o **Doppia** (un Responsabile e una
-  Responsabile).
-- **Giorni di invio** e **Report orario**: quando mandare ai **Destinatari** scelti il
-  riepilogo delle note non liquidate. Senza giorni, non parte.
-
-![Pagina «Impostazioni Nota spese»](img/impostazioni.jpg)
+Autorizzazione dei Responsabili di Zona e riepilogo periodico si scelgono in **Amministrazione**
+→ **Impostazioni**, sezione [**Nota Spese**](../amministrazione/impostazioni.md#nota-spese). Le
+cambiano solo Responsabili di Zona e amministratori.
 
 Categorie, centri di costo, budget e tariffe al chilometro si configurano
 nell'amministrazione tecnica. Senza una tariffa valida alla data della spesa non si possono

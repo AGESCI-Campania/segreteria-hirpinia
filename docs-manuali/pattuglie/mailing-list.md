@@ -55,7 +55,7 @@ iscritto.
 
 ## Chi chiede di non riceverla
 
-Nella pagina della lista premi **Escludi** accanto alla persona. Resta fuori anche se il suo
+Nella pagina della lista premi **Escludi** accanto alla persona e conferma. Resta fuori anche se il suo
 servizio continua, finché non premi **Riammetti** in **Esclusi su richiesta**. Vale solo per quella
 lista: le altre non cambiano. Se due persone usano lo stesso indirizzo, l'indirizzo esce solo
 quando sono escluse entrambe.
@@ -77,7 +77,7 @@ corretto in anagrafica. Gli altri ricevono regolarmente.
 
 ## Spegnere una lista
 
-**Spegni** ferma gli aggiornamenti, ma **il gruppo resta su Google** con i suoi iscritti e
+**Spegni**, dopo una conferma, ferma gli aggiornamenti, ma **il gruppo resta su Google** con i suoi iscritti e
 continua a ricevere messaggi. Se non serve più va eliminato da Google. Per riaccenderla si
 ripassa dall'elenco di chi entra e chi esce.
 

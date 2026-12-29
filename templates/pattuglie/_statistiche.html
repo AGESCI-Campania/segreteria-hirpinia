@@ -26,7 +26,7 @@
         <tbody>
           {% for r in q.righe %}
             <tr><td>{{ r.capo.cognome }} {{ r.capo.nome }}</td>{% if q.confronto %}<td>{{ r.perche }}</td>{% endif %}
-              {% for c in r.celle %}<td class="numero {% if in_pagina %}sm:{% endif %}text-end{% if in_pagina and not c.convocati %} d-none sm:table-cell{% endif %}"{% if c.convocati %} title="{{ c.presenti }} su {{ c.convocati }}"{% endif %}>{% include "pattuglie/_percentuale.html" %}</td>{% endfor %}
+              {% for c in r.celle %}<td class="numero {% if in_pagina %}sm:{% endif %}text-end{% if in_pagina and not c.convocati %} d-none sm:d-table-cell{% endif %}"{% if c.convocati %} title="{{ c.presenti }} su {{ c.convocati }}"{% endif %}>{% include "pattuglie/_percentuale.html" %}</td>{% endfor %}
               {% if q.colonne|length > 1 %}<td class="numero {% if in_pagina %}sm:{% endif %}text-end" title="{{ r.totale.presenti }} su {{ r.totale.convocati }}">{% include "pattuglie/_percentuale.html" with c=r.totale %}</td>{% endif %}</tr>
           {% endfor %}
         </tbody>

@@ -32,7 +32,7 @@ Chi ha un livello più alto esce da solo dall'elenco, tranne che dai completati.
 ## Annullare una decisione
 
 - **Annulla «ancora in tirocinio»** toglie la conferma.
-- **Annulla**, fra i completati, riporta la persona nella sezione che le spetta.
+- **Annulla il completamento**, fra i completati, riporta la persona nella sezione che le spetta.
 
 Le decisioni non si cancellano: restano registrate come annullate, con chi e quando.
 

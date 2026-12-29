@@ -1,46 +1,71 @@
 # Impostazioni della piattaforma
 
-In **Amministrazione** → **Impostazioni** trovi le scelte che valgono per tutti. La pagina è
-per amministratori, Segreteria e Responsabili di Zona, non per chi opera su delega. Dopo le
-modifiche premi **Salva**. Ogni cambiamento resta registrato.
+In **Amministrazione** → **Impostazioni** trovi le scelte che valgono per tutti. È una pagina
+sola, divisa in sezioni: tocca il titolo di una sezione per aprirla. Accanto al titolo leggi in
+breve com'è impostata.
 
-![Pagina «Impostazioni di piattaforma» con tutte le sezioni compilate](img/impostazioni.jpg)
+![La pagina «Impostazioni» con le cinque sezioni chiuse](img/impostazioni.jpg)
 
-## Bonifici ed email
+Ogni sezione ha il suo **Salva**, che non tocca le altre. Ogni cambiamento resta registrato.
 
-- **Causale bonifico default**: la causale proposta per i bonifici del contributo Fo.Ca.
-  Vedi [Chiudere e pagare](../contributo/chiudere-e-pagare.md).
-- **Prefisso oggetto email**: compare davanti all'oggetto di ogni email, seguito da un
-  trattino.
-- **Firma (HTML)** e **Firma (testo)**: aggiunte in fondo alle email. **Genera dalla firma
+| Sezione | Chi la vede |
+| --- | --- |
+| Generale, Email, Contributo Fo.Ca., Pattuglie e Consiglio | Amministratori, Segreteria e Responsabili di Zona, non chi opera su delega |
+| Nota Spese | Amministratori e Responsabili di Zona |
+
+## Generale
+
+- **Colori predefiniti**: i colori per chi non ne ha scelti di propri. Se non scegli nulla,
+  restano quelli di partenza.
+- **Disconnessione per inattività (minuti)**: chi non usa la piattaforma per questo tempo viene
+  disconnesso. Da 5 a 480, di norma 60.
+
+## Email
+
+![La sezione Email aperta, con in fondo «Testi delle email»](img/email-elenco.jpg)
+
+- **Prefisso dell'oggetto**: compare davanti all'oggetto di ogni email, seguito da un trattino.
+- **Firma (HTML)** e **Firma (solo testo)**: aggiunte in fondo alle email. **Genera dalla firma
   HTML** prepara la versione in solo testo.
-
-I testi delle email si cambiano con **Template email**: vedi [Email](email.md).
-
-## Email di prova
-
-**Invia le email su Mailpit invece del provider configurato** manda tutta la posta a una
-casella di prova. Si può attivare solo se quella casella è configurata.
+- **Manda tutte le email su Mailpit invece che ai destinatari**: serve solo per le prove. Mailpit
+  è una casella di prova e si può scegliere solo se è configurata.
 
 !!! warning "Attenzione"
-    Finché è attivo nessuna email arriva ai destinatari, compresi inviti e recupero della
+    Con Mailpit acceso nessuna email arriva ai destinatari, compresi inviti e recupero della
     password. Spegnilo appena finite le prove.
 
-## Aspetto e sessioni
+In fondo alla sezione, **Testi delle email** elenca le email che la piattaforma manda da sola:
+vedi [I testi delle email](email.md).
 
-- **Schema colori di sistema**: i colori per chi non ne ha scelti di propri. Vuoto, restano
-  quelli predefiniti.
-- **Durata inattività prima della scadenza sessione (minuti)**: dopo questo tempo senza
-  attività si viene disconnessi. Da 5 a 480, di norma 60.
+## Contributo Fo.Ca.
 
-## Modulo Pattuglie e Consiglio di Zona
+**Causale predefinita del bonifico**: la causale proposta quando prepari i bonifici del
+contributo. Se è vuota ne viene proposta una con l'anno della campagna. Vedi
+[Chiudere e pagare](../contributo/chiudere-e-pagare.md).
+
+## Nota Spese
+
+![La sezione Nota Spese aperta](img/impostazioni-nota-spese.jpg)
+
+- **Autorizzazione degli RdZ**: quante firme dei Responsabili di Zona servono per una nota.
+  **Nessuna**, **Singola** o **Doppia** (un Responsabile e una Responsabile).
+- **Giorni di invio** e **Orario di invio**: quando mandare il riepilogo delle note non ancora
+  liquidate. Senza giorni non parte.
+- **Destinatari**: **Segreteria**, **Responsabili di Zona**, **Amministratori**. Senza
+  destinatari il riepilogo non parte.
+
+Categorie, centri di costo, budget e tariffe al chilometro si configurano nell'amministrazione
+tecnica.
+
+## Pattuglie e Consiglio
 
 La casella **Modulo Pattuglie e Consiglio di Zona attivo** accende organigramma, pattuglie,
-Consiglio, riunioni, verbali e calendario.
+Consiglio, riunioni, verbali e calendario. Quando la spegni, al salvataggio ti viene chiesta
+conferma.
 
-Quando lo spegni:
+Con il modulo spento:
 
-- nessuno vede più il modulo e non partono le sue email né i promemoria;
+- nessuno lo vede e non partono le sue email né i promemoria;
 - non funzionano i link al calendario e la registrazione con codice socio;
 - chi aveva un ruolo grazie a una nomina lo perde, con le deleghe che ne aveva fatto;
 - i dati restano.
@@ -51,9 +76,9 @@ Quando lo spegni:
 Non puoi spegnerlo se l'unico tuo accesso viene da una nomina, né mentre impersoni qualcuno.
 Per usarlo vedi il [manuale di Pattuglie e Consiglio](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/organigramma/).
 
-## Mailing list
+### Mailing list
 
-Questi campi compaiono solo con il modulo già acceso: accendilo, salva e riapri la pagina.
+Questi campi compaiono solo con il modulo già acceso: accendilo e salva.
 
 - **Dominio delle mailing list**: non si cambia finché c'è una lista accesa.
 - **Proprietario delle mailing list**: la casella della Segreteria su quel dominio,
@@ -65,8 +90,3 @@ Questi campi compaiono solo con il modulo già acceso: accendilo, salva e riapri
 
 Scrivi un indirizzo per riga. Per accendere e controllare le liste vedi la pagina
 [Mailing list](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/mailing-list/).
-
-## Altre impostazioni
-
-Le regole delle note spese hanno una pagina a parte: vedi
-[Gestire le note spese](../note-spese/gestire.md).

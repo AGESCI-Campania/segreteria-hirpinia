@@ -11,9 +11,9 @@ assemblea e non toccano i dati dei capi nella piattaforma.
   anche dopo un riallineamento.
 - **Trasferisci**, **Qualifiche** (AE di Zona, Responsabile di Zona, membro del
   Comitato), **Passa a carta** / **Torna in app**.
-- **Elimina i selezionati**: la casella in testa alla colonna seleziona tutti i capi
-  visibili; sopra la tabella compare quanti sono selezionati. L'eliminazione è
-  reversibile: **Ripristina** riporta il capo nell'elenco aggiornandone i dati
+- **Elimina i selezionati**: spunta i capi, oppure **Seleziona tutti** sopra la tabella per
+  tutti quelli visibili; accanto compare quanti sono selezionati. La piattaforma chiede
+  conferma, anche per **Passa a carta**. L'eliminazione è reversibile: **Ripristina** riporta il capo nell'elenco aggiornandone i dati
   dall'anagrafica.
 - **Nuovo capo**: per chi non è censito, con i dati scritti a mano.
 

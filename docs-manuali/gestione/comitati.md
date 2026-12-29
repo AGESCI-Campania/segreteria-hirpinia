@@ -8,7 +8,9 @@ diritto con la ricerca.
 I componenti gestiscono il banco e le votazioni il giorno dell'assemblea. Con la casella
 **Crea l'account e invia l'invito** spuntata, il capo riceve un account (se non ne ha già
 uno) e un'email per attivarlo; senza, compare solo nel verbale. L'accesso si può dare
-anche dopo con **Crea account e invia invito**. L'elenco completo va nel verbale.
+anche dopo con **Crea account e invia invito**. L'elenco completo va nel verbale. Prima di
+mandare un invito o di togliere un componente, o un incarico dell'ufficio di presidenza, la
+piattaforma chiede conferma.
 
 ## Ufficio di presidenza e comitato mozioni
 

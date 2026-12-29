@@ -33,4 +33,5 @@ verranno sostituiti.
 Gli incaricati di una pattuglia, e i Responsabili di Zona per Consiglio, Comitato e Comitato
 Allargato, nominano uno o più
 segretari fra i componenti. Il segretario crea le riunioni, segna le presenze e pubblica i
-verbali.
+verbali. Prima di revocare un segretario, o di far uscire una persona con **Esce**, la
+piattaforma chiede conferma.

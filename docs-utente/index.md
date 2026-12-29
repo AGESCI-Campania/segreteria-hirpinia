@@ -22,6 +22,8 @@ Hai più di un incarico? Leggi entrambi i profili: in piattaforma si usa
 ## Per tutti
 
 - [**Accedere**](accesso/accedere.md): attivare l'account, password e secondo fattore.
+- [**Installare l'app**](accesso/installare-app.md) sul telefono o sul computer.
+- **Da fare**: in cima alla Home leggi che cosa ti aspetta, vedi [Accedere](accesso/accedere.md#da-fare).
 - [**Cambiare ruolo**](accesso/cambia-ruolo.md), se ne hai più di uno.
 - [**Delegare il proprio ruolo**](accesso/deleghe.md) a un'altra persona, per un periodo.
 - [**Compilare una nota spese**](note-spese/compilare.md).

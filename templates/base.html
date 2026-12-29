@@ -26,6 +26,8 @@
 {% include "partials/installa_app.html" %}
 {% endblock %}
 
+{% block messages %}{% if messages %}<div class="d-flex flex-column gap-3 mb-5">{{ block.super }}</div>{% endif %}{% endblock %}
+
 {% block content %}{% endblock %}
 
 {% block extra_js %}

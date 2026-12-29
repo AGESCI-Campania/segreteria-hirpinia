@@ -5,7 +5,8 @@ Responsabili di Zona possono sostituire dal menu **Modelli**.
 
 ![Modelli dei documenti](img/modelli.jpg)
 
-1. Scegli **Scarica il modello** e modificalo con Word.
+1. Scegli **Scarica il modello** e modificalo con Word. Poi apri il riquadro
+   **Sostituisci il modello**.
 2. Lascia al loro posto i segnaposto fra doppie parentesi graffe, per esempio
    `{{ ora_apertura }}`: la piattaforma li sostituisce con i dati della riunione. L'elenco è
    sotto *Segnaposto che si possono usare*.
@@ -18,4 +19,5 @@ Responsabili di Zona possono sostituire dal menu **Modelli**.
     cambia solo i documenti Word.
 
 Nella stessa pagina si cambiano i punti proposti per l'ordine del giorno di Consiglio,
-Comitato e Comitato Allargato. Quelli dell'Allargato all'inizio sono vuoti.
+Comitato e Comitato Allargato: tocca il nome dell'organo, scrivi in **Punti, uno per riga** e
+salva con **Salva i punti**. Quelli dell'Allargato all'inizio sono vuoti.

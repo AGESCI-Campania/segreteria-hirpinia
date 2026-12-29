@@ -15,7 +15,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import Select, WebDriverWait
-from test_schermate import TELEFONO, Fotografo, _persona, browser  # noqa: F401
+from test_schermate import TELEFONO, Fotografo, _apri_riquadro, _persona, browser  # noqa: F401
 
 from apps.accounts.models import Ruolo
 from apps.anagrafica.models import (
@@ -380,13 +380,20 @@ def test_schermate_pattuglie(live_server, browser, settings, tmp_path, monkeypat
     scatta("componenti", "componenti", [incarico.organo_id])
     scatta("consiglio", "consiglio")
     scatta("calendario", "calendario")
-    scatta("riunione-nuova", "appuntamento_crea", [consiglio.pk, "riunione"])
+    foto.apri(reverse("pattuglie:appuntamento_crea", args=[consiglio.pk, "riunione"]))
+    _apri_riquadro(browser, "Altre opzioni")
+    time.sleep(0.6)  # il menu finisce di aprirsi
+    scatta("riunione-nuova")
     scatta("riunione-convocata", "appuntamento", [prossima.pk])
     scatta("presenze-verbale", "appuntamento", [svolta.pk])
     scatta("verbale-scrivi", "verbale", [svolta.pk])
     scatta("cruscotto-zona", "cruscotto")
     scatta("cruscotto-gruppo", "cruscotto", query="?gruppo=E9101")
-    scatta("modelli", "modelli")
+    foto.apri(reverse("pattuglie:modelli"))
+    _apri_riquadro(browser, "Sostituisci il modello")
+    _apri_riquadro(browser, "Consiglio di Zona")
+    time.sleep(0.6)  # il menu finisce di aprirsi
+    scatta("modelli")
     scatta("calendario-link", "calendario_link")
 
     # Mailing list, con un Google finto.

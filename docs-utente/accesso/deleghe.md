@@ -12,7 +12,7 @@ Entra con il **suo** account: non serve, e non bisogna, dare la propria password
 1. Premi il tuo nome in fondo al menu e scegli **Le mie deleghe**.
 2. Premi **Nuova delega**.
 3. Scegli il ruolo, scrivi l'**email della persona da delegare** e la **scadenza**.
-4. Conferma.
+4. Premi **Crea delega** e conferma: parte subito un'email.
 
 ![Le deleghe concesse](img/deleghe.jpg)
 
@@ -26,4 +26,4 @@ da quel momento. Se ce l'ha già, trova il ruolo in più sotto [**Cambia ruolo**
 - Chi riceve una delega non può passarla a un'altra persona.
 - Una delega non permette tutto: per esempio le nomine nell'organigramma e l'assegnazione dei ruoli
   restano a chi ha il ruolo.
-- Con **Revoca** la chiudi in qualunque momento. Se il tuo ruolo finisce, finiscono anche le deleghe.
+- Con **Revoca**, dopo la conferma, la chiudi in qualunque momento. Se il tuo ruolo finisce, finiscono anche le deleghe.

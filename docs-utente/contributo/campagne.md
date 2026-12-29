@@ -41,9 +41,16 @@ Possono farlo Responsabili di Zona, Segreteria e amministratori, non per delega.
 La campagna nasce **Aperta**: non c'è un passaggio separato per aprirla. I gruppi possono
 inserire solo fra le due date. La piattaforma non invia email: avvisa tu i capigruppo.
 
-!!! warning "Controlla prima di salvare"
-    La pagina della campagna non permette di cambiare anno, budget, tetto o date. Per una
-    correzione rivolgiti all'amministratore della piattaforma.
+## Correggere una campagna
+
+Finché la campagna è **Aperta** o **In valutazione**, sulla sua pagina premi **Modifica**. Possono
+farlo gli stessi che la creano, non per delega e non mentre impersonano qualcuno.
+
+- Puoi cambiare budget, tetto e date. Se cambi budget o tetto, la simulazione si cancella: va
+  rifatta.
+- L'anno si cambia solo se non ci sono ancora partecipazioni.
+
+Dopo la chiusura i dati non si cambiano più.
 
 ![Campagna aperta con i pulsanti e l'elenco delle partecipazioni](img/campagna-aperta.jpg)
 
@@ -67,10 +74,10 @@ Controlla in particolare gli IBAN: senza, la campagna non si chiude. Ogni capogr
 
 ## Passare alla valutazione
 
-Quando l'inserimento è finito premi **Avvia valutazione**. Parte subito, senza chiedere conferma,
-anche se la data di fine non è ancora arrivata. I campi CFM, CFA e CCG diventano **Approvata** da
-soli; le altre tipologie restano da valutare.
+Quando l'inserimento è finito premi **Avvia valutazione** e conferma. Puoi farlo anche se la data
+di fine non è ancora arrivata. I campi CFM, CFA e CCG diventano **Approvata** da soli; le altre
+tipologie restano da valutare.
 
 Se serve ancora inserire qualcosa, finché la campagna è in valutazione puoi premere **Riapri
-campagna**: le decisioni già prese restano, le simulazioni vengono cancellate. Per inserire devi
+campagna** e confermare: le decisioni già prese restano, le simulazioni vengono cancellate. Per inserire devi
 comunque essere dentro le due date.

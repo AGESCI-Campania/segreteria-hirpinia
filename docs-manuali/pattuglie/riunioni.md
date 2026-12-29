@@ -4,7 +4,8 @@
 
 Dalla pagina della pattuglia scegli **Nuova riunione**. Servono giorno, ora di inizio e di fine,
 luogo o link, e l'ordine del giorno, un punto per riga. Per Consiglio, Comitato e Comitato Allargato i
-punti previsti si scelgono da un elenco e se ne possono aggiungere altri.
+punti previsti si scelgono da un elenco e se ne possono aggiungere altri. La descrizione e il
+promemoria sono in **Altre opzioni**.
 
 ![Nuova riunione del Consiglio](img/riunione-nuova.jpg)
 
@@ -16,11 +17,11 @@ verbale.
 ![Una riunione convocata](img/riunione-convocata.jpg)
 
 La convocazione non parte da sola: si invia con il pulsante **Invia la convocazione ai
-componenti**. Sotto il titolo *Email* si vede a quante persone è arrivata e chi non ha un
-indirizzo.
+componenti** e conferma. Sotto il titolo *Email* si vede a quante persone è arrivata e chi non ha un
+indirizzo. Anche per annullare la riunione serve una conferma.
 
 Il **promemoria** parte invece da solo, tre giorni prima o quando indicato nella riunione, fra le
-8 e le 20. Per non riceverlo si lascia vuoto il campo.
+8 e le 20. Per non riceverlo si lascia vuoto il campo in **Altre opzioni**.
 
 ## Segnare le presenze
 
@@ -49,3 +50,4 @@ convocati e i capigruppo.
 - Verbale e convocazione del Comitato Allargato sono quelli del Comitato, con in più la frase
   sugli incaricati alle Branche e ai Settori, invitati senza diritto di voto.
 - Per correggere un verbale pubblicato va prima riportato in bozza.
+- Pubblicazione, ritorno in bozza ed eliminazione di un allegato chiedono conferma.

@@ -14,7 +14,12 @@ class CampagnaForm(forms.ModelForm):
 
     anno = forms.IntegerField(min_value=ANNO_MINIMO, max_value=ANNO_MASSIMO)
     budget = forms.DecimalField(max_digits=10, decimal_places=2, min_value=0)
-    tetto_per_partecipazione = forms.DecimalField(max_digits=10, decimal_places=2, min_value=0)
+    tetto_per_partecipazione = forms.DecimalField(
+        max_digits=10,
+        decimal_places=2,
+        min_value=0,
+        initial=Campagna._meta.get_field("tetto_per_partecipazione").default,
+    )
 
     class Meta:
         model = Campagna

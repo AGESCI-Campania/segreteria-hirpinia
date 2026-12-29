@@ -9,6 +9,9 @@ I capigruppo vedono il proprio.
 
 ![Cruscotto di un gruppo](img/cruscotto-gruppo.jpg)
 
+Dal telefono le sezioni come **Presenze dei capi** e **Riunioni svolte** partono chiuse: tocca
+il titolo per aprirle.
+
 - La percentuale è il **totale delle presenze diviso il totale delle convocazioni**. Contano solo
   le riunioni svolte.
 - I capi di un gruppo sono quelli censiti nel gruppo o in servizio in una sua unità: un capo può

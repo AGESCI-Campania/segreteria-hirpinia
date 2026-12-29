@@ -35,8 +35,12 @@ la pagina si aggiorna da sola quando il programma cambia.
 - **incarico** da eleggere e **posti**: maschili, femminili e indifferenti (per un
   candidato di qualunque sesso);
 - il **punto** dell'ordine del giorno a cui appartiene;
-- le **candidature** man mano che arrivano: un capo dell'elenco oppure, per chi non c'è,
-  un nome scritto con il suo sesso, e la data di arrivo.
+- le **candidature** man mano che arrivano, nel riquadro **Aggiungi una candidatura**: un
+  capo dell'elenco oppure, per chi non c'è, un nome scritto con il suo sesso, e la data di
+  arrivo.
+
+Prima di togliere una candidatura, o di eliminare una posizione, un punto o una riga del
+programma, la piattaforma chiede conferma.
 
 ![Elezioni e candidature](img/elezioni-candidature.jpg)
 

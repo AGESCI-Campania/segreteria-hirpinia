@@ -5,6 +5,9 @@ amministratori e Responsabili di Zona.
 
 ![Organigramma](img/organigramma.jpg)
 
+Ogni area è un riquadro da aprire e chiudere, con accanto il numero di incarichi. Dal telefono
+i riquadri partono chiusi: tocca il nome dell'area.
+
 ## Gli incarichi sempre presenti
 
 Ogni anno l'organigramma contiene già questi incarichi, anche quando sono vacanti:
@@ -140,6 +143,9 @@ I gruppi in tutoraggio finiscono con l'anno associativo, il 30 settembre, o prim
 Comitato. Una delega invece può continuare: se chiudi il mandato prima, la pagina elenca le deleghe
 con una spunta, e la togli a quelle da lasciare fino alla loro data. Il tutoraggio serve per sapere chi
 segue un gruppo: non apre accessi.
+
+Prima di chiudere un tutoraggio o una delega, o di togliere un mandato passato, la piattaforma
+chiede conferma.
 
 ## Rivedere deleghe e tutoraggi ogni anno
 

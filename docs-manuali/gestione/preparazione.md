@@ -29,7 +29,8 @@ precedente non raggiunge il quorum.
 ## La pagina dell'assemblea
 
 È il punto di partenza per tutto: aventi diritto, convocazioni, sistema di voto, file,
-comitato elettorale, ufficio di presidenza, ordine del giorno ed elezioni.
+comitato elettorale, ufficio di presidenza, ordine del giorno ed elezioni. Per cambiare
+sistema o modalità di voto apri il riquadro **Cambia il sistema di voto**.
 
 ![Pagina dell'assemblea](img/assemblea-dettaglio.jpg)
 

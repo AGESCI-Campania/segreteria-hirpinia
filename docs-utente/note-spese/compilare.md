@@ -19,11 +19,11 @@ nell'anno associativo in corso. Se ti manca il menu, scrivi alla segreteria.
 
 !!! warning "Controlla prima di proseguire"
     Evento, incarico e IBAN non si modificano dopo, e le righe e gli allegati non si
-    cancellano. Se sbagli, premi **Annulla** sulla nota e rifalla.
+    cancellano. Se sbagli, premi **Annulla la nota** e rifalla.
 
 ## Aggiungi le spese
 
-![Nota in bozza con i pulsanti «Invia» e «Annulla» e tre righe di spesa](img/bozza.jpg)
+![Nota in bozza con i pulsanti «Invia» e «Annulla la nota» e tre righe di spesa](img/bozza.jpg)
 
 Per treno, parcheggio, alloggio, vitto, materiale e simili premi **Aggiungi riga**: scegli
 **Categoria**, **Data** e **Importo**. Per i viaggi scrivi la **Tratta (da/a)**, per le altre
@@ -53,8 +53,9 @@ file per riga. Servono per tutte le spese tranne le righe auto. Le foto vengono 
 
 ## Invia e segui lo stato
 
-Premi **Invia**. La nota riceve un numero e non è più modificabile. Serve almeno una riga,
-con gli allegati richiesti. Finché è **Inviata** puoi ancora premere **Annulla**.
+Premi **Invia** e conferma. La nota riceve un numero e non è più modificabile. Serve almeno
+una riga, con gli allegati richiesti. Finché è **Inviata** puoi ancora premere **Annulla la
+nota**.
 
 ![Elenco «Note spese» con numero, evento e stato di ogni nota](img/elenco.jpg)
 

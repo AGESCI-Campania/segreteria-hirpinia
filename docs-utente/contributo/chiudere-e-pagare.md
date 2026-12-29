@@ -39,7 +39,7 @@ dopo una nuova decisione, simula di nuovo.
 
 ## Chiudere
 
-Premi **Chiudi campagna**. La chiusura si ferma se:
+Premi **Chiudi campagna** e conferma. La chiusura si ferma se:
 
 - restano partecipazioni **Inserite** o con **Documenti richiesti**;
 - un gruppo con partecipazioni approvate non ha un IBAN valido. Il messaggio elenca i codici: fai
@@ -48,7 +48,7 @@ Premi **Chiudi campagna**. La chiusura si ferma se:
 ![Messaggio che elenca i gruppi senza IBAN](img/chiusura-bloccata.jpg)
 
 !!! warning "La chiusura non si annulla"
-    Il pulsante agisce subito, senza conferma. Una campagna chiusa non si riapre: fai prima una
+    Dopo la conferma gli importi sono fissati: una campagna chiusa non si riapre. Fai prima una
     simulazione e controllala.
 
 Dopo la chiusura compare il **Riepilogo** con il **Residuo fondo Fo.Ca.** Ogni gruppo vede le
@@ -61,6 +61,10 @@ documento con i totali per gruppo.
 
 1. Premi **Genera bonifici**.
 2. Controlla la **Causale**, scegli il **Formato** (CSV o XLSX) e premi **Scarica**.
+
+Se un gruppo da pagare ha l'IBAN mancante o non valido, il file non si genera: il messaggio elenca
+i codici dei gruppi. La causale proposta si cambia nelle
+[Impostazioni](../amministrazione/impostazioni.md#contributo-foca).
 
 ![Pagina Genera bonifici con causale e formato](img/bonifici.jpg)
 
@@ -82,8 +86,8 @@ poi premi **Liquida**.
 ## Capi trasferiti e gruppi disattivati
 
 - **Capo trasferito** prima della liquidazione: quando l'importazione dell'anagrafica lo rileva, la
-  partecipazione passa al nuovo gruppo con lo stesso importo. Scarica di nuovo il file e controlla
-  l'IBAN del nuovo gruppo: dopo la chiusura non viene ricontrollato.
+  partecipazione passa al nuovo gruppo con lo stesso importo. Scarica di nuovo il file: serve un
+  IBAN valido anche per il nuovo gruppo.
 - **[Gruppo disattivato](../anagrafica/gruppi.md)** prima della liquidazione: nella campagna di quell'anno le sue
   partecipazioni ancora attribuite vengono respinte («Gruppo non più attivo») e non si pagano. Gli
   altri importi non cambiano: la somma va nel residuo. Importa prima gli eventuali trasferimenti.

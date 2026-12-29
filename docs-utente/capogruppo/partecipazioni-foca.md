@@ -63,3 +63,9 @@ ripetere il form per ognuna:
     Se nell'anteprima noti righe sbagliate, non confermare l'importazione:
     correggi il file e ricaricalo. Dopo la conferma una partecipazione non si
     può più correggere né eliminare dalla piattaforma: avvisa la Segreteria di Zona.
+
+## Se la Zona chiede un documento o respinge
+
+Arriva un'email a chi ha inserito la partecipazione e ai capigruppo. Lo stesso motivo lo leggi
+nella pagina della campagna, sotto lo stato. Per i documenti premi **Carica allegato**: vedi
+[come si carica](../contributo/valutare.md#che-cosa-riceve-il-gruppo).

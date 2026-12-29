@@ -111,3 +111,13 @@ def test_percorso_sul_telefono_torna_alla_voce_precedente_con_un_indirizzo():
     html = render_to_string("agesci_theme/partials/breadcrumb.html", contesto)
     # «Amministrazione» non ha una pagina: resta nel percorso, ma non è un link.
     assert 'href=""' not in html and "Amministrazione" in html
+
+
+def test_nessuna_classe_di_visualizzazione_inesistente():
+    """`sm:table-cell` non esiste (è `sm:d-table-cell`): con `d-none` accanto la cella sparisce e i
+    valori finiscono sotto la colonna sbagliata."""
+    sbagliata = re.compile(
+        r"(?<![\w:-])(?:sm|md|lg|xl|2xl):(?:none|block|inline|inline-block|flex|table-cell|grid)(?![\w-])"
+    )
+    trovate = {p.name: sbagliata.findall(p.read_text()) for p in TEMPLATE}
+    assert not {nome: classi for nome, classi in trovate.items() if classi}

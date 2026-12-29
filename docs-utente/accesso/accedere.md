@@ -57,8 +57,15 @@ In fondo alla barra laterale, premendo il tuo nome trovi:
 - **Le mie sessioni**: i dispositivi da cui sei entrato. Se non ne riconosci uno premi **Termina** e
   cambia la password;
 - **Sicurezza account**, **Cambia password** e **Preferenze**;
+- **Installa l'app**, se il dispositivo lo permette: vedi [Installare l'app](installare-app.md);
 - **Esci**.
 
 ![Il menu con il proprio nome](img/menu-account.jpg)
 
-Dal telefono la barra laterale si apre con il pulsante tondo in basso a sinistra.
+Dal telefono la barra laterale si apre con il pulsante in alto a destra.
+
+## «Da fare»
+
+Nella **Home**, in cima, **Da fare** elenca che cosa ti aspetta, per esempio note spese o
+partecipazioni da guardare: tocca una voce per andarci. Le cose urgenti hanno l'etichetta
+**Urgente**. Più sotto trovi i **Prossimi appuntamenti**, se ci sono, e **Tutte le funzioni**.

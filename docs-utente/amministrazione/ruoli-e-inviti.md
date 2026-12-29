@@ -26,7 +26,8 @@ del Comitato di Zona. Amministratori, Segreteria e Responsabili devono attivare 
 [verifica in due passaggi](../accesso/accedere.md).
 
 !!! warning "La revoca è immediata"
-    **Revoca** non chiede conferma. Chiude anche le deleghe nate da quel ruolo.
+    **Revoca** chiede conferma, poi toglie subito il ruolo. Chiude anche le deleghe nate da
+    quel ruolo.
 
 ## Inviti
 
@@ -34,7 +35,7 @@ Amministratori e Segreteria invitano chi non ha ancora un account:
 
 1. Premi **Nuovo invito**.
 2. Scrivi l'**Email del destinatario**, scegli **Amministratore** o **Segreteria**.
-3. Premi **Invia invito**.
+3. Premi **Invia invito** e conferma: l'email parte subito.
 
 ![Modulo «Invia un invito di attivazione»](img/invito.jpg)
 
@@ -47,8 +48,8 @@ precedente. **Storico inviti** mostra stato e tentativi.
 
 In **Allowlist gruppi** (amministratori, Segreteria e Responsabili di Zona, anche per
 delega) stanno le email autorizzate come account di gruppo. Aggiungine una con **Nuova voce** (**Codice gruppo** ed
-**Email**). Seleziona le righe e premi **Invia inviti selezionati**: l'invito parte per chi
-non è mai entrato, di un gruppo attivo. Chi si registra con un'email in elenco diventa
+**Email**). Le righe di chi non è mai entrato, di un gruppo attivo, sono già selezionate
+(**Seleziona tutti quelli mai entrati**). Premi **Invia inviti selezionati** e conferma. Chi si registra con un'email in elenco diventa
 subito account di gruppo.
 
 ![Allowlist con email, gruppo, stato dell'accesso e pulsanti](img/allowlist.jpg)
@@ -65,7 +66,7 @@ deleghe e permette di revocarle. Per crearne una vedi [Deleghe](../accesso/deleg
 ## Sessioni aperte
 
 **Sessioni utente** (amministratori e Segreteria) elenca chi è collegato, con indirizzo IP e
-browser. **Termina** disconnette quella sessione; se è la tua, esci.
+browser. **Termina**, dopo la conferma, disconnette quella sessione; se è la tua, esci.
 
 ![Elenco «Sessioni utente»](img/sessioni.jpg)
 

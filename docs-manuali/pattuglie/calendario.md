@@ -20,7 +20,8 @@ calendario, e si possono usare tutti o solo quelli che servono:
 Chi ha più ruoli trova qui i calendari del ruolo che sta usando: per quello del Comitato bisogna
 operare con il ruolo che lo vede. I link già creati continuano a funzionare con qualunque ruolo.
 
-Scegli **Crea il link**, poi:
+Scegli **Crea il link**, poi (per rifare o disattivare un link la piattaforma chiede
+conferma):
 
 - **Aggiungi a iPhone**, dal telefono, apre l'app Calendario e chiede conferma;
 - **Aggiungi a Google Calendar** va aperto **dal computer**; poi il calendario compare anche sul

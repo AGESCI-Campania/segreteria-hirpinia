@@ -35,6 +35,8 @@ from apps.note_spese.models import (
     CategoriaSpesa,
     Evento,
     FasciaTariffaChilometrica,
+    GiornoSettimana,
+    ImpostazioniNoteSpese,
     Localita,
     TariffaChilometrica,
 )
@@ -275,8 +277,6 @@ def test_schermate_gestione_zona(
     scatta(NOTE, "da-integrare", url("note_spese:nota_dettaglio", args=[verifica.pk]))
 
     foto.accedi(admin)
-    scatta(NOTE, "impostazioni", url("note_spese:impostazioni"))
-
     # --- Ruoli, inviti, allowlist, deleghe, sessioni ---
     inviti.crea_invito(
         email="nuova.segreteria@example.org", creato_da=admin, ruolo_proposto="SEGRETERIA"
@@ -332,11 +332,23 @@ def test_schermate_gestione_zona(
             "mailing_list_caselle_solo_invio": "info@example.org",
         },
     )
+    ImpostazioniNoteSpese.objects.update_or_create(
+        pk=1,
+        defaults={
+            "autorizzazione_rdz": "SINGOLA",
+            "report_giorni_settimana": [GiornoSettimana.choices[0][0]],
+            "report_orario": datetime.time(8, 0),
+            "report_destinatari_segreteria": True,
+        },
+    )
     foto.accedi(admin)
-    foto.apri(url("core:impostazioni"))
+    scatta(AMMINISTRAZIONE, "impostazioni", url("core:impostazioni"))
+    foto.apri(url("core:impostazioni") + "?sezione=email")
     time.sleep(1.5)  # l'editor della firma si carica
-    scatta(AMMINISTRAZIONE, "impostazioni")
-    scatta(AMMINISTRAZIONE, "email-elenco", url("core:template_email_lista"))
+    scatta(AMMINISTRAZIONE, "email-elenco")
+    foto.apri(url("core:impostazioni") + "?sezione=nota-spese")
+    time.sleep(0.8)
+    scatta(AMMINISTRAZIONE, "impostazioni-nota-spese")
     modello = TemplateEmail.objects.get(codice="nota_spese_respinta")
     foto.apri(url("core:template_email_modifica", args=[modello.pk]))
     time.sleep(1.5)

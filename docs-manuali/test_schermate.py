@@ -160,6 +160,17 @@ class Fotografo:
         immagine.save(destinazione, "JPEG", quality=82, optimize=True)
 
 
+def _apri_riquadro(browser, titolo: str) -> None:
+    """Apre il primo riquadro richiudibile con quel titolo, come farebbe l'utente."""
+    trovato = browser.execute_script(
+        "var s = Array.from(document.querySelectorAll('summary'))"
+        ".find(e => e.textContent.trim() === arguments[0]);"
+        "if (s) { s.parentElement.open = true; } return !!s;",
+        titolo,
+    )
+    assert trovato, titolo
+
+
 def _scenario():
     """Un'assemblea primaverile con voto in app, preparata e in corso."""
     segreteria = _persona(
@@ -271,6 +282,7 @@ def test_schermate(live_server, browser, settings):
     f.apri("/assemblee/nuova/")
     f.scatta("gestione", "assemblea-nuova")
     f.apri(f"/assemblee/{pk}/")
+    _apri_riquadro(browser, "Cambia il sistema di voto")
     f.scatta("gestione", "assemblea-dettaglio")
     # Autocompletamento dell'ufficio di presidenza: l'URL ha già ?per=incarichi.
     _verifica_autocompletamento(browser, "ricerca-incarico", "Bru", "Bruno Marta")
@@ -286,6 +298,7 @@ def test_schermate(live_server, browser, settings):
     f.scatta("gestione", "aventi-riallinea")
     elenco_assemblea.applica_riallinea(assemblea, segreteria)
     f.apri(f"/assemblee/{pk}/elezioni/")
+    _apri_riquadro(browser, "Aggiungi una candidatura")
     f.scatta("gestione", "elezioni-candidature")
     f.apri(f"/assemblee/{pk}/odg/")
     f.scatta("gestione", "ordine-del-giorno")

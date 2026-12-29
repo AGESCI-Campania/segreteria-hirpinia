@@ -16,6 +16,9 @@ l'andamento mese per mese e l'elenco delle riunioni.
   indica che il capo non era convocato.
 - Per il Consiglio di Zona vedi le presenze dei capigruppo del tuo gruppo.
 - **PDF** ed **Excel** scaricano gli stessi dati.
+- Sul telefono le sezioni del cruscotto sono chiuse: tocca il titolo per aprirle.
+- Dal telefono alcune sezioni, come **Presenze dei capi**, partono chiuse: tocca il titolo per
+  aprirle.
 
 Dei capi degli altri gruppi non vedi le presenze nel cruscotto, solo la media di Zona.
 

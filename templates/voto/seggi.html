@@ -12,7 +12,6 @@
     Dopo ogni voto la pagina mostra la ricevuta per 30 secondi e poi si azzera.
   </p>
 
-  {% for messaggio in messages %}<div class="alert theme-{% if messaggio.tags == 'error' %}danger{% else %}success{% endif %} mb-5" role="status">{{ messaggio }}</div>{% endfor %}
 
   {% if nuova %}
     <div class="card mb-7">

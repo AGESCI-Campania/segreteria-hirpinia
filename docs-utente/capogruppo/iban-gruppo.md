@@ -31,14 +31,17 @@ alla pagina.
 ![Conferma di salvataggio](img/gestione-gruppo-salvato.jpg)
 
 !!! warning "Verifica l'IBAN con attenzione"
-    Un IBAN sbagliato o mancante **blocca il bonifico** al momento della
-    liquidazione del contributo: il gruppo non riceve l'accredito finché
-    l'IBAN non viene corretto. Ricontrolla ogni carattere prima di salvare.
+    Un IBAN mancante o non valido **blocca la chiusura della campagna e il
+    file dei bonifici**. Un IBAN valido ma di un altro conto porta i soldi
+    altrove. Ricontrolla ogni carattere prima di salvare.
 
 Se inserisci un IBAN con un formato non valido (lunghezza sbagliata, caratteri
 non ammessi, codice paese sconosciuto), la piattaforma rifiuta il salvataggio e
 mostra un messaggio di errore sotto il campo, senza salvare nulla: correggi il
 valore e premi di nuovo **Salva**.
+
+Il controllo si fa quando cambi l'IBAN. Se quello già salvato non è valido, puoi
+salvare gli altri dati: la pagina ti avvisa di correggerlo.
 
 ## Altri campi di questa pagina
 
