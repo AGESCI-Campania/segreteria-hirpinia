@@ -218,6 +218,13 @@ class IncaricoZona(models.Model):
         help_text="Solo per Deleghe, Settori e Supporto tecnico. Chi ha l'incarico vede l'elenco "
         "dei tirocinanti di tutta la Zona e decide chi è in tirocinio e chi lo ha completato.",
     )
+    preferenza_comitato = models.BooleanField(
+        "Scelta preferenziale nel Comitato",
+        default=False,
+        db_default=False,
+        help_text="Solo per le deleghe. Chi nomina vede prima i membri del Comitato, ma può "
+        "scegliere chiunque.",
+    )
     ruolo_tipo = models.CharField(
         "Ruolo in Zona",
         max_length=10,

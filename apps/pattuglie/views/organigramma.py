@@ -18,7 +18,7 @@ from apps.core.mixins import BreadcrumbExtraMixin
 from apps.organizzazione.models import anno_scout_corrente
 
 from .. import durata, nomine, organigramma
-from ..forms import CessaForm, IncaricoZonaForm, NominaForm
+from ..forms import CessaForm, DelegaForm, IncaricoZonaForm, NominaForm, ScadenzaForm
 from ..models import AreaIncarico, IncaricoZona, NominaZona, Posto
 from ..permessi import puo_gestire_organigramma, puo_vedere_organigramma
 from ..ricerca import cerca_capi
@@ -104,17 +104,26 @@ class OrganigrammaView(VedeOrganigrammaMixin, View):
 class IncaricoCreaView(GestisceOrganigrammaMixin, View):
     titolo_breadcrumb = "Nuovo incarico"
     template_name = "pattuglie/incarico_form.html"
+    form_class: type[IncaricoZonaForm | DelegaForm] = IncaricoZonaForm
+
+    def _nuovo(self, anno) -> IncaricoZona:
+        return IncaricoZona(anno_scout=anno)
+
+    def _creato(self, request, incarico):
+        messages.success(request, "Incarico creato. Ora puoi nominare gli incaricati.")
+        return redirect("pattuglie:incarico", pk=incarico.pk)
 
     def _contesto(self, form, anno):
         return {"form": form, "anno": anno, "url_annulla": _url_organigramma(anno)}
 
     def get(self, request):
         anno = _anno_richiesto(request.GET.get("anno"))
-        return render(request, self.template_name, self._contesto(IncaricoZonaForm(), anno))
+        form = self.form_class(instance=self._nuovo(anno))
+        return render(request, self.template_name, self._contesto(form, anno))
 
     def post(self, request):
         anno = _anno_richiesto(request.GET.get("anno"))
-        form = IncaricoZonaForm(request.POST, instance=IncaricoZona(anno_scout=anno))
+        form = self.form_class(request.POST, instance=self._nuovo(anno))
         if form.is_valid():
             try:
                 incarico = organigramma.salva_incarico(request, form.instance)
@@ -123,9 +132,24 @@ class IncaricoCreaView(GestisceOrganigrammaMixin, View):
             except PermissionDenied as exc:
                 form.add_error(None, messaggio_utente(exc))
             else:
-                messages.success(request, "Incarico creato. Ora puoi nominare gli incaricati.")
-                return redirect("pattuglie:incarico", pk=incarico.pk)
+                return self._creato(request, incarico)
         return render(request, self.template_name, self._contesto(form, anno))
+
+
+class DelegaCreaView(IncaricoCreaView):
+    titolo_breadcrumb = "Nuova delega"
+    template_name = "pattuglie/delega_form.html"
+    form_class = DelegaForm
+
+    def _nuovo(self, anno) -> IncaricoZona:
+        return IncaricoZona(anno_scout=anno, area=AreaIncarico.DELEGHE, diarchia=False)
+
+    def _creato(self, request, incarico):
+        if len(incarico.posti) > 1:
+            messages.success(request, "Delega creata. Ora puoi scegliere a chi affidarla.")
+            return redirect("pattuglie:incarico", pk=incarico.pk)
+        messages.success(request, "Delega creata. Ora scegli a chi affidarla.")
+        return redirect("pattuglie:nomina", pk=incarico.pk, posto=incarico.posti[0].value)
 
 
 class IncaricoDettaglioView(GestisceOrganigrammaMixin, View):
@@ -157,7 +181,12 @@ class IncaricoDettaglioView(GestisceOrganigrammaMixin, View):
 
 class IncaricoModificaView(GestisceOrganigrammaMixin, View):
     titolo_breadcrumb = "Modifica incarico"
-    template_name = "pattuglie/incarico_form.html"
+
+    def _pagina(self, request, incarico, dati=None):
+        """Il modulo e la pagina giusti: una delega ha i suoi."""
+        if incarico.area == AreaIncarico.DELEGHE:
+            return DelegaForm(dati, instance=incarico), "pattuglie/delega_form.html"
+        return IncaricoZonaForm(dati, instance=incarico), "pattuglie/incarico_form.html"
 
     def _contesto(self, form, incarico):
         return {
@@ -169,12 +198,12 @@ class IncaricoModificaView(GestisceOrganigrammaMixin, View):
 
     def get(self, request, pk):
         incarico = get_object_or_404(IncaricoZona, pk=pk)
-        form = IncaricoZonaForm(instance=incarico)
-        return render(request, self.template_name, self._contesto(form, incarico))
+        form, pagina = self._pagina(request, incarico)
+        return render(request, pagina, self._contesto(form, incarico))
 
     def post(self, request, pk):
         incarico = get_object_or_404(IncaricoZona, pk=pk)
-        form = IncaricoZonaForm(request.POST, instance=incarico)
+        form, pagina = self._pagina(request, incarico, request.POST)
         if form.is_valid():
             try:
                 organigramma.salva_incarico(request, form.instance)
@@ -183,9 +212,12 @@ class IncaricoModificaView(GestisceOrganigrammaMixin, View):
             except PermissionDenied as exc:
                 form.add_error(None, messaggio_utente(exc))
             else:
-                messages.success(request, "Incarico aggiornato.")
+                delega = incarico.area == AreaIncarico.DELEGHE
+                messages.success(
+                    request, "Delega aggiornata." if delega else "Incarico aggiornato."
+                )
                 return redirect("pattuglie:incarico", pk=pk)
-        return render(request, self.template_name, self._contesto(form, incarico))
+        return render(request, pagina, self._contesto(form, incarico))
 
 
 class IncaricoEliminaView(GestisceOrganigrammaMixin, View):
@@ -239,6 +271,11 @@ class NominaView(GestisceOrganigrammaMixin, View):
                 "capo": capo,
                 "in_comitato": incarico.area == AreaIncarico.COMITATO,
                 "torna": request.POST.get("torna") or request.GET.get("torna", ""),
+                "membri": (
+                    nomine.membri_da_scegliere(incarico, posto)
+                    if incarico.preferenza_comitato and esito is None
+                    else []
+                ),
             },
         )
 
@@ -303,9 +340,58 @@ class DurataView(GestisceOrganigrammaMixin, View):
             capo = Capo.objects.filter(pk=request.GET.get("capo", "")).first()
             proposta = durata.proposta(incarico, capo, inizio)
         except ValueError, OverflowError:
-            return JsonResponse({"fine": None, "nota": ""})
-        fine = proposta.fine.isoformat() if proposta.fine else None
-        return JsonResponse({"fine": fine, "nota": proposta.nota})
+            return JsonResponse({"fine": None, "nota": "", "scelte": []})
+        return JsonResponse(
+            {
+                "fine": proposta.fine,
+                "nota": proposta.nota,
+                "scelte": [
+                    {"etichetta": f"{motivo}: {fine:%d/%m/%Y}", "fine": fine}
+                    for motivo, fine in proposta.scelte
+                ],
+            }
+        )
+
+
+class ScadenzaView(GestisceOrganigrammaMixin, View):
+    """Prolunga una nomina: prima la data, poi gli avvisi e la conferma."""
+
+    titolo_breadcrumb = "Cambia la scadenza"
+
+    def _pagina(self, request, nomina, form, blocchi=(), avvisi=(), conferma=False):
+        contesto = {
+            "nomina": nomina,
+            "form": form,
+            "blocchi": blocchi,
+            "avvisi": avvisi,
+            "conferma": conferma,
+            "minimo": nomina.data_fine + durata.UN_GIORNO,
+            "in_comitato": nomina.incarico.area == AreaIncarico.COMITATO,
+        }
+        return render(request, "pattuglie/scadenza.html", contesto)
+
+    def _nomina(self, pk) -> NominaZona:
+        return get_object_or_404(NominaZona.objects.select_related("incarico", "capo"), pk=pk)
+
+    def get(self, request, pk):
+        return self._pagina(request, self._nomina(pk), ScadenzaForm())
+
+    def post(self, request, pk):
+        nomina = self._nomina(pk)
+        form = ScadenzaForm(request.POST)
+        if not form.is_valid() or "cambia" in request.POST:
+            return self._pagina(request, nomina, form)
+        nuova_fine = form.cleaned_data["nuova_fine"]
+        blocchi, avvisi = nomine.verifica_scadenza(nomina, nuova_fine)
+        if "conferma" not in request.POST or blocchi:
+            return self._pagina(request, nomina, form, blocchi, avvisi, not blocchi)
+        try:
+            nomine.cambia_scadenza(request, nomina, nuova_fine)
+        except (PermissionDenied, ValidationError) as exc:
+            form.add_error(None, messaggio_utente(exc))
+            return self._pagina(request, nomina, form)
+        messages.success(request, f"L'incarico finirà il {nuova_fine:%d/%m/%Y}.")
+        return redirect("pattuglie:incarico", pk=nomina.incarico_id)
 
 
 class NominaCessaView(GestisceOrganigrammaMixin, View):
@@ -314,10 +400,15 @@ class NominaCessaView(GestisceOrganigrammaMixin, View):
         futura = nomina.futura
         form = CessaForm(request.POST)
         if not form.is_valid():
-            messages.error(request, form.errors["ultimo_giorno"][0])
+            messages.error(request, next(iter(form.errors.values()))[0])
             return redirect("pattuglie:incarico", pk=nomina.incarico_id)
         try:
-            nomine.cessa(request, nomina, form.cleaned_data["ultimo_giorno"])
+            nomine.cessa(
+                request,
+                nomina,
+                form.cleaned_data["ultimo_giorno"],
+                deleghe_da_tenere=form.deleghe_da_tenere(),
+            )
         except (PermissionDenied, ValidationError) as exc:
             messages.error(request, messaggio_utente(exc))
         else:

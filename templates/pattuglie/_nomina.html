@@ -17,6 +17,7 @@
       <button type="submit" class="btn-solid theme-primary btn-sm">{% if n.capo.utente %}Rimanda l'invito{% else %}Collega o crea l'account{% endif %}</button>
     </form>
   {% endif %}
+  {% if n.data_fine >= oggi %}<p><a href="{% url 'pattuglie:nomina_scadenza' n.pk %}" class="btn-outline theme-primary btn-sm">Cambia la scadenza</a></p>{% endif %}
   <form method="post" action="{% url 'pattuglie:nomina_cessa' n.pk %}" class="border-top pt-5 mb-5">
     {% csrf_token %}
     {% if not n.futura %}
@@ -27,10 +28,23 @@
         <div class="form-text">Con la data di oggi si chiude subito.</div>
       </div>
     {% endif %}
-    {% if n.si_chiudono %}<p class="mb-3">Finisce insieme anche: {{ n.si_chiudono|join:", " }}.</p>{% endif %}
+    {% if n.si_chiudono.deleghe %}
+      <fieldset class="mb-3">
+        <legend class="fs-md">Deleghe da chiudere insieme</legend>
+        {% for d in n.si_chiudono.deleghe %}
+          <input type="hidden" name="deleghe" value="{{ d.pk }}">
+          <div class="form-field mb-1">
+            <input type="checkbox" name="chiudi_deleghe" value="{{ d.pk }}" id="chiudi-{{ n.pk }}-{{ d.pk }}" class="check" checked>
+            <label for="chiudi-{{ n.pk }}-{{ d.pk }}">{{ d.incarico.nome }}, fino al {{ d.data_fine|date:"d/m/Y" }}</label>
+          </div>
+        {% endfor %}
+        <p class="form-text">Togli la spunta alle deleghe da lasciare fino alla loro data.</p>
+      </fieldset>
+    {% endif %}
+    {% if n.si_chiudono.tutoraggi %}<p class="mb-3">Finisce anche il tutoraggio di: {% for t in n.si_chiudono.tutoraggi %}{{ t.gruppo.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
     <div class="form-field mb-3">
       <input type="checkbox" id="conferma-cessa-{{ n.pk }}" class="check" required>
-      <label for="conferma-cessa-{{ n.pk }}">{% if n.futura %}Annulla la nomina{% else %}Chiudi l'incarico, con ruolo e deleghe{% endif %}</label>
+      <label for="conferma-cessa-{{ n.pk }}">{% if n.futura %}Annulla la nomina{% else %}Chiudi l'incarico, con il ruolo e gli accessi che ne dipendono{% endif %}</label>
     </div>
     <button type="submit" class="btn-outline theme-danger btn-sm">{% if n.futura %}Annulla la nomina{% else %}Cessa l'incarico{% endif %}</button>
   </form>

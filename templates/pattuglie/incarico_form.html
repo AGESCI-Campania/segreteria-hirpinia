@@ -7,6 +7,7 @@
   <div class="row justify-content-center">
     <div class="lg:col-8">
       <h1>{% if incarico %}Modifica incarico{% else %}Nuovo incarico{% endif %}</h1>
+      {% if not incarico %}<p class="fg-2">Per affidare un tema a una o più persone, come la Formazione Capi, usa <a href="{% url 'pattuglie:delega_crea' %}?anno={{ anno|stringformat:'d' }}">Nuova delega</a>.</p>{% endif %}
       <form method="post" id="form-incarico">
         {% csrf_token %}
         {{ form.non_field_errors }}
@@ -23,7 +24,6 @@
                 </div>
                 {% if campo.name == "area" %}
                   <div class="alert theme-info mb-5"><div>
-                    <p class="mb-1" data-aree="DELEGHE"><strong>Deleghe:</strong> un tema affidato a una o più persone, come la Formazione Capi. Non dà un posto in Comitato: chi è stato eletto si nomina prima fra i «Membri eletti del Comitato», poi riceve la delega.</p>
                     <p class="mb-1" data-aree="BRANCHE"><strong>Branche:</strong> incaricati di branca in più rispetto a L/C, E/G e R/S, che ci sono già ogni anno.</p>
                     <p class="mb-1" data-aree="SETTORI"><strong>Settori:</strong> incaricati di un settore. Sono sempre invitati al Comitato Allargato.</p>
                     <p class="mb-1" data-aree="SUPPORTO"><strong>Supporto tecnico:</strong> chi aiuta la Zona con un compito pratico, per esempio la segreteria o il sito.</p>

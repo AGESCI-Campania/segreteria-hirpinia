@@ -3,6 +3,7 @@
   <span class="fg-2">{% if n.futura %}dal {{ n.data_inizio|date:"d/m/Y" }} {% endif %}fino al {{ n.data_fine|date:"d/m/Y" }}</span>
   <details>
     <summary>Cambia</summary>
+    <p class="my-3"><a href="{% url 'pattuglie:nomina_scadenza' n.pk %}">Cambia la scadenza</a></p>
     {% if not n.futura %}
       <form method="post" class="my-3">
         {% csrf_token %}<input type="hidden" name="id" value="{{ n.pk }}">

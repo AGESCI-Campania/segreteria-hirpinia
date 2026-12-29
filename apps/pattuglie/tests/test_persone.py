@@ -105,10 +105,10 @@ class TestFineDelMandato:
         return NominaZona.objects.get(capo=capo, incarico__area=AreaIncarico.COMITATO)
 
     def test_si_chiude_tutto_insieme(self, segreteria, nomina, luca, delega, gruppo):
-        nomina(delega, luca, "UNICO", data_fine=durata.sposta(OGGI, 24))
-        persone.assegna_tutor(richiesta(segreteria), luca, gruppo, OGGI)
+        fatta = nomina(delega, luca, "UNICO", data_fine=durata.sposta(OGGI, 24))
+        t = persone.assegna_tutor(richiesta(segreteria), luca, gruppo, OGGI)
         mandato = self._mandato(luca)
-        assert nomine.si_chiudono_con(mandato) == ["delega «Fo.Ca.»", f"tutor di {gruppo.nome}"]
+        assert nomine.si_chiudono_con(mandato) == nomine.SiChiudono([fatta], [t])
         nomine.cessa(richiesta(segreteria), mandato)
         assert not NominaZona.objects.aperte().filter(capo=luca).exists()
         assert Tutoraggio.objects.get().al == IERI
@@ -126,7 +126,7 @@ class TestFineDelMandato:
         nomina(crea_comitato("RdZ", ruolo_tipo="RDZ"), luca, "M", data_fine=fine)
         nomina(delega, luca, "UNICO", data_fine=fine)
         mandato = NominaZona.objects.get(capo=luca, incarico__nome="Eletti")
-        assert nomine.si_chiudono_con(mandato) == []
+        assert nomine.si_chiudono_con(mandato) == nomine.SiChiudono()
         nomine.cessa(richiesta(segreteria), mandato)
         assert NominaZona.objects.aperte().filter(capo=luca).count() == 2
 
@@ -157,7 +157,7 @@ class TestFineDelMandato:
         fatta = nomina(delega, luca, "UNICO", data_fine=fine)
         t = persone.assegna_tutor(richiesta(segreteria), luca, gruppo, OGGI)
         assert t.al == fine
-        assert len(nomine.si_chiudono_con(futuro)) == 2
+        assert nomine.si_chiudono_con(futuro) == nomine.SiChiudono([fatta], [t])
         nomine.cessa(richiesta(segreteria), futuro)
         fatta.refresh_from_db()
         t.refresh_from_db()
@@ -173,7 +173,7 @@ class TestFineDelMandato:
         self._futuro(nomina, luca, dal, al)
         fatta = nomina(delega, luca, "UNICO", data_inizio=dal, data_fine=al)
         t = persone.assegna_tutor(richiesta(segreteria), luca, gruppo, dal)
-        assert nomine.si_chiudono_con(mandato) == []
+        assert nomine.si_chiudono_con(mandato) == nomine.SiChiudono()
         nomine.cessa(richiesta(segreteria), mandato)
         fatta.refresh_from_db()
         t.refresh_from_db()

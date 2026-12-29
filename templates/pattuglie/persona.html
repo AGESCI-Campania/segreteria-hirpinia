@@ -11,7 +11,7 @@
     </div>
   </div>
   {% if scheda.fine_mandato %}
-    <p class="fg-2">In Comitato di Zona fino al {{ scheda.fine_mandato|date:"d/m/Y" }}. Deleghe e gruppi finiscono al più tardi quel giorno.</p>
+    <p class="fg-2">In Comitato di Zona fino al {{ scheda.fine_mandato|date:"d/m/Y" }}. I gruppi in tutoraggio finiscono al più tardi quel giorno, le deleghe possono continuare.</p>
   {% else %}
     <p class="fg-2">Oggi non fa parte del Comitato di Zona.</p>
   {% endif %}
@@ -63,7 +63,7 @@
         <button type="submit" name="azione" value="delega" class="btn-solid theme-primary btn-sm">Aggiungi la delega…</button>
       </form>
     {% else %}
-      <p class="fg-2">Non ci sono altre deleghe con un posto libero. Se ne serve una nuova, si crea nell'organigramma fra le Deleghe; per darle una che ha già qualcun altro usa <a href="{% url 'pattuglie:revisione' %}">Deleghe e tutoraggi</a>.</p>
+      <p class="fg-2">Non ci sono altre deleghe con un posto libero. Se ne serve una nuova, creala con <a href="{% url 'pattuglie:delega_crea' %}">Nuova delega</a>; per darle una che ha già qualcun altro usa <a href="{% url 'pattuglie:revisione' %}">Deleghe e tutoraggi</a>.</p>
     {% endif %}
   </section>
 

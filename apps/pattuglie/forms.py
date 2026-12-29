@@ -19,15 +19,17 @@ from .models import (
     RUOLI_PER_AREA,
     AreaIncarico,
     IncaricoZona,
+    NominaZona,
     Partecipazione,
+    PattugliaIncarico,
     TipoAppuntamento,
     TipoMandato,
 )
 from .verbali import ContenutoPunto
 
-# Aree in cui l'invito al Comitato Allargato lo sceglie chi crea l'incarico: per
-# le altre lo decide `organigramma.salva_incarico()`.
-AREE_CON_INVITO_A_SCELTA = (AreaIncarico.DELEGHE, AreaIncarico.SUPPORTO)
+# Aree in cui l'invito al Comitato Allargato lo sceglie chi crea l'incarico, oltre
+# alle deleghe: per le altre lo decide `organigramma.salva_incarico()`.
+AREE_CON_INVITO_A_SCELTA = (AreaIncarico.SUPPORTO,)
 
 # I campi che servono solo in alcune aree: gli altri si vedono sempre. La pagina
 # nasconde quelli che non c'entrano (static/js/incarico-form.js); le regole restano
@@ -65,12 +67,37 @@ class CampoIncarico:
     aree: str
 
 
-class IncaricoZonaForm(forms.ModelForm):
+class ConPostiForm(forms.ModelForm):
+    """«Quante persone» è una domanda sola per due campi del modello."""
+
     quante_persone = forms.ChoiceField(
         label="Quante persone",
         choices=QuantePersone.choices,
         help_text="In diarchia un posto può restare vacante. Con qualcuno in carica non si cambia.",
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        i = self.instance
+        if i.pk is None:
+            self.initial["invitato_allargato"] = None  # nessuna risposta già scelta
+        self.fields["quante_persone"].initial = (
+            QuantePersone.PIU
+            if i.piu_persone
+            else QuantePersone.DIARCHIA if i.diarchia else QuantePersone.UNA
+        )
+
+    def _post_clean(self):
+        quante = self.cleaned_data.get("quante_persone")
+        if quante:
+            self.instance.diarchia = quante == QuantePersone.DIARCHIA
+            self.instance.piu_persone = quante == QuantePersone.PIU
+        super()._post_clean()  # type: ignore[misc]
+
+
+class IncaricoZonaForm(ConPostiForm):
+    """Tutti gli incarichi tranne le deleghe, che hanno `DelegaForm`."""
+
     invitato_allargato = forms.TypedChoiceField(
         label="Invitato al Comitato di Zona Allargato",
         choices=[("", "Scegli…"), ("True", "Sì, senza diritto di voto"), ("False", "No")],
@@ -120,19 +147,14 @@ class IncaricoZonaForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         i = self.instance
-        self.fields["quante_persone"].initial = (
-            QuantePersone.PIU
-            if i.piu_persone
-            else QuantePersone.DIARCHIA if i.diarchia else QuantePersone.UNA
-        )
         if i.fisso:
             for nome in (*CAMPI_BLOCCATI_FISSI, "invitato_allargato", "gestisce_foca"):
                 self.fields.pop(nome, None)
             del self.fields["quante_persone"]
             return
-        if i.area != AreaIncarico.COMITATO:
-            area = self.fields["area"]
-            area.choices = [c for c in area.choices if c[0] != AreaIncarico.COMITATO]
+        escluse = {AreaIncarico.DELEGHE, AreaIncarico.COMITATO} - {i.area}
+        area = self.fields["area"]
+        area.choices = [c for c in area.choices if c[0] not in escluse]
         # Nel Comitato lo imposta il service layer: può mancare o essere diverso.
         self.fields["livello_foca_minimo"].required = False
         # La pagina non manda i campi che l'area scelta non prevede.
@@ -174,11 +196,94 @@ class IncaricoZonaForm(forms.ModelForm):
         # del modello, così chi crea l'incarico non deve ricordarselo.
         if self.cleaned_data.get("area") == AreaIncarico.COMITATO:
             self.cleaned_data["livello_foca_minimo"] = BREVETTO
-        quante = self.cleaned_data.get("quante_persone")
-        if quante:
-            self.instance.diarchia = quante == QuantePersone.DIARCHIA
-            self.instance.piu_persone = quante == QuantePersone.PIU
         super()._post_clean()
+
+
+def _si_no(label: str, help_text: str = "", *, da_scegliere: bool = False):
+    scelte = [("False", "No"), ("True", "Sì")]
+    return forms.TypedChoiceField(
+        label=label,
+        choices=[("", "Scegli…"), *scelte] if da_scegliere else scelte,
+        coerce=lambda valore: valore == "True",
+        help_text=help_text,
+    )
+
+
+class DelegaForm(ConPostiForm):
+    """Creazione e modifica di una delega: solo ciò che per una delega ha senso.
+    Non dà mai un posto in Comitato né un ruolo (`IncaricoZona.clean()`)."""
+
+    ALTRE_OPZIONI = ("livello_foca_minimo", "ordine")
+
+    preferenza_comitato = _si_no(
+        "Scelta preferenziale nel Comitato",
+        "Quando scegli a chi affidarla vedi prima i membri del Comitato di Zona. Puoi sempre "
+        "scegliere un altro capo.",
+    )
+    invitato_allargato = _si_no(
+        "Invitato al Comitato di Zona Allargato",
+        "Senza diritto di voto. Chi è in Comitato ne fa già parte.",
+        da_scegliere=True,
+    )
+    pattuglia = forms.ChoiceField(
+        label="Ha una pattuglia",
+        choices=[(PattugliaIncarico.NESSUNA, "No"), (PattugliaIncarico.MANUALE, "Sì")],
+        help_text="I componenti li scelgono Segreteria e RdZ. Chi riceve la delega la guida.",
+    )
+    gestisce_foca = _si_no(
+        "Gestisce la Formazione Capi",
+        "Di norma no. Con Sì vede l'elenco dei tirocinanti di tutta la Zona e decide chi è in "
+        "tirocinio e chi lo ha completato.",
+    )
+
+    class Meta:
+        model = IncaricoZona
+        fields = [
+            "nome",
+            "delega_tematica",
+            "preferenza_comitato",
+            "invitato_allargato",
+            "partecipa_consiglio",
+            "pattuglia",
+            "nome_pattuglia",
+            "gestisce_foca",
+            "livello_foca_minimo",
+            "ordine",
+        ]
+        labels = {
+            "nome": "Nome della delega",
+            "delega_tematica": "Di che cosa si occupa (facoltativo)",
+            "partecipa_consiglio": "Partecipa al Consiglio di Zona",
+        }
+        help_texts = {
+            "delega_tematica": "Si legge sotto il nome nell'organigramma.",
+            "partecipa_consiglio": "Vale per la delega: chi partecipa già per un altro motivo, "
+            "per esempio come membro eletto, mantiene quel diritto.",
+            "nome_pattuglia": "Se vuoto: «Pattuglia» e il nome della delega.",
+            "livello_foca_minimo": "Si può nominare anche sotto questo livello, scrivendo il "
+            "motivo.",
+            "ordine": "Posizione fra le deleghe nell'organigramma: prima i numeri più bassi.",
+        }
+
+    field_order = ["nome", "delega_tematica", "quante_persone"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["partecipa_consiglio"].choices = [
+            (Partecipazione.NO, "No"),
+            (Partecipazione.SENZA_VOTO, "Sì, senza diritto di voto"),
+            (Partecipazione.CON_VOTO, "Sì, con diritto di voto"),
+        ]
+
+    def principali(self) -> list[forms.BoundField]:
+        return [campo for campo in self if campo.name not in self.ALTRE_OPZIONI]
+
+    def altre(self) -> list[forms.BoundField]:
+        return [self[nome] for nome in self.ALTRE_OPZIONI]
+
+    @property
+    def altre_aperte(self) -> bool:
+        return any(nome in self.errors for nome in self.ALTRE_OPZIONI)
 
 
 class ComponenteForm(forms.Form):
@@ -218,9 +323,18 @@ class NominaForm(ComponenteForm):
 
 
 class CessaForm(forms.Form):
+    """`deleghe` sono quelle mostrate nella pagina, `chiudi_deleghe` quelle rimaste
+    con la spunta. Una delega non mostrata si chiude con il mandato."""
+
     ultimo_giorno = forms.DateField(
         required=False, error_messages={"invalid": "L'ultimo giorno non è una data valida."}
     )
+    deleghe = forms.ModelMultipleChoiceField(NominaZona.objects.all(), required=False)
+    chiudi_deleghe = forms.ModelMultipleChoiceField(NominaZona.objects.all(), required=False)
+
+    def deleghe_da_tenere(self) -> list[NominaZona]:
+        chiuse = set(self.cleaned_data["chiudi_deleghe"])
+        return [n for n in self.cleaned_data["deleghe"] if n not in chiuse]
 
 
 def righe(testo: str) -> list[str]:
@@ -241,6 +355,10 @@ def _ora(**kwargs) -> forms.TimeField:
 
 def _istante(giorno: datetime.date, ora: datetime.time) -> datetime.datetime:
     return timezone.make_aware(datetime.datetime.combine(giorno, ora))
+
+
+class ScadenzaForm(forms.Form):
+    nuova_fine = _data(label="Nuovo ultimo giorno")
 
 
 class DelegaPersonaForm(forms.Form):

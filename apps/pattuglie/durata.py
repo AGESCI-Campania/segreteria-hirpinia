@@ -7,7 +7,9 @@ continuità. Decisioni di Andrea del 29/12/2026.
 - Per RdZ e membri eletti del Comitato gli anni si sommano fra loro, compresi i
   mandati di prima della piattaforma (`MandatoPassato`). Oltre i 6 c'è un avviso.
 - L'Assistente Ecclesiastico ha mandati di 3 anni, rinnovabili senza limiti.
-- La delega di chi è in Comitato finisce al più tardi con il suo mandato.
+- Per la delega di chi è in Comitato si propone la fine del suo mandato e, in
+  alternativa, la durata della delega come se il mandato non ci fosse: può finire
+  anche dopo.
 
 Qui si propone e si avvisa soltanto: chi nomina può scegliere altre date."""
 
@@ -58,6 +60,8 @@ class Durata:
 class Proposta:
     fine: datetime.date | None
     nota: str = ""
+    # Le date fra cui scegliere, ognuna con il suo motivo, se sono più di una.
+    scelte: tuple[tuple[str, datetime.date], ...] = ()
 
 
 def sposta(data: datetime.date, mesi: int) -> datetime.date:
@@ -152,10 +156,24 @@ def proposta(incarico: IncaricoZona, capo: Capo | None, inizio: datetime.date) -
         return Proposta(sposta(inizio, MESI_ASSISTENTE))
     if capo is None:
         return Proposta(sposta(inizio, MESI_MANDATO))
-    if incarico.area == AreaIncarico.DELEGHE:
-        mandato = fine_mandato(capo, inizio)
-        if mandato is not None:
-            return Proposta(mandato, "È la fine del suo mandato in Comitato.")
+    da_sola = _proposta_da_sola(incarico, capo, inizio)
+    if incarico.area != AreaIncarico.DELEGHE:
+        return da_sola
+    mandato = fine_mandato(capo, inizio)
+    if mandato is None:
+        return da_sola
+    nota = f"Il suo mandato in Comitato finisce il {mandato:%d/%m/%Y}. {da_sola.nota}".strip()
+    if da_sola.fine is None or da_sola.fine == mandato:
+        return Proposta(mandato, nota)
+    return Proposta(
+        mandato,
+        nota,
+        (("Con il mandato in Comitato", mandato), ("Con la durata della delega", da_sola.fine)),
+    )
+
+
+def _proposta_da_sola(incarico: IncaricoZona, capo: Capo, inizio: datetime.date) -> Proposta:
+    """4 anni, e 6 in continuità, senza guardare gli altri incarichi."""
     fatto = gia_fatto(capo, incarico, inizio)
     if not fatto:
         return Proposta(sposta(inizio, MESI_MANDATO))
