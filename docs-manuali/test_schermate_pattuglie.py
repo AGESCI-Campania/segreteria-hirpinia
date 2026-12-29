@@ -44,6 +44,7 @@ from apps.pattuglie.models import (
     AreaIncarico,
     IncaricoZona,
     MailingList,
+    NominaZona,
     Organo,
     Posto,
 )
@@ -214,6 +215,52 @@ def _fine_proposta(browser, foto, capo):  # noqa: F811
     assert fine.get_attribute("value") == "2036-05-01"
 
 
+def _nuova_delega(browser, scatta, membro, prove):  # noqa: F811
+    """Dal modulo alla nomina di un membro del Comitato, con la durata più lunga del
+    mandato, e la chiusura del mandato che lascia scegliere le deleghe. In `prove`
+    vanno le schermate da guardare che non servono al manuale."""
+    attesa = WebDriverWait(browser, 5)
+
+    def premi(selettore):
+        elemento = browser.find_element(By.CSS_SELECTOR, selettore)
+        browser.execute_script("arguments[0].scrollIntoView({block: 'center'})", elemento)
+        elemento.click()
+
+    scatta("incarico-crea", "incarico_crea", cartella=prove)
+    scatta("delega-nuova", "delega_crea")
+    nome_pattuglia = browser.find_element(By.ID, "id_nome_pattuglia")
+    assert not nome_pattuglia.is_displayed()
+    Select(browser.find_element(By.ID, "id_pattuglia")).select_by_value("MANUALE")
+    assert nome_pattuglia.is_displayed()
+    Select(browser.find_element(By.ID, "id_pattuglia")).select_by_value("NESSUNA")
+    browser.find_element(By.ID, "id_nome").send_keys("Archivio della Zona")
+    Select(browser.find_element(By.ID, "id_preferenza_comitato")).select_by_value("True")
+    Select(browser.find_element(By.ID, "id_invitato_allargato")).select_by_value("False")
+    premi("#form-incarico button[type=submit]")
+
+    bottone = f"#membri-comitato button[data-codice='{membro.pk}']"
+    attesa.until(expected_conditions.presence_of_element_located((By.CSS_SELECTOR, bottone)))
+    premi(bottone)
+    due = "#scelte-durata button"
+    attesa.until(lambda b: len(b.find_elements(By.CSS_SELECTOR, due)) == 2)
+    fine = browser.find_element(By.ID, "id_data_fine")
+    con_il_mandato = fine.get_attribute("value")
+    premi(f"{due}:nth-child(2)")
+    assert fine.get_attribute("value") > con_il_mandato
+    scatta("delega-nomina")
+    scatta("telefono-delega-nomina", cartella=prove, dimensioni=TELEFONO)
+    premi("form button[type=submit].btn-solid.theme-primary")
+    attesa.until(expected_conditions.staleness_of(fine))
+    scatta("delega-verifica", cartella=prove)
+    conferma = browser.find_element(By.NAME, "conferma")
+    premi("button[name=conferma]")
+    attesa.until(expected_conditions.staleness_of(conferma))
+    delega = NominaZona.objects.get(capo=membro, incarico__nome="Archivio della Zona")
+    scatta("scadenza", "nomina_scadenza", [delega.pk], cartella=prove)
+    mandato = NominaZona.objects.get(capo=membro, incarico__area=AreaIncarico.COMITATO)
+    scatta("chiudi-mandato", "incarico", [mandato.incarico_id], cartella=prove)
+
+
 def test_schermate_pattuglie(live_server, browser, settings, tmp_path, monkeypatch):  # noqa: F811
     settings.MEDIA_ROOT = tmp_path
     ImpostazioniPiattaforma.objects.update_or_create(
@@ -293,15 +340,7 @@ def test_schermate_pattuglie(live_server, browser, settings, tmp_path, monkeypat
     persone.assegna_tutor(richiesta, membro, Gruppo.objects.get(pk=GRUPPI[0][0]), oggi)
     scatta("persona", "persona", [membro.pk])
     scatta("revisione", "revisione")
-    foto.apri(reverse("pattuglie:incarico_crea"))
-    Select(browser.find_element(By.ID, "id_area")).select_by_value("DELEGHE")
-    browser.find_element(By.ID, "id_nome").send_keys("Formazione Capi")
-    # Per una delega niente branca, settore, ruolo e posto in Comitato.
-    for campo in ("ruolo_tipo", "ruolo_branca", "ruolo_settore", "partecipa_comitato"):
-        assert not browser.find_element(By.ID, f"id_{campo}").is_displayed()
-    assert browser.find_element(By.ID, "id_gestisce_foca").is_displayed()
-    time.sleep(0.6)  # il menu finisce di aprirsi
-    scatta("incarico-nuovo")
+    _nuova_delega(browser, scatta, membro, tmp_path)
     _fine_proposta(browser, foto, membro)
     scatta("pattuglie", "pattuglie")
     scatta("pattuglia", "organo", [eg.pk])

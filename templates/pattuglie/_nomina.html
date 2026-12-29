@@ -29,8 +29,8 @@
       </div>
     {% endif %}
     {% if n.si_chiudono.deleghe %}
-      <fieldset class="mb-3">
-        <legend class="fs-md">Deleghe da chiudere insieme</legend>
+      <div class="mb-3" role="group" aria-labelledby="deleghe-{{ n.pk }}">
+        <p class="mb-1" id="deleghe-{{ n.pk }}">Deleghe da chiudere insieme</p>
         {% for d in n.si_chiudono.deleghe %}
           <input type="hidden" name="deleghe" value="{{ d.pk }}">
           <div class="form-field mb-1">
@@ -39,7 +39,7 @@
           </div>
         {% endfor %}
         <p class="form-text">Togli la spunta alle deleghe da lasciare fino alla loro data.</p>
-      </fieldset>
+      </div>
     {% endif %}
     {% if n.si_chiudono.tutoraggi %}<p class="mb-3">Finisce anche il tutoraggio di: {% for t in n.si_chiudono.tutoraggi %}{{ t.gruppo.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
     <div class="form-field mb-3">
