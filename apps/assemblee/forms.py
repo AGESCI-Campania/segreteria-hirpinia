@@ -206,6 +206,7 @@ class EmailAventeForm(forms.Form):
 class ImportEmailForm(forms.Form):
     file = forms.FileField(
         label="File Excel del gruppo",
+        widget=forms.ClearableFileInput(attrs={"accept": ".xlsx"}),
         help_text="Il file scaricato da qui, con la colonna Email verificata dal capogruppo.",
     )
 

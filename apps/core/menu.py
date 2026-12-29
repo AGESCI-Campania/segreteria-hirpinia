@@ -119,8 +119,26 @@ def _sottovoci_pattuglie(utente: Utente) -> list[VoceMenu]:
     return voci
 
 
+def sezione_account(utente: Utente | AnonymousUser) -> SezioneMenu | None:
+    """Le voci sul proprio account: stanno nel menu dell'avatar, non nella
+    sidebar, ma il breadcrumb le legge come le altre sezioni."""
+    if not utente.is_authenticated:
+        return None
+    assert isinstance(utente, Utente)
+    voci = [
+        _voce("Le mie deleghe", "accounts:deleghe_lista", "person-lines-fill"),
+        _voce("Le mie sessioni", "accounts:sessioni_lista", "laptop"),
+        _voce("Sicurezza account", "mfa_index", "shield-lock"),
+    ]
+    if any(
+        r.tipo in RUOLI_GESTIONE_DELEGHE_ZONA and not r.is_delega for r in ruoli_effettivi(utente)
+    ):
+        voci.append(_voce("Deleghe di Zona", "accounts:deleghe_zona", "people"))
+    return SezioneMenu("Account", "person-circle", voci)
+
+
 def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
-    """Le 4 sezioni principali della sidebar (Anagrafica include la gestione
+    """Le sezioni della sidebar (Anagrafica include la gestione
     gruppi: sono entrambe informazioni sul censimento, non moduli separati agli
     occhi dell'utente)."""
     if not utente.is_authenticated:
@@ -256,15 +274,6 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
         )
     if voci_contributi:
         sezioni.append(SezioneMenu("Moduli", "cash-coin", voci_contributi))
-
-    voci_account = [
-        _voce("Le mie deleghe", "accounts:deleghe_lista", "person-lines-fill"),
-        _voce("Le mie sessioni", "accounts:sessioni_lista", "laptop"),
-        _voce("Sicurezza account", "mfa_index", "shield-lock"),
-    ]
-    if consentito(RUOLI_GESTIONE_DELEGHE_ZONA, solo_diretti=True):
-        voci_account.append(_voce("Deleghe di Zona", "accounts:deleghe_zona", "people"))
-    sezioni.append(SezioneMenu("Account", "person-circle", voci_account))
 
     voci_amministrazione = []
     if consentito(RUOLI_GESTIONE_GRUPPI):

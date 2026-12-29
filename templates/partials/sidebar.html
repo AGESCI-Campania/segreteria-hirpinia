@@ -106,6 +106,9 @@ aggiornano con lui; qui stanno solo le voci e il menu utente.
         {% endfor %}
         <hr class="menu-divider">
       {% endif %}
+      {% for voce in sezione_account.voci %}
+        <a class="menu-item{% if request.path == voce.url %} active{% endif %}" href="{{ voce.url }}"{% if request.path == voce.url %} aria-current="page"{% endif %}>{{ voce.etichetta }}</a>
+      {% endfor %}
       <a class="menu-item" href="{% url 'account_change_password' %}">Cambia password</a>
       <a class="menu-item" href="{% url 'accounts:preferenze' %}">Preferenze</a>
       {% if puo_impersonare %}

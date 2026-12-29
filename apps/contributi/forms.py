@@ -54,7 +54,10 @@ class PartecipazioneManualeForm(forms.Form):
 
 
 class ImportazionePartecipazioniForm(forms.Form):
-    file = forms.FileField(label="File xlsx o CSV delle partecipazioni")
+    file = forms.FileField(
+        label="File xlsx o CSV delle partecipazioni",
+        widget=forms.ClearableFileInput(attrs={"accept": ".xlsx,.csv"}),
+    )
 
     def clean_file(self):
         file = self.cleaned_data["file"]

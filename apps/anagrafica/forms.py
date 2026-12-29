@@ -13,7 +13,11 @@ from .tirocinio import Formato, Scelta
 
 
 class ImportazioneCSVForm(forms.Form):
-    file = forms.FileField(label='CSV "Ricerca Soci" di BuonaStrada')
+    # `accept` aiuta solo a scegliere: il controllo è alla lettura del file.
+    file = forms.FileField(
+        label='CSV "Ricerca Soci" di BuonaStrada',
+        widget=forms.ClearableFileInput(attrs={"accept": ".csv"}),
+    )
 
 
 class MultipleFileInput(forms.ClearableFileInput):
@@ -38,6 +42,7 @@ class MultipleFileField(forms.FileField):
 class ImportazioneAutorizzazioniForm(forms.Form):
     file = MultipleFileField(
         label="PDF di autorizzazione (uno o più) oppure un file ZIP",
+        widget=MultipleFileInput(attrs={"accept": ".pdf,.zip"}),
     )
 
     def clean_file(self):

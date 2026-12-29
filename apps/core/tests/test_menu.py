@@ -6,9 +6,16 @@ subview incarichi di "Gestione gruppo" (piano-sviluppo-todo.md M6)."""
 import datetime
 
 import pytest
+from django.urls import reverse
 
 from apps.accounts.models import Delega, Ruolo, StatoUtente, TipoUtente, Utente
-from apps.core.menu import SezioneMenu, VoceMenu, sezioni_menu, voce_della_pagina
+from apps.core.menu import (
+    SezioneMenu,
+    VoceMenu,
+    sezione_account,
+    sezioni_menu,
+    voce_della_pagina,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -247,3 +254,36 @@ class TestVoceDellaPagina:
     def test_pagina_fuori_menu(self):
         assert voce_della_pagina(self.SEZIONI, "/") is None
         assert voce_della_pagina(self.SEZIONI, "/anagrafica/") is None
+
+
+class TestAccount:
+    """Le voci sul proprio account stanno nel menu dell'avatar."""
+
+    def test_non_e_nella_sidebar(self):
+        utente = _persona("uno@example.it")
+        assert "Account" not in [s.etichetta for s in sezioni_menu(utente)]
+        assert [v.etichetta for v in sezione_account(utente).voci] == [
+            "Le mie deleghe",
+            "Le mie sessioni",
+            "Sicurezza account",
+        ]
+
+    def test_deleghe_di_zona_solo_con_un_ruolo_diretto(self):
+        diretto = _persona("segreteria@campania.agesci.it")
+        ruolo = Ruolo.objects.create(utente=diretto, tipo=Ruolo.Tipo.SEGRETERIA)
+        delegato = _persona("due@example.it")
+        Delega.objects.create(
+            delegante=diretto,
+            delegato=delegato,
+            ruolo=ruolo,
+            data_fine=datetime.date.today() + datetime.timedelta(days=5),
+        )
+        assert sezione_account(diretto).voci[-1].etichetta == "Deleghe di Zona"
+        assert sezione_account(delegato).voci[-1].etichetta == "Sicurezza account"
+
+    def test_menu_e_breadcrumb_nella_pagina(self, client):
+        client.force_login(_persona("uno@example.it"))
+        risposta = client.get(reverse("accounts:sessioni_lista"))
+        testo = risposta.content.decode()
+        assert testo.count(">Le mie sessioni</a>") == 1
+        assert "Account" in str(risposta.context["breadcrumb_items"])

@@ -4,7 +4,7 @@ from django.urls import reverse
 from apps.accounts.permessi import puo_impersonare_qualcuno
 from apps.accounts.ruolo_in_uso import altre_scelte, scelta_in_uso
 
-from .menu import sezioni_menu, voce_della_pagina
+from .menu import sezione_account, sezioni_menu, voce_della_pagina
 from .models import ImpostazioniPiattaforma
 
 
@@ -15,6 +15,7 @@ def menu_principale(request: HttpRequest) -> dict:
     altri_ruoli = altre_scelte(request)
     return {
         "sezioni_menu": sezioni,
+        "sezione_account": sezione_account(request.user),
         "puo_impersonare": puo_impersonare,
         # Gruppi della sidebar aperti al caricamento (gli altri partono chiusi).
         "sezione_menu_aperta": aperta[0].etichetta if aperta else None,
@@ -59,7 +60,8 @@ def breadcrumb(request: HttpRequest) -> dict:
     if not request.user.is_authenticated:
         return {}
     items: list[dict] = [{"label": "Home", "url": reverse("core:home")}]
-    for sezione in sezioni_menu(request.user):
+    account = sezione_account(request.user)
+    for sezione in [*sezioni_menu(request.user), *([account] if account else [])]:
         for voce in sezione.voci:
             if voce.url == request.path:
                 items.append({"label": sezione.etichetta})

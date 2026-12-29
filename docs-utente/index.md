@@ -32,6 +32,9 @@ Vai su [segreteria.agescihirpinia.it](https://segreteria.agescihirpinia.it) e
 accedi con l'email e la password dell'account del tuo gruppo. Se non hai ancora
 attivato l'account, segui il link ricevuto via email dalla segreteria di Zona.
 
+Per cambiare la password, gestire le deleghe o chiudere le sessioni aperte su altri dispositivi,
+premi il tuo nome in fondo al menu.
+
 !!! info "Autenticazione a due fattori"
     Non è richiesta per l'account del gruppo (ruolo CG): è obbligatoria solo per
     segreteria di Zona, RDZ e amministratori.
