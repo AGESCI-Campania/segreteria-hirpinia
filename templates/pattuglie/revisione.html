@@ -67,12 +67,12 @@
     <form method="post" action="?anno={{ anno|stringformat:'d' }}">
       {% csrf_token %}
       <div class="table-responsive">
-        <table class="table">
+        <table class="table sm:table-stacked">
           <thead><tr><th>Gruppo</th><th>Tutor</th><th>Dal</th><th>Fino al</th><th>Stato</th></tr></thead>
           <tbody>
             {% for r in righe %}
               <tr>
-                <th scope="row">{{ r.gruppo.nome }}</th>
+                <td>{{ r.gruppo.nome }}</td>
                 <td>
                   {{ r.form.visto }}
                   <div class="form-field" style="min-width: 13rem">

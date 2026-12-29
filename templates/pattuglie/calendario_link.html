@@ -22,7 +22,7 @@
                 <p>Aggiungilo adesso: il link non sarà più mostrato.</p>
                 <div class="d-flex flex-wrap gap-3 mb-5">
                   <a href="{{ link_iphone }}" class="btn-solid theme-primary">Aggiungi a iPhone</a>
-                  <a href="{{ link_google }}" class="btn-solid theme-primary" target="_blank" rel="noopener noreferrer">Aggiungi a Google Calendar</a>
+                  <a href="{{ link_google }}" class="btn-outline theme-primary" target="_blank" rel="noopener noreferrer">Aggiungi a Google Calendar</a>
                 </div>
                 <label for="link" class="form-label">Oppure copialo, per Outlook e altri calendari</label>
                 <input type="text" id="link" class="form-control" value="{{ link }}" readonly>
@@ -39,8 +39,8 @@
           {% endif %}
           <form method="post" class="d-flex flex-wrap gap-3">
             {% csrf_token %}
-            {% if not s.creato %}<button type="submit" name="crea" value="{{ s.tipo.value }}" class="btn-solid theme-primary">{% if s.attivo %}Crea un nuovo link{% else %}Crea il link{% endif %}</button>{% endif %}
-            {% if s.attivo %}<button type="submit" name="revoca" value="{{ s.tipo.value }}" class="btn-outline theme-danger">Disattiva il link</button>{% endif %}
+            {% if not s.creato %}<button type="submit" name="crea" value="{{ s.tipo.value }}" class="{% if schede|length > 1 %}btn-outline{% else %}btn-solid{% endif %} theme-primary"{% if s.attivo %} data-conferma="Il link di prima smette di funzionare: dove lo hai aggiunto va sostituito con quello nuovo. Non si torna indietro." data-conferma-titolo="Crei un nuovo link?"{% endif %}>{% if s.attivo %}Crea un nuovo link{% else %}Crea il link{% endif %}</button>{% endif %}
+            {% if s.attivo %}<button type="submit" name="revoca" value="{{ s.tipo.value }}" class="btn-outline theme-danger" data-conferma="I calendari che usano questo link non si aggiornano più: per riaverli serve un link nuovo, da aggiungere di nuovo. Non si torna indietro." data-conferma-titolo="Disattivi il link?">Disattiva il link</button>{% endif %}
           </form>
         </section>
       {% endfor %}

@@ -10,7 +10,7 @@
     <div class="d-flex flex-wrap gap-3 mb-5">
       {% if puo_gestire %}
         {% if verbale.pubblicato %}
-          <form method="post" action="{% url 'pattuglie:verbale_in_bozza' a.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-secondary btn-sm">Riporta in bozza</button></form>
+          <form method="post" action="{% url 'pattuglie:verbale_in_bozza' a.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-secondary btn-sm" data-conferma="Il verbale torna in bozza: lo vede solo chi gestisce le riunioni, finché non viene pubblicato di nuovo." data-conferma-titolo="Riporti in bozza?">Riporta in bozza</button></form>
         {% else %}
           <a href="{% url 'pattuglie:verbale' a.pk %}" class="btn-outline theme-primary btn-sm">Modifica</a>
         {% endif %}
@@ -25,7 +25,7 @@
           <p>Finché è in bozza lo vede solo chi gestisce le riunioni.</p>
           <div class="form-field mb-3"><input type="checkbox" class="check" id="ai_componenti" name="ai_componenti" checked><label for="ai_componenti">Avvisa per email i convocati ({{ quanti_convocati }})</label></div>
           {% if capigruppo %}<div class="form-field mb-3"><input type="checkbox" class="check" id="ai_capigruppo" name="ai_capigruppo" checked><label for="ai_capigruppo">Avvisa per email i capigruppo dei gruppi presenti in pattuglia ({{ capigruppo|length }})</label></div>{% endif %}
-          <button type="submit" class="btn-solid theme-primary">Pubblica il verbale</button>
+          <button type="submit" class="btn-solid theme-primary" data-conferma="Il verbale diventa visibile. Con le caselle di avviso spuntate partono le email, che non si possono richiamare. Il verbale si può riportare in bozza." data-conferma-titolo="Pubblichi il verbale?">Pubblica il verbale</button>
         </div>
       </form>
     {% endif %}
@@ -49,7 +49,7 @@
           {% for f in allegati %}
             <li class="d-flex flex-wrap align-items-center gap-3 mb-3">
               <a href="{% url 'pattuglie:allegato' a.pk f.pk %}">{{ f.nome }}</a>
-              {% if puo_gestire and not verbale.pubblicato %}<form method="post" action="{% url 'pattuglie:allegato' a.pk f.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger btn-sm" aria-label="Elimina {{ f.nome }}">Elimina</button></form>{% endif %}
+              {% if puo_gestire and not verbale.pubblicato %}<form method="post" action="{% url 'pattuglie:allegato' a.pk f.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger btn-sm" aria-label="Elimina {{ f.nome }}" data-conferma="Il file «{{ f.nome }}» viene eliminato e non si può recuperare." data-conferma-titolo="Elimini l'allegato?">Elimina</button></form>{% endif %}
             </li>
           {% endfor %}
         </ul>

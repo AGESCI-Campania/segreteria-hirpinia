@@ -11,38 +11,39 @@
       {% include "pattuglie/_appuntamenti.html" with elenco=prossimi mostra_organo=True %}
     </section>
   {% endif %}
-  <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 g-7">
+  <h2 class="fs-lg">Funzioni</h2>
+  <div class="list-group">
     {% if organigramma %}
       {% url 'pattuglie:organigramma' as u %}
-      {% include "pattuglie/_scheda.html" with icona="diagram-2" titolo="Organigramma" testo="Chi ricopre gli incarichi di Zona, anno per anno." url=u bottone="Vai all'organigramma" %}
+      {% include "pattuglie/_scheda.html" with icona="diagram-2" titolo="Organigramma" testo="Chi ricopre gli incarichi di Zona, anno per anno." url=u %}
     {% endif %}
     {% if calendario %}
       {% url 'pattuglie:calendario' as u %}
-      {% include "pattuglie/_scheda.html" with icona="calendar3" titolo="Calendario di Zona" testo="Riunioni ed eventi di pattuglie e Consiglio." url=u bottone="Vai al calendario" %}
+      {% include "pattuglie/_scheda.html" with icona="calendar3" titolo="Calendario di Zona" testo="Riunioni ed eventi di pattuglie e Consiglio." url=u %}
     {% endif %}
     {% if cruscotto %}
       {% url 'pattuglie:cruscotto' as u %}
-      {% include "pattuglie/_scheda.html" with icona="bar-chart" titolo="Cruscotto" testo="Presenze alle riunioni, confronto con la Zona e andamento." url=u bottone="Apri il cruscotto" %}
+      {% include "pattuglie/_scheda.html" with icona="bar-chart" titolo="Cruscotto" testo="Presenze alle riunioni, confronto con la Zona e andamento." url=u %}
     {% endif %}
     {% if pattuglie %}
       {% url 'pattuglie:pattuglie' as u %}
-      {% include "pattuglie/_scheda.html" with icona="people" titolo="Pattuglie" testo="Componenti, riunioni e verbali delle pattuglie." url=u bottone="Vai alle pattuglie" %}
+      {% include "pattuglie/_scheda.html" with icona="people" titolo="Pattuglie" testo="Componenti, riunioni e verbali delle pattuglie." url=u %}
     {% endif %}
     {% if consiglio %}
       {% url 'pattuglie:consiglio' as u %}
-      {% include "pattuglie/_scheda.html" with icona="bank" titolo="Consiglio di Zona" testo="Componenti, convocazioni e verbali del Consiglio." url=u bottone="Vai al Consiglio" %}
+      {% include "pattuglie/_scheda.html" with icona="bank" titolo="Consiglio di Zona" testo="Componenti, convocazioni e verbali del Consiglio." url=u %}
     {% endif %}
     {% if comitato %}
       {% url 'pattuglie:comitato' as u %}
-      {% include "pattuglie/_scheda.html" with icona="person-workspace" titolo="Comitato di Zona" testo="Componenti, convocazioni e verbali del Comitato." url=u bottone="Vai al Comitato" %}
+      {% include "pattuglie/_scheda.html" with icona="person-workspace" titolo="Comitato di Zona" testo="Componenti, convocazioni e verbali del Comitato." url=u %}
     {% endif %}
     {% if allargato %}
       {% url 'pattuglie:allargato' as u %}
-      {% include "pattuglie/_scheda.html" with icona="people-fill" titolo="Comitato di Zona Allargato" testo="Il Comitato con gli incaricati di Branche e Settori." url=u bottone="Vai al Comitato Allargato" %}
+      {% include "pattuglie/_scheda.html" with icona="people-fill" titolo="Comitato di Zona Allargato" testo="Il Comitato con gli incaricati di Branche e Settori." url=u %}
     {% endif %}
     {% if mailing_list %}
       {% url 'pattuglie:mailing_list' as u %}
-      {% include "pattuglie/_scheda.html" with icona="envelope" titolo="Mailing list" testo="Gli indirizzi di pattuglie, Consiglio, Comitato e capigruppo." url=u bottone="Vai alle mailing list" %}
+      {% include "pattuglie/_scheda.html" with icona="envelope" titolo="Mailing list" testo="Gli indirizzi di pattuglie, Consiglio, Comitato e capigruppo." url=u %}
     {% endif %}
   </div>
 {% endblock %}

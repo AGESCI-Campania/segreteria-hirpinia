@@ -94,7 +94,7 @@
           <li class="d-flex flex-wrap align-items-center gap-3 mb-3">
             {{ s.capo.nome }} {{ s.capo.cognome }}
             {% if puo_nominare_segretari %}
-              <form method="post" action="{% url 'pattuglie:segretario_revoca' s.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger btn-sm">Revoca</button></form>
+              <form method="post" action="{% url 'pattuglie:segretario_revoca' s.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger btn-sm" aria-label="Revoca: {{ s.capo.nome }} {{ s.capo.cognome }}" data-conferma="{{ s.capo.nome }} {{ s.capo.cognome }} non potrà più gestire riunioni e verbali come segretario. Si può nominare di nuovo." data-conferma-titolo="Revochi il segretario?">Revoca</button></form>
             {% endif %}
           </li>
         {% endfor %}

@@ -12,7 +12,7 @@
           <form method="post" action="{% url 'pattuglie:appuntamento_ripristina' a.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-primary btn-sm">Ripristina</button></form>
         {% else %}
           <a href="{% url 'pattuglie:appuntamento_modifica' a.pk %}" class="btn-outline theme-primary btn-sm">Modifica</a>
-          <form method="post" action="{% url 'pattuglie:appuntamento_annulla' a.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger btn-sm">Annulla {{ a.e_riunione|yesno:"la riunione,l'evento" }}</button></form>
+          <form method="post" action="{% url 'pattuglie:appuntamento_annulla' a.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger btn-sm" data-conferma="Resta in calendario come annullato e non conta nelle statistiche. Non parte nessuna email. Si può ripristinare." data-conferma-titolo="Confermi l'annullamento?" data-conferma-azione="Sì, annulla {{ a.e_riunione|yesno:'la riunione,l’evento' }}">Annulla {{ a.e_riunione|yesno:"la riunione,l'evento" }}</button></form>
         {% endif %}
       </div>
     {% endif %}
@@ -43,7 +43,7 @@
         {% endfor %}
         {% if si_convoca %}
           {% if senza_email %}<p class="fg-2">Senza indirizzo email: {% for c in senza_email %}{{ c.nome }} {{ c.cognome }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
-          <form method="post" action="{% url 'pattuglie:convocazione_invia' a.pk %}">{% csrf_token %}<button type="submit" class="btn-solid theme-primary btn-sm">{% if email %}Invia di nuovo la convocazione{% else %}Invia la convocazione ai componenti{% endif %}</button></form>
+          <form method="post" action="{% url 'pattuglie:convocazione_invia' a.pk %}">{% csrf_token %}<button type="submit" class="{% if email %}btn-outline{% else %}btn-solid{% endif %} theme-primary btn-sm" data-conferma="Parte l'email di convocazione ai componenti. Le email spedite non si possono richiamare." data-conferma-titolo="Invii la convocazione?" data-conferma-azione="Invia">{% if email %}Invia di nuovo la convocazione{% else %}Invia la convocazione ai componenti{% endif %}</button></form>
           {% if a.promemoria_giorni is not None %}<p class="fg-2 mt-3">{% if a.promemoria_inviato_il %}Promemoria già inviato.{% else %}Il promemoria parte da solo {{ a.promemoria_giorni }} giorn{{ a.promemoria_giorni|pluralize:"o,i" }} prima.{% endif %}</p>{% endif %}
         {% endif %}
       </section>

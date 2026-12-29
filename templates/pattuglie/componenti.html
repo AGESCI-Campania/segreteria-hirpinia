@@ -42,25 +42,25 @@
 
       <h2 class="fs-lg">In pattuglia</h2>
       <div class="table-responsive">
-        <table class="table">
-          <thead><tr><th>Persona</th><th>{% if organo.automatico %}Gruppo{% endif %}</th><th>Dal</th><th></th></tr></thead>
+        <table class="table sm:table-stacked">
+          <thead><tr><th>Persona</th>{% if organo.automatico %}<th>Gruppo</th>{% endif %}<th>Dal</th><th></th></tr></thead>
           <tbody>
             {% for r in righe %}
               <tr>
                 <td>{{ r.capo.nome }} {{ r.capo.cognome }}</td>
-                <td>{{ r.gruppo_servizio.nome|default:"" }}</td>
+                {% if organo.automatico %}<td>{{ r.gruppo_servizio.nome|default:"" }}</td>{% endif %}
                 <td>{{ r.dal|date:"d/m/Y" }}</td>
-                <td class="text-end">
+                <td class="sm:text-end">
                   <form method="post" action="{% url 'pattuglie:componente_esce' organo.pk %}">
                     {% csrf_token %}
                     <input type="hidden" name="codice_socio" value="{{ r.capo_id }}">
                     <input type="hidden" name="gruppo" value="{{ r.gruppo_servizio_id|default:'' }}">
-                    <button type="submit" class="btn-outline theme-danger btn-sm">Esce</button>
+                    <button type="submit" class="btn-outline theme-danger btn-sm" aria-label="Esce: {{ r.capo.nome }} {{ r.capo.cognome }}" data-conferma="{% if organo.automatico %}Segni che {{ r.capo.nome }} {{ r.capo.cognome }} lascia la pattuglia per {{ r.gruppo_servizio.nome }}. Vale fino alla nuova autorizzazione del gruppo; per annullare aggiungi di nuovo la persona.{% else %}{{ r.capo.nome }} {{ r.capo.cognome }} esce dalla pattuglia da oggi. Si può aggiungere di nuovo.{% endif %}" data-conferma-titolo="Togli dalla pattuglia?">Esce</button>
                   </form>
                 </td>
               </tr>
             {% empty %}
-              <tr><td colspan="4" class="fg-2">Nessuna persona, oltre agli incaricati.</td></tr>
+              <tr><td colspan="{% if organo.automatico %}4{% else %}3{% endif %}" class="fg-2">Nessuna persona oltre agli incaricati: cercala qui sopra per aggiungerla.</td></tr>
             {% endfor %}
           </tbody>
         </table>
