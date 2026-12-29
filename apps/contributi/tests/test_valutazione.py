@@ -157,7 +157,7 @@ class TestRespingimento:
 
 class TestRichiestaDocumentiEAllegato:
     def test_ciclo_completo(self, mcz, cg_gruppo, partecipazione):
-        richiedi_documenti(utente=mcz, partecipazione=partecipazione)
+        richiedi_documenti(utente=mcz, partecipazione=partecipazione, motivo="Attestato")
         partecipazione.refresh_from_db()
         assert partecipazione.stato == StatoPartecipazione.DOCUMENTI_RICHIESTI
         assert partecipazione.valutata_da_id is None  # non è un esito finale
@@ -175,7 +175,7 @@ class TestRichiestaDocumentiEAllegato:
         assert partecipazione.stato == StatoPartecipazione.APPROVATA
 
     def test_allegato_fuori_perimetro_negato(self, mcz, partecipazione):
-        richiedi_documenti(utente=mcz, partecipazione=partecipazione)
+        richiedi_documenti(utente=mcz, partecipazione=partecipazione, motivo="Attestato")
         partecipazione.refresh_from_db()
         estraneo = _persona("altro-cg@campania.agesci.it")
         altro_gruppo = Gruppo.objects.create(codice="E0199", nome="ALTRO GRUPPO")

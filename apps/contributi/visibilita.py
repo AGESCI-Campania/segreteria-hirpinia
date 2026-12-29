@@ -17,7 +17,7 @@ from apps.accounts.models import Utente
 from apps.accounts.permessi import gruppi_visibili
 
 from .bonifici import genera_righe_bonifici
-from .models import Campagna, Partecipazione, StatoCampagna
+from .models import AllegatoPartecipazione, Campagna, Partecipazione, StatoCampagna
 
 STATI_CON_VISIBILITA_CROSS_GRUPPO = frozenset({StatoCampagna.CHIUSA, StatoCampagna.LIQUIDATA})
 
@@ -25,6 +25,16 @@ STATI_CON_VISIBILITA_CROSS_GRUPPO = frozenset({StatoCampagna.CHIUSA, StatoCampag
 def partecipazioni_visibili(utente: Utente, campagna: Campagna) -> QuerySet[Partecipazione]:
     gruppi = gruppi_visibili(utente, campagna.anno)
     return Partecipazione.objects.filter(campagna=campagna, gruppo__in=gruppi)
+
+
+def allegato_visibile(utente: Utente, allegato: AllegatoPartecipazione) -> bool:
+    """Un documento si apre solo se si vede la partecipazione a cui appartiene."""
+    partecipazione = allegato.partecipazione
+    return (
+        partecipazioni_visibili(utente, partecipazione.campagna)
+        .filter(pk=partecipazione.pk)
+        .exists()
+    )
 
 
 @dataclass(frozen=True)

@@ -10,13 +10,14 @@ from django.db import transaction
 from apps.accounts.models import Utente
 
 from .calcolo import RisultatoCalcolo, calcola_importi
-from .campagne import verifica_ruolo_gestione_campagna
+from .campagne import blocca_campagna, verifica_ruolo_gestione_campagna
 from .models import Campagna, ContributoPartecipazione
 
 
 @transaction.atomic
 def simula_calcolo(*, utente: Utente, campagna: Campagna) -> RisultatoCalcolo:
     verifica_ruolo_gestione_campagna(utente)
+    campagna = blocca_campagna(campagna)  # due simulazioni insieme: una dopo l'altra
     risultato = calcola_importi(campagna)
     ContributoPartecipazione.objects.filter(
         partecipazione__campagna=campagna, is_simulazione=True

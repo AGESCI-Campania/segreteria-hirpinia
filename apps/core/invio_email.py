@@ -2,7 +2,8 @@
 unico da cui i service layer coinvolti (`apps/accounts/inviti.py`,
 `apps/accounts/deleghe.py`, `apps/accounts/signals.py`,
 `apps/anagrafica/incarichi.py`, `apps/note_spese/transizioni.py`,
-`apps/note_spese/promemoria.py`, `apps/note_spese/report_gestori.py`)
+`apps/note_spese/promemoria.py`, `apps/note_spese/report_gestori.py`,
+`apps/contributi/avvisi_email.py`)
 devono passare invece di chiamare `render_to_string`/`send_mail`
 direttamente. Non
 sceglie mai il trasporto: `EMAIL_PROVIDER` resta l'unico selettore
@@ -136,6 +137,14 @@ _FALLBACK: dict[str, tuple[str, str]] = {
     CodiceTemplateEmail.NOTA_SPESE_REPORT_GESTORI: (
         "Segreteria Hirpinia — report note spese in sospeso",
         "note_spese/email/nota_report_gestori.txt",
+    ),
+    CodiceTemplateEmail.CONTRIBUTO_DOCUMENTI: (
+        "Segreteria Hirpinia — contributo Fo.Ca.: servono documenti",
+        "contributi/email/documenti_richiesti.txt",
+    ),
+    CodiceTemplateEmail.CONTRIBUTO_RESPINTA: (
+        "Segreteria Hirpinia — contributo Fo.Ca.: partecipazione respinta",
+        "contributi/email/partecipazione_respinta.txt",
     ),
     CodiceTemplateEmail.CODICE_VOTO: (
         "Segreteria Hirpinia — il tuo codice di voto",

@@ -52,6 +52,7 @@ INSERIMENTO = (
 )
 GESTIONE = (
     "campagna_crea",
+    "campagna_modifica",
     "campagna_avvia_valutazione",
     "campagna_simula",
     "campagna_chiudi",
@@ -130,9 +131,10 @@ def indirizzo(nome, p) -> str:
 
 
 def test_ogni_pagina_e_nella_matrice():
-    """Una pagina nuova va aggiunta a uno dei quattro insiemi qui sopra."""
+    """Una pagina nuova va aggiunta a uno dei quattro insiemi qui sopra; i documenti
+    hanno la loro matrice in `test_views_allegato.py`."""
     nomi = {u.name for u in get_resolver("apps.contributi.urls").url_patterns}
-    assert nomi == {*LETTURA, *VALUTAZIONE, *INSERIMENTO, *GESTIONE}
+    assert nomi == {*LETTURA, *VALUTAZIONE, *INSERIMENTO, *GESTIONE, "allegato_scarica"}
 
 
 class TestMatrice:
@@ -215,7 +217,7 @@ class TestRiepilogoGruppi:
 
 class TestPagine:
     INSERISCI = ("Inserisci partecipazione", "Carica da xlsx/CSV", "Scarica modello")
-    VALUTA = ("Approva</button>", ">Respingi<", "Richiedi documenti</button>")
+    VALUTA = ("Approva</button>", ">Respingi<", "Richiedi documenti</a>")
 
     @pytest.mark.parametrize(
         ("tipo", "inserisce", "valuta"),

@@ -13,6 +13,11 @@ urlpatterns = [
         name="campagna_dettaglio",
     ),
     path(
+        "campagne/<int:pk>/modifica/",
+        views.CampagnaModificaView.as_view(),
+        name="campagna_modifica",
+    ),
+    path(
         "campagne/<int:pk>/avvia-valutazione/",
         views.CampagnaAvviaValutazioneView.as_view(),
         name="campagna_avvia_valutazione",
@@ -81,6 +86,11 @@ urlpatterns = [
         "campagne/<int:campagna_id>/partecipazioni/<int:pk>/allegato/carica/",
         views.AllegatoPartecipazioneCaricaView.as_view(),
         name="partecipazione_allegato_carica",
+    ),
+    path(
+        "allegati/<int:pk>/scarica/",
+        views.AllegatoPartecipazioneScaricaView.as_view(),
+        name="allegato_scarica",
     ),
     path(
         "campagne/<int:campagna_id>/partecipazioni/importa/",

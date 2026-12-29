@@ -1,0 +1,5 @@
+{% comment %}
+Stato di una campagna o di una partecipazione, sempre con lo stesso colore:
+{% include "contributi/_stato.html" with oggetto=campagna %}
+{% endcomment %}
+<span class="badge theme-{% if oggetto.stato == "APERTA" or oggetto.stato == "INSERITA" %}info{% elif oggetto.stato == "IN_VALUTAZIONE" %}primary{% elif oggetto.stato == "DOCUMENTI_RICHIESTI" %}warning{% elif oggetto.stato == "APPROVATA" or oggetto.stato == "LIQUIDATA" %}success{% elif oggetto.stato == "RESPINTA" %}danger{% else %}secondary{% endif %}">{{ oggetto.get_stato_display }}</span>

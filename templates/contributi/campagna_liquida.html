@@ -4,6 +4,7 @@
 
 {% block content %}
   <h1>Liquida campagna {{ campagna.anno }}</h1>
+  <p>Da fare dopo aver eseguito i bonifici. Una campagna liquidata non torna più indietro.</p>
 
   {% if form.non_field_errors %}
     {{ form.non_field_errors }}
@@ -18,6 +19,9 @@
         {{ field.errors }}
       </div>
     {% endfor %}
-    <button type="submit" class="btn-solid theme-danger">Liquida</button>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Liquida</button>
+      <a href="{% url 'contributi:campagna_dettaglio' campagna.pk %}" class="btn-outline theme-secondary">Annulla</a>
+    </div>
   </form>
 {% endblock %}

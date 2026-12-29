@@ -4,6 +4,10 @@
 
 {% block content %}
   <h1>Respingi partecipazione — {{ partecipazione.capo }}</h1>
+  <p class="fg-2">
+    La causale arriva per email a chi ha inserito la partecipazione e ai capigruppo di
+    {{ partecipazione.gruppo.nome }}. Una partecipazione respinta non si può più approvare.
+  </p>
 
   {% if form.non_field_errors %}
     {{ form.non_field_errors }}
@@ -18,6 +22,9 @@
         {{ field.errors }}
       </div>
     {% endfor %}
-    <button type="submit" class="btn-solid theme-danger">Respingi</button>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-danger">Respingi</button>
+      <a href="{% url 'contributi:campagna_dettaglio' partecipazione.campagna_id %}" class="btn-outline theme-secondary">Annulla</a>
+    </div>
   </form>
 {% endblock %}

@@ -31,6 +31,19 @@ class CampagnaForm(forms.ModelForm):
         }
 
 
+class ModificaCampagnaForm(CampagnaForm):
+    """Gli stessi campi della creazione; la regola è in `campagne.modifica_campagna()`,
+    qui si blocca solo il campo che rifiuterebbe comunque."""
+
+    def __init__(self, *args, anno_modificabile: bool, **kwargs):
+        super().__init__(*args, **kwargs)
+        if not anno_modificabile:
+            self.fields["anno"].disabled = True
+            self.fields["anno"].help_text = (
+                "Ci sono già partecipazioni: l'anno non si può più cambiare."
+            )
+
+
 class PartecipazioneManualeForm(forms.Form):
     codice_socio = forms.CharField(max_length=20, widget=forms.HiddenInput)
     tipologia = forms.ModelChoiceField(
@@ -76,6 +89,14 @@ class ImportazionePartecipazioniForm(forms.Form):
 
 class RespingiPartecipazioneForm(forms.Form):
     motivazione = forms.CharField(label="Causale", widget=forms.Textarea, max_length=1000)
+
+
+class RichiediDocumentiForm(forms.Form):
+    motivo = forms.CharField(
+        label="Quali documenti servono, e perché",
+        widget=forms.Textarea(attrs={"rows": 4}),
+        max_length=1000,
+    )
 
 
 class AllegatoPartecipazioneForm(forms.Form):

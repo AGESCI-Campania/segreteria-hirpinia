@@ -18,6 +18,7 @@ from apps.accounts.permessi import gruppi_visibili, ruoli_effettivi
 from apps.anagrafica.models import CensimentoCapo
 from apps.organizzazione.models import Gruppo
 
+from .campagne import blocca_campagna
 from .models import Campagna, Partecipazione, StatoCampagna, TipologiaCampo
 
 # D-21/D-32 hanno lo stesso perimetro: CG sul proprio gruppo, SEGRETERIA/ADMIN/RDZ
@@ -87,6 +88,8 @@ def inserisci_partecipazione_manuale(
     note: str = "",
 ) -> Partecipazione:
     verifica_gestione_partecipazioni(utente)
+    # Nel frattempo la campagna può essere stata chiusa all'inserimento o corretta.
+    campagna = blocca_campagna(campagna)
     if campagna.stato != StatoCampagna.APERTA or not campagna.in_finestra_inserimento():
         raise ValidationError("La campagna non è aperta all'inserimento o è fuori finestra.")
 
