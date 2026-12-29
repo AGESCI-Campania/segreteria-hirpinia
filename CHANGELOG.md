@@ -10,6 +10,14 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+## [2.2.0] - 2026-12-29
+
+### Prima di aggiornare
+
+- Nessuna migrazione e niente da cambiare in `.env`.
+- Dopo l'aggiornamento vanno ricaricati una volta gli stessi PDF delle
+  autorizzazioni dell'anno: l'anteprima mostra chi cambia gruppo.
+
 ### Modificato
 
 - **A parità di anno, per il gruppo di un capo vale l'autorizzazione e non la
