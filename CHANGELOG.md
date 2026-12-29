@@ -10,6 +10,15 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+## [2.1.0] - 2026-12-29
+
+### Prima di aggiornare
+
+- **Serve un backup del database**: tre migrazioni aggiungono campi e una
+  tabella. Nessun dato viene eliminato.
+- Le autorizzazioni del nuovo anno vanno importate dopo l'aggiornamento. Se lo
+  sono già state, vanno ricaricati gli stessi PDF per creare i capi nuovi.
+
 ### Aggiunto
 
 - I capi presenti in un'autorizzazione ma non ancora nella ricerca soci vengono
