@@ -21,6 +21,12 @@ completa resta disponibile con `git log`.
 - «Archivio capi», per RdZ e Segreteria, con i capi disattivati.
 - Le anteprime degli import mostrano per nome chi verrà creato, chi rientra, chi
   resta senza incarichi, chi verrà disattivato e che cosa gli si chiude.
+- «Tirocinanti»: chi è in tirocinio, chi potrebbe esserlo, chi va verificato e chi
+  ha completato, con esportazione in PDF ed Excel. Decidono Segreteria, RdZ e
+  incaricati della Formazione Capi; il capogruppo vede i propri censiti e
+  conferma o corregge il livello Fo.Ca. dei capi nuovi.
+- Nell'organigramma, la casella «Gestisce la Formazione Capi» per gli incarichi di
+  Deleghe, Settori e Supporto tecnico.
 
 ### Modificato
 
@@ -28,6 +34,8 @@ completa resta disponibile con `git log`.
   nomine, e sparisce da elenchi, ricerche ed esportazioni. Il nome resta nei dati
   passati. Dall'esportazione è stato tolto il filtro «Stato».
 - La ricerca soci di un anno precedente non fa rientrare chi è uscito dopo.
+- Per una nomina in Comitato non vale un livello Fo.Ca. indicato a mano: serve
+  quello della ricerca soci.
 
 ### Corretto
 

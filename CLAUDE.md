@@ -121,6 +121,13 @@ nel service layer.
   `apps/anagrafica/disattivazione.py`, mai un `update(attivo=...)`: chiude account, ruoli,
   deleghe e nomine. I capi disattivati si vedono solo in «Archivio capi»: ogni nuova ricerca o
   elenco filtra `capo__attivo=True`.
+- **Tirocinanti Fo.Ca. (D-76)**: chi è in tirocinio, le decisioni e le correzioni del livello
+  passano solo da `apps/anagrafica/tirocinio.py`; pagina ed esportazioni non ripetono la regola.
+  Le decisioni si annullano, non si cancellano. `CensimentoCapo.livello_foca_manuale` segna un
+  livello indicato a mano, anche da un capogruppo: **chi legge `livello_foca` per concedere
+  qualcosa deve guardarlo** (per il Comitato vale come non noto, `pattuglie/nomine.py`).
+  L'autorizzazione dello stesso anno non lo sovrascrive, la ricerca soci sempre. L'accesso degli
+  incaricati Fo.Ca. passa solo da `pattuglie/permessi.py::gestisce_foca()`.
 - Un trasferimento si rileva **solo** dal CSV anagrafico. Comparire nell'autorizzazione di
   un altro gruppo significa prestarvi servizio, non essersi trasferiti.
 - Un capo può avere incarichi attivi in più gruppi: nessuna query deve assumerne uno solo.

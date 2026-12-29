@@ -42,6 +42,16 @@ invitato al **Comitato di Zona Allargato**. Gli incaricati di Branche e Settori 
 
 ![La scheda di un incarico](img/incarico.jpg)
 
+### Chi segue la Formazione Capi
+
+Con la casella **Gestisce la Formazione Capi** chi riceve l'incarico apre **Moduli →
+Tirocinanti** per tutta la Zona: decide chi è ancora in tirocinio e chi lo ha completato,
+corregge il livello Fo.Ca. dei capi nuovi e scarica l'elenco.
+
+- Si può scegliere solo per le aree **Deleghe**, **Settori** e **Supporto tecnico**.
+- L'accesso parte dal primo giorno della nomina e si chiude con lei, o se si spegne il modulo.
+- Se l'incarico ha anche un Ruolo in Zona, vale solo mentre si opera con quel ruolo.
+
 ## Nominare una persona
 
 1. Apri l'incarico e scegli **Nomina** nel posto da coprire.
@@ -55,6 +65,8 @@ Da sapere:
 - Nel Comitato serve il livello **5 - Brevetto Nomina a Capo**, tranne che per l'Assistente
   Ecclesiastico. Vale anche per il Consigliere Generale, senza eccezioni. Negli altri incarichi
   si può nominare sotto il livello richiesto, scrivendo il motivo.
+- Un livello Fo.Ca. **indicato a mano** nell'elenco dei tirocinanti non vale per il Comitato:
+  serve quello della ricerca soci. Negli altri incarichi vale, con un avviso.
 - Negli incarichi con più persone il pulsante è **Aggiungi una persona**. Ogni nomina si chiude
   per conto suo.
 - Quando la nomina finisce, gli accessi si chiudono da soli.

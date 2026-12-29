@@ -1906,6 +1906,56 @@ ricerca soci. Corregge D-22 e D-34, che lasciavano creare i capi solo alla ricer
   da elenchi, ricerche ed esportazione (tolto il filtro «Stato»). Nei dati passati il nome resta
   e un contributo già inserito segue il suo corso.
 
+### D-76 — Elenco dei tirocinanti Fo.Ca.
+
+Decisione di Andrea (2026-12-29). Una pagina «Tirocinanti» con quattro sezioni, ricavate a ogni
+apertura. A è l'anno associativo in corso; si parte dall'ultimo censimento di ogni capo attivo.
+«Noto» è chi ha almeno un censimento confermato dalla ricerca soci (D-75).
+
+| Sezione | Chi |
+| --- | --- |
+| Tirocinanti | Noti a livello 1 con ingresso in Co.Ca. >= A; livello 1 con decisione «ancora in tirocinio» presa in A; mai confermati con livello 1 confermato a mano |
+| Potenziali tirocinanti | Noti a livello 1 con ingresso < A o non indicato, senza decisione valida |
+| Da verificare | Mai confermati, a livello 1 o mancante, non corretti a mano |
+| Completati | Chi ha una decisione «completato», qualunque sia il livello |
+
+**Regole.**
+- Una persona sta in una sola sezione. «Completato» prevale su tutto e non scade; «ancora in
+  tirocinio» vale solo per l'anno in cui è stata presa, senza processi periodici.
+- Il livello è quello dell'ultimo censimento; se a un capo noto manca, quello dell'ultimo
+  confermato; se manca anche lì non compare. L'ingresso conta solo se è un anno di quattro cifre.
+- Un capo noto con il censimento dell'anno ancora provvisorio **non** è da verificare: è il caso
+  normale di ogni autunno. Chi ha livello 2 o più esce da solo, tranne che dai completati.
+- Segnare completato non cambia il livello Fo.Ca. Le decisioni si annullano, non si cancellano;
+  al massimo una vale per persona, per vincolo del database.
+
+**Livello indicato a mano.** Si conferma o corregge solo per chi è da verificare, e resta
+correggibile finché non arriva la ricerca soci. Una nuova autorizzazione dello stesso anno non lo
+sovrascrive; quella di un anno nuovo riparte dal PDF; la ricerca soci vince sempre. **Nel Comitato
+vale come non noto** e blocca la nomina: altrimenti un capogruppo potrebbe aprirne l'accesso.
+Negli altri incarichi vale, con un avviso. Ogni correzione lascia una voce mirata in auditlog,
+perché registrare tutto `CensimentoCapo` riempirebbe il registro a ogni import.
+
+**Chi può.**
+
+| | Vede ed esporta | Decide il tirocinio | Conferma o corregge il livello |
+| --- | --- | --- | --- |
+| `ADMIN`, `SEGRETERIA`, `RDZ`, anche per delega | Tutta la Zona | Sì | Sì |
+| Incaricati Fo.Ca. | Tutta la Zona | Sì | Sì |
+| `CG` | I censiti nel suo gruppo | No | Solo nel suo gruppo |
+| Altri | Niente | No | No |
+
+Gli incaricati Fo.Ca. sono chi ha una nomina in corso a un incarico con «Gestisce la Formazione
+Capi» (`IncaricoZona.gestisce_foca`), possibile solo nelle aree Deleghe, Settori e Supporto
+tecnico. L'accesso nasce dalla nomina e non da un ruolo: segue D-73 e vale solo a modulo Pattuglie
+acceso.
+
+**Esportazioni.** PDF ed Excel: «Solo confermati» (predefinita, i soli Tirocinanti) o «Tutti»
+(anche potenziali e da verificare). Mai i completati, mai recapiti, una riga per persona. Ognuna
+si traccia in `EsportazioneAnagrafica` (D-23).
+
+**Dove.** Tutto in `anagrafica/tirocinio.py`.
+
 ---
 
 ## 3. Stack
@@ -2035,6 +2085,7 @@ import: aggiunge i valori nuovi, rimuove quelli non più presenti nel file corre
 | `branca`, `is_capogruppo` | Derivati dagli incarichi (D-08) |
 | `a_disposizione` | Derivato: nessun incarico nell'anno (D-31) |
 | `livello_foca`, `comunita_socio`, `status_socio`, `ingresso_coca` | Da CSV |
+| `livello_foca_manuale` | Livello indicato a mano su un censimento provvisorio (D-76) |
 
 `unique_together = ("capo", "anno_scout")`
 
@@ -2057,6 +2108,10 @@ import: aggiunge i valori nuovi, rimuove quelli non più presenti nel file corre
 
 `unique_together = ("capo", "anno_scout", "gruppo_servizio", "codice_unita", "funzione")`
 sui soli incarichi attivi (`UniqueConstraint` con `condition=Q(cessato_il__isnull=True)`).
+
+**`DecisioneTirocinio`** — `capo`, `stato` (`IN_CORSO` | `COMPLETATO`), `anno_scout`,
+`data_completamento` (solo se completato), chi e quando ha deciso e annullato. Una sola non
+annullata per capo (D-76).
 
 **`TrasferimentoCapo`** — registro dei passaggi fra gruppi, vedi D-29.
 

@@ -34,6 +34,7 @@ lo fa la Segreteria.
 | **Segretari** | Riunioni, presenze e verbali della pattuglia o del Consiglio per cui sono nominati. |
 | **Comitato di Zona**, compreso il Consigliere Generale | Vede tutte le pattuglie, il Consiglio, il Comitato, il Comitato Allargato e le statistiche di Zona. Consulta le richieste di contributo Fo.Ca.; il Consigliere Generale non le valuta. |
 | **Invitati al Comitato Allargato** | Vedono le riunioni e i verbali pubblicati del Comitato Allargato, non quelli del Comitato. |
+| **Incaricati della Formazione Capi** | Gestiscono l'elenco dei tirocinanti di tutta la Zona: vedi [Organigramma e nomine](organigramma.md#chi-segue-la-formazione-capi). |
 | **Capigruppo** | Vedono i verbali pubblicati e le presenze dei propri capi. |
 | **Capi in pattuglia** | Vedono la propria pattuglia, i verbali pubblicati e le proprie presenze. |
 

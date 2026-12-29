@@ -21,6 +21,8 @@ di segreteria della Zona, con l'account email del tuo gruppo (ruolo **CG**).
   presenze dei tuoi capi, verbali e calendario.
 - [**Capi senza incarichi**](capogruppo/senza-incarichi.md) —
   chi non compare nell'ultima autorizzazione e i capi nuovi in attesa di ricerca soci.
+- [**Tirocinanti**](capogruppo/tirocinanti.md) —
+  chi è in tirocinio nel tuo gruppo, e il livello Fo.Ca. dei capi nuovi da confermare.
 - [**Cambiare ruolo**](capogruppo/cambia-ruolo.md) —
   solo se, oltre che capogruppo, hai un altro ruolo o una delega.
 
