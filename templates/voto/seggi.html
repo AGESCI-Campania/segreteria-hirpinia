@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 
+{% load agesci_components %}
+
 {% block page_title %}Seggi — {{ seduta }}{% endblock %}
 
 {% block content %}
@@ -24,25 +26,25 @@
   {% endif %}
 
   <div class="table-responsive mb-7">
-    <table class="table table-sm">
+    <table class="table table-sm sm:table-stacked">
       <thead><tr><th>Postazione</th><th>Stato</th><th></th></tr></thead>
       <tbody>
         {% for postazione in postazioni %}
           <tr>
             <td>{{ postazione.nome }}</td>
-            <td>{% if not postazione.attiva %}disattivata{% elif postazione.attivata_il %}attiva dalle {{ postazione.attivata_il|time:"H:i" }}{% else %}da attivare{% endif %}</td>
+            <td>{% if not postazione.attiva %}{% ag_chip "Disattivata" variant="secondary" %}{% elif postazione.attivata_il %}{% ag_chip "Attiva" variant="success" %} dalle {{ postazione.attivata_il|time:"H:i" }}{% else %}{% ag_chip "Da attivare" variant="warning" %}{% endif %}</td>
             <td>
               {% if postazione.attiva %}
                 <form method="post">
                   {% csrf_token %}
                   <input type="hidden" name="disattiva" value="{{ postazione.pk }}">
-                  <button type="submit" class="btn-outline theme-danger btn-sm">Disattiva</button>
+                  <button type="submit" class="btn-outline theme-danger btn-sm" data-conferma-titolo="Disattiva il seggio" data-conferma="Da «{{ postazione.nome }}» non si vota più, da subito. I voti già dati restano. Un seggio disattivato non si riattiva: se serve, se ne crea uno nuovo.">Disattiva</button>
                 </form>
               {% endif %}
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="3">Nessuna postazione.</td></tr>
+          <tr><td colspan="3">Nessuna postazione.{% if not seduta.chiusa_il %} Crea la prima qui sotto.{% endif %}</td></tr>
         {% endfor %}
       </tbody>
     </table>

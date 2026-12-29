@@ -16,6 +16,11 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-stampa-pagina]").forEach(function (pulsante) {
+      pulsante.addEventListener("click", function () {
+        window.print();
+      });
+    });
     document.querySelectorAll("[data-stampa-etichetta]").forEach(function (pulsante) {
       pulsante.addEventListener("click", function () {
         var url = URL.createObjectURL(blobDa(pulsante.dataset.stampaEtichetta));
