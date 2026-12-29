@@ -18,7 +18,7 @@
   </form>
 
   <div class="table-responsive">
-  <table class="table table-sm">
+  <table data-paginata class="table table-sm">
     <thead>
       <tr>
         <th>Codice socio</th>
@@ -46,11 +46,5 @@
   </table>
   </div>
 
-  {% if is_paginated %}
-    <p>
-      {% if page_obj.has_previous %}<a href="?q={{ q|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Precedente</a>{% endif %}
-      Pagina {{ page_obj.number }} di {{ paginator.num_pages }}
-      {% if page_obj.has_next %}<a href="?q={{ q|urlencode }}&amp;page={{ page_obj.next_page_number }}">Successiva</a>{% endif %}
-    </p>
-  {% endif %}
+  {% include "partials/paginazione.html" %}
 {% endblock %}

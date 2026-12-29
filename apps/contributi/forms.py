@@ -2,6 +2,7 @@ from django import forms
 from django.db.models import Case, When
 
 from apps.core.validatori import ANNO_MASSIMO, ANNO_MINIMO
+from apps.core.widgets import DataInput
 
 from .models import Campagna, TipologiaCampo
 
@@ -25,8 +26,8 @@ class CampagnaForm(forms.ModelForm):
             "data_fine_inserimento",
         ]
         widgets = {
-            "data_inizio_inserimento": forms.DateInput(attrs={"type": "date"}),
-            "data_fine_inserimento": forms.DateInput(attrs={"type": "date"}),
+            "data_inizio_inserimento": DataInput(),
+            "data_fine_inserimento": DataInput(),
         }
 
 
@@ -45,8 +46,8 @@ class PartecipazioneManualeForm(forms.Form):
         required=False,
         help_text='Obbligatorio solo se la tipologia scelta è "Altro".',
     )
-    data_inizio = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}))
-    data_fine = forms.DateField(widget=forms.DateInput(attrs={"type": "date"}))
+    data_inizio = forms.DateField(widget=DataInput())
+    data_fine = forms.DateField(widget=DataInput())
     luogo = forms.CharField(max_length=200, required=False)
     quota_versata = forms.DecimalField(
         max_digits=10,
@@ -90,7 +91,5 @@ class BonificiGeneraForm(forms.Form):
 
 
 class LiquidaCampagnaForm(forms.Form):
-    data_liquidazione = forms.DateField(
-        label="Data del bonifico", widget=forms.DateInput(attrs={"type": "date"})
-    )
+    data_liquidazione = forms.DateField(label="Data del bonifico", widget=DataInput())
     riferimento_bonifico = forms.CharField(label="Riferimento", max_length=100)

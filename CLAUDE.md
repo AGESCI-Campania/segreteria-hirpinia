@@ -660,6 +660,25 @@ readthedocs); in questo progetto:
   `alert theme-danger`: non avvolgerlo in un altro alert.
 - `ag-btn-light` funziona solo insieme a `btn-solid`.
 
+**Componenti comuni dell'interfaccia** (un test ne verifica una parte, `test_componenti_interfaccia.py`):
+- Intestazione della pagina: `d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5`
+  con `<h1 class="mb-0">` e i pulsanti in un `d-flex flex-wrap gap-3`. Senza `flex-wrap` sul telefono
+  i pulsanti escono dallo schermo e non si raggiungono (il contenitore del tema nasconde l'eccedenza).
+- Liste con `paginate_by`: `{% include "partials/paginazione.html" %}` e `data-paginata` sulla tabella.
+- Tabelle: sempre in `<div class="table-responsive">`; con più di tre o quattro colonne anche
+  `sm:table-stacked` (Bootstrap 6), che sul telefono fa di ogni riga una scheda. I nomi dei dati li
+  mette `static/js/tabelle-telefono.js` dall'intestazione. Prima cella = ciò che identifica la riga,
+  solo `<td>` nel corpo; «Seleziona tutti» va fuori dall'intestazione, che lì non si vede.
+- Azioni pesanti o irreversibili: `data-conferma="Che cosa succede."` sul pulsante di invio (più
+  `data-conferma-titolo` e `data-conferma-azione`), lo gestisce `static/js/conferma.js`. È un aiuto, i
+  controlli restano nella vista. Mai `confirm()`.
+- Date: `apps.core.widgets.DataInput` nei form, mai `forms.DateInput` (il browser mostrerebbe vuoto un
+  valore già salvato); nei template sempre `|date:"d/m/Y"` (con l'ora, `"d/m/Y H:i"`).
+- Un pulsante pieno (`btn-solid`) per la sola azione principale della pagina; `theme-danger` per ciò
+  che elimina, annulla o revoca.
+- Sul telefono c'è un solo menu, la sidebar aperta dal pulsante in alto (`static/js/menu-unico.js`), e
+  il percorso mostra solo la voce precedente: per questo `partials/breadcrumb.html` del tema è copiato.
+
 **Layout: estendere i partial, non replicarli.** Sidebar e footer del tema sono partial
 inclusi con `{% include %}`: i loro blocchi interni (`sidebar_items`,
 `footer_col1_links`…) **non** si sovrascrivono da `base.html` (verificato, nonostante il

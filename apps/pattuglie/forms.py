@@ -12,6 +12,7 @@ from apps.anagrafica.foca import BREVETTO
 from apps.anagrafica.models import Capo
 from apps.core.richiesta import verifica_testo
 from apps.core.validatori import valida_data
+from apps.core.widgets import DataInput
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from .models import (
@@ -294,7 +295,7 @@ class DelegaForm(ConPostiForm):
 
 def _data(**kwargs) -> forms.DateField:
     return forms.DateField(
-        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        widget=DataInput(),
         validators=[valida_data],
         **kwargs,
     )

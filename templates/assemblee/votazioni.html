@@ -4,7 +4,7 @@
 {% block page_title %}Votazioni — {{ seduta }}{% endblock %}
 
 {% block content %}
-  <div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
     <h1>Votazioni</h1>
     {% if puo_votare %}
       <a href="{% url 'assemblee:votazione_nuova' assemblea.pk seduta.pk %}" class="btn-solid theme-primary">Nuova votazione</a>

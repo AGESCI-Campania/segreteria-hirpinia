@@ -7,7 +7,7 @@
 
   {% include "anagrafica/_tab_visualizza_anagrafica.html" with tab_attiva="registro" %}
   <div class="table-responsive">
-  <table class="table">
+  <table data-paginata class="table">
     <thead>
       <tr>
         <th>Eseguita il</th>
@@ -36,4 +36,5 @@
     </tbody>
   </table>
   </div>
+  {% include "partials/paginazione.html" %}
 {% endblock %}

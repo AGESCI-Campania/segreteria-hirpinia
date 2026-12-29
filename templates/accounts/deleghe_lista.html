@@ -3,7 +3,7 @@
 {% block page_title %}Le mie deleghe{% endblock %}
 
 {% block content %}
-  <div class="d-flex justify-content-between align-items-center mb-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
     <h1>Deleghe concesse</h1>
     {% if ruoli_delegabili %}
       <a href="{% url 'accounts:delega_crea' %}" class="btn-solid theme-primary">Nuova delega</a>

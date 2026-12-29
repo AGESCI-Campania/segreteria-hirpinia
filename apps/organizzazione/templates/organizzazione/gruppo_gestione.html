@@ -3,7 +3,7 @@
 {% block page_title %}Gestione gruppo{% endblock %}
 
 {% block content %}
-  <div class="d-flex justify-content-between align-items-center mb-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
     <h1>Gestione gruppo — {{ gruppo.nome }} ({{ gruppo.codice }})</h1>
     <a href="{% url 'anagrafica:gruppo_incarichi' gruppo.codice %}" class="btn-outline theme-secondary">
       Incarichi del gruppo

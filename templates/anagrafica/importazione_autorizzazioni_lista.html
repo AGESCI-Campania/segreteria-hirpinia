@@ -3,14 +3,14 @@
 {% block page_title %}Importazioni autorizzazioni{% endblock %}
 
 {% block content %}
-  <div class="d-flex justify-content-between align-items-center mb-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
     <h1>Importazioni PDF di autorizzazione</h1>
     <a href="{% url 'anagrafica:importazione_autorizzazioni_anteprima' %}" class="btn-solid theme-primary">
       Nuova importazione
     </a>
   </div>
   <div class="table-responsive">
-  <table class="table">
+  <table data-paginata class="table">
     <thead>
       <tr>
         <th>Anno scout</th>
@@ -39,4 +39,5 @@
     </tbody>
   </table>
   </div>
+  {% include "partials/paginazione.html" %}
 {% endblock %}

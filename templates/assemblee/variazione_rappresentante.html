@@ -3,7 +3,7 @@
 {% block page_title %}Variazione del rappresentante legale — {{ seduta }}{% endblock %}
 
 {% block content %}
-  <div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
     <h1>Variazione del rappresentante legale</h1>
     <a href="{% url 'assemblee:variazione_rappresentante_pdf' assemblea.pk seduta.pk %}" class="btn-solid theme-primary">Scarica il verbale (PDF)</a>
   </div>

@@ -20,7 +20,7 @@
   </form>
 
   <div class="table-responsive">
-    <table class="table">
+    <table data-paginata class="table">
       <thead>
         <tr><th>Quando</th><th>Chi</th><th>Operazione</th><th>Oggetto</th><th>Dettagli</th></tr>
       </thead>
@@ -51,15 +51,5 @@
     </table>
   </div>
 
-  {% if pagina.has_other_pages %}
-    <nav class="d-flex flex-wrap align-items-center gap-3" aria-label="Pagine del registro">
-      {% if pagina.has_previous %}
-        <a href="?{% if tipo %}tipo={{ tipo }}&amp;{% endif %}pagina={{ pagina.previous_page_number }}" class="btn-outline theme-primary">Più recenti</a>
-      {% endif %}
-      <span class="fg-2">Pagina {{ pagina.number }} di {{ pagina.paginator.num_pages }}</span>
-      {% if pagina.has_next %}
-        <a href="?{% if tipo %}tipo={{ tipo }}&amp;{% endif %}pagina={{ pagina.next_page_number }}" class="btn-outline theme-primary">Meno recenti</a>
-      {% endif %}
-    </nav>
-  {% endif %}
+  {% include "partials/paginazione.html" with page_obj=pagina parametro="pagina" %}
 {% endblock %}

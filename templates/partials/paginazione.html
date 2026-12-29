@@ -1,0 +1,17 @@
+{% comment %}
+Paginazione unica delle liste: {% include "partials/paginazione.html" %}. Legge page_obj di una
+ListView e conserva gli altri parametri dell'indirizzo (ricerca, filtri). Con un altro nome:
+{% include "partials/paginazione.html" with page_obj=pagina parametro="pagina" %}.
+La tabella della pagina porta data-paginata: filtrare o ordinare una sola pagina ingannerebbe.
+{% endcomment %}
+{% if page_obj.has_other_pages %}
+  <nav class="d-flex flex-wrap align-items-center gap-3 mt-5" aria-label="Pagine dell'elenco">
+    {% if page_obj.has_previous %}
+      <a href="{% if parametro == 'pagina' %}{% querystring pagina=page_obj.previous_page_number %}{% else %}{% querystring page=page_obj.previous_page_number %}{% endif %}" class="btn-outline theme-primary" rel="prev">Precedente</a>
+    {% endif %}
+    <span class="fg-2">Pagina {{ page_obj.number }} di {{ page_obj.paginator.num_pages }} ({{ page_obj.paginator.count }} in tutto)</span>
+    {% if page_obj.has_next %}
+      <a href="{% if parametro == 'pagina' %}{% querystring pagina=page_obj.next_page_number %}{% else %}{% querystring page=page_obj.next_page_number %}{% endif %}" class="btn-outline theme-primary" rel="next">Successiva</a>
+    {% endif %}
+  </nav>
+{% endif %}

@@ -1,0 +1,22 @@
+{% comment %}
+Copia di agesci_theme/partials/breadcrumb.html (tema 3.0.0a5), che non ha blocchi da estendere.
+Unica differenza: sul telefono resta solo breadcrumb_indietro (context_processors.breadcrumb), perché il percorso intero
+occupava anche quattro righe prima del contenuto. A un aggiornamento del tema va confrontata.
+{% endcomment %}
+{% if breadcrumb_items %}
+<nav aria-label="percorso" class="breadcrumb-agesci">
+  <ol class="breadcrumb mb-0 py-3 px-5">
+    {% for item in breadcrumb_items %}
+      {% if forloop.last %}
+        <li class="breadcrumb-item{% if not forloop.first %} d-none md:d-flex{% endif %}" aria-current="page"><span class="breadcrumb-link active">{{ item.label }}</span></li>
+      {% elif item is breadcrumb_indietro %}
+        <li class="breadcrumb-item"><a class="breadcrumb-link"{% if item.url %} href="{{ item.url }}"{% endif %}><span class="md:d-none" aria-hidden="true">‹ </span>{{ item.label }}</a></li>
+        <li class="breadcrumb-divider d-none md:d-flex"></li>
+      {% else %}
+        <li class="breadcrumb-item d-none md:d-flex"><a class="breadcrumb-link"{% if item.url %} href="{{ item.url }}"{% endif %}>{{ item.label }}</a></li>
+        <li class="breadcrumb-divider d-none md:d-flex"></li>
+      {% endif %}
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}

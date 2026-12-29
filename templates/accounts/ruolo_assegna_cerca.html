@@ -17,7 +17,7 @@
 
   {% if query %}
     <div class="table-responsive">
-    <table class="table table-sm">
+    <table data-paginata class="table table-sm">
       <thead>
         <tr>
           <th>Email</th>
@@ -47,5 +47,6 @@
       </tbody>
     </table>
     </div>
+  {% include "partials/paginazione.html" %}
   {% endif %}
 {% endblock %}

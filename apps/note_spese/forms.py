@@ -17,6 +17,7 @@ from apps.anagrafica.forms import ChoiceFieldMultiploOpzionale
 from apps.anagrafica.models import Capo, IncaricoUnita
 from apps.core.richiesta import verifica_testo
 from apps.core.validatori import ANNO_MASSIMO, ANNO_MINIMO
+from apps.core.widgets import DataInput
 
 from .esportazione import RaggruppamentoEsportazione
 from .models import (
@@ -72,8 +73,8 @@ class EventoForm(forms.ModelForm):
         model = Evento
         fields = ["nome", "data_inizio", "data_fine"]
         widgets = {
-            "data_inizio": forms.DateInput(attrs={"type": "date"}),
-            "data_fine": forms.DateInput(attrs={"type": "date"}),
+            "data_inizio": DataInput(),
+            "data_fine": DataInput(),
         }
 
 
@@ -82,7 +83,7 @@ class RigaSpesaDocumentaleForm(forms.Form):
         queryset=CategoriaSpesa.objects.filter(tipo_calcolo=TipoCalcolo.DOCUMENTALE, attivo=True),
         label="Categoria",
     )
-    data_spesa = forms.DateField(label="Data", widget=forms.DateInput(attrs={"type": "date"}))
+    data_spesa = forms.DateField(label="Data", widget=DataInput())
     descrizione = forms.CharField(
         required=False, max_length=1000, widget=forms.Textarea(attrs={"rows": 2})
     )
@@ -108,7 +109,7 @@ class RigaSpesaAutoForm(forms.Form):
         queryset=CategoriaSpesa.objects.filter(tipo_calcolo=TipoCalcolo.CHILOMETRICO, attivo=True),
         label="Categoria",
     )
-    data_spesa = forms.DateField(label="Data", widget=forms.DateInput(attrs={"type": "date"}))
+    data_spesa = forms.DateField(label="Data", widget=DataInput())
     localita_partenza = forms.ModelChoiceField(
         queryset=Localita.objects.all(), widget=forms.HiddenInput, label="Partenza"
     )
@@ -153,9 +154,7 @@ class RigaSpesaAutoForm(forms.Form):
 
 
 class RigaDuplicaForm(forms.Form):
-    data_spesa = forms.DateField(
-        label="Data del ritorno", widget=forms.DateInput(attrs={"type": "date"})
-    )
+    data_spesa = forms.DateField(label="Data del ritorno", widget=DataInput())
 
 
 class RespingiNotaForm(forms.Form):
@@ -199,9 +198,7 @@ class LiquidaNotaForm(forms.Form):
     modalita_pagamento = forms.ChoiceField(
         label="Modalità di pagamento", choices=ModalitaPagamento.choices
     )
-    data_pagamento = forms.DateField(
-        label="Data di pagamento", widget=forms.DateInput(attrs={"type": "date"})
-    )
+    data_pagamento = forms.DateField(label="Data di pagamento", widget=DataInput())
     riferimento_tracciabilita = forms.CharField(
         label="Riferimento di tracciabilità",
         required=False,

@@ -58,21 +58,28 @@ def breadcrumb(request: HttpRequest) -> dict:
     sezione/voce sopra."""
     if not request.user.is_authenticated:
         return {}
+    items = _voci_breadcrumb(request)
+    # Sul telefono si mostra una voce sola: l'ultima in cui si può tornare indietro.
+    indietro = next((voce for voce in reversed(items[:-1]) if voce.get("url")), None)
+    return {"breadcrumb_items": items, "breadcrumb_indietro": indietro}
+
+
+def _voci_breadcrumb(request: HttpRequest) -> list[dict]:
     items: list[dict] = [{"label": "Home", "url": reverse("core:home")}]
     account = sezione_account(request.user)
     for sezione in [*sezioni_menu(request.user), *([account] if account else [])]:
         if sezione.url == request.path:
             items.append({"label": sezione.etichetta})
-            return {"breadcrumb_items": items}
+            return items
         for voce in sezione.voci:
             if voce.url == request.path:
                 principale = {"label": sezione.etichetta}
                 items.append(principale | ({"url": sezione.url} if sezione.url else {}))
                 items.append({"label": voce.etichetta})
-                return {"breadcrumb_items": items}
+                return items
 
     view_class = getattr(getattr(request.resolver_match, "func", None), "view_class", None)
     breadcrumb_extra = getattr(view_class, "breadcrumb_extra", None)
     if breadcrumb_extra is not None:
         items.extend(breadcrumb_extra(request))
-    return {"breadcrumb_items": items}
+    return items

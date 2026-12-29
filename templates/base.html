@@ -1,6 +1,5 @@
 {% extends "agesci_theme/base.html" %}
 {% load static %}
-{% load bootstrap_icons %}
 
 {% block title %}{% block page_title %}{{ agesci_theme_nome }}{% endblock %}{% endblock %}
 
@@ -11,16 +10,8 @@
   <link href="{% static 'css/catello.css' %}" rel="stylesheet">
 {% endblock %}
 
-{# Drawer mobile dell'header: stesse voci della sidebar, appiattite. #}
-{% block offcanvas_nav %}
-  <li><a href="{% url 'core:home' %}" class="nav-link">{% bs_icon "house-fill" %} Home</a></li>
-  {% for sezione in sezioni_menu %}
-    <li class="ag-sidebar__section-title fg-2">{{ sezione.etichetta }}</li>
-    {% for voce in sezione.voci %}
-      <li><a href="{{ voce.url }}" class="nav-link">{% bs_icon voce.icona %} {{ voce.etichetta }}</a></li>
-    {% endfor %}
-  {% endfor %}
-{% endblock %}
+{# Sul telefono il pulsante in alto apre la sidebar (static/js/menu-unico.js): il drawer dell'header del tema resta vuoto. #}
+{% block offcanvas_nav %}{% endblock %}
 
 {% block sidebar %}{% include "partials/sidebar.html" %}{% endblock %}
 
@@ -33,6 +24,9 @@
 
 {% block extra_js %}
   {{ block.super }}
+  <script src="{% static 'js/menu-unico.js' %}" defer></script>
+  <script src="{% static 'js/conferma.js' %}" defer></script>
+  <script src="{% static 'js/tabelle-telefono.js' %}" defer></script>
   <script src="{% static 'js/table-filter.js' %}" defer></script>
   <script src="{% static 'js/table-sort.js' %}" defer></script>
   <script src="{% static 'js/cookie-banner.js' %}" defer></script>

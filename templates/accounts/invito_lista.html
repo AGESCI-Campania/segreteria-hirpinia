@@ -3,12 +3,12 @@
 {% block page_title %}Inviti di attivazione{% endblock %}
 
 {% block content %}
-  <div class="d-flex justify-content-between align-items-center mb-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
     <h1>Inviti di attivazione</h1>
     <a href="{% url 'accounts:invito_crea' %}" class="btn-solid theme-primary">Nuovo invito</a>
   </div>
   <div class="table-responsive">
-  <table class="table">
+  <table data-paginata class="table">
     <thead>
       <tr>
         <th>Email</th>
@@ -33,4 +33,5 @@
     </tbody>
   </table>
   </div>
+  {% include "partials/paginazione.html" %}
 {% endblock %}

@@ -13,7 +13,8 @@
   }
 
   function aggiungiFiltro(tabella) {
-    if (!tabella.tHead || !tabella.tBodies.length) {
+    // Di un elenco diviso in pagine si filtrerebbe solo quella aperta.
+    if (!tabella.tHead || !tabella.tBodies.length || tabella.hasAttribute("data-paginata")) {
       return;
     }
     var corpo = tabella.tBodies[0];

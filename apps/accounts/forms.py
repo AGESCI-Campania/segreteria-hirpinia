@@ -2,6 +2,7 @@ from django import forms
 from django.contrib.auth.password_validation import validate_password
 
 from apps.core.validatori import EMAIL_ACCOUNT_MASSIMA, EMAIL_MASSIMA
+from apps.core.widgets import DataInput
 
 from .models import Ruolo, Utente
 
@@ -51,9 +52,7 @@ class DelegaForm(forms.Form):
     email_delegato = forms.EmailField(
         label="Email della persona da delegare", max_length=EMAIL_ACCOUNT_MASSIMA
     )
-    data_fine = forms.DateField(
-        label="Scadenza della delega", widget=forms.DateInput(attrs={"type": "date"})
-    )
+    data_fine = forms.DateField(label="Scadenza della delega", widget=DataInput())
     note = forms.CharField(required=False, widget=forms.Textarea, max_length=1000)
 
     def __init__(self, *args, ruoli_delegabili=None, **kwargs):
@@ -86,6 +85,4 @@ class RuoloAssegnaForm(forms.Form):
     )
     branca = forms.ChoiceField(choices=Ruolo.Branca.choices, required=False)
     settore = forms.CharField(required=False, max_length=100)
-    data_fine = forms.DateField(
-        label="Scadenza (opzionale)", required=False, widget=forms.DateInput(attrs={"type": "date"})
-    )
+    data_fine = forms.DateField(label="Scadenza (opzionale)", required=False, widget=DataInput())

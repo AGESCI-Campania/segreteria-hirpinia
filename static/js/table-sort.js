@@ -84,11 +84,15 @@
   }
 
   function rendiOrdinabile(tabella) {
-    if (!tabella.tHead || !tabella.tBodies.length) {
+    if (!tabella.tHead || !tabella.tBodies.length || tabella.hasAttribute("data-paginata")) {
       return;
     }
     var rigaIntestazione = tabella.tHead.rows[tabella.tHead.rows.length - 1];
     Array.prototype.forEach.call(rigaIntestazione.cells, function (cella, colonna) {
+      // Le colonne dei pulsanti e delle caselle non hanno nulla da ordinare.
+      if (!cella.textContent.trim() || cella.querySelector("input, button, a, select")) {
+        return;
+      }
       cella.style.cursor = "pointer";
       cella.setAttribute("role", "button");
       cella.setAttribute("tabindex", "0");

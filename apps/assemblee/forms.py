@@ -16,6 +16,7 @@ from apps.core.validatori import (
     valida_codice_fiscale,
     valida_provincia,
 )
+from apps.core.widgets import DataInput
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from .models import (
@@ -50,9 +51,7 @@ class AssembleaCreaForm(forms.ModelForm):
         max_value=ANNO_MASSIMO,
         help_text=Assemblea._meta.get_field("anno_scout").help_text,
     )
-    data_convocazione = forms.DateField(
-        label="Data della prima convocazione", widget=forms.DateInput(attrs={"type": "date"})
-    )
+    data_convocazione = forms.DateField(label="Data della prima convocazione", widget=DataInput())
     ora_convocazione = forms.TimeField(
         label="Ora", required=False, widget=forms.TimeInput(attrs={"type": "time"})
     )
@@ -265,9 +264,7 @@ class TrasferisciForm(forms.Form):
 class ConvocazioneForm(forms.Form):
     """Seconda o terza convocazione: data, ora e luogo decisi dal Consiglio di Zona."""
 
-    data_convocazione = forms.DateField(
-        label="Data", widget=forms.DateInput(attrs={"type": "date"})
-    )
+    data_convocazione = forms.DateField(label="Data", widget=DataInput())
     ora_convocazione = forms.TimeField(
         label="Ora", required=False, widget=forms.TimeInput(attrs={"type": "time"})
     )
@@ -358,7 +355,7 @@ class CandidaturaForm(forms.Form):
     arrivata_il = forms.DateField(
         label="Arrivata il",
         required=False,
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=DataInput(),
     )
 
     def __init__(self, *args, assemblea: Assemblea, **kwargs):
@@ -651,6 +648,6 @@ class VariazioneRappresentanteForm(FormatoSeCambiatoMixin, forms.ModelForm):
         widgets = {
             "ora_apertura": forms.TimeInput(attrs={"type": "time"}),
             "ora_chiusura": forms.TimeInput(attrs={"type": "time"}),
-            "data_nascita": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+            "data_nascita": DataInput(),
             "varie": forms.Textarea(attrs={"rows": 3}),
         }
