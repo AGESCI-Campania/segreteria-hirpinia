@@ -33,7 +33,7 @@ from apps.anagrafica.models import (
 from apps.anagrafica.parser.autorizzazioni import ParseResult
 from apps.organizzazione.models import Gruppo, StatoGruppoAnno, anno_scout_corrente
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 ANAGRAFICA = "../docs-utente/anagrafica"
 FORMAZIONE = "../docs-utente/formazione"
 

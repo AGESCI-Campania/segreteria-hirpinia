@@ -228,7 +228,10 @@ class ModelliView(ModelliMixin, View):
 
     def post(self, request):
         """Salva i punti predefiniti di Consiglio, Comitato o Allargato."""
-        organo = get_object_or_404(Organo, tipo=request.POST.get("tipo", ""))
+        tipo = request.POST.get("tipo", "")
+        if tipo not in ISTITUZIONALI:
+            raise Http404
+        organo = get_object_or_404(Organo, tipo=tipo)
         try:
             riunioni.salva_punti_predefiniti(
                 self.utente, organo.tipo, righe(request.POST.get("punti", ""))

@@ -8,7 +8,6 @@ from urllib.parse import urlencode
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -16,6 +15,7 @@ from django.views import View
 
 from apps.anagrafica.models import Capo
 from apps.core.messaggi import messaggio_utente
+from apps.core.richiesta import id_o_404
 from apps.organizzazione.models import AnnoAssociativo, anno_scout_corrente
 
 from .. import durata, nomine, persone
@@ -36,13 +36,6 @@ def _primo_errore(form) -> ValidationError:
     campo, errori = next(iter(form.errors.items()))
     etichetta = form.fields[campo].label if campo in form.fields else ""
     return ValidationError(f"{etichetta}: {errori[0]}" if etichetta else errori[0])
-
-
-def _id(request) -> int:
-    try:
-        return int(request.POST.get("id", ""))
-    except ValueError as errore:
-        raise Http404 from errore
 
 
 class AzioniView(GestisceOrganigrammaMixin, View):
@@ -144,7 +137,7 @@ class PersonaView(AzioniView):
         return "Gruppi in tutoraggio aggiunti."
 
     def _tutor_chiudi(self, request) -> str:
-        t = get_object_or_404(self.capo.tutoraggi, pk=_id(request))
+        t = get_object_or_404(self.capo.tutoraggi, pk=id_o_404(request.POST.get("id")))
         persone.chiudi_tutor(request, t)
         return f"Non è più tutor di {t.gruppo.nome}."
 
@@ -156,7 +149,7 @@ class PersonaView(AzioniView):
         return "Mandato passato aggiunto: ora conta negli anni in continuità."
 
     def _mandato_togli(self, request) -> str:
-        mandato = get_object_or_404(self.capo.mandati_passati, pk=_id(request))
+        mandato = get_object_or_404(self.capo.mandati_passati, pk=id_o_404(request.POST.get("id")))
         persone.togli_mandato(request, mandato)
         return "Mandato passato tolto."
 
@@ -269,7 +262,7 @@ class RevisioneView(AzioniView):
     def _nomina(self, request) -> NominaZona:
         return get_object_or_404(
             NominaZona.objects.select_related("incarico", "capo__utente"),
-            pk=_id(request),
+            pk=id_o_404(request.POST.get("id")),
             incarico__area=AreaIncarico.DELEGHE,
         )
 

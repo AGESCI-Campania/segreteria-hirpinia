@@ -9,6 +9,7 @@ from django.views import View
 
 from apps.anagrafica.models import Capo
 from apps.core.messaggi import messaggio_utente
+from apps.core.richiesta import codice_o_404
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from .. import composizione, mailing_list
@@ -222,12 +223,12 @@ class ComponenteEsceView(ComponentiView):
 
     def post(self, request, pk):
         organo = self._organo(pk)
-        capo = get_object_or_404(Capo, pk=request.POST.get("codice_socio", ""))
+        capo = get_object_or_404(Capo, pk=codice_o_404(request.POST.get("codice_socio")))
         try:
             if organo.tipo == TipoOrgano.INCARICO:
                 composizione.togli(self.utente, organo, capo)
             else:
-                gruppo = get_object_or_404(Gruppo, pk=request.POST.get("gruppo", ""))
+                gruppo = get_object_or_404(Gruppo, pk=codice_o_404(request.POST.get("gruppo")))
                 composizione.registra_spostamento(
                     self.utente,
                     organo=organo,
@@ -255,7 +256,7 @@ class ComponentiCercaView(ComponentiView):
 class SegretarioNominaView(AccedeAlModuloMixin, View):
     def post(self, request, pk):
         organo = self.organo_visibile(pk=pk)
-        capo = get_object_or_404(Capo, pk=request.POST.get("codice_socio", ""))
+        capo = get_object_or_404(Capo, pk=codice_o_404(request.POST.get("codice_socio")))
         try:
             composizione.nomina_segretario(self.utente, organo, capo)
         except (PermissionDenied, ValidationError) as exc:

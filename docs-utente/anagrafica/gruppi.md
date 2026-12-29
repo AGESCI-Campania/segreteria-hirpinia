@@ -17,6 +17,7 @@ Indirizzo e codice fiscale vengono riscritti a ogni [ricerca soci](ricerca-soci.
 [la pagina per i capigruppo](../capogruppo/iban-gruppo.md).
 
 **Incarichi del gruppo** elenca chi presta servizio; **Mostra storico** aggiunge quelli chiusi.
+**Cessa** chiude un incarico assegnato a mano.
 **Assegna incarico** apre [l'assegnazione manuale](autorizzazioni.md#assegnare-un-incarico-a-mano).
 
 ![Elenco degli incarichi del gruppo, con unità, funzione e origine](img/gruppo-incarichi.jpg)

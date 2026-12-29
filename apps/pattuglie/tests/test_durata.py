@@ -206,7 +206,8 @@ class TestPagina:
         url = f"/pattuglie/organigramma/{rdz.pk}/nomina/M/"
         assert client.post(url, dati).status_code == 200
         dati["data_inizio"] = datetime.date.today().isoformat()
-        assert "più di 20 anni" in client.post(url, dati).content.decode()
+        atteso = "più di 20 anni" if fine == "2070-01-01" else "l&#x27;anno della data"
+        assert atteso in client.post(url, dati).content.decode()
 
     def test_propone_la_fine(self, client, capo, rdz, segreteria):
         client.force_login(segreteria)

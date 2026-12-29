@@ -77,7 +77,13 @@ premi **Confermo la correzione**. Se non sei d'accordo, scrivi alla segreteria.
 
 ![Nota «Da confermare» con il rilievo e il pulsante «Confermo la correzione»](img/rilievo-ricevuto.jpg)
 
-Se lo stato è **Da integrare**, contatta la segreteria: al momento da questa pagina non si
-può caricare il nuovo file.
+Se lo stato è **Da integrare** serve un altro giustificativo:
+
+1. premi **Carica il nuovo giustificativo**, in alto, e scegli il file;
+2. premi **Rimanda in verifica**, che compare dopo il caricamento.
+
+![Nota «Da integrare» con il pulsante «Carica il nuovo giustificativo»](img/da-integrare.jpg)
+
+Le altre righe non si possono cambiare. Se il giustificativo non esiste, scrivi alla segreteria.
 
 Con **Scarica PDF** ottieni il documento della nota.

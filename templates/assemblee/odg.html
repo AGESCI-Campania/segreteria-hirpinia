@@ -61,10 +61,15 @@
 
   {% if puo_gestire %}
   <h2 class="fs-xl">Aggiungi un punto</h2>
-  <form method="post" class="row g-3 align-items-end mb-5">
+  <form method="post" class="row mb-5">
     {% csrf_token %}<input type="hidden" name="azione" value="aggiungi">
-    <div class="md:col-8"><div class="form-field"><label for="nuovo-punto">Titolo</label><input id="nuovo-punto" name="titolo" class="form-control" maxlength="500" required></div></div>
-    <div class="md:col-auto"><button type="submit" class="btn-solid theme-primary">Aggiungi</button></div>
+    <div class="lg:col-8">
+      <label class="form-label" for="nuovo-punto">Titolo</label>
+      <div class="d-flex gap-3">
+        <input id="nuovo-punto" name="titolo" class="form-control" maxlength="500" required>
+        <button type="submit" class="btn-solid theme-primary">Aggiungi</button>
+      </div>
+    </div>
   </form>
 
   {% if proposte %}

@@ -23,7 +23,7 @@ from apps.contributi.calcolo import calcola_importi
 from apps.contributi.models import TipologiaCampo
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 GUIDA = "../docs-utente/contributo"
 
 IBAN = "IT60X0542811101000000123456"

@@ -40,7 +40,7 @@ from apps.note_spese.models import (
 )
 from apps.organizzazione.models import AllowlistGruppo, Gruppo, anno_scout_corrente
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 
 NOTE = "../docs-utente/note-spese"
 AMMINISTRAZIONE = "../docs-utente/amministrazione"
@@ -190,7 +190,7 @@ def test_schermate_gestione_zona(
     transizioni.richiedi_conferma(
         conferma, segreteria, riga_conferma, "Lo scontrino riporta 36,00 euro: confermi?"
     )
-    verifica, _ = inviata(u_giulia, giulia, "22.40", "Cartelloni", "Staff del campo")
+    verifica, riga_verifica = inviata(u_giulia, giulia, "22.40", "Cartelloni", "Staff del campo")
     approvata, _ = inviata(u_luca, luca, "17.90", "Pennarelli")
     transizioni.approva(approvata, segreteria)
 
@@ -267,6 +267,12 @@ def test_schermate_gestione_zona(
     scatta(NOTE, "liquida")
     scatta(NOTE, "eventi", url("note_spese:evento_lista"))
     scatta(NOTE, "esporta", url("note_spese:nota_esporta"))
+
+    transizioni.richiedi_integrazione(
+        verifica, segreteria, riga_verifica, "La foto dello scontrino non si legge."
+    )
+    foto.accedi(u_giulia)
+    scatta(NOTE, "da-integrare", url("note_spese:nota_dettaglio", args=[verifica.pk]))
 
     foto.accedi(admin)
     scatta(NOTE, "impostazioni", url("note_spese:impostazioni"))

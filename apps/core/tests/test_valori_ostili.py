@@ -75,7 +75,9 @@ def _classe(nome: str):
     resolver = get_resolver().namespace_dict[nome.split(":")[0]][1]
     for pattern in resolver.url_patterns:
         if isinstance(pattern, URLPattern) and pattern.name == nome.split(":")[1]:
-            return getattr(pattern.callback, "view_class", None), list(pattern.pattern.converters)
+            return getattr(pattern.callback, "view_class", None), list(
+                pattern.pattern.regex.groupindex
+            )
     raise AssertionError(nome)
 
 

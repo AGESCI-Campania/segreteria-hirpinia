@@ -22,8 +22,16 @@ completa resta disponibile con `git log`.
 - **Guida della piattaforma**: la guida su Read the Docs copre tutte le funzioni,
   con un profilo per ogni tipo di utente e le schermate aggiornate.
 
+- I campi di testo mostrano il **limite** e quanti caratteri si sono scritti. Un
+  testo troppo lungo resta intero, con l'indicazione di quanto supera, invece di
+  essere tagliato senza avviso.
+- Incarichi del gruppo: **Cessa** chiude in ogni momento un incarico assegnato a
+  mano, non solo subito dopo l'assegnazione.
+
 ### Modificato
 
+- CAP, provincia, codice fiscale, date e anni sono controllati quando si
+  scrivono, con il messaggio accanto al campo. I dati già salvati non bloccano.
 - Menu: **ogni modulo è una voce principale**, senza più «Moduli». Contributo
   Fo.Ca. e Tirocinanti stanno insieme in «Formazione Capi».
 - I **tutor dei gruppi** si assegnano in un'unica tabella con un solo «Salva»,
@@ -35,6 +43,15 @@ completa resta disponibile con `git log`.
 
 ### Corretto
 
+- Note spese: con la nota **Da integrare** si può caricare il giustificativo
+  richiesto e rimandarla in verifica. Prima restava bloccata.
+- Gli incarichi di una persona si vedono solo per i capi del proprio perimetro:
+  prima un capogruppo poteva aprire quelli di un altro gruppo scrivendo il codice
+  socio nell'indirizzo.
+- Valori impossibili in moduli, indirizzi e file danno un messaggio invece di una
+  pagina di errore.
+- Il messaggio per un IBAN non valido nelle note spese non riporta più l'IBAN.
+- Tolti da alcune pagine sigle interne e un commento tecnico.
 - Il filtro sopra le tabelle guarda la voce scelta nei menu a tendina, e Invio
   nel filtro non spedisce più il modulo che contiene la tabella.
 

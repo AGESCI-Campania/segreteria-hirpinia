@@ -64,7 +64,8 @@ Serve in attesa dell'autorizzazione. Parti da **Senza incarichi**, da **Incarich
 ![Modulo Assegna incarico manuale compilato](img/assegna-incarico.jpg)
 
 Il capo deve essere censito nell'anno in corso. La piattaforma invia un'email al gruppo di
-censimento e alla Segreteria. Nella pagina che si apre, **Cessa** chiude un incarico manuale (anche
-in questo caso parte l'email); gli incarichi arrivati dal PDF cambiano solo con un nuovo PDF.
+censimento e alla Segreteria. Nella pagina che si apre, e in ogni momento da **Incarichi del
+gruppo**, **Cessa** chiude un incarico manuale (anche in questo caso parte l'email); gli incarichi
+arrivati dal PDF cambiano solo con un nuovo PDF.
 
 ![Incarichi della persona dopo l'assegnazione, con il pulsante Cessa](img/incarichi-persona.jpg)

@@ -11,7 +11,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
 from django.db.models import Q
-from django.http import Http404, HttpResponse, JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -27,6 +27,7 @@ from apps.core.messaggi import messaggi_per_campo, messaggio_utente
 from apps.core.mixins import BreadcrumbExtraMixin
 from apps.core.models import ImpostazioniPiattaforma
 from apps.core.pdf import contesto_carta_intestata
+from apps.core.richiesta import codice_o_404
 from apps.core.views import RUOLI_GESTIONE_IMPOSTAZIONI
 from apps.organizzazione.models import Gruppo
 
@@ -222,10 +223,7 @@ class CampagnaRiepilogoGruppiView(RuoloRequiredMixin, BreadcrumbExtraMixin, View
         if not puo_gestire_partecipazioni(request.user):
             raise PermissionDenied
         campagna = get_object_or_404(Campagna, pk=pk)
-        codice = request.POST.get("gruppo", "")
-        if "\x00" in codice:
-            raise Http404("Gruppo non valido.")
-        gruppo = get_object_or_404(Gruppo, pk=codice)
+        gruppo = get_object_or_404(Gruppo, pk=codice_o_404(request.POST.get("gruppo")))
         azione = request.POST.get("azione")
         try:
             if azione == "dichiara":

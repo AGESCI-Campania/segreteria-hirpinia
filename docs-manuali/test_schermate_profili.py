@@ -19,7 +19,7 @@ from apps.organizzazione.models import AnnoAssociativo, anno_scout_corrente
 from apps.pattuglie import nomine, organigramma, ruoli
 from apps.pattuglie.models import AreaIncarico, IncaricoZona, Organo
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 
 GUIDA = "../docs-utente"
 

@@ -23,14 +23,11 @@ Nella nota **In verifica** trovi quattro pulsanti.
 - **Approva**: la nota passa al pagamento.
 - **Richiedi conferma**: scegli la **Riga oggetto del rilievo** e scrivi il **Motivo del
   rilievo**. La persona deve confermare.
-- **Richiedi integrazione**: per chiedere un altro giustificativo.
+- **Richiedi integrazione**: per chiedere un altro giustificativo, sempre con la riga e il motivo.
+  La persona lo carica su quella riga e la rimanda in verifica.
 - **Respingi**: scrivi la **Causale del respingimento**, obbligatoria.
 
 ![Modulo del rilievo con la riga e il motivo](img/rilievo.jpg)
-
-!!! warning "Non usare «Richiedi integrazione»"
-    Al momento la persona non può caricare il file richiesto e la nota resta bloccata.
-    Usa **Richiedi conferma**, oppure respingi spiegando che cosa manca.
 
 ![Pagina di respingimento con il campo della causale](img/respingi.jpg)
 

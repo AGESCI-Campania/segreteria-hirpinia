@@ -40,7 +40,7 @@ from apps.assemblee.tests.conftest import sedute_apribili  # noqa: F401
 from apps.organizzazione.models import Gruppo
 from apps.voto import codici, scrutinio, urna
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 
 CARTELLA = Path(__file__).parent
 DESKTOP = (1280, 900)

@@ -5,6 +5,7 @@ che l'utente vede e sistema da sé."""
 
 from __future__ import annotations
 
+import datetime
 from collections.abc import Callable
 from typing import ClassVar
 
@@ -15,6 +16,9 @@ from django.core.validators import RegexValidator
 # Anni associativi accettati da un form: fuori da qui è un errore di battitura.
 ANNO_MINIMO = 2000
 ANNO_MASSIMO = 2100
+# Per le date scritte a mano: anche un mandato di molti anni fa.
+PRIMA_DATA = datetime.date(1950, 1, 1)
+ULTIMA_DATA = datetime.date(ANNO_MASSIMO, 12, 31)
 # L'email di un account è anche il suo nome utente, che è più corto.
 EMAIL_ACCOUNT_MASSIMA = 150
 EMAIL_MASSIMA = 254
@@ -46,3 +50,10 @@ class FormatoSeCambiatoMixin(forms.BaseForm):
                 except ValidationError as errore:
                     self.add_error(campo, errore)
         return dati
+
+
+def valida_data(giorno: datetime.date) -> None:
+    """Un anno scritto a metà (0202) o impossibile: i calcoli sulle date, per
+    esempio la fine di un mandato, non lo reggerebbero."""
+    if not PRIMA_DATA <= giorno <= ULTIMA_DATA:
+        raise ValidationError("Controlla l'anno della data.")

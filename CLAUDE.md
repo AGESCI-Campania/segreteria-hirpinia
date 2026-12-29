@@ -78,6 +78,21 @@ futura API devono chiamarle, mai reimplementarne la logica:
 Se ti accorgi di stare scrivendo una seconda volta la stessa regola, fermati: va estratta
 nel service layer.
 
+### Campi e valori in arrivo
+
+- **Ogni campo di testo di un form dichiara `max_length`**: un test scorre tutti i form, le
+  eccezioni motivate stanno in `test_limiti_campi.py`. Limite e contatore li mostra
+  `static/js/limiti-campi.js`, caricato da `base.html`: non scriverli nei template. Le pagine
+  pubbliche del voto non lo caricano (D-71).
+- I formati brevi (CAP, provincia, codice fiscale) stanno in `apps/core/validatori.py`, nei form e
+  mai nei modelli, con `FormatoSeCambiatoMixin`: un vecchio dato fuori formato non deve impedire di
+  salvare. Nessuna correzione automatica.
+- Un valore letto da `request.POST`/`GET` senza form passa da `apps/core/richiesta.py`
+  (`id_o_404`, `codice_o_404`, `interi_validi`, `verifica_testo`), mai `int()` o `isdigit()`. I due
+  `test_valori_ostili.py` (core e pattuglie) provano ogni pagina con valori impossibili.
+- Verso un `next` già verificato si usa `HttpResponseRedirect`, non `redirect()`, che cerca una
+  pagina con quel nome.
+
 ### Denaro
 
 - **Sempre `Decimal`**, mai `float`, in nessun punto della catena.

@@ -53,7 +53,7 @@ from apps.pattuglie.models import (
 from apps.pattuglie.tests.google_in_memoria import GoogleInMemoria
 from apps.pattuglie.verbali import ContenutoPunto
 
-pytestmark = pytest.mark.django_db(transaction=True)
+pytestmark = pytest.mark.django_db(transaction=True, serialized_rollback=True)
 MANUALE = "pattuglie"
 GUIDA = "../docs-utente/capogruppo"
 

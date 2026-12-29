@@ -32,6 +32,13 @@ def id_o_404(valore: str | None) -> int:
     return numero
 
 
+def codice_o_404(valore: str | None) -> str:
+    """Una chiave scritta a mano (codice socio, codice del gruppo)."""
+    if not valore or "\x00" in valore:
+        raise Http404("Identificativo non valido.")
+    return valore
+
+
 def interi_validi(valori: Iterable[str]) -> list[int]:
     """Gli id di una selezione multipla; ciò che non è un id non seleziona nulla."""
     return [n for n in map(intero_o_nulla, valori) if n is not None]

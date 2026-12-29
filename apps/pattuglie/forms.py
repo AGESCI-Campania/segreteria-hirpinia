@@ -10,6 +10,8 @@ from django.utils import timezone
 
 from apps.anagrafica.foca import BREVETTO
 from apps.anagrafica.models import Capo
+from apps.core.richiesta import verifica_testo
+from apps.core.validatori import valida_data
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from .models import (
@@ -53,6 +55,10 @@ GRUPPI_DI_CAMPI = (
     ),
     ("Posizione nell'organigramma", ("ordine",)),
 )
+
+
+# Colonna `titolo` di PuntoAppuntamento e PuntoPredefinito.
+TITOLO_PUNTO_MASSIMO = 500
 
 
 class QuantePersone(models.TextChoices):
@@ -286,9 +292,19 @@ class DelegaForm(ConPostiForm):
         return any(nome in self.errors for nome in self.ALTRE_OPZIONI)
 
 
+def _data(**kwargs) -> forms.DateField:
+    return forms.DateField(
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        validators=[valida_data],
+        **kwargs,
+    )
+
+
 class ComponenteForm(forms.Form):
     codice_socio = forms.CharField(
-        widget=forms.HiddenInput, error_messages={"required": "Scegli una persona dall'elenco."}
+        max_length=20,
+        widget=forms.HiddenInput,
+        error_messages={"required": "Scegli una persona dall'elenco."},
     )
 
     def clean_codice_socio(self) -> Capo:
@@ -313,12 +329,8 @@ class SpostamentoForm(ComponenteForm):
 
 
 class NominaForm(ComponenteForm):
-    data_inizio = forms.DateField(
-        label="Dal", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
-    )
-    data_fine = forms.DateField(
-        label="Al", widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
-    )
+    data_inizio = _data(label="Dal")
+    data_fine = _data(label="Al")
     motivo = forms.CharField(label="Motivo", max_length=300, required=False)
 
 
@@ -327,7 +339,9 @@ class CessaForm(forms.Form):
     con la spunta. Una delega non mostrata si chiude con il mandato."""
 
     ultimo_giorno = forms.DateField(
-        required=False, error_messages={"invalid": "L'ultimo giorno non è una data valida."}
+        required=False,
+        validators=[valida_data],
+        error_messages={"invalid": "L'ultimo giorno non è una data valida."},
     )
     deleghe = forms.ModelMultipleChoiceField(NominaZona.objects.all(), required=False)
     chiudi_deleghe = forms.ModelMultipleChoiceField(NominaZona.objects.all(), required=False)
@@ -338,15 +352,13 @@ class CessaForm(forms.Form):
 
 
 def righe(testo: str) -> list[str]:
-    """Un elemento per riga, senza numerazione né righe vuote."""
+    """Un elemento per riga, senza numerazione né righe vuote. Sono titoli di
+    punti all'ordine del giorno: ognuno ha il limite della colonna."""
     pulite = (riga.strip().lstrip("-•").strip() for riga in testo.splitlines())
-    return [r for r in pulite if r]
-
-
-def _data(**kwargs) -> forms.DateField:
-    return forms.DateField(
-        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"), **kwargs
-    )
+    elenco = [r for r in pulite if r]
+    for numero, titolo in enumerate(elenco, start=1):
+        verifica_testo(titolo, TITOLO_PUNTO_MASSIMO, campo=f"Punto {numero}")
+    return elenco
 
 
 def _ora(**kwargs) -> forms.TimeField:
@@ -410,7 +422,7 @@ class RigaTutorForm(forms.Form):
 
     tutor = forms.ChoiceField(label="Tutor", required=False)
     dal = _data(label="Dal", required=False)
-    visto = forms.CharField(required=False, widget=forms.HiddenInput)
+    visto = forms.CharField(required=False, max_length=100, widget=forms.HiddenInput)
 
     def __init__(self, *args, candidati=(), **kwargs):
         super().__init__(*args, **kwargs)
@@ -459,7 +471,10 @@ class RiunioneForm(AppuntamentoForm):
         max_length=200, required=False, help_text="Vuoto se la riunione è solo online."
     )
     link = forms.URLField(
-        label="Link per partecipare online", required=False, assume_scheme="https"
+        label="Link per partecipare online",
+        max_length=200,
+        required=False,
+        assume_scheme="https",
     )
     punti_predefiniti = forms.MultipleChoiceField(
         label="Punti previsti dallo Statuto",
@@ -468,6 +483,7 @@ class RiunioneForm(AppuntamentoForm):
     )
     ordine_del_giorno = forms.CharField(
         label="Ordine del giorno",
+        max_length=10_000,
         widget=forms.Textarea(attrs={"rows": 6}),
         required=False,
         help_text="Un punto per riga.",
@@ -491,6 +507,11 @@ class RiunioneForm(AppuntamentoForm):
         else:
             del self.fields["punti_predefiniti"]
 
+    def clean_ordine_del_giorno(self) -> str:
+        testo = self.cleaned_data["ordine_del_giorno"]
+        righe(testo)
+        return testo
+
     def clean(self):
         dati = super().clean()
         if dati.get("ora_inizio") and dati.get("ora_inizio") == dati.get("ora_fine"):
@@ -499,7 +520,7 @@ class RiunioneForm(AppuntamentoForm):
             *dati.get("punti_predefiniti", []),
             *righe(dati.get("ordine_del_giorno", "")),
         ]
-        if not dati["punti"]:
+        if not dati["punti"] and "ordine_del_giorno" not in self.errors:
             self.add_error("ordine_del_giorno", "Serve almeno un punto all'ordine del giorno.")
         return dati
 
@@ -540,7 +561,9 @@ class EventoForm(AppuntamentoForm):
     ora_inizio = _ora(label="Dalle", required=False, help_text="Vuoto: tutto il giorno.")
     ora_fine = _ora(label="Alle", required=False)
     luogo = forms.CharField(max_length=200, required=False)
-    descrizione = forms.CharField(widget=forms.Textarea(attrs={"rows": 4}), required=False)
+    descrizione = forms.CharField(
+        max_length=5000, widget=forms.Textarea(attrs={"rows": 4}), required=False
+    )
 
     def clean(self):
         dati = super().clean()

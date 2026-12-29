@@ -21,6 +21,8 @@ SENZA_LIMITE = {
     "apps.assemblee.forms.DiscussioneForm.testo": "testo lungo del verbale",
     "apps.assemblee.forms.VerbaleForm.note_finali": "testo lungo del verbale, in HTML",
     "apps.assemblee.forms.VariazioneRappresentanteForm.varie": "testo lungo del verbale",
+    "apps.pattuglie.forms.VerbaleForm.premessa": "testo lungo del verbale",
+    "apps.pattuglie.forms.VerbaleForm.varie_ed_eventuali": "testo lungo del verbale",
     "apps.core.forms.TemplateEmailForm.corpo_html": "HTML con tabelle e immagini",
     "apps.core.forms.TemplateEmailForm.corpo_testo": "corpo di un'email",
     "apps.core.forms.ImpostazioniPiattaformaForm.firma_html": "HTML con immagini",
@@ -29,17 +31,6 @@ SENZA_LIMITE = {
     "apps.core.forms.ImpostazioniPiattaformaForm.mailing_list_caselle_solo_invio": (
         "un indirizzo per riga"
     ),
-}
-# Da decidere insieme al resto del modulo: a ogni limite aggiunto va tolta la riga.
-DA_COMPLETARE = {
-    "apps.pattuglie.forms.ComponenteForm.codice_socio",
-    "apps.pattuglie.forms.EventoForm.descrizione",
-    "apps.pattuglie.forms.NominaForm.codice_socio",
-    "apps.pattuglie.forms.RiunioneForm.link",
-    "apps.pattuglie.forms.RiunioneForm.ordine_del_giorno",
-    "apps.pattuglie.forms.SpostamentoForm.codice_socio",
-    "apps.pattuglie.forms.VerbaleForm.premessa",
-    "apps.pattuglie.forms.VerbaleForm.varie_ed_eventuali",
 }
 
 
@@ -75,7 +66,7 @@ def test_ogni_campo_di_testo_ha_un_limite():
     classi = _form_del_progetto()
     assert len(classi) > 70  # la ricerca dei form funziona
     trovati = set().union(*map(_senza_limite, classi))
-    nuovi = trovati - set(SENZA_LIMITE) - DA_COMPLETARE
+    nuovi = trovati - set(SENZA_LIMITE)
     assert not nuovi, f"Campi senza max_length: {sorted(nuovi)}"
     superati = set(SENZA_LIMITE) - trovati
     assert not superati, f"Eccezioni non più necessarie: {sorted(superati)}"

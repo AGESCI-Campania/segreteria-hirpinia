@@ -64,7 +64,7 @@
               {% csrf_token %}
               <input type="hidden" name="azione" value="candidatura">
               <input type="hidden" name="posizione" value="{{ p.pk }}">
-              <div class="row g-3 align-items-end">
+              <div class="row g-3 align-items-start">
                 <div class="md:col-4">
                   <div class="mb-5 position-relative" data-avente-autocomplete="{% url 'assemblee:comitato_cerca' assemblea.pk %}?per=incarichi">
                     <label for="cand-{{ p.pk }}" class="form-label">Capo dell'elenco</label>
