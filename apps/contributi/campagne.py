@@ -34,7 +34,8 @@ def _verifica_ruolo_diretto_gestione_campagna(utente: Utente) -> None:
     ruoli = ruoli_effettivi(utente)
     if not any(r.tipo in RUOLI_GESTIONE_CAMPAGNA and not r.is_delega for r in ruoli):
         raise PermissionDenied(
-            f"{utente}: i parametri di campagna sono riservati a SEGRETERIA/ADMIN/RDZ, "
+            f"{utente}: i parametri di campagna sono riservati a "
+            "Segreteria, amministratori e Responsabili di Zona, "
             "esclusi i delegati."
         )
 
@@ -47,7 +48,8 @@ def verifica_ruolo_gestione_campagna(utente: Utente) -> None:
     ruoli = ruoli_effettivi(utente)
     if not any(r.tipo in RUOLI_GESTIONE_CAMPAGNA for r in ruoli):
         raise PermissionDenied(
-            f"{utente}: azione riservata a SEGRETERIA/ADMIN/RDZ (anche per delega)."
+            f"{utente}: azione riservata a Segreteria, amministratori e Responsabili di Zona "
+            "(anche per delega)."
         )
 
 

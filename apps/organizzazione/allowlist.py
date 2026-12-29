@@ -16,7 +16,9 @@ from .models import AllowlistGruppo, Gruppo, Origine
 def _verifica_ruolo_gestione_allowlist(utente: Utente) -> None:
     ruoli = ruoli_effettivi(utente)
     if not any(r.tipo in RUOLI_GESTIONE_GRUPPI for r in ruoli):
-        raise PermissionDenied(f"{utente}: azione riservata a SEGRETERIA/ADMIN/RDZ.")
+        raise PermissionDenied(
+            f"{utente}: azione riservata a Segreteria, amministratori e Responsabili di Zona."
+        )
 
 
 def crea_voce_allowlist(*, utente: Utente, codice_gruppo: str, email: str) -> AllowlistGruppo:

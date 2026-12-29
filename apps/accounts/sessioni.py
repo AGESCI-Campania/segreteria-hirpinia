@@ -40,7 +40,9 @@ def tutte_le_sessioni() -> list[UserSession]:
 def _verifica_ruolo_gestione_sessioni(utente: Utente) -> None:
     ruoli = [r for r in ruoli_effettivi(utente) if not r.is_delega]
     if not any(r.tipo in RUOLI_GESTIONE_SESSIONI for r in ruoli):
-        raise PermissionDenied(f"{utente}: azione riservata a SEGRETERIA/ADMIN diretti.")
+        raise PermissionDenied(
+            f"{utente}: azione riservata a Segreteria e amministratori, non per delega."
+        )
 
 
 def _termina(request: HttpRequest, sessione: UserSession) -> None:

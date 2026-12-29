@@ -26,7 +26,8 @@ def _verifica_ruolo_valutazione(utente: Utente) -> None:
     if not any(r.tipo in RUOLI_VALUTAZIONE_PARTECIPAZIONI for r in ruoli):
         raise PermissionDenied(
             f"{utente}: la valutazione delle partecipazioni è riservata a "
-            "SEGRETERIA/ADMIN/RDZ/MCZ, mai al gruppo che le ha inserite (CG)."
+            "Segreteria, amministratori, Responsabili di Zona e Comitato, "
+            "mai al gruppo che le ha inserite."
         )
 
 

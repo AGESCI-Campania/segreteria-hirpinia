@@ -90,15 +90,37 @@ def crea_nota_bozza(
     return nota
 
 
+def _verifica_agisce_come_capo(nota: NotaSpese, utente: Utente) -> None:
+    if not (e_beneficiario_della_nota(utente, nota) or e_compilatore_della_nota(utente, nota)):
+        raise PermissionDenied(
+            "Solo il beneficiario o chi ha compilato la nota per suo conto può modificarla (D-36)."
+        )
+
+
+def riga_allegabile(riga: RigaSpesa) -> bool:
+    """In bozza ogni riga riceve allegati; con la nota da integrare (D-38)
+    solo la riga oggetto del rilievo, altrimenti la nota resterebbe bloccata."""
+    nota = riga.nota
+    return nota.stato == StatoNota.BOZZA or (
+        nota.stato == StatoNota.DA_INTEGRARE and nota.rilievo_riga_id == riga.pk
+    )
+
+
+def verifica_riga_allegabile(riga: RigaSpesa, utente: Utente) -> None:
+    _verifica_agisce_come_capo(riga.nota, utente)
+    if not riga_allegabile(riga):
+        raise ValidationError(
+            "Si può caricare un giustificativo solo con la nota in bozza o sulla riga di cui è "
+            "stata chiesta l'integrazione."
+        )
+
+
 def verifica_nota_modificabile(nota: NotaSpese, utente: Utente) -> None:
     """Condivisa da aggiunta righe e caricamento allegati (D-69): solo il
     beneficiario/compilatore (D-36) e solo mentre la nota è ancora in
-    `BOZZA` — le altre fasi di modifica (`DA_INTEGRARE`/`DA_CONFERMARE`)
-    sono F6d, non ancora coperte da questa funzione."""
-    if not (e_beneficiario_della_nota(utente, nota) or e_compilatore_della_nota(utente, nota)):
-        raise PermissionDenied(
-            "Solo il beneficiario o chi ha compilato la nota per suo conto (D-36) può modificarla."
-        )
+    `BOZZA`. Per gli allegati di una nota da integrare c'è
+    `verifica_riga_allegabile()`."""
+    _verifica_agisce_come_capo(nota, utente)
     if nota.stato != StatoNota.BOZZA:
         raise ValidationError(
             "Si possono aggiungere righe o allegati solo mentre la nota è in bozza."

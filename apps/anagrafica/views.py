@@ -65,6 +65,7 @@ from .incarichi import (
     assegna_incarico_manuale,
     cerca_capo_per_codice_socio,
     cessa_incarico_manuale,
+    incarichi_cessabili,
 )
 from .models import (
     Capo,
@@ -75,7 +76,7 @@ from .models import (
     IncaricoUnita,
 )
 from .parser.buonacaccia import parse_csv
-from .visibilita import capi_senza_incarichi
+from .visibilita import capi_senza_incarichi, capi_visibili
 
 _SESSION_TESTO = "anagrafica_import_csv_testo"
 _SESSION_NOME_FILE = "anagrafica_import_csv_nome_file"
@@ -560,18 +561,22 @@ class CessaIncaricoView(RuoloRequiredMixin, View):
             messages.error(request, messaggio_utente(exc))
         else:
             messages.success(request, "Incarico cessato.")
-        return redirect("anagrafica:capo_incarichi", codice_socio=incarico.capo_id)
+        return redirect("anagrafica:gruppo_incarichi", codice=incarico.gruppo_servizio_id)
 
 
 class CapoIncarichiView(RuoloRequiredMixin, View):
     """Elenco degli incarichi (attivi e cessati) di un capo per l'anno
-    corrente: punto di atterraggio dopo assegnazione/cessazione."""
+    corrente: punto di atterraggio dopo l'assegnazione. Solo per i capi nel
+    perimetro dell'utente (`capi_visibili()`): il codice socio è nell'indirizzo."""
 
     ruoli_ammessi = RUOLI_ASSEGNAZIONE_INCARICHI
     template_name = "anagrafica/capo_incarichi.html"
 
     def get(self, request, codice_socio):
         anno = anno_scout_corrente()
+        censimento = get_object_or_404(
+            capi_visibili(request.user, anno).select_related("capo"), capo_id=codice_socio
+        )
         incarichi = (
             IncaricoUnita.objects.filter(capo_id=codice_socio, anno_scout=anno)
             .select_related("gruppo_servizio")
@@ -580,7 +585,12 @@ class CapoIncarichiView(RuoloRequiredMixin, View):
         return render(
             request,
             self.template_name,
-            {"codice_socio": codice_socio, "anno_scout": anno, "incarichi": incarichi},
+            {
+                "capo": censimento.capo,
+                "anno_scout": anno,
+                "incarichi": incarichi,
+                "cessabili": incarichi_cessabili(request.user, incarichi),
+            },
         )
 
 
@@ -617,7 +627,12 @@ class GruppoIncarichiView(BreadcrumbExtraMixin, LoginRequiredMixin, View):
         return render(
             request,
             self.template_name,
-            {"gruppo": gruppo, "incarichi": incarichi, "storico": storico},
+            {
+                "gruppo": gruppo,
+                "incarichi": incarichi,
+                "storico": storico,
+                "cessabili": incarichi_cessabili(request.user, incarichi),
+            },
         )
 
 

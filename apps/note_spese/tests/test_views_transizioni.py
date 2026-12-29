@@ -7,6 +7,7 @@ from decimal import Decimal
 import pytest
 from allauth.mfa.models import Authenticator
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
 
 from apps.accounts.models import Ruolo, StatoUtente, TipoUtente, Utente
 from apps.anagrafica.models import Capo
@@ -296,7 +297,28 @@ class TestRilievi:
         nota_bozza.refresh_from_db()
         assert nota_bozza.stato == StatoNota.DA_INTEGRARE
 
-        riga.allegati.create(file=SimpleUploadedFile("scontrino.pdf", b"%PDF-1.4\n%%EOF"))
+        # Il giustificativo si carica dalla pagina, ma solo sulla riga segnalata.
+        altra = nota_bozza.righe.create(
+            categoria=riga.categoria, data=riga.data, importo=riga.importo, descrizione="Altro"
+        )
+        carica = reverse("note_spese:allegato_carica", args=[nota_bozza.pk, riga.pk])
+        carica_altra = reverse("note_spese:allegato_carica", args=[nota_bozza.pk, altra.pk])
+        pagina = client.get(f"/note-spese/{nota_bozza.pk}/").content.decode()
+        assert carica in pagina and carica_altra not in pagina
+        assert "Rimanda in verifica" not in pagina
+
+        def pdf():
+            return SimpleUploadedFile("scontrino.pdf", b"%PDF-1.4\n%%EOF")
+
+        client.post(carica_altra, {"file": pdf()})
+        assert not altra.allegati.exists()
+        assert client.get(carica).status_code == 200
+        client.post(carica, {"file": pdf()})
+        assert "Rimanda in verifica" in client.get(f"/note-spese/{nota_bozza.pk}/").content.decode()
+        # Le righe non si toccano: si carica soltanto.
+        aggiungi = client.get(reverse("note_spese:riga_crea", args=[nota_bozza.pk]))
+        assert aggiungi.status_code == 302
+
         response = client.post(_url("conferma-integrazione", nota_bozza.pk))
         assert response.status_code == 302
         nota_bozza.refresh_from_db()

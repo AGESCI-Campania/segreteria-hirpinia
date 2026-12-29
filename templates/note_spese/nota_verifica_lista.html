@@ -47,10 +47,7 @@
               {% ag_chip "Possibile doppione" variant="warning" %}
             {% endif %}
             {% if riga.capienza_sforata %}
-              {# Testo con valore dinamico (residuo indicativo): resta uno <span>
-                 semplice, non ag_chip — l'etichetta del componente è una stringa
-                 singola valutata come espressione, concatenarci un valore
-                 calcolato a runtime è più fragile del guadagno visivo. #}
+              {# Valore calcolato: <span> semplice e non ag_chip, che accetta solo una stringa. #}
               <span class="badge theme-danger">
                 Capienza sforata (residuo indicativo {{ riga.capienza.residuo_indicativo }})
               </span>

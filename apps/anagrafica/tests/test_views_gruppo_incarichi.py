@@ -5,11 +5,13 @@ import datetime
 
 import pytest
 from allauth.mfa.models import Authenticator
+from django.urls import reverse
 
 from apps.accounts.models import Ruolo, StatoUtente, TipoUtente, Utente
 from apps.anagrafica.models import (
     BrancaUnita,
     Capo,
+    CensimentoCapo,
     FunzioneIncarico,
     IncaricoUnita,
     OrigineIncarico,
@@ -221,3 +223,53 @@ class TestAssegnaIncaricoViewDefaultGruppo:
         assert response.status_code == 302
         incarico = IncaricoUnita.objects.get(capo=capo)
         assert incarico.branca == BrancaUnita.SCONOSCIUTA
+
+
+class TestPerimetroECessazione:
+    """Il capogruppo vede gli incarichi solo dei capi nel suo perimetro, e chiude
+    quelli manuali dalla pagina del gruppo."""
+
+    def _censito(self, incarico, gruppo):
+        CensimentoCapo.objects.create(capo=incarico.capo, anno_scout=ANNO, gruppo=gruppo)
+        return incarico
+
+    def test_capo_di_un_altro_gruppo_non_si_vede(self, client, cg_gruppo, segreteria, gruppo):
+        altro = Gruppo.objects.create(codice="E0134", nome="AVELLINO 2")
+        estraneo = self._censito(_incarico(altro, codice_socio="901"), altro)
+        proprio = self._censito(_incarico(gruppo, codice_socio="902"), gruppo)
+
+        def stato(utente, incarico):
+            client.force_login(utente)
+            url = reverse("anagrafica:capo_incarichi", args=[incarico.capo_id])
+            return client.get(url).status_code
+
+        assert stato(cg_gruppo, estraneo) == 404
+        assert stato(cg_gruppo, proprio) == 200
+        assert stato(segreteria, estraneo) == 200
+
+    def test_si_cessa_dalla_pagina_del_gruppo(self, client, cg_gruppo, gruppo):
+        incarico = self._censito(_incarico(gruppo, codice_socio="903"), gruppo)
+        cessa = reverse("anagrafica:cessa_incarico", args=[incarico.pk])
+        pagina = reverse("anagrafica:gruppo_incarichi", args=[gruppo.pk])
+        client.force_login(cg_gruppo)
+        assert cessa in client.get(pagina).content.decode()
+
+        risposta = client.post(cessa)
+
+        assert risposta.url == pagina
+        incarico.refresh_from_db()
+        assert incarico.cessato_il is not None
+        assert cessa not in client.get(pagina + "?storico=1").content.decode()
+
+    def test_nessun_pulsante_su_chi_non_si_puo_cessare(self, client, cg_gruppo, gruppo):
+        altro = Gruppo.objects.create(codice="E0134", nome="AVELLINO 2")
+        esterno = self._censito(_incarico(gruppo, codice_socio="904"), altro)
+        importato = self._censito(_incarico(gruppo, codice_socio="905"), gruppo)
+        IncaricoUnita.objects.filter(pk=importato.pk).update(origine=OrigineIncarico.IMPORT)
+        client.force_login(cg_gruppo)
+        testo = client.get(reverse("anagrafica:gruppo_incarichi", args=[gruppo.pk]))
+        assert "/cessa/" not in testo.content.decode()
+
+        client.post(reverse("anagrafica:cessa_incarico", args=[esterno.pk]))
+        esterno.refresh_from_db()
+        assert esterno.cessato_il is None

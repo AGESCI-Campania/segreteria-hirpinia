@@ -40,7 +40,9 @@ from .creazione import (
     aggiungi_riga_documentale,
     crea_nota_bozza,
     duplica_riga_andata_ritorno,
+    riga_allegabile,
     verifica_nota_modificabile,
+    verifica_riga_allegabile,
 )
 from .esportazione import genera_esportazione
 from .eventi import fondi_eventi, valida_evento
@@ -81,6 +83,7 @@ from .transizioni import (
     autorizza_rdz,
     conferma_correzione,
     conferma_integrazione,
+    integrazione_pronta,
     invia_nota,
     liquida,
     prendi_in_carico,
@@ -168,9 +171,12 @@ class NotaDettaglioView(LoginRequiredMixin, View):
             request.user, nota
         ) or e_compilatore_della_nota(request.user, nota)
         puo_modificare = nota.stato == StatoNota.BOZZA and agisce_come_capo
+        for riga in righe:
+            riga.allegabile = agisce_come_capo and riga_allegabile(riga)
         contesto = {
             "nota": nota,
             "righe": righe,
+            "integrazione_pronta": integrazione_pronta(nota),
             "iban_mascherato": maschera_iban(nota.iban),
             "autorizzazioni_rdz": nota.autorizzazioni_rdz.select_related("utente"),
             "puo_gestire_note": puo_gestire_note(request.user),
@@ -475,7 +481,7 @@ class AllegatoCaricaView(LoginRequiredMixin, View):
     def get(self, request, nota_pk, riga_pk):
         nota, riga = self._riga(request, nota_pk, riga_pk)
         try:
-            verifica_nota_modificabile(nota, request.user)
+            verifica_riga_allegabile(riga, request.user)
         except ValidationError as exc:
             messages.error(request, messaggio_utente(exc))
             return redirect(reverse("note_spese:nota_dettaglio", args=[nota.pk]))
@@ -489,7 +495,7 @@ class AllegatoCaricaView(LoginRequiredMixin, View):
             messages.error(request, "Seleziona un file da caricare.")
             return render(request, self.template_name, contesto)
         try:
-            verifica_nota_modificabile(nota, request.user)
+            verifica_riga_allegabile(riga, request.user)
             carica_allegato(file, [riga], request.user)
         except ValidationError as exc:
             messages.error(request, messaggio_utente(exc))

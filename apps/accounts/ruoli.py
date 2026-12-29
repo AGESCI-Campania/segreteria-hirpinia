@@ -25,7 +25,10 @@ TIPI_RUOLO_ASSEGNABILI_DIRETTAMENTE = frozenset(t for t in Ruolo.Tipo if t != Ru
 def _verifica_ruolo_gestione_ruoli(utente: Utente) -> None:
     ruoli = [r for r in ruoli_effettivi(utente) if not r.is_delega]
     if not any(r.tipo in RUOLI_GESTIONE_RUOLI for r in ruoli):
-        raise PermissionDenied(f"{utente}: azione riservata a SEGRETERIA/ADMIN/RDZ diretti.")
+        raise PermissionDenied(
+            f"{utente}: azione riservata a Segreteria, amministratori e Responsabili di Zona, "
+            "non per delega."
+        )
 
 
 @transaction.atomic

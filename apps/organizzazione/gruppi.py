@@ -20,7 +20,9 @@ RUOLI_GESTIONE_GRUPPI = frozenset({Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA, Ruol
 def _verifica_ruolo_gestione_gruppi(utente: Utente) -> None:
     ruoli = ruoli_effettivi(utente)
     if not any(r.tipo in RUOLI_GESTIONE_GRUPPI for r in ruoli):
-        raise PermissionDenied(f"{utente}: azione riservata a SEGRETERIA/ADMIN/RDZ.")
+        raise PermissionDenied(
+            f"{utente}: azione riservata a Segreteria, amministratori e Responsabili di Zona."
+        )
 
 
 def verifica_ruolo_gestione_dati_gruppo(utente: Utente, gruppo: Gruppo) -> None:
@@ -34,7 +36,8 @@ def verifica_ruolo_gestione_dati_gruppo(utente: Utente, gruppo: Gruppo) -> None:
     ):
         return
     raise PermissionDenied(
-        f"{utente}: azione riservata a SEGRETERIA/ADMIN/RDZ o al capogruppo di {gruppo.nome}."
+        f"{utente}: azione riservata a Segreteria, amministratori e Responsabili di Zona "
+        f"o al capogruppo di {gruppo.nome}."
     )
 
 

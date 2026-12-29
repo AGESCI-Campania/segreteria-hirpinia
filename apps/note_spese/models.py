@@ -783,7 +783,7 @@ class ImpostazioniNoteSpese(models.Model):
     def clean(self) -> None:
         if self.report_giorni_settimana and self.report_orario is None:
             raise ValidationError(
-                {"report_orario": "Obbligatorio se sono selezionati giorni per il report (D-64)."}
+                {"report_orario": "Obbligatorio se sono selezionati giorni per il report."}
             )
 
     @classmethod

@@ -176,17 +176,22 @@ def richiedi_conferma(nota: NotaSpese, utente: Utente, riga: RigaSpesa, testo: s
     return nota
 
 
+def integrazione_pronta(nota: NotaSpese) -> bool:
+    """D-38: sulla riga del rilievo c'è un allegato caricato dopo il rilievo."""
+    if nota.rilievo_riga is None or nota.rilievo_il is None:
+        return False
+    return nota.rilievo_riga.allegati.filter(caricato_il__gt=nota.rilievo_il).exists()
+
+
 @transaction.atomic
 def conferma_integrazione(nota: NotaSpese, utente: Utente) -> NotaSpese:
     """D-38: la condizione di sblocco si verifica qui, non lasciata
     all'interfaccia — un nuovo allegato caricato dopo il rilievo, sulla
     riga oggetto del rilievo."""
     _richiedi_permesso_capo(utente, nota)
-    riga_segnalata = nota.rilievo_riga
-    if riga_segnalata is None or nota.rilievo_il is None:
+    if nota.rilievo_riga is None or nota.rilievo_il is None:
         raise ValidationError("Nessun rilievo da sbloccare su questa nota.")
-    ha_nuovo_allegato = riga_segnalata.allegati.filter(caricato_il__gt=nota.rilievo_il).exists()
-    if not ha_nuovo_allegato:
+    if not integrazione_pronta(nota):
         raise ValidationError(
             "Serve un nuovo allegato sulla riga segnalata prima di poter proseguire (D-38)."
         )

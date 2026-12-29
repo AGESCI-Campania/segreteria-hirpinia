@@ -56,11 +56,15 @@
       <a href="{% url 'note_spese:nota_respingi' nota.pk %}" class="btn-sm btn-solid theme-danger">Respingi</a>
     {% endif %}
 
-    {% if nota.stato == "DA_INTEGRARE" and agisce_come_capo %}
+    {% if nota.stato == "DA_INTEGRARE" and agisce_come_capo and not integrazione_pronta %}
+      <a href="{% url 'note_spese:allegato_carica' nota.pk nota.rilievo_riga_id %}" class="btn-sm btn-solid theme-primary">
+        Carica il nuovo giustificativo
+      </a>
+    {% elif nota.stato == "DA_INTEGRARE" and agisce_come_capo %}
       <form method="post" action="{% url 'note_spese:nota_conferma_integrazione' nota.pk %}" class="d-inline">
         {% csrf_token %}
         <button type="submit" class="btn-sm btn-solid theme-primary">
-          Ho caricato il nuovo giustificativo
+          Rimanda in verifica
         </button>
       </form>
     {% endif %}
@@ -159,7 +163,7 @@
             {% for allegato in riga.allegati.all %}
               <a href="{% url 'note_spese:allegato_scarica' allegato.pk %}">{% bs_icon "paperclip" %}</a>
             {% endfor %}
-            {% if puo_modificare %}
+            {% if riga.allegabile %}
               <a href="{% url 'note_spese:allegato_carica' nota.pk riga.pk %}" class="btn-sm btn-outline theme-secondary">
                 Carica
               </a>

@@ -5,6 +5,7 @@ IncaricoUnita al di fuori dell'import PDF."""
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -208,11 +209,37 @@ def assegna_incarico_manuale(
     return incarico
 
 
+def incarichi_cessabili(utente: Utente, incarichi: Iterable[IncaricoUnita]) -> set[int]:
+    """Quali incarichi l'utente può cessare a mano: manuali, aperti e nel suo
+    perimetro (stessa regola di `_verifica_perimetro()`). Serve alle pagine per
+    non mostrare un pulsante che darebbe errore."""
+    aperti = [i for i in incarichi if i.origine == OrigineIncarico.MANUALE and not i.cessato_il]
+    if not aperti:
+        return set()
+    visibili = {
+        anno: {g.codice for g in gruppi_visibili(utente, anno)}
+        for anno in {i.anno_scout for i in aperti}
+    }
+    censito_in = {
+        (capo, anno): gruppo
+        for capo, anno, gruppo in CensimentoCapo.objects.filter(
+            capo_id__in={i.capo_id for i in aperti}, anno_scout__in=visibili
+        ).values_list("capo_id", "anno_scout", "gruppo_id")
+    }
+    return {
+        i.pk
+        for i in aperti
+        if i.gruppo_servizio_id in visibili[i.anno_scout]
+        and censito_in.get((i.capo_id, i.anno_scout), i.gruppo_servizio_id)
+        in visibili[i.anno_scout]
+    }
+
+
 @transaction.atomic
 def cessa_incarico_manuale(*, utente: Utente, incarico: IncaricoUnita) -> None:
     if incarico.origine != OrigineIncarico.MANUALE:
         raise ValidationError(
-            "Solo un incarico manuale può essere cessato da qui: un incarico IMPORT si "
+            "Solo un incarico manuale può essere cessato da qui: un incarico importato si "
             "sostituisce solo importando una nuova autorizzazione."
         )
     if incarico.cessato_il is not None:

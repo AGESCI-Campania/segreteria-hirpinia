@@ -58,9 +58,7 @@ class NotaCreaForm(forms.Form):
             # indicato — non ha senso applicarlo, resta solo il testo libero.
             cleaned["incarico"] = None
         if not cleaned.get("incarico") and not cleaned.get("incarico_altro", "").strip():
-            self.add_error(
-                "incarico_altro", "Indica un incarico dall'elenco o un testo libero (D-50)."
-            )
+            self.add_error("incarico_altro", "Indica un incarico dall'elenco o un testo libero.")
         return cleaned
 
 

@@ -23,6 +23,7 @@
         <th>Funzione</th>
         <th>Origine</th>
         <th>Cessato il</th>
+        <th></th>
       </tr>
     </thead>
     <tbody>
@@ -34,9 +35,17 @@
           <td>{{ incarico.get_funzione_display }}</td>
           <td>{{ incarico.get_origine_display }}</td>
           <td>{{ incarico.cessato_il|default:"—" }}</td>
+          <td>
+            {% if incarico.pk in cessabili %}
+              <form method="post" action="{% url 'anagrafica:cessa_incarico' incarico.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-sm btn-outline theme-danger">Cessa</button>
+              </form>
+            {% endif %}
+          </td>
         </tr>
       {% empty %}
-        <tr><td colspan="6">Nessun incarico.</td></tr>
+        <tr><td colspan="7">Nessun incarico.</td></tr>
       {% endfor %}
     </tbody>
   </table>
