@@ -34,7 +34,7 @@
       {% endif %}
     {% endif %}
     {% if lista.accesa %}
-      <form method="post" action="{% url 'pattuglie:mailing_list_spegni' lista.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger">Spegni</button></form>
+      <form method="post" action="{% url 'pattuglie:mailing_list_spegni' lista.pk %}">{% csrf_token %}<button type="submit" class="btn-outline theme-danger" data-conferma="La lista non si aggiorna più, ma il gruppo resta su Google con i suoi iscritti e continua a ricevere messaggi. Si può riaccendere, ricontrollando chi entra e chi esce." data-conferma-titolo="Spegni la lista?">Spegni</button></form>
     {% endif %}
   </div>
 
@@ -89,7 +89,7 @@
               <form method="post" action="{% url 'pattuglie:mailing_list_assistenti' lista.pk %}">
                 {% csrf_token %}
                 <input type="hidden" name="codice_socio" value="{{ capo.pk }}">
-                {% if aggiunto %}<button type="submit" name="azione" value="togli" class="btn-outline theme-danger btn-sm">Togli</button>
+                {% if aggiunto %}<button type="submit" name="azione" value="togli" class="btn-outline theme-danger btn-sm" aria-label="Togli {{ capo.nome }} {{ capo.cognome }}" data-conferma="{{ capo.nome }} {{ capo.cognome }} esce dalla lista del Consiglio. Si può aggiungere di nuovo." data-conferma-titolo="Togli dalla lista?">Togli</button>
                 {% else %}<button type="submit" name="azione" value="aggiungi" class="btn-outline theme-primary btn-sm">Aggiungi</button>{% endif %}
               </form>
             </li>
@@ -105,7 +105,7 @@
     <section class="mb-9" id="esiti">
       <h2 class="fs-lg">Ultimi aggiornamenti</h2>
       <div class="table-responsive">
-        <table class="table">
+        <table class="table sm:table-stacked">
           <thead><tr><th>Quando</th><th>Entrati</th><th>Usciti</th><th>Rifiutati</th><th>Esito</th></tr></thead>
           <tbody>
             {% for e in esiti %}

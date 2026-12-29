@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block page_title %}Presenze — {{ q.titolo }}{% endblock %}
 
@@ -35,4 +36,9 @@
     <div class="col"><div class="card h-100"><div class="card-body"><div class="fg-2">Riunioni svolte</div><div class="fs-2xl">{{ q.riunioni|length }}</div>{% if q.confronto %}<div class="fg-2">con capi del gruppo convocati</div>{% endif %}</div></div></div>
   </div>
   {% include "pattuglie/_statistiche.html" with sezione="mb-7" tabella="table" in_pagina=True %}
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/pattuglie-sezioni.js' %}" defer></script>
 {% endblock %}

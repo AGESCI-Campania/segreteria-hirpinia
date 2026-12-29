@@ -18,12 +18,12 @@
           <label for="passa-dal-{{ n.pk }}">Dal</label>
           <input type="date" id="passa-dal-{{ n.pk }}" name="dal" class="form-control" value="{{ oggi|date:'Y-m-d' }}" min="{{ oggi|date:'Y-m-d' }}" required>
         </div>
-        <button type="submit" name="azione" value="passa" class="btn-solid theme-primary btn-sm">Passa la delega</button>
+        <button type="submit" name="azione" value="passa" class="btn-outline theme-primary btn-sm" data-conferma="«{{ n.incarico.nome }}» passa alla persona scelta dal giorno indicato. {{ n.capo.nome }} {{ n.capo.cognome }} finisce il giorno prima, con gli accessi che ne dipendono." data-conferma-titolo="Passi la delega?">Passa la delega</button>
       </form>
     {% endif %}
     <form method="post" class="my-3">
       {% csrf_token %}<input type="hidden" name="id" value="{{ n.pk }}">
-      <button type="submit" name="azione" value="chiudi" class="btn-outline theme-danger btn-sm">{% if n.futura %}Annulla{% else %}Chiudi da oggi{% endif %}</button>
+      <button type="submit" name="azione" value="chiudi" class="btn-outline theme-danger btn-sm" data-conferma="{% if n.futura %}La nomina di {{ n.capo.nome }} {{ n.capo.cognome }} in «{{ n.incarico.nome }}», non ancora iniziata, viene annullata.{% else %}«{{ n.incarico.nome }}» di {{ n.capo.nome }} {{ n.capo.cognome }} si chiude subito, con gli accessi che ne dipendono. Per riaffidarla serve una nuova nomina.{% endif %}" data-conferma-titolo="{% if n.futura %}Annulli la nomina?{% else %}Chiudi la delega?{% endif %}" data-conferma-azione="{% if n.futura %}Sì, annulla la nomina{% else %}Chiudi da oggi{% endif %}">{% if n.futura %}Annulla la nomina{% else %}Chiudi da oggi{% endif %}</button>
     </form>
   </details>
 </li>

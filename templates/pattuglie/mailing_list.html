@@ -13,7 +13,7 @@
   <p>Ogni lista è un gruppo Google. Una volta accesa, gli iscritti seguono da soli organigramma, nomine e autorizzazioni dei gruppi.</p>
   {% include "pattuglie/_mancanze_lista.html" %}
   <div class="table-responsive">
-    <table class="table">
+    <table class="table sm:table-stacked">
       <thead><tr><th>Lista</th><th>Indirizzo</th><th>Stato</th><th>Iscritti</th><th>Ultimo aggiornamento</th></tr></thead>
       <tbody>
         {% for r in righe %}
@@ -24,8 +24,8 @@
               {% include "pattuglie/_stato_lista.html" with lista=r.lista %}
               {% if r.lista.problema %}<div class="fs-sm">{{ r.lista.problema }}</div>{% endif %}
             </td>
-            <td>{% if r.lista.gruppo_id %}{{ r.iscritti }}{% else %}–{% endif %}</td>
-            <td>{{ r.lista.aggiornata_il|date:"d/m/Y H:i"|default:"–" }}</td>
+            <td{% if not r.lista.gruppo_id %} class="d-none sm:table-cell"{% endif %}>{% if r.lista.gruppo_id %}{{ r.iscritti }}{% else %}–{% endif %}</td>
+            <td{% if not r.lista.aggiornata_il %} class="d-none sm:table-cell"{% endif %}>{{ r.lista.aggiornata_il|date:"d/m/Y H:i"|default:"–" }}</td>
           </tr>
         {% endfor %}
       </tbody>

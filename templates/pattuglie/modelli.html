@@ -15,7 +15,9 @@
           <a class="btn-outline theme-secondary btn-sm" href="{% url 'pattuglie:modello' m.tipo 'word' %}">Scarica il modello</a>
           {% if m.caricato %}<a class="btn-outline theme-secondary btn-sm" href="{% url 'pattuglie:modello' m.tipo 'fornito' %}">Scarica quello di partenza</a>{% endif %}
         </div>
-        <details class="mb-5">
+        <details>
+        <summary>Sostituisci il modello</summary>
+        <details class="my-5">
           <summary>Segnaposto che si possono usare</summary>
           <ul class="mt-3">
             {% for nome, spiegazione, obbligatorio in m.segnaposto %}<li><code>{% templatetag openvariable %} {{ nome }} {% templatetag closevariable %}</code> {{ spiegazione }}{% if obbligatorio %} <strong>(obbligatorio)</strong>{% endif %}</li>{% endfor %}
@@ -29,20 +31,24 @@
             <button type="submit" class="btn-outline theme-primary">Carica</button>
           </div>
         </form>
+        </details>
       </div>
     </section>
   {% endfor %}
   <h2>Punti predefiniti dell'ordine del giorno</h2>
   <p>Sono proposti quando si convoca una riunione. Un punto per riga; le modifiche valgono per le prossime riunioni.</p>
   {% for organo, testo in punti %}
-    <form method="post" class="mb-7">
+    <details class="mb-5">
+    <summary class="mb-3">{{ organo.nome }}</summary>
+    <form method="post">
       {% csrf_token %}
       <input type="hidden" name="tipo" value="{{ organo.tipo }}">
       <div class="form-field mb-3">
-        <label for="punti-{{ organo.tipo }}">{{ organo.nome }}</label>
-        <textarea id="punti-{{ organo.tipo }}" name="punti" rows="10" class="form-control">{{ testo }}</textarea>
+        <label for="punti-{{ organo.tipo }}">Punti, uno per riga</label>
+        <textarea id="punti-{{ organo.tipo }}" name="punti" rows="8" class="form-control">{{ testo }}</textarea>
       </div>
-      <button type="submit" class="btn-solid theme-primary">Salva i punti</button>
+      <button type="submit" class="btn-outline theme-primary">Salva i punti</button>
     </form>
+    </details>
   {% endfor %}
 {% endblock %}

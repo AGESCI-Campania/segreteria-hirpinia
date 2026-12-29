@@ -8,7 +8,7 @@
     <h1 class="mb-0">{{ incarico.nome }}</h1>
     <div class="d-flex flex-wrap gap-3">
       <a href="{{ url_organigramma }}" class="btn-outline theme-secondary">Organigramma</a>
-      <a href="{% url 'pattuglie:incarico_modifica' incarico.pk %}" class="btn-solid theme-primary">Modifica</a>
+      <a href="{% url 'pattuglie:incarico_modifica' incarico.pk %}" class="btn-outline theme-primary">Modifica</a>
     </div>
   </div>
 
@@ -56,7 +56,7 @@
   {% if precedenti %}
     <h2 class="fs-lg">Incaricati precedenti</h2>
     <div class="table-responsive mb-7">
-      <table class="table">
+      <table class="table sm:table-stacked">
         <thead><tr><th>Persona</th><th>Posto</th><th>Dal</th><th>Al</th></tr></thead>
         <tbody>
           {% for n in precedenti %}

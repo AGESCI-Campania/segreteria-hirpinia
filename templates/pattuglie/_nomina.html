@@ -14,7 +14,7 @@
   {% if not n.capo.utente or not n.capo.utente.has_usable_password %}
     <form method="post" action="{% url 'pattuglie:nomina_accesso' n.pk %}" class="mb-5">
       {% csrf_token %}
-      <button type="submit" class="btn-solid theme-primary btn-sm">{% if n.capo.utente %}Rimanda l'invito{% else %}Collega o crea l'account{% endif %}</button>
+      <button type="submit" class="btn-outline theme-primary btn-sm" data-conferma="{% if n.capo.utente %}Parte di nuovo l’email di invito: il codice precedente non vale più.{% else %}La persona viene collegata al suo account. Se non ne ha uno, si crea e parte l’email di invito.{% endif %}" data-conferma-titolo="{% if n.capo.utente %}Rimandi l’invito?{% else %}Colleghi l’account?{% endif %}">{% if n.capo.utente %}Rimanda l'invito{% else %}Collega o crea l'account{% endif %}</button>
     </form>
   {% endif %}
   {% if n.data_fine >= oggi %}<p><a href="{% url 'pattuglie:nomina_scadenza' n.pk %}" class="btn-outline theme-primary btn-sm">Cambia la scadenza</a></p>{% endif %}

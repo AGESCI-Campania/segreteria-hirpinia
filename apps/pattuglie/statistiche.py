@@ -311,6 +311,8 @@ def mie_presenze(utente: Utente, anno: int) -> list[MiePresenze]:
 # --- Grafici SVG -----------------------------------------------------------
 
 LARGHEZZA, ALTEZZA = 640, 220
+# Il disegno per il telefono: largo quanto lo schermo, così le scritte non si rimpiccioliscono.
+LARGHEZZA_STRETTA = 340
 SINISTRA, DESTRA, ALTO, BASSO = 44, 60, 16, 28
 
 
@@ -358,12 +360,13 @@ def _numero(percentuale: Decimal) -> str:
     return f"{percentuale:.0f}%"
 
 
-def grafico_mesi(quadro: Quadro) -> GraficoMesi | None:
+def grafico_mesi(quadro: Quadro, *, stretto: bool = False) -> GraficoMesi | None:
     """Una linea per i capi del quadro e una tratteggiata per la Zona. I mesi
     senza riunioni non hanno un punto."""
     if sum(m.zona.convocati > 0 for m in quadro.mesi) < 2:
         return None
-    passo = (LARGHEZZA - SINISTRA - DESTRA) / (len(quadro.mesi) - 1)
+    larghezza = LARGHEZZA_STRETTA if stretto else LARGHEZZA
+    passo = (larghezza - SINISTRA - DESTRA) / (len(quadro.mesi) - 1)
     ascisse = [round(SINISTRA + i * passo, 1) for i in range(len(quadro.mesi))]
     serie = [("Gruppo" if quadro.confronto else "Presenze", "propri", False)]
     if quadro.confronto:
@@ -394,6 +397,8 @@ def grafico_mesi(quadro: Quadro) -> GraficoMesi | None:
         linee=linee,
         griglia=[(v, _y(v), _y(v) + 3) for v in range(0, 101, 25)],
         mesi=[(x, m.etichetta) for x, m in zip(ascisse, quadro.mesi, strict=True)],
+        larghezza=larghezza,
+        x_fine=larghezza - DESTRA,
     )
 
 
@@ -415,6 +420,11 @@ class BarraPattuglia:
     def y_tacca(self) -> float:
         return self.y - 3
 
+    @property
+    def y_nome(self) -> float:
+        """Sul telefono il nome sta sopra la barra."""
+        return self.y - 6
+
 
 @dataclass(frozen=True)
 class GraficoPattuglie:
@@ -425,10 +435,14 @@ class GraficoPattuglie:
     utile: int = 360
     x_nomi: int = 182
     x_valori: int = 558
+    stretto: bool = False
 
 
-def grafico_pattuglie(quadro: Quadro) -> GraficoPattuglie | None:
-    """Per ogni pattuglia la barra è il quadro, la tacca la media di Zona."""
+def grafico_pattuglie(quadro: Quadro, *, stretto: bool = False) -> GraficoPattuglie | None:
+    """Per ogni pattuglia la barra è il quadro, la tacca la media di Zona. La
+    versione stretta, per il telefono, ha il nome sopra la barra."""
+    x_inizio, utile = (0, 290) if stretto else (190, 360)
+    primo, riga = (22, 40) if stretto else (8, 26)
     barre: list[BarraPattuglia] = []
     for c in quadro.colonne:
         propria, zona = c.propri.percentuale, c.zona.percentuale
@@ -440,10 +454,10 @@ def grafico_pattuglie(quadro: Quadro) -> GraficoPattuglie | None:
         barre.append(
             BarraPattuglia(
                 nome=c.organo.nome.removeprefix("Pattuglia "),
-                y=8 + len(barre) * 26,
-                larghezza=round(3.6 * float(propria), 1),
+                y=primo + len(barre) * riga,
+                larghezza=round(utile / 100 * float(propria), 1),
                 x_zona=(
-                    round(190 + 3.6 * float(zona), 1)
+                    round(x_inizio + utile / 100 * float(zona), 1)
                     if quadro.confronto and zona is not None
                     else None
                 ),
@@ -452,17 +466,36 @@ def grafico_pattuglie(quadro: Quadro) -> GraficoPattuglie | None:
                 sopra=not quadro.confronto or zona is None or propria >= zona,
             )
         )
-    return GraficoPattuglie(barre, 8 + len(barre) * 26) if barre else None
+    if not barre:
+        return None
+    altezza = primo + len(barre) * riga
+    if not stretto:
+        return GraficoPattuglie(barre, altezza)
+    return GraficoPattuglie(
+        barre,
+        altezza,
+        larghezza=LARGHEZZA_STRETTA,
+        x_inizio=x_inizio,
+        utile=utile,
+        x_nomi=0,
+        x_valori=utile + 8,
+        stretto=True,
+    )
 
 
 # --- PDF ed Excel ----------------------------------------------------------
 
 
 def contesto(quadro: Quadro, colore: str) -> dict:
+    confronta = len(quadro.colonne) > 1
     return {
         "q": quadro,
         "grafico_mesi": grafico_mesi(quadro),
-        "grafico_pattuglie": grafico_pattuglie(quadro) if len(quadro.colonne) > 1 else None,
+        "grafico_pattuglie": grafico_pattuglie(quadro) if confronta else None,
+        "grafico_mesi_stretto": grafico_mesi(quadro, stretto=True),
+        "grafico_pattuglie_stretto": (
+            grafico_pattuglie(quadro, stretto=True) if confronta else None
+        ),
         "colore": colore,
     }
 

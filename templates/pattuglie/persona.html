@@ -30,7 +30,7 @@
           <span>{{ m.get_tipo_display }}, dal {{ m.dal|date:"d/m/Y" }} al {{ m.al|date:"d/m/Y" }} <span class="badge theme-secondary">Passato</span></span>
           <form method="post">
             {% csrf_token %}<input type="hidden" name="id" value="{{ m.pk }}">
-            <button type="submit" name="azione" value="mandato_togli" class="btn-outline theme-danger btn-sm" aria-label="Togli il mandato dal {{ m.dal|date:'d/m/Y' }}">Togli</button>
+            <button type="submit" name="azione" value="mandato_togli" class="btn-outline theme-danger btn-sm" aria-label="Togli il mandato dal {{ m.dal|date:'d/m/Y' }}" data-conferma="Il mandato passato viene eliminato e non conta più negli anni in continuità. Per rimetterlo va inserito di nuovo." data-conferma-titolo="Togli il mandato?">Togli</button>
           </form>
         </li>
       {% endfor %}
@@ -60,7 +60,7 @@
       <form method="post">
         {% csrf_token %}
         {% include "pattuglie/_campo.html" with campo=form_delega.delega %}
-        <button type="submit" name="azione" value="delega" class="btn-solid theme-primary btn-sm">Aggiungi la delega…</button>
+        <button type="submit" name="azione" value="delega" class="btn-outline theme-primary btn-sm">Aggiungi la delega…</button>
       </form>
     {% else %}
       <p class="fg-2">Non ci sono altre deleghe con un posto libero. Se ne serve una nuova, creala con <a href="{% url 'pattuglie:delega_crea' %}">Nuova delega</a>; per darle una che ha già qualcun altro usa <a href="{% url 'pattuglie:revisione' %}">Deleghe e tutoraggi</a>.</p>
@@ -75,7 +75,7 @@
           <span>{{ t.gruppo.nome }}, dal {{ t.dal|date:"d/m/Y" }} al {{ t.al|date:"d/m/Y" }}</span>
           <form method="post">
             {% csrf_token %}<input type="hidden" name="id" value="{{ t.pk }}">
-            <button type="submit" name="azione" value="tutor_chiudi" class="btn-outline theme-danger btn-sm" aria-label="Chiudi il tutoraggio di {{ t.gruppo.nome }}">Chiudi</button>
+            <button type="submit" name="azione" value="tutor_chiudi" class="btn-outline theme-danger btn-sm" aria-label="Chiudi il tutoraggio di {{ t.gruppo.nome }}" data-conferma="Da oggi {{ capo.nome }} {{ capo.cognome }} non è più tutor di {{ t.gruppo.nome }}. Per riaffidare il gruppo va aggiunto di nuovo." data-conferma-titolo="Chiudi il tutoraggio?">Chiudi</button>
           </form>
         </li>
       {% empty %}
@@ -94,7 +94,7 @@
             {% endfor %}
           </fieldset>
           {% include "pattuglie/_campo.html" with campo=form_tutor.dal %}
-          <button type="submit" name="azione" value="tutor" class="btn-solid theme-primary btn-sm">Aggiungi i gruppi</button>
+          <button type="submit" name="azione" value="tutor" class="btn-outline theme-primary btn-sm">Aggiungi i gruppi</button>
         </form>
       </details>
     {% else %}

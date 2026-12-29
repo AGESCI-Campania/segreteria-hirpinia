@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load bootstrap_icons %}
+{% load bootstrap_icons static %}
 
 {% block page_title %}Organigramma di Zona {{ etichetta_anno }}{% endblock %}
 
@@ -39,8 +39,8 @@
 
   {% for area in aree %}
     {% if area.caselle or puo_gestire %}
-      <section class="mb-9">
-        <h2 class="fs-lg">{{ area.area.label }}</h2>
+      <details class="mb-7" data-aperta-su-schermo-largo{% if area.area == "COMITATO" %} open{% endif %}>
+        <summary class="mb-3"><h2 class="fs-lg d-inline">{{ area.area.label }}</h2> <span class="fg-2">({{ area.caselle|length }} incaric{{ area.caselle|length|pluralize:"o,hi" }})</span></summary>
         <div class="row row-cols-1 md:row-cols-2 lg:row-cols-3 g-5">
           {% for casella in area.caselle %}
             {% with incarico=casella.incarico %}
@@ -69,7 +69,12 @@
             <div class="col"><p class="fg-2">Nessun incarico.</p></div>
           {% endfor %}
         </div>
-      </section>
+      </details>
     {% endif %}
   {% endfor %}
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/pattuglie-sezioni.js' %}" defer></script>
 {% endblock %}

@@ -20,7 +20,12 @@
           </div>
         {% endif %}
         {% for campo in form %}
-          {% if campo.name == "punti_predefiniti" %}
+          {% if campo.name == "descrizione" or campo.name == "promemoria_giorni" %}
+          {% elif campo.name == "ora_inizio" or campo.name == "ora_fine" %}
+            {% if campo.name == "ora_inizio" %}<div class="row">{% endif %}
+            <div class="col-6">{% include "pattuglie/_campo.html" %}</div>
+            {% if campo.name == "ora_fine" %}</div>{% endif %}
+          {% elif campo.name == "punti_predefiniti" %}
             <fieldset class="mb-5">
               <legend class="fs-md">{{ campo.label }}</legend>
               {% for scelta in campo %}
@@ -37,6 +42,12 @@
             </div>
           {% endif %}
         {% endfor %}
+        <details class="mb-7"{% if form.descrizione.errors or form.promemoria_giorni.errors or form.descrizione.value %} open{% endif %}>
+          <summary class="mb-5">Altre opzioni</summary>
+          {% for campo in form %}
+            {% if campo.name == "descrizione" or campo.name == "promemoria_giorni" %}{% include "pattuglie/_campo.html" %}{% endif %}
+          {% endfor %}
+        </details>
         <div class="d-flex gap-3">
           <button type="submit" class="btn-solid theme-primary">Salva</button>
           <a href="{% if appuntamento.pk %}{% url 'pattuglie:appuntamento' appuntamento.pk %}{% else %}{{ url_annulla }}{% endif %}" class="btn-outline theme-secondary">Annulla</a>

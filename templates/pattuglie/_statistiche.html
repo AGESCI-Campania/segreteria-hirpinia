@@ -3,62 +3,76 @@
   <section class="{{ sezione }}">
     <h2 class="fs-lg">Presenza media per pattuglia</h2>
     {% if q.confronto %}<p class="nota fg-2">Barra: i capi del gruppo, più chiara se sotto la media. Tacca: media di Zona.</p>{% endif %}
-    <div class="grafico text-ag-viola">{% include "pattuglie/_grafico_pattuglie.html" with g=grafico_pattuglie %}</div>
+    <div class="grafico text-ag-viola{% if in_pagina %} d-none md:d-block{% endif %}">{% include "pattuglie/_grafico_pattuglie.html" with g=grafico_pattuglie %}</div>
+    {% if in_pagina %}<div class="grafico text-ag-viola md:d-none">{% include "pattuglie/_grafico_pattuglie.html" with g=grafico_pattuglie_stretto %}</div>{% endif %}
   </section>
 {% endif %}
 {% if grafico_mesi %}
   <section class="{{ sezione }}">
     <h2 class="fs-lg">Andamento mese per mese</h2>
-    <div class="grafico text-ag-viola">{% include "pattuglie/_grafico_mesi.html" with g=grafico_mesi %}</div>
+    <div class="grafico text-ag-viola{% if in_pagina %} d-none md:d-block{% endif %}">{% include "pattuglie/_grafico_mesi.html" with g=grafico_mesi %}</div>
+    {% if in_pagina %}<div class="grafico text-ag-viola md:d-none">{% include "pattuglie/_grafico_mesi.html" with g=grafico_mesi_stretto %}</div>{% endif %}
   </section>
 {% endif %}
-<section class="{{ sezione }}">
-  <h2 class="fs-lg">Presenze dei capi</h2>
+{% if in_pagina %}<details class="{{ sezione }}" data-aperta-su-schermo-largo{% if q.colonne|length == 1 and q.righe|length <= 12 %} open{% endif %}>
+    <summary class="mb-3"><h2 class="fs-lg d-inline">Presenze dei capi</h2></summary>
+  {% else %}<section class="{{ sezione }}">
+    <h2 class="fs-lg">Presenze dei capi</h2>
+  {% endif %}
   {% if q.righe %}
     <div class="table-responsive">
-      <table class="{{ tabella }}">
+      <table class="{{ tabella }}{% if in_pagina %} sm:table-stacked{% endif %}">
         <thead><tr><th>Capo</th>{% if q.confronto %}<th>Contato perché</th>{% endif %}{% for c in q.colonne %}<th class="numero text-end">{{ c.organo }}</th>{% endfor %}{% if q.colonne|length > 1 %}<th class="numero text-end">Totale</th>{% endif %}</tr></thead>
         <tbody>
           {% for r in q.righe %}
             <tr><td>{{ r.capo.cognome }} {{ r.capo.nome }}</td>{% if q.confronto %}<td>{{ r.perche }}</td>{% endif %}
-              {% for c in r.celle %}<td class="numero text-end"{% if c.convocati %} title="{{ c.presenti }} su {{ c.convocati }}"{% endif %}>{% include "pattuglie/_percentuale.html" %}</td>{% endfor %}
-              {% if q.colonne|length > 1 %}<td class="numero text-end" title="{{ r.totale.presenti }} su {{ r.totale.convocati }}">{% include "pattuglie/_percentuale.html" with c=r.totale %}</td>{% endif %}</tr>
+              {% for c in r.celle %}<td class="numero {% if in_pagina %}sm:{% endif %}text-end{% if in_pagina and not c.convocati %} d-none sm:table-cell{% endif %}"{% if c.convocati %} title="{{ c.presenti }} su {{ c.convocati }}"{% endif %}>{% include "pattuglie/_percentuale.html" %}</td>{% endfor %}
+              {% if q.colonne|length > 1 %}<td class="numero {% if in_pagina %}sm:{% endif %}text-end" title="{{ r.totale.presenti }} su {{ r.totale.convocati }}">{% include "pattuglie/_percentuale.html" with c=r.totale %}</td>{% endif %}</tr>
           {% endfor %}
         </tbody>
-        <tfoot>
-          <tr class="fw-bold"><td{% if q.confronto %} colspan="2"{% endif %}>{% if q.confronto %}Media del gruppo{% else %}Media{% endif %}</td>{% for c in q.colonne %}<td class="numero text-end">{% include "pattuglie/_percentuale.html" with c=c.propri %}</td>{% endfor %}{% if q.colonne|length > 1 %}<td class="numero text-end">{% include "pattuglie/_percentuale.html" with c=q.totale %}</td>{% endif %}</tr>
-          {% if q.confronto %}<tr><td colspan="2">Media di Zona</td>{% for c in q.colonne %}<td class="numero text-end">{% include "pattuglie/_percentuale.html" with c=c.zona %}</td>{% endfor %}<td class="numero text-end">{% include "pattuglie/_percentuale.html" with c=q.totale_zona %}</td></tr>{% endif %}
-        </tfoot>
+        {% if in_pagina %}<tbody>{% else %}<tfoot>{% endif %}
+          <tr class="fw-bold"><td{% if q.confronto %} colspan="2"{% endif %}>{% if q.confronto %}Media del gruppo{% else %}Media{% endif %}</td>{% for c in q.colonne %}<td class="numero {% if in_pagina %}sm:{% endif %}text-end">{% include "pattuglie/_percentuale.html" with c=c.propri %}</td>{% endfor %}{% if q.colonne|length > 1 %}<td class="numero {% if in_pagina %}sm:{% endif %}text-end">{% include "pattuglie/_percentuale.html" with c=q.totale %}</td>{% endif %}</tr>
+          {% if q.confronto %}<tr><td colspan="2">Media di Zona</td>{% for c in q.colonne %}<td class="numero {% if in_pagina %}sm:{% endif %}text-end">{% include "pattuglie/_percentuale.html" with c=c.zona %}</td>{% endfor %}<td class="numero {% if in_pagina %}sm:{% endif %}text-end">{% include "pattuglie/_percentuale.html" with c=q.totale_zona %}</td></tr>{% endif %}
+        {% if in_pagina %}</tbody>{% else %}</tfoot>{% endif %}
       </table>
     </div>
     <p class="nota fg-2">Percentuale delle riunioni a cui il capo era convocato. Il trattino indica che non era convocato a nessuna.</p>
   {% else %}<p class="fg-2">Nessuna presenza registrata in questo anno.</p>{% endif %}
-</section>
+{% if in_pagina %}</details>{% else %}</section>{% endif %}
 {% if q.gruppi %}
-  <section class="{{ sezione }}">
+  {% if in_pagina %}<details class="{{ sezione }}" data-aperta-su-schermo-largo>
+    <summary class="mb-3"><h2 class="fs-lg d-inline">Gruppi</h2></summary>
+  {% else %}<section class="{{ sezione }}">
     <h2 class="fs-lg">Gruppi</h2>
+  {% endif %}
     <div class="table-responsive"><table class="{{ tabella }}">
       <thead><tr><th>Gruppo</th><th class="numero text-end">Presenze</th><th class="numero text-end">Media</th></tr></thead>
-      <tbody>{% for g, c in q.gruppi %}<tr><td>{% if in_pagina %}<a href="?gruppo={{ g.codice }}&amp;anno={{ q.anno|stringformat:'d' }}">{{ g.nome }}</a>{% else %}{{ g.nome }}{% endif %}</td><td class="numero text-end">{{ c.presenti }} su {{ c.convocati }}</td><td class="numero text-end">{% include "pattuglie/_percentuale.html" %}</td></tr>{% endfor %}</tbody>
+      <tbody>{% for g, c in q.gruppi %}<tr><td>{% if in_pagina %}<a href="?gruppo={{ g.codice }}&amp;anno={{ q.anno|stringformat:'d' }}">{{ g.nome }}</a>{% else %}{{ g.nome }}{% endif %}</td><td class="numero {% if in_pagina %}sm:{% endif %}text-end">{{ c.presenti }} su {{ c.convocati }}</td><td class="numero {% if in_pagina %}sm:{% endif %}text-end">{% include "pattuglie/_percentuale.html" %}</td></tr>{% endfor %}</tbody>
     </table></div>
     <p class="nota fg-2">Un capo censito in un gruppo e in servizio in un altro conta per entrambi.</p>
-  </section>
+  {% if in_pagina %}</details>{% else %}</section>{% endif %}
 {% endif %}
 {% for i in q.istituzionali %}
-  <section class="{{ sezione }}">
+  {% if in_pagina %}<details class="{{ sezione }}" data-aperta-su-schermo-largo>
+    <summary class="mb-3"><h2 class="fs-lg d-inline">{{ i.organo }}: {{ i.riunioni }} riunion{{ i.riunioni|pluralize:"e,i" }}</h2></summary>
+  {% else %}<section class="{{ sezione }}">
     <h2 class="fs-lg">{{ i.organo }}: {{ i.riunioni }} riunion{{ i.riunioni|pluralize:"e,i" }}</h2>
+  {% endif %}
     {% if i.righe %}<div class="table-responsive"><table class="{{ tabella }}">
       <thead><tr><th>Persona</th><th class="numero text-end">Presenze</th></tr></thead>
-      <tbody>{% for capo, c in i.righe %}<tr><td>{{ capo.cognome }} {{ capo.nome }}</td><td class="numero text-end">{{ c.presenti }} su {{ c.convocati }}</td></tr>{% endfor %}</tbody>
+      <tbody>{% for capo, c in i.righe %}<tr><td>{{ capo.cognome }} {{ capo.nome }}</td><td class="numero {% if in_pagina %}sm:{% endif %}text-end">{{ c.presenti }} su {{ c.convocati }}</td></tr>{% endfor %}</tbody>
     </table></div>{% endif %}
-  </section>
+  {% if in_pagina %}</details>{% else %}</section>{% endif %}
 {% endfor %}
 {% if q.riunioni %}
-  <section class="{{ sezione }}">
+  {% if in_pagina %}<details class="{{ sezione }}" data-aperta-su-schermo-largo>
+    <summary class="mb-3"><h2 class="fs-lg d-inline">Riunioni svolte</h2></summary>
+  {% else %}<section class="{{ sezione }}">
     <h2 class="fs-lg">Riunioni svolte</h2>
-    <div class="table-responsive"><table class="{{ tabella }}">
+  {% endif %}
+    <div class="table-responsive"><table class="{{ tabella }}{% if in_pagina %} sm:table-stacked{% endif %}">
       <thead><tr><th>Giorno</th><th>Pattuglia</th><th>Riunione</th><th class="numero text-end">{% if q.confronto %}Capi del gruppo presenti{% else %}Presenti{% endif %}</th></tr></thead>
-      <tbody>{% for a, c in q.riunioni %}<tr><td>{{ a.giorno|date:"d/m/Y" }}</td><td>{{ a.organo }}</td><td>{% if in_pagina %}<a href="{% url 'pattuglie:appuntamento' a.pk %}">{{ a.titolo }}</a>{% else %}{{ a.titolo }}{% endif %}</td><td class="numero text-end">{{ c.presenti }} su {{ c.convocati }}</td></tr>{% endfor %}</tbody>
+      <tbody>{% for a, c in q.riunioni %}<tr><td>{{ a.giorno|date:"d/m/Y" }}</td><td>{{ a.organo }}</td><td>{% if in_pagina %}<a href="{% url 'pattuglie:appuntamento' a.pk %}">{{ a.titolo }}</a>{% else %}{{ a.titolo }}{% endif %}</td><td class="numero {% if in_pagina %}sm:{% endif %}text-end">{{ c.presenti }} su {{ c.convocati }}</td></tr>{% endfor %}</tbody>
     </table></div>
-  </section>
+  {% if in_pagina %}</details>{% else %}</section>{% endif %}
 {% endif %}
