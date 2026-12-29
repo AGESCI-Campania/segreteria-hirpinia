@@ -52,7 +52,11 @@ def anno_per_gruppo(assemblea: Assemblea, gruppo: Gruppo) -> int:
     altrimenti il precedente."""
     if assemblea.tipo == TipoAssemblea.PRIMAVERILE:
         return assemblea.anno_scout
-    if CensimentoCapo.objects.filter(anno_scout=assemblea.anno_scout, gruppo=gruppo).exists():
+    if (
+        CensimentoCapo.objects.confermati()
+        .filter(anno_scout=assemblea.anno_scout, gruppo=gruppo)
+        .exists()
+    ):
         return assemblea.anno_scout
     return assemblea.anno_scout - 1
 
@@ -69,9 +73,11 @@ def calcola_vota_in_app(avente: AventeDiritto) -> bool:
         return True
     if not avente.codice_socio:
         return False
-    return CensimentoCapo.objects.filter(
-        anno_scout=avente.anno_censimento, capo_id=avente.codice_socio
-    ).exists()
+    return (
+        CensimentoCapo.objects.confermati()
+        .filter(anno_scout=avente.anno_censimento, capo_id=avente.codice_socio)
+        .exists()
+    )
 
 
 def _aggiorna_voto(avente: AventeDiritto) -> None:
@@ -96,7 +102,8 @@ def _gruppi_con_censiti(assemblea: Assemblea) -> list[Gruppo]:
     if assemblea.tipo == TipoAssemblea.AUTUNNALE:
         anni.add(assemblea.anno_scout - 1)
     codici = (
-        CensimentoCapo.objects.filter(anno_scout__in=anni)
+        CensimentoCapo.objects.confermati()
+        .filter(anno_scout__in=anni)
         .values_list("gruppo_id", flat=True)
         .distinct()
     )
@@ -135,8 +142,10 @@ def _codici_in_elenco(assemblea: Assemblea) -> set[str]:
 
 def _censiti_da_importare(assemblea: Assemblea, gruppo: Gruppo):
     anno = anno_per_gruppo(assemblea, gruppo)
-    censiti = CensimentoCapo.objects.filter(anno_scout=anno, gruppo=gruppo).select_related(
-        "capo", "gruppo"
+    censiti = (
+        CensimentoCapo.objects.confermati()
+        .filter(anno_scout=anno, gruppo=gruppo, capo__attivo=True)
+        .select_related("capo", "gruppo")
     )
     return anno, censiti
 
@@ -184,7 +193,8 @@ def censiti_aggiungibili(assemblea: Assemblea):
     if not filtro:
         return CensimentoCapo.objects.none()
     return (
-        CensimentoCapo.objects.filter(filtro)
+        CensimentoCapo.objects.confermati()
+        .filter(filtro, capo__attivo=True)
         .exclude(capo_id__in=_codici_in_elenco(assemblea))
         .select_related("capo", "gruppo")
     )
@@ -427,7 +437,8 @@ def gruppi_da_aggiornare(assemblea: Assemblea) -> list[Gruppo]:
     if assemblea.tipo != TipoAssemblea.AUTUNNALE:
         return []
     codici = (
-        CensimentoCapo.objects.filter(anno_scout=assemblea.anno_scout)
+        CensimentoCapo.objects.confermati()
+        .filter(anno_scout=assemblea.anno_scout)
         .values_list("gruppo_id", flat=True)
         .distinct()
     )
@@ -447,9 +458,9 @@ def anteprima_aggiorna_gruppo(assemblea: Assemblea, gruppo: Gruppo) -> Anteprima
     anteprima = AnteprimaGruppo(gruppo=gruppo, anno=anno)
     censiti = {
         c.capo_id: c
-        for c in CensimentoCapo.objects.filter(anno_scout=anno, gruppo=gruppo).select_related(
-            "capo"
-        )
+        for c in CensimentoCapo.objects.confermati()
+        .filter(anno_scout=anno, gruppo=gruppo, capo__attivo=True)
+        .select_related("capo")
     }
     elenco = list(assemblea.aventi_diritto.all())
     per_codice = {a.codice_socio: a for a in elenco if a.codice_socio}
@@ -623,7 +634,8 @@ def modifiche_da_anagrafica(avente: AventeDiritto) -> list[Modifica]:
         modifiche.append(Modifica("email", "Email", avente.email or "—", email, email))
     if avente.origine == OrigineAvente.IMPORT:
         censimento = (
-            CensimentoCapo.objects.filter(anno_scout=avente.anno_censimento, capo=capo)
+            CensimentoCapo.objects.confermati()
+            .filter(anno_scout=avente.anno_censimento, capo=capo)
             .select_related("gruppo")
             .first()
         )

@@ -24,6 +24,7 @@ nav:
       - Riepilogo dei gruppi: capogruppo/riepilogo-contributi.md
       - Pattuglie e Consiglio: capogruppo/pattuglie.md
       - Cambia ruolo: capogruppo/cambia-ruolo.md
+      - Capi senza incarichi: capogruppo/senza-incarichi.md
   # Manuali dell'assemblea: siti a parte (docs-manuali/), generati da
   # .readthedocs.yaml nella sottocartella assemblea/ dello stesso sito.
   - Assemblea di Zona:

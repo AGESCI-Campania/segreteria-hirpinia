@@ -110,7 +110,17 @@ nel service layer.
   (D-29), non è uscito.
 - **Censimento e servizio sono gruppi diversi (D-34).** `CensimentoCapo.gruppo` viene solo
   dal CSV anagrafico; `IncaricoUnita.gruppo_servizio` viene solo dall'autorizzazione.
-  L'import delle autorizzazioni **non** deve mai scrivere sul censimento.
+  L'import delle autorizzazioni **non** deve mai scrivere su un censimento confermato: crea solo
+  quelli `provvisorio=True` (D-75).
+- **Censimento provvisorio (D-75)**: capo e censimento nati dall'autorizzazione, in attesa della
+  ricerca soci. Dove conta il censimento vero (contributi, assemblee, note spese) si usa sempre
+  `CensimentoCapo.objects.confermati()`. `Capo.nome` può essere vuoto: con più di due parole il
+  nome del PDF non si divide, mai indovinare.
+- **Chi è attivo ma non è nell'autorizzazione resta attivo in «Senza incarichi»**
+  (`presenza.senza_incarichi()`): disattiva solo la ricerca soci. Uscita e rientro solo da
+  `apps/anagrafica/disattivazione.py`, mai un `update(attivo=...)`: chiude account, ruoli,
+  deleghe e nomine. I capi disattivati si vedono solo in «Archivio capi»: ogni nuova ricerca o
+  elenco filtra `capo__attivo=True`.
 - Un trasferimento si rileva **solo** dal CSV anagrafico. Comparire nell'autorizzazione di
   un altro gruppo significa prestarvi servizio, non essersi trasferiti.
 - Un capo può avere incarichi attivi in più gruppi: nessuna query deve assumerne uno solo.

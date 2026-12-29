@@ -37,6 +37,34 @@
       <li>Capi da disattivare: {{ piano.capi_da_disattivare|length }}</li>
     </ul>
 
+    {% if piano.capi_da_disattivare %}
+      <h3>Capi da disattivare</h3>
+      <p class="fg-2">
+        Non sono in questa ricerca soci: passano in archivio e spariscono dagli
+        elenchi. Il loro nome resta nei dati passati.
+      </p>
+      <div class="table-responsive">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>Capo</th>
+            <th>Gruppo</th>
+            <th>Si chiude anche</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for riga in piano.in_uscita %}
+            <tr>
+              <td>{{ riga.capo }}</td>
+              <td>{{ riga.gruppo }}</td>
+              <td>{{ riga.si_chiude|join:", "|default:"—" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      </div>
+    {% endif %}
+
     {% if piano.anomalie %}
       <h3>Anomalie</h3>
       <div class="table-responsive">

@@ -54,6 +54,11 @@ def risolvi_gruppo_competente(utente: Utente, codice_socio: str, *, anno_scout: 
     )
     if censimento is None:
         raise ValidationError(f"{codice_socio}: non censito nell'anno {anno_scout}.")
+    if censimento.provvisorio:
+        raise ValidationError(
+            f"{codice_socio}: in attesa di ricerca soci. Il contributo si può inserire "
+            "quando il censimento è confermato."
+        )
     if not censimento.capo.attivo:
         raise ValidationError(f"{codice_socio}: capo non attivo.")
     if censimento.gruppo.is_comitato_zona:

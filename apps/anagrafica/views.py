@@ -11,7 +11,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
-from django.db.models import Q
+from django.db.models import OuterRef, Q, Subquery
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -64,6 +64,7 @@ from .incarichi import (
     cessa_incarico_manuale,
 )
 from .models import (
+    Capo,
     CensimentoCapo,
     EsportazioneAnagrafica,
     ImportazioneAutorizzazioni,
@@ -71,6 +72,7 @@ from .models import (
     IncaricoUnita,
 )
 from .parser.buonacaccia import parse_csv
+from .visibilita import capi_senza_incarichi
 
 _SESSION_TESTO = "anagrafica_import_csv_testo"
 _SESSION_NOME_FILE = "anagrafica_import_csv_nome_file"
@@ -414,7 +416,7 @@ class RicercaSociAutocompleteView(RuoloRequiredMixin, View):
             return JsonResponse({"risultati": []})
 
         censimenti = (
-            CensimentoCapo.objects.filter(anno_scout=anno_scout_corrente())
+            CensimentoCapo.objects.filter(anno_scout=anno_scout_corrente(), capo__attivo=True)
             .filter(
                 Q(capo__nome__icontains=query)
                 | Q(capo__cognome__icontains=query)
@@ -552,7 +554,7 @@ class GruppoIncarichiView(BreadcrumbExtraMixin, LoginRequiredMixin, View):
         storico = request.GET.get("storico") == "1"
         incarichi = IncaricoUnita.objects.filter(gruppo_servizio=gruppo).select_related("capo")
         if not storico:
-            incarichi = incarichi.filter(cessato_il__isnull=True)
+            incarichi = incarichi.filter(cessato_il__isnull=True, capo__attivo=True)
         incarichi = incarichi.order_by("-anno_scout", "capo_id", "codice_unita")
 
         return render(
@@ -560,6 +562,47 @@ class GruppoIncarichiView(BreadcrumbExtraMixin, LoginRequiredMixin, View):
             self.template_name,
             {"gruppo": gruppo, "incarichi": incarichi, "storico": storico},
         )
+
+
+class SenzaIncarichiView(RuoloRequiredMixin, View):
+    """Capi attivi che l'ultima autorizzazione del gruppo non elenca (D-75): il
+    capogruppo vede i suoi, RdZ, Segreteria e amministratori tutta la Zona."""
+
+    ruoli_ammessi = RUOLI_ASSEGNAZIONE_INCARICHI
+    template_name = "anagrafica/senza_incarichi.html"
+
+    def get(self, request):
+        return render(
+            request, self.template_name, {"censimenti": capi_senza_incarichi(request.user)}
+        )
+
+
+class ArchivioCapiView(RuoloRequiredMixin, ListView):
+    """Capi disattivati (D-22, D-75): l'unica pagina che li mostra ancora."""
+
+    ruoli_ammessi = RUOLI_IMPORT_ANAGRAFICA
+    template_name = "anagrafica/archivio.html"
+    context_object_name = "capi"
+    paginate_by = 50
+
+    def get_queryset(self):
+        ultimo = CensimentoCapo.objects.filter(capo=OuterRef("pk")).order_by("-anno_scout")
+        capi = Capo.objects.filter(attivo=False).annotate(
+            ultimo_gruppo=Subquery(ultimo.values("gruppo__nome")[:1]),
+            ultimo_anno=Subquery(ultimo.values("anno_scout")[:1]),
+        )
+        testo = self.request.GET.get("q", "").strip()
+        if testo:
+            capi = capi.filter(
+                Q(nome__icontains=testo)
+                | Q(cognome__icontains=testo)
+                | Q(codice_socio__icontains=testo)
+                | Q(ultimo_gruppo__icontains=testo)
+            )
+        return capi.order_by("cognome", "nome")
+
+    def get_context_data(self, **kwargs):
+        return super().get_context_data(q=self.request.GET.get("q", "").strip(), **kwargs)
 
 
 # ── Export anagrafica (M8, D-23) ────────────────────────────────────────────
@@ -573,7 +616,6 @@ def _filtri_da_dati(dati: dict) -> FiltriEsportazione:
         branca=dati["branca"],
         funzione=dati["funzione"],
         livello_foca=dati["livello_foca"],
-        stato=dati["stato"],
         raggruppamento=dati["raggruppamento"],
         profilo_colonne=dati["profilo_colonne"],
     )
@@ -675,7 +717,6 @@ class EsportazioneAnagraficaView(RuoloRequiredMixin, View):
                 "branca": filtri.branca,
                 "funzione": filtri.funzione,
                 "livello_foca": filtri.livello_foca,
-                "stato": filtri.stato,
                 "raggruppamento": filtri.raggruppamento,
                 "formato": formato,
             },

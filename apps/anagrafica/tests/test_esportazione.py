@@ -24,7 +24,6 @@ from apps.anagrafica.models import (
     OrigineIncarico,
     ProfiloColonneEsportazione,
     RaggruppamentoEsportazione,
-    StatoFiltroEsportazione,
 )
 from apps.organizzazione.models import Gruppo
 
@@ -254,16 +253,16 @@ class TestFiltri:
 
         assert {r.codice_socio for r in righe} == {a_disposizione.codice_socio}
 
-    def test_filtro_stato_entrambi(self, gruppo_a, segreteria):
+    def test_i_disattivati_non_si_esportano(self, gruppo_a, segreteria):
         _capo("10001", gruppo_a, attivo=True)
         _capo("10002", gruppo_a, attivo=False)
 
         righe = genera_righe_esportazione(
             segreteria,
-            FiltriEsportazione(anno_scout=ANNO, stato=StatoFiltroEsportazione.ENTRAMBI),
+            FiltriEsportazione(anno_scout=ANNO),
         )
 
-        assert {r.codice_socio for r in righe} == {"10001", "10002"}
+        assert {r.codice_socio for r in righe} == {"10001"}
 
 
 class TestColonne:

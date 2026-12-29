@@ -6,7 +6,6 @@ e `applica_piano`, mai i modelli direttamente."""
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from datetime import date
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -18,6 +17,7 @@ from apps.organizzazione.models import AllowlistGruppo, Gruppo
 from apps.organizzazione.models import Origine as OrigineGruppo
 
 from .derivazioni import gruppi_capogruppo, ricalcola_derivati_capo
+from .disattivazione import anni_di_uscita, cosa_si_chiude, disattiva, riattiva
 from .models import (
     Capo,
     CensimentoCapo,
@@ -65,6 +65,15 @@ class OperazioneAllowlist:
     email: str
 
 
+@dataclass(frozen=True)
+class CapoInUscita:
+    """Riga dell'anteprima: chi verrà disattivato e che cosa perde (D-75)."""
+
+    capo: Capo
+    gruppo: str
+    si_chiude: list[str]
+
+
 @dataclass
 class PianoImportazione:
     anno_scout: int
@@ -79,6 +88,21 @@ class PianoImportazione:
     @property
     def valido(self) -> bool:
         return self.anno_scout > 0
+
+    @property
+    def in_uscita(self) -> list[CapoInUscita]:
+        censimenti = (
+            CensimentoCapo.objects.filter(
+                capo_id__in=self.capi_da_disattivare, anno_scout__lte=self.anno_scout
+            )
+            .select_related("capo__utente", "gruppo")
+            .order_by("capo_id", "-anno_scout")
+            .distinct("capo_id")
+        )
+        return sorted(
+            (CapoInUscita(c.capo, c.gruppo.nome, cosa_si_chiude(c.capo)) for c in censimenti),
+            key=lambda r: (r.gruppo, r.capo.cognome, r.capo.nome),
+        )
 
 
 def _valori_multipli(grezzo: str) -> list[str]:
@@ -109,6 +133,9 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
 
     gruppi_esistenti = {g.codice: g for g in Gruppo.objects.filter(codice__in=ordinali_nel_file)}
 
+    # Un trasferimento si rileva solo fra due ricerche soci (D-34): il gruppo di un
+    # censimento provvisorio è quello dell'autorizzazione, non un gruppo lasciato.
+    ultimo_confermato: dict[str, CensimentoCapo] = {}
     censimento_piu_recente: dict[str, CensimentoCapo] = {}
     for c in (
         CensimentoCapo.objects.filter(anno_scout__lte=anno)
@@ -116,6 +143,11 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
         .order_by("capo_id", "-anno_scout")
     ):
         censimento_piu_recente.setdefault(c.capo_id, c)
+        if not c.provvisorio:
+            ultimo_confermato.setdefault(c.capo_id, c)
+    usciti_dopo = {
+        codice for codice, uscita in anni_di_uscita(codici_presenti).items() if uscita > anno
+    }
 
     gruppi: dict[str, OperazioneGruppo] = {}
     capi: dict[str, OperazioneCapo] = {}
@@ -141,6 +173,11 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
         )
         email_valori = _valori_multipli(r.email)
         cellulare_valori = _valori_multipli(r.cellulare)
+        # Chi è uscito con la ricerca soci di un anno successivo non rientra con
+        # il file di un anno precedente (D-75).
+        stato: dict = (
+            {} if r.codice_socio in usciti_dopo else {"attivo": True, "data_disattivazione": None}
+        )
         capi[r.codice_socio] = OperazioneCapo(
             codice_socio=r.codice_socio,
             email_valori=email_valori,
@@ -161,12 +198,11 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
                 "email": email_valori[0] if email_valori else "",
                 "cellulare": cellulare_valori[0] if cellulare_valori else "",
                 "professione": r.professione,
-                "attivo": True,
-                "data_disattivazione": None,
+                **stato,
             },
         )
 
-        precedente = censimento_piu_recente.get(r.codice_socio)
+        precedente = ultimo_confermato.get(r.codice_socio)
         trasferimento_da = (
             precedente.gruppo_id
             if precedente is not None and precedente.gruppo_id != r.ordinale
@@ -178,6 +214,7 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
                 ordinale=r.ordinale,
                 anno_scout=anno,
                 defaults={
+                    "provvisorio": False,
                     "livello_foca": r.livello_foca,
                     "comunita_socio": r.comunita_socio,
                     "status_socio": r.status_socio,
@@ -211,11 +248,38 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
 
     anomalie.extend(_avvisi_incarichi_da_cessare(censimenti))
 
-    capi_da_disattivare = [
-        capo_id
-        for capo_id, c in censimento_piu_recente.items()
-        if c.gruppo_id in ordinali_nel_file and capo_id not in codici_presenti and c.capo.attivo
-    ]
+    # Non esce chi è nell'autorizzazione dello stesso anno e la ricerca soci non
+    # contiene ancora, né chi risulta già presente in un anno successivo (D-75).
+    in_autorizzazione = set(
+        IncaricoUnita.objects.filter(anno_scout=anno, cessato_il__isnull=True).values_list(
+            "capo_id", flat=True
+        )
+    )
+    presenti_dopo = set(
+        CensimentoCapo.objects.filter(anno_scout__gt=anno).values_list("capo_id", flat=True)
+    )
+    capi_da_disattivare = []
+    for capo_id, c in censimento_piu_recente.items():
+        if (
+            c.gruppo_id not in ordinali_nel_file
+            or capo_id in codici_presenti
+            or not c.capo.attivo
+            or capo_id in presenti_dopo
+        ):
+            continue
+        if c.provvisorio and c.anno_scout == anno and capo_id in in_autorizzazione:
+            anomalie.append(
+                AnomaliaRiga(
+                    0,
+                    AVVISO,
+                    "In attesa",
+                    f"{c.capo}: è nell'autorizzazione di {c.gruppo_id} ma non in questa "
+                    "ricerca soci. Resta in attesa.",
+                    capo_id,
+                )
+            )
+            continue
+        capi_da_disattivare.append(capo_id)
 
     return PianoImportazione(
         anno_scout=anno,
@@ -337,7 +401,8 @@ def applica_piano(
                 conteggi["capi_creati"] += 1
             else:
                 conteggi["capi_aggiornati"] += 1
-                if capo_prima_attivo is False:
+                if capo_prima_attivo is False and capo.attivo:
+                    riattiva(capo, eseguita_da=utente)
                     capi_riattivati_ids.append(op_capo.codice_socio)
                     conteggi["capi_riattivati"] += 1
 
@@ -396,9 +461,20 @@ def applica_piano(
 
         capi_disattivati_ids = piano.capi_da_disattivare
         if capi_disattivati_ids:
-            Capo.objects.filter(codice_socio__in=capi_disattivati_ids).update(
-                attivo=False, data_disattivazione=date.today()
-            )
+            for capo in Capo.objects.filter(codice_socio__in=capi_disattivati_ids).select_related(
+                "utente"
+            ):
+                if not disattiva(capo, eseguita_da=utente):
+                    anomalie.append(
+                        AnomaliaRiga(
+                            0,
+                            AVVISO,
+                            "Account",
+                            f"{capo}: è l'account con cui stai importando. Il capo è "
+                            "disattivato, ma account e ruoli restano aperti.",
+                            capo.codice_socio,
+                        )
+                    )
             conteggi["capi_disattivati"] = len(capi_disattivati_ids)
 
         # Trasferimenti e disattivazioni cambiano anche pattuglie e Consiglio.

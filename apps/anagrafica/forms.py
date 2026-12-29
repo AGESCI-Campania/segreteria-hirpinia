@@ -7,7 +7,6 @@ from .models import (
     FunzioneIncarico,
     ProfiloColonneEsportazione,
     RaggruppamentoEsportazione,
-    StatoFiltroEsportazione,
 )
 
 
@@ -128,11 +127,6 @@ class EsportazioneAnagraficaForm(forms.Form):
         choices=[],
         required=False,
         widget=SelectMultiploADiscesa(placeholder="Tutti"),
-    )
-    stato = forms.ChoiceField(
-        label="Stato",
-        choices=StatoFiltroEsportazione.choices,
-        initial=StatoFiltroEsportazione.ATTIVI,
     )
     raggruppamento = forms.ChoiceField(
         label="Raggruppamento",

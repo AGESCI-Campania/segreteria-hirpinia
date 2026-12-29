@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block page_title %}Archivio capi{% endblock %}
+
+{% block content %}
+  <h1>Archivio capi</h1>
+  <p class="fg-2">
+    Capi che la ricerca soci non contiene più. Tornano attivi da soli se
+    ricompaiono in una ricerca soci o in un'autorizzazione.
+  </p>
+
+  <form method="get" class="mb-7">
+    <div class="form-field mb-5">
+      <label for="id_q">Cerca per nome, codice socio o gruppo</label>
+      <input type="search" name="q" id="id_q" value="{{ q }}" class="form-control">
+    </div>
+    <button type="submit" class="btn-solid theme-primary">Cerca</button>
+  </form>
+
+  <div class="table-responsive">
+  <table class="table table-sm">
+    <thead>
+      <tr>
+        <th>Codice socio</th>
+        <th>Cognome</th>
+        <th>Nome</th>
+        <th>Ultimo gruppo</th>
+        <th>Ultimo anno</th>
+        <th>Disattivato il</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for capo in capi %}
+        <tr>
+          <td>{{ capo.codice_socio }}</td>
+          <td>{{ capo.cognome }}</td>
+          <td>{{ capo.nome }}</td>
+          <td>{{ capo.ultimo_gruppo|default:"—" }}</td>
+          <td>{{ capo.ultimo_anno|default:"—" }}</td>
+          <td>{{ capo.data_disattivazione|date:"d/m/Y"|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">Nessun capo in archivio.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+
+  {% if is_paginated %}
+    <p>
+      {% if page_obj.has_previous %}<a href="?q={{ q|urlencode }}&amp;page={{ page_obj.previous_page_number }}">Precedente</a>{% endif %}
+      Pagina {{ page_obj.number }} di {{ paginator.num_pages }}
+      {% if page_obj.has_next %}<a href="?q={{ q|urlencode }}&amp;page={{ page_obj.next_page_number }}">Successiva</a>{% endif %}
+    </p>
+  {% endif %}
+{% endblock %}

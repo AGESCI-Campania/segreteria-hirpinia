@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from django.db import models
 
 
@@ -71,7 +73,10 @@ class Capo(models.Model):
     relativamente a un anno, in CensimentoCapo (D-29)."""
 
     codice_socio = models.CharField(max_length=20, primary_key=True)
-    nome = models.CharField(max_length=100)
+    # Vuoto finché un capo creato dall'autorizzazione non arriva dalla ricerca
+    # soci: il PDF ha «COGNOME NOME» in un'unica stringa, che con tre o più parole
+    # non si può dividere con certezza (D-75). Il testo intero sta in `cognome`.
+    nome = models.CharField(max_length=100, blank=True)
     cognome = models.CharField(max_length=100)
     sesso = models.CharField(max_length=1, blank=True)
     data_nascita = models.DateField(null=True, blank=True)
@@ -92,6 +97,12 @@ class Capo(models.Model):
         blank=True,
         help_text="Valorizzata alla disattivazione, azzerata alla riattivazione.",
     )
+    account_sospeso_da_uscita = models.BooleanField(
+        default=False,
+        db_default=False,
+        editable=False,
+        help_text="L'account è stato sospeso dalla disattivazione: al rientro si riapre.",
+    )
     utente = models.OneToOneField(
         "accounts.Utente",
         on_delete=models.SET_NULL,
@@ -107,7 +118,7 @@ class Capo(models.Model):
         ordering = ["cognome", "nome"]
 
     def __str__(self) -> str:
-        return f"{self.cognome} {self.nome} ({self.codice_socio})"
+        return f"{self.cognome} {self.nome}".strip() + f" ({self.codice_socio})"
 
 
 class TipoRecapito(models.TextChoices):
@@ -137,6 +148,13 @@ class RecapitoCapo(models.Model):
         return f"{self.get_tipo_display()}: {self.valore} ({self.capo_id})"
 
 
+class CensimentoCapoQuerySet(models.QuerySet["CensimentoCapo"]):
+    def confermati(self) -> CensimentoCapoQuerySet:
+        """Solo i censimenti arrivati dalla ricerca soci (D-75): obbligatorio dove
+        conta il gruppo di censimento vero (contributi, assemblee, note spese)."""
+        return self.filter(provvisorio=False)
+
+
 class CensimentoCapo(models.Model):
     """Fotografia annuale della persona (D-22): l'ordinale usato per il
     perimetro di D-21 vive qui, non su Capo."""
@@ -156,9 +174,16 @@ class CensimentoCapo(models.Model):
         "da zero a ogni import.",
     )
     livello_foca = models.IntegerField(null=True, blank=True)
+    provvisorio = models.BooleanField(
+        default=False,
+        db_default=False,
+        help_text="Ricavato dall'autorizzazione, in attesa della ricerca soci dell'anno.",
+    )
     comunita_socio = models.CharField(max_length=100, blank=True)
     status_socio = models.CharField(max_length=100, blank=True)
     ingresso_coca = models.CharField(max_length=20, blank=True)
+
+    objects = CensimentoCapoQuerySet.as_manager()
 
     class Meta:
         verbose_name = "Censimento capo"
@@ -332,12 +357,6 @@ class RaggruppamentoEsportazione(models.TextChoices):
     PER_LIVELLO_FOCA = "PER_LIVELLO_FOCA", "Per livello Fo.Ca."
 
 
-class StatoFiltroEsportazione(models.TextChoices):
-    ATTIVI = "ATTIVI", "Attivi"
-    DISATTIVATI = "DISATTIVATI", "Disattivati"
-    ENTRAMBI = "ENTRAMBI", "Entrambi"
-
-
 class EsportazioneAnagrafica(models.Model):
     """Traccia di ogni esportazione di dati personali dell'anagrafica (D-23):
     solo i metadati della richiesta, mai il file generato — non viene
@@ -408,6 +427,5 @@ __all__ = [
     "FileAutorizzazionePDF",
     "ProfiloColonneEsportazione",
     "RaggruppamentoEsportazione",
-    "StatoFiltroEsportazione",
     "EsportazioneAnagrafica",
 ]

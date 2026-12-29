@@ -228,7 +228,8 @@ class BeneficiarioRicercaAutocompleteView(RichiedeGestioneNoteMixin, View):
 
         anno = anno_associativo_per_data(timezone.now().date())
         censimenti = (
-            CensimentoCapo.objects.filter(anno_scout=anno)
+            CensimentoCapo.objects.confermati()
+            .filter(anno_scout=anno, capo__attivo=True)
             .filter(
                 Q(capo__nome__icontains=query)
                 | Q(capo__cognome__icontains=query)

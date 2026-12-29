@@ -19,7 +19,7 @@ from django.utils import timezone
 from apps.organizzazione.models import Gruppo
 
 from .deleghe import revoca_deleghe_di_ruolo
-from .models import Ruolo, Utente
+from .models import Delega, Ruolo, Utente
 
 # Ruoli che una nomina nell'organigramma può assegnare (D-72): mai ADMIN,
 # SEGRETERIA o CG. Nessun'altra regola crea ruoli DERIVATO di questi tipi.
@@ -68,6 +68,16 @@ def _chiudi(ruolo: Ruolo, oggi: datetime.date) -> None:
     ruolo.data_fine = min(oggi, ruolo.data_fine or oggi)
     ruolo.save(update_fields=["attivo", "data_fine"])
     revoca_deleghe_di_ruolo(ruolo)
+
+
+@transaction.atomic
+def chiudi_tutti_i_ruoli(utente: Utente) -> None:
+    """Il titolare è uscito dalla Zona (D-75): si chiudono tutti i ruoli, anche
+    quelli assegnati a mano, con le deleghe date e ricevute."""
+    oggi = timezone.localdate()
+    for ruolo in Ruolo.objects.filter(utente=utente, attivo=True):
+        _chiudi(ruolo, oggi)
+    Delega.objects.filter(delegato=utente, attiva=True).update(attiva=False)
 
 
 def _allinea_periodi(

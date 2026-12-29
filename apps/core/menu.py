@@ -17,7 +17,8 @@ from apps.accounts.ruoli import RUOLI_GESTIONE_RUOLI
 from apps.accounts.sessioni import RUOLI_GESTIONE_SESSIONI
 from apps.anagrafica.esportazione import RUOLI_EXPORT_ANAGRAFICA, RUOLI_VISUALIZZAZIONE_ESPORTAZIONI
 from apps.anagrafica.importazione import RUOLI_IMPORT_ANAGRAFICA
-from apps.anagrafica.incarichi import RUOLI_RICERCA_CAPO
+from apps.anagrafica.incarichi import RUOLI_ASSEGNAZIONE_INCARICHI, RUOLI_RICERCA_CAPO
+from apps.anagrafica.visibilita import capi_senza_incarichi
 from apps.assemblee.permessi import accede_assemblee, puo_gestire_assemblee
 from apps.contributi.inserimento import RUOLI_LETTURA_PARTECIPAZIONI
 from apps.core.views import RUOLI_GESTIONE_IMPOSTAZIONI
@@ -175,6 +176,13 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
                         args=[codice],
                     )
                 )
+    # Compare solo se c'è qualcuno (D-75).
+    if consentito(RUOLI_ASSEGNAZIONE_INCARICHI) and capi_senza_incarichi(utente).exists():
+        voci_anagrafica.append(
+            _voce("Senza incarichi", "anagrafica:senza_incarichi", "person-dash")
+        )
+    if consentito(RUOLI_IMPORT_ANAGRAFICA):
+        voci_anagrafica.append(_voce("Archivio capi", "anagrafica:archivio", "archive"))
     if voci_anagrafica:
         sezioni.append(SezioneMenu("Anagrafica", "people-fill", voci_anagrafica))
 

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from django.db.models import F, Q
 
-from apps.anagrafica.models import CensimentoCapo
+from apps.anagrafica.presenza import ultimi_censimenti
 
 LIMITE_RISULTATI = 15
 MINIMO_CARATTERI = 2
@@ -17,14 +17,8 @@ def cerca_capi(testo: str, anno: int) -> list[dict[str, str]]:
     testo = testo.strip()
     if len(testo) < MINIMO_CARATTERI:
         return []
-    ultimi = (
-        CensimentoCapo.objects.filter(anno_scout__lte=anno, capo__attivo=True)
-        .order_by("capo_id", "-anno_scout")
-        .distinct("capo_id")
-        .values("pk")
-    )
     censimenti = (
-        CensimentoCapo.objects.filter(pk__in=ultimi)
+        ultimi_censimenti(anno)
         .filter(
             Q(capo__nome__icontains=testo)
             | Q(capo__cognome__icontains=testo)

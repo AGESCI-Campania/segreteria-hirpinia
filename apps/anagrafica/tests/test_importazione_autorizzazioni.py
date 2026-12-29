@@ -181,8 +181,8 @@ class TestCostruisciPiano:
         assert piano.pdf_vincitori["E0133"].nome_file == "nuovo.pdf"
         assert piano.incarichi[0].livello_foca == 3
 
-    def test_capo_assente_in_anagrafica_non_creato(self, gruppo):
-        pdf = _pdf(records=[_record(codice_socio="99999")])
+    def test_capo_assente_in_anagrafica_e_senza_nome_non_creato(self, gruppo):
+        pdf = _pdf(records=[_record(codice_socio="99999", nome="")])
 
         piano = costruisci_piano_autorizzazioni([pdf])
 

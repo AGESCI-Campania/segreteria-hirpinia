@@ -563,6 +563,8 @@ Capo                                    CensimentoCapo
 
 Regole di disattivazione:
 
+> Completate da D-75: capi creati dall'autorizzazione, chiusura degli accessi, archivio.
+
 1. L'import CSV dell'anagrafica (§ 6.1) è **l'unica fonte** che disattiva: è l'elenco
    autorevole dei censiti. L'import delle autorizzazioni non disattiva nessuno.
 2. La disattivazione si applica **solo entro il perimetro del file importato**: i capi
@@ -1142,7 +1144,8 @@ gruppo la cui autorizzazione dichiara l'incarico. Un capo può avere incarichi a
 
 **L'import delle autorizzazioni non determina più il gruppo del capo.** Prima scriveva
 il gruppo sul capo; ora scrive `gruppo_servizio` sull'incarico e non tocca il censimento.
-Il censimento si aggiorna esclusivamente dall'anagrafica.
+Il censimento si aggiorna esclusivamente dall'anagrafica (eccezione: quello provvisorio di
+D-75).
 
 #### Revisione di D-29: come si rileva un trasferimento
 
@@ -1867,6 +1870,41 @@ auditlog. `IscrittoLista` è l'unica tabella con gli indirizzi ed è fuori da au
 **Dove.** `pattuglie/google_gruppi.py` (solo HTTP), `pattuglie/mailing_list.py` (regole),
 `pattuglie/google_credenziali.py` (chiavi). Configurazione e prima prova in
 `docs/mailing-list/google-workspace.md`.
+
+### D-75 — Capi in attesa, «Senza incarichi» e archivio
+
+Decisione di Andrea (2026-12-29). Per i soci nuovi l'autorizzazione arriva prima della
+ricerca soci. Corregge D-22 e D-34, che lasciavano creare i capi solo alla ricerca soci.
+
+**Autorizzazione.**
+- Chi è nel PDF e non in anagrafica viene **creato**, senza email né telefono: `Capo` più un
+  `CensimentoCapo` con `provvisorio = True` nel gruppo dell'autorizzazione.
+- Chi c'era già riceve il censimento provvisorio dell'anno nel **suo** ultimo gruppo: un'altra
+  autorizzazione è servizio, non trasferimento (D-34). Un censimento confermato non si tocca.
+- Il PDF scrive «COGNOME NOME» in un'unica stringa. Con due parole si divide, con di più no: il
+  testo intero resta in `cognome` finché la ricerca soci non dà i due campi.
+- Chi non è nel PDF **non** viene disattivato: va in «Senza incarichi».
+- Il ruolo `CG` di chi non è più indicato si chiude anche quando il PDF è di un anno nuovo.
+
+**Ricerca soci.**
+- Completa la scheda esistente e conferma il censimento. Se il gruppo è diverso da quello
+  provvisorio non è un trasferimento: conta solo il confronto fra due ricerche soci.
+- Resta l'unica che disattiva. Non disattiva chi è nell'autorizzazione dello stesso anno e nel
+  file ancora manca, né chi risulta già presente in un anno successivo.
+- Chi esce perde account (sospeso), ruoli, deleghe date e ricevute, nomine e posti nelle
+  pattuglie di incarico. L'anteprima li elenca. Unica eccezione l'account di chi sta importando.
+- Rientra chi ricompare in un'autorizzazione o ricerca soci dello stesso anno o successivo. Si
+  riapre l'account, se era stato sospeso dall'uscita; ruoli e nomine si ridanno a mano, tranne
+  il `CG`, che segue l'incarico.
+
+**Dove si vede.**
+- Un censimento provvisorio non vale per contributi Fo.Ca., assemblee e note spese: si usa
+  `CensimentoCapo.objects.confermati()`.
+- «Senza incarichi»: capogruppo per il suo gruppo, `RDZ`, `SEGRETERIA` e `ADMIN` per la Zona,
+  Comitato escluso. La voce di menu compare solo se c'è qualcuno.
+- «Archivio capi»: `RDZ`, `SEGRETERIA`, `ADMIN`. È l'unica pagina con i disattivati, che escono
+  da elenchi, ricerche ed esportazione (tolto il filtro «Stato»). Nei dati passati il nome resta
+  e un contributo già inserito segue il suo corso.
 
 ---
 

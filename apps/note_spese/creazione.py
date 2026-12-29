@@ -62,7 +62,8 @@ def crea_nota_bozza(
 
     anno_corrente = anno_associativo_per_data(timezone.now().date())
     censimento = (
-        CensimentoCapo.objects.select_related("gruppo")
+        CensimentoCapo.objects.confermati()
+        .select_related("gruppo")
         .filter(capo=beneficiario, anno_scout=anno_corrente)
         .first()
     )

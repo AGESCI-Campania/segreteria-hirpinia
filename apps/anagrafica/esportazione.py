@@ -32,7 +32,6 @@ from .models import (
     IncaricoUnita,
     ProfiloColonneEsportazione,
     RaggruppamentoEsportazione,
-    StatoFiltroEsportazione,
 )
 from .visibilita import capi_visibili
 
@@ -84,7 +83,6 @@ class FiltriEsportazione:
     branca: tuple[str, ...] = ()
     funzione: tuple[str, ...] = ()
     livello_foca: tuple[int, ...] = ()
-    stato: str = StatoFiltroEsportazione.ATTIVI
     raggruppamento: str = RaggruppamentoEsportazione.NESSUNO
     profilo_colonne: str = ProfiloColonneEsportazione.MINIMO
 
@@ -105,7 +103,7 @@ class RigaEsportazione:
     funzione: str
     funzione_label: str
     livello_foca: int | None
-    attivo: bool
+    censimento_provvisorio: bool = False
     sesso: str = ""
     data_nascita: datetime.date | None = None
     comune_nascita: str = ""
@@ -143,10 +141,6 @@ def genera_righe_esportazione(utente: Utente, filtri: FiltriEsportazione) -> lis
 
     if filtri.livello_foca:
         censimenti = censimenti.filter(livello_foca__in=filtri.livello_foca)
-    if filtri.stato == StatoFiltroEsportazione.ATTIVI:
-        censimenti = censimenti.filter(capo__attivo=True)
-    elif filtri.stato == StatoFiltroEsportazione.DISATTIVATI:
-        censimenti = censimenti.filter(capo__attivo=False)
 
     righe: list[RigaEsportazione] = []
     for censimento in censimenti.order_by("capo__cognome", "capo__nome"):
@@ -168,7 +162,7 @@ def _dati_base(censimento: CensimentoCapo) -> dict:
         "gruppo_censimento_codice": censimento.gruppo_id,
         "gruppo_censimento_nome": censimento.gruppo.nome,
         "livello_foca": censimento.livello_foca,
-        "attivo": capo.attivo,
+        "censimento_provvisorio": censimento.provvisorio,
         "sesso": capo.sesso,
         "data_nascita": capo.data_nascita,
         "comune_nascita": capo.comune_nascita,
@@ -276,10 +270,13 @@ _COLONNE_MINIMO: list[_ColonnaEsportazione] = [
     ("Branca", lambda r: r.branca_label),
     ("Funzione", lambda r: r.funzione_label),
     ("Livello Fo.Ca.", lambda r: r.livello_foca if r.livello_foca is not None else ""),
+    (
+        "Censimento",
+        lambda r: "In attesa di ricerca soci" if r.censimento_provvisorio else "Confermato",
+    ),
 ]
 
 _COLONNE_ESTESE_AGGIUNTIVE: list[_ColonnaEsportazione] = [
-    ("Attivo", lambda r: "Sì" if r.attivo else "No"),
     ("Sesso", lambda r: r.sesso),
     ("Data di nascita", lambda r: r.data_nascita.isoformat() if r.data_nascita else ""),
     ("Comune di nascita", lambda r: r.comune_nascita),

@@ -63,7 +63,9 @@ class CapoTrovato:
 def cerca_capo_per_codice_socio(codice_socio: str, *, anno_scout: int) -> CapoTrovato | None:
     """Solo per codice socio esatto: mai icontains, mai elenco sfogliabile."""
     censimento = (
-        CensimentoCapo.objects.filter(capo_id=codice_socio, anno_scout=anno_scout)
+        CensimentoCapo.objects.filter(
+            capo_id=codice_socio, anno_scout=anno_scout, capo__attivo=True
+        )
         .select_related("capo", "gruppo")
         .first()
     )
@@ -155,6 +157,8 @@ def assegna_incarico_manuale(
     )
     if censimento is None:
         raise ValidationError(f"Il capo {codice_socio} non è censito nell'anno {anno_scout}.")
+    if not censimento.capo.attivo:
+        raise ValidationError(f"Il capo {codice_socio} non risulta più fra i capi della Zona.")
 
     _verifica_perimetro(
         utente,

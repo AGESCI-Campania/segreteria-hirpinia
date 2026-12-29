@@ -350,7 +350,8 @@ class PartecipazioniRicercaSociAutocompleteView(RuoloRequiredMixin, View):
         # l'inserimento rifiuterebbe comunque.
         gruppi = gruppi_visibili(request.user, campagna.anno).exclude(is_comitato_zona=True)
         censimenti = (
-            CensimentoCapo.objects.filter(anno_scout=campagna.anno, gruppo__in=gruppi)
+            CensimentoCapo.objects.confermati()
+            .filter(anno_scout=campagna.anno, gruppo__in=gruppi, capo__attivo=True)
             .filter(
                 Q(capo__nome__icontains=query)
                 | Q(capo__cognome__icontains=query)

@@ -1,6 +1,6 @@
 """Import PDF di autorizzazione (§6.2, D-08, D-09, D-32, D-34): unico punto
-autorizzato a scrivere IncaricoUnita/Pattuglia/Gruppo.data_autorizzazione a
-partire dai PDF. View e comando di gestione chiamano solo
+autorizzato a scrivere IncaricoUnita/Gruppo.data_autorizzazione a partire dai
+PDF, e i capi che la ricerca soci non contiene ancora (D-75). View e comando di gestione chiamano solo
 `estrai_pdf_da_file_caricati`, `costruisci_piano_autorizzazioni` e
 `applica_piano_autorizzazioni`, mai i modelli direttamente."""
 
@@ -16,11 +16,12 @@ from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 
-from apps.accounts.models import Utente
+from apps.accounts.models import Ruolo, Utente
 from apps.accounts.ruoli_derivati import sincronizza_ruoli_cg
 from apps.organizzazione.models import Gruppo
 
 from .derivazioni import ricalcola_derivati_capo
+from .disattivazione import anni_di_uscita, riattiva
 from .models import (
     BrancaUnita,
     Capo,
@@ -33,6 +34,7 @@ from .models import (
 )
 from .parser.autorizzazioni import ParseResult, parse_pdf
 from .parser.buonacaccia import AVVISO, ERRORE, AnomaliaRiga
+from .presenza import gruppi_da_capogruppo, resteranno_senza_incarichi
 
 # Mappatura totale: _branca() nel parser restituisce solo questi 5 valori
 # (verificato leggendo parser/autorizzazioni.py), quindi il fallback su
@@ -155,8 +157,33 @@ class OperazioneIncarico:
 
 
 @dataclass
+class CapoNelPdf:
+    """Una persona come la descrive l'autorizzazione (D-75)."""
+
+    codice_socio: str
+    nome_completo: str
+    sesso: str
+    gruppo: Gruppo
+    anno_scout: int
+    livello_foca: int | None
+
+    @property
+    def cognome_e_nome(self) -> tuple[str, str]:
+        """Il PDF scrive «COGNOME NOME»: con due parole la divisione è certa, con
+        più di due no e il testo resta intero, senza indovinare."""
+        parole = self.nome_completo.split()
+        if len(parole) == 2:
+            return parole[0], parole[1]
+        return " ".join(parole), ""
+
+
+@dataclass
 class PianoAutorizzazioni:
     incarichi: list[OperazioneIncarico] = field(default_factory=list)
+    persone: dict[str, CapoNelPdf] = field(default_factory=dict)
+    nuovi: list[CapoNelPdf] = field(default_factory=list)
+    rientrano: list[Capo] = field(default_factory=list)
+    senza_incarichi: list[CensimentoCapo] = field(default_factory=list)
     pdf_vincitori: dict[str, PdfCaricato] = field(default_factory=dict)
     anomalie: list[AnomaliaRiga] = field(default_factory=list)
     pdf_processati: int = 0
@@ -236,9 +263,35 @@ def costruisci_piano_autorizzazioni(pdf_caricati: list[PdfCaricato]) -> PianoAut
         )
     )
 
+    persone: dict[str, CapoNelPdf] = {}
     incarichi: list[OperazioneIncarico] = []
     for codice, pdf in pdf_vincitori.items():
         for record in pdf.risultato.records:
+            nome_completo = " ".join(record["nome"].split())
+            if record["codice_socio"] not in codici_esistenti and not nome_completo:
+                anomalie.append(
+                    AnomaliaRiga(
+                        0,
+                        ERRORE,
+                        "Capo",
+                        f"Codice socio {record['codice_socio']} assente in anagrafica e senza "
+                        "nome nel PDF: capo e incarico non creati.",
+                        record["codice_socio"],
+                    )
+                )
+                continue
+            persone.setdefault(
+                record["codice_socio"],
+                CapoNelPdf(
+                    codice_socio=record["codice_socio"],
+                    nome_completo=nome_completo,
+                    sesso=record["genere"] if record["genere"] in ("M", "F") else "",
+                    gruppo=gruppi_esistenti[codice],
+                    anno_scout=record["anno"],
+                    livello_foca=record["livello_foca"] or None,
+                ),
+            )
+
             branca = _MAPPATURA_BRANCA_PDF.get(record["branca"])
             if branca is None:
                 anomalie.append(
@@ -260,18 +313,6 @@ def costruisci_piano_autorizzazioni(pdf_caricati: list[PdfCaricato]) -> PianoAut
                         ERRORE,
                         "Funzione",
                         f"Funzione non nel vocabolario chiuso: {record['funzione']!r}. Riga non importata.",
-                        record["codice_socio"],
-                    )
-                )
-                continue
-
-            if record["codice_socio"] not in codici_esistenti:
-                anomalie.append(
-                    AnomaliaRiga(
-                        0,
-                        ERRORE,
-                        "Capo",
-                        f"Codice socio {record['codice_socio']} assente in anagrafica: incarico non creato.",
                         record["codice_socio"],
                     )
                 )
@@ -299,11 +340,93 @@ def costruisci_piano_autorizzazioni(pdf_caricati: list[PdfCaricato]) -> PianoAut
 
     anomalie.extend(avvisi_spostamenti(_anni_dei_pdf(pdf_vincitori)))
 
+    codici_per_gruppo = {
+        codice: {r["codice_socio"] for r in pdf.risultato.records}
+        for codice, pdf in pdf_vincitori.items()
+    }
     return PianoAutorizzazioni(
         incarichi=incarichi,
+        persone=persone,
+        nuovi=[p for c, p in persone.items() if c not in codici_esistenti],
+        rientrano=_da_riattivare(persone),
+        senza_incarichi=resteranno_senza_incarichi(
+            codici_per_gruppo, max(_anni_dei_pdf(pdf_vincitori).values(), default=0)
+        ),
         pdf_vincitori=pdf_vincitori,
         anomalie=anomalie,
         pdf_processati=len(validi),
+    )
+
+
+def _da_riattivare(persone: dict[str, CapoNelPdf]) -> list[Capo]:
+    """Capi disattivati che ricompaiono, se l'autorizzazione non è di un anno
+    precedente a quello in cui sono usciti."""
+    uscite = anni_di_uscita(persone.keys())
+    return [
+        capo
+        for capo in Capo.objects.filter(codice_socio__in=persone, attivo=False).select_related(
+            "utente"
+        )
+        if persone[capo.pk].anno_scout >= uscite.get(capo.pk, 0)
+    ]
+
+
+def _censisci_provvisoriamente(
+    persone: dict[str, CapoNelPdf], anomalie: list[AnomaliaRiga]
+) -> tuple[int, set[str]]:
+    """Crea i capi che la ricerca soci non ha ancora e, per tutti, il censimento
+    provvisorio dell'anno (D-75). Il gruppo provvisorio di chi era già censito
+    resta il suo: comparire in un'altra autorizzazione è servizio, non un
+    trasferimento (D-34). Un censimento confermato non si tocca mai."""
+    creati = 0
+    falliti: set[str] = set()
+    esistenti = set(
+        Capo.objects.filter(codice_socio__in=persone).values_list("codice_socio", flat=True)
+    )
+    for codice, persona in persone.items():
+        try:
+            with transaction.atomic():
+                if codice not in esistenti:
+                    cognome, nome = persona.cognome_e_nome
+                    capo = Capo(
+                        codice_socio=codice, cognome=cognome, nome=nome, sesso=persona.sesso
+                    )
+                    capo.full_clean()
+                    capo.save()
+                precedenti = CensimentoCapo.objects.filter(
+                    capo_id=codice, anno_scout__lte=persona.anno_scout
+                )
+                dell_anno = precedenti.filter(anno_scout=persona.anno_scout).first()
+                if dell_anno is None:
+                    ultimo = precedenti.order_by("-anno_scout").first()
+                    dell_anno = CensimentoCapo(
+                        capo_id=codice,
+                        anno_scout=persona.anno_scout,
+                        gruppo=ultimo.gruppo if ultimo is not None else persona.gruppo,
+                        provvisorio=True,
+                    )
+                if dell_anno.provvisorio:
+                    dell_anno.livello_foca = persona.livello_foca
+                    dell_anno.full_clean()
+                    dell_anno.save()
+        except ValidationError as exc:
+            falliti.add(codice)
+            anomalie.append(AnomaliaRiga(0, ERRORE, "Capo", str(exc), codice))
+            continue
+        creati += codice not in esistenti
+    return creati, falliti
+
+
+def _capigruppo_uscenti(gruppi: set[str]) -> set[str]:
+    """Capi con un ruolo CG derivato su questi gruppi: se l'autorizzazione di un
+    nuovo anno non li indica più, il ruolo si chiude (D-30)."""
+    return set(
+        Capo.objects.filter(
+            utente__ruoli__tipo=Ruolo.Tipo.CG,
+            utente__ruoli__origine=Ruolo.Origine.DERIVATO,
+            utente__ruoli__attivo=True,
+            utente__ruoli__gruppo_id__in=gruppi,
+        ).values_list("pk", flat=True)
     )
 
 
@@ -367,6 +490,10 @@ def applica_piano_autorizzazioni(
             "incarichi_creati": 0,
             "capi_impattati": 0,
         }
+        conteggi["capi_creati"], falliti = _censisci_provvisoriamente(piano.persone, anomalie)
+        for capo_che_rientra in piano.rientrano:
+            riattiva(capo_che_rientra, eseguita_da=utente)
+        conteggi["capi_riattivati"] = len(piano.rientrano)
 
         anno_per_gruppo: dict[str, set[int]] = {}
         for op in piano.incarichi:
@@ -399,6 +526,8 @@ def applica_piano_autorizzazioni(
         cg_attivi_per_gruppo: dict[tuple[str, int], list[str]] = {}
 
         for op in piano.incarichi:
+            if op.codice_socio in falliti:
+                continue
             if op.funzione == FunzioneIncarico.CAPO_GRUPPO:
                 chiave = (op.gruppo_codice, op.anno_scout)
                 sesso = op.genere
@@ -482,6 +611,9 @@ def applica_piano_autorizzazioni(
                         )
                     )
 
+        for gruppo_codice, anni in anno_per_gruppo.items():
+            capi_impattati |= {(c, max(anni)) for c in _capigruppo_uscenti({gruppo_codice})}
+
         capi_map = {
             c.codice_socio: c
             for c in Capo.objects.filter(
@@ -490,18 +622,7 @@ def applica_piano_autorizzazioni(
         }
 
         for capo_id, anno in capi_impattati:
-            censimento = ricalcola_derivati_capo(capo_id, anno)
-            if censimento is None:
-                anomalie.append(
-                    AnomaliaRiga(
-                        0,
-                        AVVISO,
-                        "CensimentoCapo",
-                        f"Capo {capo_id} non censito nell'anno {anno}: derivati non aggiornati.",
-                        capo_id,
-                    )
-                )
-                continue
+            ricalcola_derivati_capo(capo_id, anno)
 
             gruppi_capogruppo = frozenset(
                 IncaricoUnita.objects.filter(
@@ -530,7 +651,9 @@ def applica_piano_autorizzazioni(
             capo = capi_map.get(capo_id)
             if capo is not None and capo.utente_id:
                 sincronizza_ruoli_cg(
-                    utente=capo.utente, gruppi_capogruppo=gruppi_capogruppo, assegnato_da=utente
+                    utente=capo.utente,
+                    gruppi_capogruppo=gruppi_da_capogruppo(capo_id),
+                    assegnato_da=utente,
                 )
 
         # Import locale: `pattuglie` dipende da `anagrafica`, non il contrario.

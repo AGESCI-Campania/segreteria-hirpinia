@@ -78,6 +78,8 @@ urlpatterns = [
         views.GruppoIncarichiView.as_view(),
         name="gruppo_incarichi",
     ),
+    path("senza-incarichi/", views.SenzaIncarichiView.as_view(), name="senza_incarichi"),
+    path("archivio/", views.ArchivioCapiView.as_view(), name="archivio"),
     path("export/", views.EsportazioneAnagraficaView.as_view(), name="esportazione"),
     path(
         "export/registro/",

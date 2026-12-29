@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block page_title %}Senza incarichi{% endblock %}
+
+{% block content %}
+  <h1>Senza incarichi</h1>
+  <p class="fg-2">
+    Capi che l'ultima autorizzazione del loro gruppo non elenca. Restano attivi:
+    se la prossima ricerca soci non li contiene, passano in archivio.
+  </p>
+
+  {% regroup censimenti by gruppo as gruppi %}
+  {% for gruppo in gruppi %}
+    <h2 class="fs-lg">{{ gruppo.grouper.nome }}</h2>
+    <div class="table-responsive mb-7">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Codice socio</th>
+          <th>Cognome</th>
+          <th>Nome</th>
+          <th>Livello Fo.Ca.</th>
+          <th>Ultimo censimento</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for censimento in gruppo.list %}
+          <tr>
+            <td>{{ censimento.capo_id }}</td>
+            <td>{{ censimento.capo.cognome }}</td>
+            <td>{{ censimento.capo.nome }}</td>
+            <td>{{ censimento.livello_foca|default_if_none:"—" }}</td>
+            <td>
+              {{ censimento.anno_scout }}
+              {% if censimento.provvisorio %}
+                <span class="badge theme-warning">In attesa di ricerca soci</span>
+              {% endif %}
+            </td>
+            <td>
+              <a href="{% url 'anagrafica:assegna_incarico' %}?codice_socio={{ censimento.capo_id }}&amp;gruppo={{ censimento.gruppo_id }}">
+                Assegna incarico
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% empty %}
+    <p>Tutti i capi hanno un incarico.</p>
+  {% endfor %}
+{% endblock %}

@@ -112,7 +112,6 @@ class TestPerimetro:
                 "gruppo": altro_gruppo.codice,
                 "unita": "",
                 "funzione": "",
-                "stato": "ATTIVI",
                 "raggruppamento": "NESSUNO",
                 "profilo_colonne": "MINIMO",
                 "formato": "csv",
@@ -130,7 +129,6 @@ class TestRicercaTabella:
             "gruppo": "",
             "unita": "",
             "funzione": "",
-            "stato": "ATTIVI",
             "raggruppamento": "NESSUNO",
             "profilo_colonne": "MINIMO",
         }
@@ -175,7 +173,6 @@ class TestSelectFiltri:
             "gruppo": "",
             "unita": "",
             "funzione": "",
-            "stato": "ATTIVI",
             "raggruppamento": "NESSUNO",
             "profilo_colonne": "MINIMO",
         }
@@ -223,7 +220,6 @@ class TestGenerazioneFile:
             "gruppo": "",
             "unita": "",
             "funzione": "",
-            "stato": "ATTIVI",
             "raggruppamento": "NESSUNO",
             "profilo_colonne": "MINIMO",
             "formato": "csv",

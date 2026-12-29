@@ -22,7 +22,15 @@ from apps.anagrafica.models import Capo, CensimentoCapo
 from apps.anagrafica.sesso import sesso_da_capo
 from apps.organizzazione.models import AnnoAssociativo
 
-from .models import AreaIncarico, IncaricoZona, NominaZona, Partecipazione, Posto
+from .models import (
+    AreaIncarico,
+    ComponenteOrgano,
+    IncaricoZona,
+    NominaZona,
+    OrigineComponente,
+    Partecipazione,
+    Posto,
+)
 from .permessi import puo_gestire_organigramma
 from .ruoli import accessi_del_ruolo, allinea_ruoli
 
@@ -292,6 +300,23 @@ def cessa(request, nomina_zona: NominaZona, ultimo_giorno: datetime.date | None 
             n.data_fine = min(ultimo_giorno, n.data_fine)
         n.save(update_fields=["cessata_il", "data_fine"])
     allinea_ruoli(nomina_zona.capo, assegnato_da=request.user)
+
+
+@transaction.atomic
+def chiudi_per_uscita(capo: Capo) -> None:
+    """Il capo non è più nella Zona (D-75): si chiudono le nomine in corso e future
+    e le pattuglie di incarico in cui è stato messo a mano. Non chiede permessi:
+    lo chiama solo la ricerca soci, e vale anche a modulo spento. I ruoli da
+    nomina li chiude chi chiama, con tutti gli altri."""
+    oggi = timezone.localdate()
+    for nomina_zona in NominaZona.objects.aperte().filter(capo=capo):
+        nomina_zona.cessata_il = min(oggi, nomina_zona.data_fine)
+        nomina_zona.save(update_fields=["cessata_il"])
+    for riga in ComponenteOrgano.objects.filter(
+        capo=capo, al__isnull=True, origine=OrigineComponente.MANUALE
+    ):
+        riga.al = max(oggi, riga.dal)
+        riga.save(update_fields=["al"])
 
 
 def _crea_account(capo: Capo) -> Utente:

@@ -15,19 +15,18 @@ from dataclasses import dataclass, field
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import Max, Q
+from django.db.models import Q
 from django.utils import timezone
 
 from apps.accounts.models import Utente
 from apps.anagrafica.models import (
     Capo,
-    CensimentoCapo,
     FunzioneIncarico,
     IncaricoUnita,
-    OrigineIncarico,
     TrasferimentoCapo,
 )
 from apps.anagrafica.parser.buonacaccia import AVVISO, AnomaliaRiga
+from apps.anagrafica.presenza import anni_di_riferimento, ultimi_censimenti
 from apps.organizzazione.models import AnnoAssociativo, Gruppo, anno_scout_corrente
 
 from . import modulo
@@ -145,20 +144,6 @@ def e_componente(organo: Organo, capo: Capo, giorno: datetime.date) -> bool:
 # --- Calcolo dalle autorizzazioni -----------------------------------------
 
 
-def anni_di_riferimento(codici: Iterable[str], anno: int) -> dict[str, int]:
-    """Regola di inizio anno: per ogni gruppo, l'ultimo anno per cui ha importato
-    un'autorizzazione. Contano anche gli incarichi poi cessati: dicono comunque
-    che l'autorizzazione di quell'anno è arrivata."""
-    return dict(
-        IncaricoUnita.objects.filter(
-            gruppo_servizio_id__in=codici, anno_scout__lte=anno, origine=OrigineIncarico.IMPORT
-        )
-        .order_by()
-        .values_list("gruppo_servizio_id")
-        .annotate(ultimo=Max("anno_scout"))
-    )
-
-
 def _incarichi_validi(anno: int, codici: list[str]) -> list[IncaricoUnita]:
     """Incarichi attivi dell'anno di riferimento di ogni gruppo, più quelli
     manuali successivi. Restano fuori i capi disattivati (D-22) e chi si è poi
@@ -194,15 +179,9 @@ def capi_dei_gruppi(gruppi: Iterable[str]) -> dict[str, set[str]]:
     o entrambi. Vale l'ultimo censimento disponibile di ogni capo."""
     codici = list(gruppi)
     anno = anno_scout_corrente()
-    ultimi = (
-        CensimentoCapo.objects.filter(anno_scout__lte=anno, capo__attivo=True)
-        .order_by("capo_id", "-anno_scout")
-        .distinct("capo_id")
-        .values("pk")
-    )
     perche: dict[str, set[str]] = {}
-    for capo_id in CensimentoCapo.objects.filter(pk__in=ultimi, gruppo_id__in=codici).values_list(
-        "capo_id", flat=True
+    for capo_id in (
+        ultimi_censimenti(anno).filter(gruppo_id__in=codici).values_list("capo_id", flat=True)
     ):
         perche.setdefault(capo_id, set()).add("censito")
     for incarico in _incarichi_validi(anno, codici):

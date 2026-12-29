@@ -10,6 +10,30 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- I capi presenti in un'autorizzazione ma non ancora nella ricerca soci vengono
+  creati subito con il loro incarico, senza email né telefono. La ricerca soci
+  completa la scheda appena li contiene; fino ad allora non possono avere
+  contributi Fo.Ca.
+- «Senza incarichi»: i capi che l'ultima autorizzazione del gruppo non elenca.
+  La vedono il capogruppo, RdZ e Segreteria, solo se c'è qualcuno.
+- «Archivio capi», per RdZ e Segreteria, con i capi disattivati.
+- Le anteprime degli import mostrano per nome chi verrà creato, chi rientra, chi
+  resta senza incarichi, chi verrà disattivato e che cosa gli si chiude.
+
+### Modificato
+
+- Un capo che non è più nella ricerca soci perde anche account, ruoli, deleghe e
+  nomine, e sparisce da elenchi, ricerche ed esportazioni. Il nome resta nei dati
+  passati. Dall'esportazione è stato tolto il filtro «Stato».
+- La ricerca soci di un anno precedente non fa rientrare chi è uscito dopo.
+
+### Corretto
+
+- Il ruolo di capogruppo si chiude anche quando la persona non compare più come
+  capogruppo nell'autorizzazione di un nuovo anno.
+
 ## [2.0.0] - 2026-12-28
 
 ### Prima di aggiornare
