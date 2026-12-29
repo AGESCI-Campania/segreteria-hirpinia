@@ -32,7 +32,7 @@ from .models import (
     Posto,
 )
 from .permessi import puo_gestire_organigramma
-from .ruoli import accessi_del_ruolo, allinea_ruoli
+from .ruoli import accessi_dell_incarico, allinea_ruoli
 
 logger = logging.getLogger(__name__)
 
@@ -153,11 +153,15 @@ def verifica_nomina(
     data_fine: datetime.date,
 ) -> EsitoVerifica:
     censimento = ultimo_censimento(capo, incarico.anno_scout)
+    a_mano = censimento is not None and censimento.livello_foca_manuale
+    # Un livello indicato a mano, anche da un capogruppo, non apre il Comitato: vale
+    # come non noto, e così resta scritto nella nomina (D-76).
+    non_vale = a_mano and incarico.area == AreaIncarico.COMITATO
     esito = EsitoVerifica(
         censimento=censimento,
-        livello=censimento.livello_foca if censimento else None,
+        livello=censimento.livello_foca if censimento and not non_vale else None,
         account=account_del_capo(capo),
-        accessi=accessi_del_ruolo(incarico.ruolo_tipo),
+        accessi=accessi_dell_incarico(incarico),
     )
 
     if posto not in incarico.posti:
@@ -190,7 +194,17 @@ def verifica_nomina(
         )
 
     if censimento is not None:
-        messaggio, blocca = controlla_livello(incarico, censimento.livello_foca)
+        messaggio, blocca = controlla_livello(incarico, esito.livello)
+        if messaggio and non_vale:
+            messaggio = (
+                "Il livello Fo.Ca. è stato indicato a mano e per il Comitato non vale: serve "
+                "quello della ricerca soci."
+            )
+        elif a_mano and incarico.controlla_foca:
+            esito.avvisi.append(
+                "Il livello Fo.Ca. è stato indicato a mano: la ricerca soci non lo ha ancora "
+                "confermato."
+            )
         if messaggio and blocca:
             esito.blocchi.append(messaggio)
         elif messaggio:

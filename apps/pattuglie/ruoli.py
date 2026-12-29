@@ -8,7 +8,7 @@ from apps.accounts.ruoli_derivati import ChiaveRuolo, Periodo, sincronizza_ruoli
 from apps.anagrafica.models import Capo
 
 from . import modulo
-from .models import NominaZona, RuoloInZona
+from .models import IncaricoZona, NominaZona, RuoloInZona
 
 # Solo ciò che il codice apre davvero fuori da questo modulo: da rivedere se
 # cambiano gli insiemi `RUOLI_*` degli altri moduli.
@@ -36,6 +36,21 @@ def accessi_del_ruolo(ruolo_tipo: str) -> list[str]:
     return ACCESSI_PER_RUOLO.get(
         ruolo_tipo, ["Nessun accesso in più rispetto a questo modulo, per ora."]
     )
+
+
+# Nasce dalla nomina, non da un ruolo: `permessi.gestisce_foca()` (D-76).
+ACCESSI_FOCA = [
+    "Elenco dei tirocinanti di tutta la Zona, con le esportazioni.",
+    "Decisione su chi è in tirocinio e chi lo ha completato, e correzione del livello Fo.Ca. "
+    "di chi non è ancora nella ricerca soci.",
+]
+
+
+def accessi_dell_incarico(incarico: IncaricoZona) -> list[str]:
+    """Tutto ciò che la nomina apre, da mostrare prima di confermarla."""
+    if not incarico.gestisce_foca:
+        return accessi_del_ruolo(incarico.ruolo_tipo)
+    return [*ACCESSI_PER_RUOLO.get(incarico.ruolo_tipo, []), *ACCESSI_FOCA]
 
 
 def ruoli_attesi(capo: Capo) -> dict[ChiaveRuolo, list[Periodo]]:

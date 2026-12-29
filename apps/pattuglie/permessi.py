@@ -21,6 +21,7 @@ from apps.accounts.permessi import (
 from apps.accounts.ruoli_derivati import ChiaveRuolo
 from apps.anagrafica.models import Capo
 
+from . import modulo
 from .models import (
     RISERVATI,
     AreaIncarico,
@@ -116,6 +117,18 @@ def e_incaricato(utente: Utente, organo: Organo) -> bool:
         return False
     nomine = NominaZona.objects.alla(timezone.localdate()).filter(capo=capo)
     return bool(_nomine_che_contano(utente, nomine.filter(incarico__organo=organo)))
+
+
+def gestisce_foca(utente: Utente) -> bool:
+    """Incaricato della Formazione Capi (D-76): vale per la nomina in corso, dal
+    giorno di inizio, e solo a modulo acceso. Lo legge `anagrafica.tirocinio`."""
+    if not modulo.attivo():
+        return False
+    capo = capo_collegato(utente)
+    if capo is None:
+        return False
+    nomine = NominaZona.objects.alla(timezone.localdate()).filter(capo=capo)
+    return bool(_nomine_che_contano(utente, nomine.filter(incarico__gestisce_foca=True)))
 
 
 def puo_nominare_segretari(utente: Utente, organo: Organo) -> bool:

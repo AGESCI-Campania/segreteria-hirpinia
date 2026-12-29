@@ -136,6 +136,9 @@ INCARICHI_FISSI: dict[IncaricoFisso, DefinizioneFisso] = {
     IncaricoFisso.IABZ_RS: _fisso_di_branca(Ruolo.Branca.RS),
 }
 
+# Aree in cui un incarico può gestire la Formazione Capi (D-76).
+AREE_FOCA = frozenset({AreaIncarico.DELEGHE, AreaIncarico.SETTORI, AreaIncarico.SUPPORTO})
+
 # Ciò che di un incarico fisso non si cambia: `organigramma.salva_incarico()`.
 CAMPI_BLOCCATI_FISSI = (
     "area",
@@ -208,6 +211,13 @@ class IncaricoZona(models.Model):
         help_text="Senza diritto di voto. Lo normalizza `organigramma.salva_incarico()`.",
     )
     delega_tematica = models.CharField("Delega tematica", max_length=200, blank=True)
+    gestisce_foca = models.BooleanField(
+        "Gestisce la Formazione Capi",
+        default=False,
+        db_default=False,
+        help_text="Solo per Deleghe, Settori e Supporto tecnico. Chi ha l'incarico vede l'elenco "
+        "dei tirocinanti di tutta la Zona e decide chi è in tirocinio e chi lo ha completato.",
+    )
     gruppi_tutoraggio = models.ManyToManyField(
         "organizzazione.Gruppo",
         blank=True,
@@ -305,6 +315,8 @@ class IncaricoZona(models.Model):
             errori["partecipa_comitato"] = (
                 "Una delega non fa entrare nel Comitato: ne fanno parte gli eletti."
             )
+        if self.gestisce_foca and self.area not in AREE_FOCA:
+            errori["gestisce_foca"] = "Si sceglie solo per Deleghe, Settori e Supporto tecnico."
         if self.area == AreaIncarico.COMITATO and self.livello_foca_minimo != BREVETTO:
             errori["livello_foca_minimo"] = "Nell'area Comitato serve 5 - Brevetto Nomina a Capo."
         if errori:

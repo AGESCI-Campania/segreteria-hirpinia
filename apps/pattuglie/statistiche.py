@@ -21,6 +21,7 @@ from django.utils.formats import date_format
 
 from apps.accounts.models import Utente
 from apps.anagrafica.models import Capo
+from apps.core.excel import testo_innocuo
 from apps.core.pdf import contesto_carta_intestata
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
@@ -480,11 +481,6 @@ def genera_pdf(quadro: Quadro) -> bytes:
     return HTML(string=html).write_pdf()
 
 
-def _cella(valore: str) -> str:
-    """Un testo che inizia come una formula non deve diventarlo aprendo il file."""
-    return f"'{valore}" if valore[:1] in "=+-@" else valore
-
-
 def genera_excel(quadro: Quadro) -> bytes:
     from openpyxl import Workbook
     from openpyxl.styles import Font
@@ -497,7 +493,7 @@ def genera_excel(quadro: Quadro) -> bytes:
         for cella in f[1]:
             cella.font = Font(bold=True)
         for riga in righe:
-            f.append([_cella(v) if isinstance(v, str) else v for v in riga])
+            f.append([testo_innocuo(v) if isinstance(v, str) else v for v in riga])
             for cella in f[f.max_row]:
                 if isinstance(cella.value, Decimal):
                     cella.number_format = "0%"

@@ -24,6 +24,7 @@ from .organi import (
     VersoSpostamento,
 )
 from .organigramma import (
+    AREE_FOCA,
     CAMPI_BLOCCATI_FISSI,
     INCARICHI_FISSI,
     RUOLI_PER_AREA,
@@ -81,6 +82,7 @@ __all__ = [
     "PuntoPredefinito",
     "StatoAppuntamento",
     "TipoAppuntamento",
+    "AREE_FOCA",
     "CAMPI_BLOCCATI_FISSI",
     "INCARICHI_FISSI",
     "ISTITUZIONALI",

@@ -21,11 +21,11 @@
         {% for testo in esito.blocchi %}<div class="alert theme-danger" role="alert">{{ testo }}</div>{% endfor %}
         {% for testo in esito.avvisi %}<div class="alert theme-warning" role="status">{{ testo }}</div>{% endfor %}
 
-        {% if not esito.blocchi and incarico.ruolo_tipo %}
-          <h2 class="fs-lg mt-5">Ruolo in Zona: {{ incarico.get_ruolo_tipo_display }}</h2>
+        {% if not esito.blocchi and esito.accessi %}
+          <h2 class="fs-lg mt-5">{% if incarico.ruolo_tipo %}Ruolo in Zona: {{ incarico.get_ruolo_tipo_display }}{% else %}Accessi dell'incarico{% endif %}</h2>
           <p>
-            {% if esito.account %}Si apre sull'account {{ esito.account.email }} il giorno di inizio e scade con l'incarico.
-            {% else %}Nessun account riconosciuto: il ruolo si aprirà quando ne avrà uno.{% endif %}
+            {% if esito.account %}{% if incarico.ruolo_tipo %}Si apre{% else %}Si aprono{% endif %} sull'account {{ esito.account.email }} il giorno di inizio e {% if incarico.ruolo_tipo %}scade{% else %}scadono{% endif %} con l'incarico.
+            {% else %}Nessun account riconosciuto: {% if incarico.ruolo_tipo %}il ruolo si aprirà{% else %}gli accessi si apriranno{% endif %} quando ne avrà uno.{% endif %}
           </p>
           <ul>{% for testo in esito.accessi %}<li>{{ testo }}</li>{% endfor %}</ul>
         {% endif %}

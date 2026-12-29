@@ -51,6 +51,7 @@ class IncaricoZonaForm(forms.ModelForm):
             "invitato_allargato",
             "partecipa_consiglio",
             "delega_tematica",
+            "gestisce_foca",
             "gruppi_tutoraggio",
             "ordine",
         ]
@@ -64,7 +65,7 @@ class IncaricoZonaForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields["gruppi_tutoraggio"].queryset = Gruppo.objects.filter(is_comitato_zona=False)
         if self.instance.fisso:
-            for nome in (*CAMPI_BLOCCATI_FISSI, "invitato_allargato"):
+            for nome in (*CAMPI_BLOCCATI_FISSI, "invitato_allargato", "gestisce_foca"):
                 del self.fields[nome]
             return
         if self.instance.area != AreaIncarico.COMITATO:

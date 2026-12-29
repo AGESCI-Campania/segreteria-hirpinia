@@ -23,6 +23,7 @@
     <dt class="sm:col-4">Comitato di Zona Allargato</dt><dd class="sm:col-8">{{ incarico.partecipazione_allargato }}</dd>
     <dt class="sm:col-4">Consiglio di Zona</dt><dd class="sm:col-8">{{ incarico.get_partecipa_consiglio_display }}</dd>
     {% if incarico.delega_tematica %}<dt class="sm:col-4">Delega tematica</dt><dd class="sm:col-8">{{ incarico.delega_tematica }}</dd>{% endif %}
+    {% if incarico.gestisce_foca %}<dt class="sm:col-4">Formazione Capi</dt><dd class="sm:col-8">Gestisce l'elenco dei tirocinanti di tutta la Zona</dd>{% endif %}
     {% if incarico.gruppi_tutoraggio.all %}<dt class="sm:col-4">Gruppi in tutoraggio</dt><dd class="sm:col-8">{% for g in incarico.gruppi_tutoraggio.all %}{{ g.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}</dd>{% endif %}
   </dl>
 
