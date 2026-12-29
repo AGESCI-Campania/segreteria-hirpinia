@@ -1,4 +1,4 @@
-"""Unit test del parser CSV Buona Caccia: solo CSV sintetici inline, nessuna
+"""Unit test del parser CSV BuonaStrada: solo CSV sintetici inline, nessuna
 fixture reale (i dati anagrafici non vanno versionati)."""
 
 import io

@@ -1,6 +1,6 @@
 # Fixture CSV per i test di integrazione
 
-Il CSV "Ricerca Soci" di Buona Caccia contiene dati personali di soci reali e **non va
+Il CSV "Ricerca Soci" di BuonaStrada contiene dati personali di soci reali e **non va
 versionato** (`data/`, `uploads/` e questa cartella sono in `.gitignore` per il
 contenuto CSV).
 

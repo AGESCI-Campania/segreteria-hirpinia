@@ -198,6 +198,104 @@ class TestCapoGiaCensito:
         assert (censimento.provvisorio, censimento.livello_foca) == (False, 5)
 
 
+class TestVinceLAutorizzazione:
+    """A parità di anno il gruppo dell'autorizzazione vale più di quello della
+    ricerca soci (D-34)."""
+
+    def _file_vecchio(self, codice="10"):
+        return _importa(
+            _csv_testo(
+                _riga(
+                    anno=str(ANNO),
+                    codice_socio=codice,
+                    ordinale="E0134",
+                    gruppo_nome="AVELLINO 2",
+                )
+            )
+        )
+
+    def test_si_sposta_e_il_trasferimento_e_registrato(self, gruppo, altro):
+        capo = _censito("10", altro, anno=ANNO)
+        _autorizza("20", gruppo="E0134", nome="NERI LUCA")
+        piano, importazione = _autorizza("10")
+
+        assert [(c.capo, c.da, c.a) for c in piano.cambi_gruppo] == [(capo, altro, gruppo)]
+        censimento = capo.censimenti.get()
+        assert (censimento.gruppo_id, censimento.provvisorio) == ("E0133", False)
+        t = TrasferimentoCapo.objects.get()
+        assert (t.gruppo_origine_id, t.gruppo_destino_id, t.origine) == (
+            "E0134",
+            "E0133",
+            "IMPORT_AUTORIZZAZIONI",
+        )
+        assert importazione.conteggi["capi_spostati_di_gruppo"] == 1
+        assert capo.incarichi.get().cessato_il is None
+
+        _autorizza("10")
+        assert TrasferimentoCapo.objects.count() == 1
+
+    def test_l_ordine_dei_pdf_non_conta(self, gruppo, altro):
+        capo = _censito("10", altro, anno=ANNO)
+        _autorizza("10")
+        assert capo.censimenti.get().gruppo_id == "E0134"  # manca ancora quella di E0134
+        _autorizza("20", gruppo="E0134", nome="NERI LUCA")
+        assert capo.censimenti.get().gruppo_id == "E0133"
+
+    def test_chi_e_in_tutte_e_due_resta(self, gruppo, altro):
+        capo = _censito("10", altro, anno=ANNO)
+        _autorizza("10", gruppo="E0134")
+        piano, _ = _autorizza("10")
+        assert piano.cambi_gruppo == []
+        assert capo.censimenti.get().gruppo_id == "E0134"
+
+    def test_in_piu_gruppi_nuovi_non_si_sceglie(self, gruppo, altro):
+        Gruppo.objects.create(codice="E0135", nome="AVELLINO 3")
+        capo = _censito("10", altro, anno=ANNO)
+        _autorizza("10")
+        _autorizza("10", gruppo="E0135")
+        piano, _ = _autorizza("20", gruppo="E0134", nome="NERI LUCA")
+        assert piano.cambi_gruppo == []
+        assert any("AVELLINO 1, AVELLINO 3" in a.dettaglio for a in piano.anomalie)
+        assert capo.censimenti.get().gruppo_id == "E0134"
+
+    def test_comitato_non_si_sposta(self, gruppo):
+        capo = _censito("10", Gruppo.objects.get(codice="E9001"), anno=ANNO)
+        _autorizza("10")
+        assert capo.censimenti.get().gruppo_id == "E9001"
+
+    def test_un_autorizzazione_vecchia_non_sposta(self, gruppo, altro):
+        capo = _censito("10", altro, anno=ANNO)
+        _autorizza("20", gruppo="E0134", nome="NERI LUCA", anno=ANNO - 1)
+        _autorizza("10", anno=ANNO - 1)
+        assert capo.censimenti.get(anno_scout=ANNO).gruppo_id == "E0134"
+        assert not TrasferimentoCapo.objects.exists()
+
+    def test_provvisorio_si_sposta_e_la_ricerca_soci_registra_il_passaggio(self, gruppo, altro):
+        capo = _censito("10", altro)
+        _autorizza("20", gruppo="E0134", nome="NERI LUCA")
+        _autorizza("10")
+        nuovo = capo.censimenti.get(anno_scout=ANNO)
+        assert (nuovo.gruppo_id, nuovo.provvisorio) == ("E0133", True)
+        assert not TrasferimentoCapo.objects.exists()
+
+        importazione = self._file_vecchio()
+        nuovo.refresh_from_db()
+        assert (nuovo.gruppo_id, nuovo.provvisorio) == ("E0133", False)
+        assert TrasferimentoCapo.objects.get().gruppo_destino_id == "E0133"
+        assert any("Vale l'autorizzazione" in a["dettaglio"] for a in importazione.anomalie)
+
+    def test_una_ricerca_soci_successiva_non_riporta_indietro(self, gruppo, altro):
+        capo = _censito("10", altro, anno=ANNO)
+        _autorizza("20", gruppo="E0134", nome="NERI LUCA")
+        _autorizza("10")
+
+        self._file_vecchio()
+
+        assert capo.censimenti.get().gruppo_id == "E0133"
+        assert TrasferimentoCapo.objects.count() == 1
+        assert capo.incarichi.get().cessato_il is None
+
+
 class TestSenzaIncarichi:
     def test_chi_non_e_nel_pdf_resta_attivo_nella_lista(self, gruppo):
         _censito("10", gruppo)

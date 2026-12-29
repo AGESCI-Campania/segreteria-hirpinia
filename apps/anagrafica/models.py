@@ -127,7 +127,7 @@ class TipoRecapito(models.TextChoices):
 
 
 class RecapitoCapo(models.Model):
-    """Email e cellulari multipli (§6.1): il CSV Buona Caccia può riportare più
+    """Email e cellulari multipli (§6.1): il CSV BuonaStrada può riportare più
     valori separati da ``;`` nello stesso campo. Il primo valore resta su
     ``Capo.email``/``Capo.cellulare`` per compatibilità con l'esportazione
     esistente; qui vive l'elenco completo, un valore per riga."""
@@ -284,7 +284,7 @@ class TrasferimentoCapo(models.Model):
 
 
 class ImportazioneCSV(models.Model):
-    """Traccia di ogni esecuzione completata dell'import CSV Buona Caccia. Nessun
+    """Traccia di ogni esecuzione completata dell'import CSV BuonaStrada. Nessun
     campo di stato: il record si crea solo a conferma avvenuta, dentro la stessa
     transazione che scrive il resto."""
 

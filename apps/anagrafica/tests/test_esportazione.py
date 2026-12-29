@@ -13,6 +13,7 @@ from apps.anagrafica.esportazione import (
     ordina_per_raggruppamento,
     permessi_visualizza_anagrafica,
     raggruppa_righe,
+    tabella_per_capo,
 )
 from apps.anagrafica.models import (
     A_DISPOSIZIONE,
@@ -358,3 +359,33 @@ class TestPermessiVisualizzaAnagrafica:
             "puo_cercare_capo": True,
             "puo_vedere_registro": True,
         }
+
+
+class TestTabellaPerCapo:
+    def test_una_riga_per_capo_con_gli_incarichi_insieme(self, segreteria, gruppo_a, gruppo_b):
+        capo = _capo("1", gruppo_a)
+        _incarico(capo, gruppo_a)
+        _incarico(capo, gruppo_b, codice_unita="G1", funzione=FunzioneIncarico.CAPO_GRUPPO)
+        _capo("2", gruppo_a, cognome="VERDI")
+        filtri = FiltriEsportazione(anno_scout=ANNO)
+
+        intestazioni, tabella = tabella_per_capo(
+            genera_righe_esportazione(segreteria, filtri), filtri
+        )
+
+        colonna = intestazioni.index("Incarichi")
+        assert not {"Unità", "Branca", "Funzione", "Gruppo servizio"} & set(intestazioni)
+        assert [r[0] for r in tabella] == [["1"], ["2"]]
+        assert len(tabella[0][colonna]) == 2
+        assert any("in servizio in AVELLINO 2" in str(v) for v in tabella[0][colonna])
+        assert tabella[1][colonna] == ["A disposizione"]
+
+    def test_raggruppata_per_funzione_ripete_il_capo(self, segreteria, gruppo_a):
+        capo = _capo("1", gruppo_a)
+        _incarico(capo, gruppo_a)
+        _incarico(capo, gruppo_a, codice_unita="G1", funzione=FunzioneIncarico.CAPO_GRUPPO)
+        filtri = FiltriEsportazione(
+            anno_scout=ANNO, raggruppamento=RaggruppamentoEsportazione.PER_FUNZIONE
+        )
+        _, tabella = tabella_per_capo(genera_righe_esportazione(segreteria, filtri), filtri)
+        assert len(tabella) == 2

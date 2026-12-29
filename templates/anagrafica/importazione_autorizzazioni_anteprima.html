@@ -45,6 +45,16 @@
       </ul>
     {% endif %}
 
+    {% if piano.cambi_gruppo %}
+      <h3>Cambiano gruppo</h3>
+      <p class="fg-2">L'autorizzazione del gruppo in cui risultano non li elenca, quella di un altro gruppo sì. Vengono spostati, e con loro il contributo per la formazione.</p>
+      <ul>
+        {% for cambio in piano.cambi_gruppo %}
+          <li>{{ cambio.capo }} — da {{ cambio.da.nome }} a {{ cambio.a.nome }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+
     {% if piano.senza_incarichi %}
       <h3>Senza incarichi</h3>
       <p class="fg-2">Sono capi del gruppo ma l'autorizzazione non li elenca. Restano attivi in «Senza incarichi» finché la ricerca soci non conferma se ci sono ancora.</p>
@@ -81,9 +91,16 @@
       </div>
     {% endif %}
 
-    <form method="post" action="{% url 'anagrafica:importazione_autorizzazioni_conferma' %}">
+    <form method="post" action="{% url 'anagrafica:importazione_autorizzazioni_conferma' %}" id="form-conferma">
       {% csrf_token %}
       <button type="submit" class="btn-solid theme-success">Conferma importazione</button>
+      <p class="fg-2 mt-3" id="conferma-in-corso" hidden>Importazione in corso, può servire qualche secondo…</p>
     </form>
+    <script>
+      document.getElementById('form-conferma').addEventListener('submit', function () {
+        this.querySelector('button').disabled = true;
+        document.getElementById('conferma-in-corso').hidden = false;
+      });
+    </script>
   {% endif %}
 {% endblock %}

@@ -1,4 +1,4 @@
-"""Parser del CSV "Ricerca Soci" di Buona Caccia (§6.1 del documento di
+"""Parser del CSV "Ricerca Soci" di BuonaStrada (§6.1 del documento di
 progettazione).
 
 Trappole del formato, verificate su un campione reale (187 righe, 81 colonne):
@@ -127,7 +127,7 @@ def _apri_testo(source: Path | str | BinaryIO | TextIO) -> TextIO:
 
 def parse_csv(source: Path | str | BinaryIO | TextIO) -> RisultatoParsing:
     """
-    Analizza il CSV "Ricerca Soci" di Buona Caccia: funzione pura, nessun
+    Analizza il CSV "Ricerca Soci" di BuonaStrada: funzione pura, nessun
     accesso al database.
 
     Args:

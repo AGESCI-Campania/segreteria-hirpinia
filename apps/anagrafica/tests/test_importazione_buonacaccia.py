@@ -1,4 +1,4 @@
-"""Test di integrazione dell'import CSV Buona Caccia (D-22, D-29, D-34): CSV
+"""Test di integrazione dell'import CSV BuonaStrada (D-22, D-29, D-34): CSV
 sintetici inline, nessuna fixture reale."""
 
 import io

@@ -128,6 +128,18 @@ class TestFlussoAnteprimaConferma:
         gruppo.refresh_from_db()
         assert gruppo.data_autorizzazione == datetime.date(2026, 1, 15)
 
+    def test_doppia_conferma_importa_una_volta_sola(self, client, segreteria):
+        client.force_login(segreteria)
+        client.post("/anagrafica/importazioni-autorizzazioni/nuova/", {"file": [_file_pdf()]})
+        url = "/anagrafica/importazioni-autorizzazioni/conferma/"
+
+        client.post(url)
+        importazione = ImportazioneAutorizzazioni.objects.get()
+        risposta = client.post(url)
+
+        assert ImportazioneAutorizzazioni.objects.count() == 1
+        assert risposta.url.endswith(f"/importazioni-autorizzazioni/{importazione.pk}/")
+
     def test_conferma_senza_anteprima_non_scrive(self, client, segreteria):
         client.force_login(segreteria)
         response = client.post("/anagrafica/importazioni-autorizzazioni/conferma/")

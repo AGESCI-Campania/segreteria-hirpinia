@@ -11,7 +11,7 @@ from apps.anagrafica.parser.buonacaccia import parse_csv
 
 class Command(BaseCommand):
     help = (
-        'Importa il CSV "Ricerca Soci" di Buona Caccia (§6.1). Senza --conferma '
+        'Importa il CSV "Ricerca Soci" di BuonaStrada (§6.1). Senza --conferma '
         "mostra solo l'anteprima, senza scrivere nulla."
     )
 

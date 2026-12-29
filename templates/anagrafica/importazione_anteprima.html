@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 
-{% block page_title %}Import CSV Buona Caccia{% endblock %}
+{% block page_title %}Import CSV BuonaStrada{% endblock %}
 
 {% block content %}
-  <h1>Import CSV "Ricerca Soci" di Buona Caccia</h1>
+  <h1>Import CSV "Ricerca Soci" di BuonaStrada</h1>
 
   <form method="post" enctype="multipart/form-data" class="mb-7">
     {% csrf_token %}
@@ -93,9 +93,16 @@
       </div>
     {% endif %}
 
-    <form method="post" action="{% url 'anagrafica:importazione_conferma' %}">
+    <form method="post" action="{% url 'anagrafica:importazione_conferma' %}" id="form-conferma">
       {% csrf_token %}
       <button type="submit" class="btn-solid theme-success">Conferma importazione</button>
+      <p class="fg-2 mt-3" id="conferma-in-corso" hidden>Importazione in corso, può servire qualche secondo…</p>
     </form>
+    <script>
+      document.getElementById('form-conferma').addEventListener('submit', function () {
+        this.querySelector('button').disabled = true;
+        document.getElementById('conferma-in-corso').hidden = false;
+      });
+    </script>
   {% endif %}
 {% endblock %}

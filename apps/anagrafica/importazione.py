@@ -1,4 +1,4 @@
-"""Import CSV Buona Caccia (§6.1, D-22, D-29, D-34): unico punto autorizzato a
+"""Import CSV BuonaStrada (§6.1, D-22, D-29, D-34): unico punto autorizzato a
 scrivere Capo/CensimentoCapo/TrasferimentoCapo/Gruppo/AllowlistGruppo a partire
 dal CSV anagrafico. View e comando di gestione chiamano solo `costruisci_piano`
 e `applica_piano`, mai i modelli direttamente."""
@@ -27,7 +27,8 @@ from .models import (
     TipoRecapito,
     TrasferimentoCapo,
 )
-from .parser.buonacaccia import AVVISO, ERRORE, AnomaliaRiga, RisultatoParsing
+from .parser.buonacaccia import AVVISO, ERRORE, AnomaliaRiga, RigaBuonaCaccia, RisultatoParsing
+from .presenza import GruppiSecondoAutorizzazioni
 
 CAMPI_DERIVATI = frozenset({"branca", "is_capogruppo", "a_disposizione"})
 
@@ -106,7 +107,7 @@ class PianoImportazione:
 
 
 def _valori_multipli(grezzo: str) -> list[str]:
-    """Email/cellulare nel CSV Buona Caccia possono contenere più valori
+    """Email/cellulare nel CSV BuonaStrada possono contenere più valori
     separati da ";" per la stessa persona (§6.1). Un valore ripetuto conta una
     volta sola, nell'ordine del file."""
     return list(dict.fromkeys(v.strip() for v in grezzo.split(";") if v.strip()))
@@ -152,6 +153,9 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
     gruppi: dict[str, OperazioneGruppo] = {}
     capi: dict[str, OperazioneCapo] = {}
     censimenti: list[OperazioneCensimento] = []
+
+    secondo_autorizzazioni = GruppiSecondoAutorizzazioni(anno)
+    corretti: list[tuple[RigaBuonaCaccia, str]] = []
 
     for r in risultato.righe:
         gruppi[r.ordinale] = OperazioneGruppo(
@@ -202,16 +206,23 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
             },
         )
 
+        # A parità di anno il gruppo dell'autorizzazione vale più di quello del
+        # file (D-34).
+        altri = secondo_autorizzazioni.altri_gruppi(r.codice_socio, r.ordinale)
+        ordinale = altri[0] if len(altri) == 1 else r.ordinale
+        if ordinale != r.ordinale:
+            corretti.append((r, ordinale))
+
         precedente = ultimo_confermato.get(r.codice_socio)
         trasferimento_da = (
             precedente.gruppo_id
-            if precedente is not None and precedente.gruppo_id != r.ordinale
+            if precedente is not None and precedente.gruppo_id != ordinale
             else None
         )
         censimenti.append(
             OperazioneCensimento(
                 codice_socio=r.codice_socio,
-                ordinale=r.ordinale,
+                ordinale=ordinale,
                 anno_scout=anno,
                 defaults={
                     "provvisorio": False,
@@ -252,6 +263,17 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
     nomi_gruppi = dict(Gruppo.objects.values_list("codice", "nome")) | {
         codice: op.defaults["nome"] for codice, op in gruppi.items()
     }
+    anomalie.extend(
+        AnomaliaRiga(
+            0,
+            AVVISO,
+            "Gruppo",
+            f"{r.cognome} {r.nome}: il file lo indica in {nomi_gruppi[r.ordinale]}, "
+            f"l'autorizzazione {anno} in {nomi_gruppi[ordinale]}. Vale l'autorizzazione.",
+            r.codice_socio,
+        )
+        for r, ordinale in corretti
+    )
     anomalie.extend(_avvisi_incarichi_da_cessare(censimenti, nomi_gruppi))
 
     # Non esce chi è nell'autorizzazione dello stesso anno e la ricerca soci non
@@ -425,7 +447,10 @@ def applica_piano(
                 or op_censimento.ordinale in gruppi_falliti
             ):
                 continue
-            gruppo = gruppi_per_codice[op_censimento.ordinale]
+            # Il gruppo dell'autorizzazione può non essere nel file.
+            gruppo = gruppi_per_codice.get(op_censimento.ordinale) or Gruppo.objects.get(
+                codice=op_censimento.ordinale
+            )
             creato, censimento = _upsert_censimento(op_censimento, gruppo, anomalie)
             if censimento is None:
                 continue

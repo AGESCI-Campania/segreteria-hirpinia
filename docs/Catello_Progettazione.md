@@ -10,7 +10,7 @@ Autore: Andrea Bruno (<https://bruand81.it>) · Licenza codice: MIT
 Catello è la piattaforma di segreteria della **AGESCI Zona Hirpinia** (Regione Campania).
 Nella versione 1 comprende due moduli:
 
-1. **Anagrafica** — importazione dei capi dal gestionale associativo **Buona Caccia**
+1. **Anagrafica** — importazione dei capi dal gestionale associativo **BuonaStrada**
    (export CSV "Ricerca Soci") e degli incarichi in unità dai **PDF di autorizzazione**
    dei gruppi.
 2. **Contributo Formazione Capi (FoCa)** — gestione del contributo annuale che la Zona
@@ -50,7 +50,7 @@ soggetto dell'applicazione, che è cambiato.
 | Componente di `Dashboard_Zona` | Azione |
 | --- | --- |
 | Formula di calcolo del contributo (`foca/views.py::_esegui_calcolo`) | Porting, con adeguamento del grano a partecipazione |
-| Parsing CSV Buona Caccia (`_parse_valore`, `_parse_data`, uso di `csv.DictReader`) | Porting |
+| Parsing CSV BuonaStrada (`_parse_valore`, `_parse_data`, uso di `csv.DictReader`) | Porting |
 | Mappature branca / unità / capogruppo (`_processa_importazione_branche`) | Porting esteso (D-08) |
 | Modelli `foca.*` | Porting con rinomina e nuovo grano |
 | Modelli `anagrafica.Capo` / `anagrafica.Gruppo` | Porting con PK diversa (D-02) |
@@ -626,7 +626,7 @@ recapiti). Quindi:
 - il file non viene conservato sul server dopo il download.
 
 CSV in UTF-8 **con BOM** e separatore `;`, per apertura diretta in Excel italiano.
-Non si replica la riga `sep=,` di Buona Caccia: è una stranezza del gestionale, non uno
+Non si replica la riga `sep=,` di BuonaStrada: è una stranezza del gestionale, non uno
 standard da propagare.
 
 ### D-24 — Ciclo di vita del gruppo, gestito da interfaccia
@@ -717,7 +717,7 @@ ri-attribuzione sposta una riga da un gruppo all'altro, non tocca gli importi.
    osservato (`E` + 4 cifre) e univoco. Se l'ordinale corrisponde a un gruppo esistente
    ma disattivato, l'interfaccia **non crea un duplicato**: propone la riattivazione.
 
-Il gruppo creato manualmente ha `origine = MANUALE`; l'import successivo di Buona Caccia
+Il gruppo creato manualmente ha `origine = MANUALE`; l'import successivo di BuonaStrada
 ne aggiorna i dati senza sovrascrivere lo stato disposto da interfaccia. Alla creazione
 va inserita l'email istituzionale, che alimenta l'allowlist (D-06) e rende possibile
 l'invito con OTP.
@@ -1147,6 +1147,15 @@ il gruppo sul capo; ora scrive `gruppo_servizio` sull'incarico e non tocca il ce
 Il censimento si aggiorna esclusivamente dall'anagrafica (eccezione: quello provvisorio di
 D-75).
 
+> **Corretta da Andrea il 2026-12-29: a parità di anno vince l'autorizzazione.** Contiene meno
+> dati della ricerca soci ma più aggiornati. Un capo passa al gruppo dell'autorizzazione se
+> quella del gruppo in cui risulta è arrivata e non lo elenca, e lo elenca quella di un solo
+> altro gruppo. Se è in entrambe resta dov'è: è servizio. Se è in più gruppi nuovi resta dov'è,
+> con un avviso. Chi è censito nel Comitato non si sposta mai, perché il Comitato non ha
+> un'autorizzazione. Vale anche per una ricerca soci caricata dopo i PDF. Un censimento
+> confermato che si sposta è un trasferimento (D-29); per uno provvisorio lo registra la ricerca
+> soci alla conferma. Regola unica: `presenza.GruppiSecondoAutorizzazioni`.
+
 #### Revisione di D-29: come si rileva un trasferimento
 
 Un trasferimento è un **cambio di gruppo di censimento**, e si rileva **solo**
@@ -1250,7 +1259,7 @@ e solo quello del proprio gruppo di censimento: quella lettura resta vera per il
 **Un gruppo reale ha normalmente due `CG` attivi, un uomo e una donna.** Il sesso usato
 per questo vincolo è quello **estratto dal PDF stesso** per ogni riga `CAPO GRUPPO`
 (`parser/autorizzazioni.py::_RE_GENDER`, già presente nel testo del PDF accanto alla
-data di nascita) — non `Capo.sesso`, che ha fonte diversa (CSV Buona Caccia) e può
+data di nascita) — non `Capo.sesso`, che ha fonte diversa (CSV BuonaStrada) e può
 essere vuoto o non aggiornato: il dato del PDF è quello legato all'incarico stesso, non
 un campo anagrafico separato da tenere sincronizzato. Questa regola vale solo in fase di
 **importazione dell'autorizzazione** (unico punto che deriva `CG` da incarico
@@ -1880,7 +1889,8 @@ ricerca soci. Corregge D-22 e D-34, che lasciavano creare i capi solo alla ricer
 - Chi è nel PDF e non in anagrafica viene **creato**, senza email né telefono: `Capo` più un
   `CensimentoCapo` con `provvisorio = True` nel gruppo dell'autorizzazione.
 - Chi c'era già riceve il censimento provvisorio dell'anno nel **suo** ultimo gruppo: un'altra
-  autorizzazione è servizio, non trasferimento (D-34). Un censimento confermato non si tocca.
+  autorizzazione da sola è servizio, non trasferimento. Se però quella del suo gruppo non lo
+  elenca più, si sposta (D-34). Di un censimento confermato cambia solo il gruppo, mai il resto.
 - Il PDF scrive «COGNOME NOME» in un'unica stringa. Con due parole si divide, con di più no: il
   testo intero resta in `cognome` finché la ricerca soci non dà i due campi.
 - Chi non è nel PDF **non** viene disattivato: va in «Senza incarichi».
@@ -2024,7 +2034,7 @@ catello-hirpinia/
 | `codice_fiscale`, `denominazione_sociale`, `parrocchia`, `diocesi` | Char | Da CSV |
 | `iban`, `intestazione_conto` | Char | Inseriti dal gruppo, validati (D-14) |
 | `data_autorizzazione` | Date, null | Ultima `data_aggiornamento` importata (D-09) |
-| `origine` | `IMPORT` / `MANUALE` | Creato da import Buona Caccia o da interfaccia (D-24) |
+| `origine` | `IMPORT` / `MANUALE` | Creato da import BuonaStrada o da interfaccia (D-24) |
 | `account_consentiti` | PositiveSmallInt, default 1 | `E9001` vale 2 (D-33) |
 
 Lo stato attivo/disattivo **non è un campo di `Gruppo`**: vive in `StatoGruppoAnno` e si
@@ -2070,7 +2080,7 @@ detenere più ruoli e più deleghe (D-28), usandone uno alla volta (D-73).
 | `data_disattivazione` | Valorizzata alla disattivazione, azzerata alla riattivazione |
 | `utente` | FK opzionale verso l'account personale |
 
-**`RecapitoCapo`** — email e cellulari multipli (il CSV Buona Caccia può riportare più
+**`RecapitoCapo`** — email e cellulari multipli (il CSV BuonaStrada può riportare più
 valori separati da `;` per la stessa persona): `capo` FK, `tipo` (`EMAIL`/`CELLULARE`),
 `valore`. Un valore per riga, unique su `(capo, tipo, valore)`. Sincronizzato ad ogni
 import: aggiunge i valori nuovi, rimuove quelli non più presenti nel file corrente.
@@ -2149,7 +2159,7 @@ versamento senza ricalcoli.
 
 ## 6. Importazione anagrafica
 
-### 6.1 CSV "Ricerca Soci" di Buona Caccia
+### 6.1 CSV "Ricerca Soci" di BuonaStrada
 
 Trappole del formato, tutte verificate sul file di test (187 righe, 81 colonne):
 
@@ -2410,7 +2420,7 @@ accanto al controllo. Dettagli operativi in
 | **M0** | Scaffold: settings split, uv, mise, Docker, tema, CI, `.env.example` | — |
 | **M1** | `organizzazione` + `accounts`: Gruppo, `StatoGruppoAnno`, Utente, Ruolo, Delega multipla, `ruoli_effettivi()` e `gruppi_visibili()`, allauth, MFA, allowlist, backend email (§ 8) | M0 |
 | **M1b** | Attivazione con OTP massiva (D-20), recupero autonomo (D-25), delega a iniziativa del titolare con invito (D-26), impersonificazione (D-27) | M1 |
-| **M2** | Import CSV Buona Caccia: `Capo` + `CensimentoCapo`, disattivazione dei non censiti (D-22), rilevazione dei trasferimenti (D-29), report anomalie | M1 |
+| **M2** | Import CSV BuonaStrada: `Capo` + `CensimentoCapo`, disattivazione dei non censiti (D-22), rilevazione dei trasferimenti (D-29), report anomalie | M1 |
 | **M3** | Import autorizzazioni: `IncaricoUnita`, pattuglie, derivazioni (branca, capogruppo, a disposizione), sincronizzazione del ruolo `CG` (D-30), controllo snapshot | M2 |
 | **M3b** | Assegnazione manuale degli incarichi con perimetro per ruolo (D-32), servizio fuori dal gruppo di censimento (D-34) | M3 |
 | **M4** | `contributi` — modelli, FSM, inserimento manuale e caricamento xlsx con perimetro per ruolo (D-21) | M2 |

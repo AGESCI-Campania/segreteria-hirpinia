@@ -12,9 +12,22 @@ completa resta disponibile con `git log`.
 
 ### Modificato
 
+- **A parità di anno, per il gruppo di un capo vale l'autorizzazione e non la
+  ricerca soci.** Chi non è più nell'autorizzazione del suo gruppo ed è in
+  quella di un altro viene spostato, con il contributo. L'anteprima lo elenca.
+  Per i dati già importati basta ricaricare gli stessi PDF.
+- Visualizza anagrafica: una riga per capo, con gli incarichi insieme. I file
+  esportati restano con una riga per incarico.
+- La ricerca soci è indicata come proveniente da BuonaStrada.
 - Avvisi ed errori mostrano il nome del gruppo al posto del codice. Nei report
   delle importazioni anche il nome del capo, e il livello Fo.Ca. per esteso.
   I report già salvati restano come sono.
+
+### Corretto
+
+- Un doppio clic su «Conferma importazione» importava due volte: la seconda
+  dava errori e toglieva gli incarichi ai capi appena creati. Chi è rimasto
+  senza li riprende ricaricando gli stessi PDF.
 
 ## [2.1.0] - 2026-12-29
 

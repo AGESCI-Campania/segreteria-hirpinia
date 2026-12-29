@@ -321,6 +321,44 @@ def ordina_per_raggruppamento(
     return sorted(righe, key=lambda r: _chiave_raggruppamento(r, raggruppamento))
 
 
+_COLONNE_INCARICO = ("Gruppo servizio", "Unità", "Branca", "Funzione")
+
+
+def _descrizione_incarico(riga: RigaEsportazione) -> str:
+    if riga.funzione == A_DISPOSIZIONE:
+        return riga.funzione_label
+    unita = etichetta_unita(riga.codice_unita, riga.nome_unita)
+    testo = " — ".join(p for p in (riga.funzione_label, unita, riga.branca_label) if p)
+    if riga.gruppo_servizio_codice != riga.gruppo_censimento_codice:
+        testo += f" — in servizio in {riga.gruppo_servizio_nome}"
+    return testo
+
+
+def tabella_per_capo(
+    righe: list[RigaEsportazione], filtri: FiltriEsportazione
+) -> tuple[list[str], list[list[list[object]]]]:
+    """Per la pagina: una riga per capo, con gli incarichi insieme in una sola
+    colonna. Con un raggruppamento, una riga per capo in ogni raggruppamento.
+    Ogni cella è un elenco di valori. I file restano una riga per incarico, per
+    poterli filtrare e ordinare."""
+    colonne = colonne_per_profilo(filtri.profilo_colonne)
+    per_capo: dict[tuple[str, str], list[RigaEsportazione]] = {}
+    for riga in ordina_per_raggruppamento(righe, filtri.raggruppamento):
+        chiave = (_chiave_raggruppamento(riga, filtri.raggruppamento), riga.codice_socio)
+        per_capo.setdefault(chiave, []).append(riga)
+
+    prima = next(i for i, (nome, _) in enumerate(colonne) if nome in _COLONNE_INCARICO)
+    fisse = [c for c in colonne if c[0] not in _COLONNE_INCARICO]
+    intestazioni = [nome for nome, _ in fisse]
+    intestazioni.insert(prima, "Incarichi")
+    tabella = []
+    for gruppo in per_capo.values():
+        celle: list[list[object]] = [[valore(gruppo[0])] for _, valore in fisse]
+        celle.insert(prima, [_descrizione_incarico(r) for r in gruppo])
+        tabella.append(celle)
+    return intestazioni, tabella
+
+
 def raggruppa_righe(
     righe: list[RigaEsportazione], raggruppamento: str
 ) -> dict[str, list[RigaEsportazione]]:

@@ -20,7 +20,7 @@ regionali AGESCI Campania, con autenticazione locale autonoma (non collegata a S
 
 | Modulo | Contenuto |
 | --- | --- |
-| **Anagrafica** | Importazione dei capi dall'export CSV "Ricerca Soci" di Buona Caccia e degli incarichi in unità dai PDF di autorizzazione dei gruppi; esportazione in xlsx/csv con filtri per unità, branca, ruolo e livello FoCa |
+| **Anagrafica** | Importazione dei capi dall'export CSV "Ricerca Soci" di BuonaStrada e degli incarichi in unità dai PDF di autorizzazione dei gruppi; esportazione in xlsx/csv con filtri per unità, branca, ruolo e livello FoCa |
 | **Contributo Formazione Capi** | Inserimento delle partecipazioni ai campi da parte dei gruppi (manuale o da file xlsx), valutazione del Comitato di Zona, calcolo automatico del contributo, generazione del file per i bonifici |
 | **Assemblee e voto elettronico** | Elenco degli aventi diritto, presenze, quorum, deleghe, votazioni con le soglie del regolamento e verbali in PDF; per le elezioni il voto con l'app del Nazionale o con il voto elettronico di Catello (codici personali, urna, seggi, scrutinio e bacheca pubblica) |
 | **Pattuglie e Consiglio di Zona** | Organigramma e nomine, pattuglie, Consiglio, Comitato e Comitato Allargato, riunioni con presenze e verbali in Word e PDF, calendario di Zona con link iCal personali, cruscotto e statistiche. Spento di default: si accende in Impostazioni |
@@ -196,11 +196,11 @@ apps/
 ├── organizzazione/  Gruppo, anno associativo, allowlist
 ├── accounts/        utenti, ruoli, deleghe, permessi
 ├── anagrafica/      capi, incarichi in unità, importazioni
-│   └── parser/      parser dei PDF di autorizzazione e dei CSV Buona Caccia
+│   └── parser/      parser dei PDF di autorizzazione e dei CSV BuonaStrada
 └── contributi/      campagne, partecipazioni, calcolo, bonifici
 ```
 
-> I file di anagrafica reali (CSV di Buona Caccia, PDF di autorizzazione) contengono
+> I file di anagrafica reali (CSV di BuonaStrada, PDF di autorizzazione) contengono
 > dati personali e **non vanno mai versionati**: `data/`, `uploads/` e le fixture PDF e
 > CSV sono esclusi in `.gitignore`.
 

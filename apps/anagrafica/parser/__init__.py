@@ -1,7 +1,7 @@
 """Parser dei file prodotti dai sistemi associativi AGESCI.
 
 - `autorizzazioni`: PDF di autorizzazione unità dei gruppi.
-- `buonacaccia`: CSV "Ricerca Soci" di Buona Caccia.
+- `buonacaccia`: CSV "Ricerca Soci" di BuonaStrada.
 """
 
 from .autorizzazioni import ParseResult, parse_pdf, parse_year

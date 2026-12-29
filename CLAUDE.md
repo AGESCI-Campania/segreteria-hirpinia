@@ -108,10 +108,14 @@ nel service layer.
 - La disattivazione si applica solo ai gruppi presenti nel file importato, e solo ai capi
   assenti da **tutte** le righe: chi compare sotto un altro ordinale si è trasferito
   (D-29), non è uscito.
-- **Censimento e servizio sono gruppi diversi (D-34).** `CensimentoCapo.gruppo` viene solo
+- **Censimento e servizio sono gruppi diversi (D-34).** `CensimentoCapo.gruppo` viene
   dal CSV anagrafico; `IncaricoUnita.gruppo_servizio` viene solo dall'autorizzazione.
-  L'import delle autorizzazioni **non** deve mai scrivere su un censimento confermato: crea solo
-  quelli `provvisorio=True` (D-75).
+  Di un censimento confermato l'import delle autorizzazioni cambia **solo il gruppo**, con la
+  regola qui sotto; gli altri li crea `provvisorio=True` (D-75).
+- **A parità di anno vince l'autorizzazione** (decisione di Andrea, corregge D-34): la regola è
+  solo in `presenza.py::GruppiSecondoAutorizzazioni`, usata da **entrambi** gli import. Non
+  toglierne le condizioni: senza l'autorizzazione del gruppo di censimento non si distingue un
+  trasferimento da un servizio altrove.
 - **Censimento provvisorio (D-75)**: capo e censimento nati dall'autorizzazione, in attesa della
   ricerca soci. Dove conta il censimento vero (contributi, assemblee, note spese) si usa sempre
   `CensimentoCapo.objects.confermati()`. `Capo.nome` può essere vuoto: con più di due parole il
@@ -128,8 +132,10 @@ nel service layer.
   qualcosa deve guardarlo** (per il Comitato vale come non noto, `pattuglie/nomine.py`).
   L'autorizzazione dello stesso anno non lo sovrascrive, la ricerca soci sempre. L'accesso degli
   incaricati Fo.Ca. passa solo da `pattuglie/permessi.py::gestisce_foca()`.
-- Un trasferimento si rileva **solo** dal CSV anagrafico. Comparire nell'autorizzazione di
-  un altro gruppo significa prestarvi servizio, non essersi trasferiti.
+- Comparire nell'autorizzazione di un altro gruppo, da solo, significa prestarvi servizio, non
+  essersi trasferiti.
+- **La conferma di un'importazione passa da `views.py::_una_conferma_alla_volta()`**: senza, un
+  doppio clic importa due volte e la seconda toglie gli incarichi ai capi appena creati.
 - Un capo può avere incarichi attivi in più gruppi: nessuna query deve assumerne uno solo.
 - **La competenza sul contributo segue il censimento, non il servizio** (D-34). Il gruppo
   di servizio gestisce gli incarichi, non inserisce partecipazioni.
@@ -270,7 +276,7 @@ codice socio, restituisce nome, cognome, gruppo e codice socio, mai recapiti.
 
 ### Dati sensibili
 
-Anagrafiche, PDF di autorizzazione e CSV di Buona Caccia contengono dati personali di
+Anagrafiche, PDF di autorizzazione e CSV di BuonaStrada contengono dati personali di
 minori e adulti: non vanno versionati, non vanno allegati a issue, non vanno inclusi
 nelle fixture di test.
 
@@ -776,5 +782,5 @@ Docker/deploy non deve violare:
   dimostrino l'equivalenza.
 - Non rendere obbligatorie `google-auth` o `msal`: un deploy SMTP non deve installarle.
 - Non impostare contemporaneamente `EMAIL_USE_TLS` e `EMAIL_USE_SSL`.
-- Non usare `pandas` per leggere i CSV di Buona Caccia senza `index_col=False`
+- Non usare `pandas` per leggere i CSV di BuonaStrada senza `index_col=False`
   (§ 6.1 del documento di progettazione: la virgola finale corrompe l'allineamento).

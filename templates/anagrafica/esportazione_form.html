@@ -51,8 +51,9 @@
 
     {% if righe_tabella is not None %}
       <p class="fg-2">
-        {{ numero_capi }} cap{{ numero_capi|pluralize:"o,i" }} trovat{{ numero_capi|pluralize:"o,i" }}
-        ({{ righe_tabella|length }} rig{{ righe_tabella|length|pluralize:"a,he" }}, in base al raggruppamento scelto).
+        {{ numero_capi }} cap{{ numero_capi|pluralize:"o,i" }} trovat{{ numero_capi|pluralize:"o,i" }}{% if righe_tabella|length == numero_capi %}.{% endif %}
+        {% if righe_tabella|length != numero_capi %}({{ righe_tabella|length }} righe, in base al raggruppamento scelto).{% endif %}
+        Nei file esportati c'è una riga per ogni incarico.
       </p>
       <div class="table-responsive">
         <table class="table table-sm table-striped">
@@ -67,7 +68,7 @@
             {% for riga in righe_tabella %}
               <tr>
                 {% for valore in riga %}
-                  <td>{{ valore }}</td>
+                  <td>{% for voce in valore %}<div>{{ voce }}</div>{% endfor %}</td>
                 {% endfor %}
               </tr>
             {% empty %}

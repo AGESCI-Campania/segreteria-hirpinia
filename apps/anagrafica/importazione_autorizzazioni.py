@@ -33,10 +33,16 @@ from .models import (
     ImportazioneAutorizzazioni,
     IncaricoUnita,
     OrigineIncarico,
+    OrigineTrasferimento,
+    TrasferimentoCapo,
 )
 from .parser.autorizzazioni import ParseResult, parse_pdf
 from .parser.buonacaccia import AVVISO, ERRORE, AnomaliaRiga
-from .presenza import gruppi_da_capogruppo, resteranno_senza_incarichi
+from .presenza import (
+    GruppiSecondoAutorizzazioni,
+    gruppi_da_capogruppo,
+    resteranno_senza_incarichi,
+)
 
 # Mappatura totale: _branca() nel parser restituisce solo questi 5 valori
 # (verificato leggendo parser/autorizzazioni.py), quindi il fallback su
@@ -157,7 +163,7 @@ class OperazioneIncarico:
     livello_foca: int | None
     # Sesso della persona (M/F), da record["genere"] del PDF stesso
     # (parser/autorizzazioni.py::_RE_GENDER) — non Capo.sesso (fonte diversa,
-    # dal CSV Buona Caccia): per D-35 si usa il dato legato all'incarico
+    # dal CSV BuonaStrada): per D-35 si usa il dato legato all'incarico
     # CAPO_GRUPPO stesso. Vuoto se il parser non l'ha riconosciuto.
     genere: str = ""
 
@@ -183,12 +189,24 @@ class CapoNelPdf:
         return " ".join(parole), ""
 
 
+@dataclass(frozen=True)
+class CambioGruppo:
+    """Un capo che l'autorizzazione mette in un gruppo diverso da quello in cui
+    risultava nello stesso anno (D-34)."""
+
+    capo: Capo
+    anno_scout: int
+    da: Gruppo
+    a: Gruppo
+
+
 @dataclass
 class PianoAutorizzazioni:
     incarichi: list[OperazioneIncarico] = field(default_factory=list)
     persone: dict[str, CapoNelPdf] = field(default_factory=dict)
     nuovi: list[CapoNelPdf] = field(default_factory=list)
     rientrano: list[Capo] = field(default_factory=list)
+    cambi_gruppo: list[CambioGruppo] = field(default_factory=list)
     senza_incarichi: list[CensimentoCapo] = field(default_factory=list)
     pdf_vincitori: dict[str, PdfCaricato] = field(default_factory=dict)
     anomalie: list[AnomaliaRiga] = field(default_factory=list)
@@ -350,7 +368,9 @@ def costruisci_piano_autorizzazioni(pdf_caricati: list[PdfCaricato]) -> PianoAut
         codice: {r["codice_socio"] for r in pdf.risultato.records}
         for codice, pdf in pdf_vincitori.items()
     }
+    cambi_gruppo = _cambi_di_gruppo(codici_per_gruppo, _anni_dei_pdf(pdf_vincitori), anomalie)
     return PianoAutorizzazioni(
+        cambi_gruppo=cambi_gruppo,
         incarichi=incarichi,
         persone=persone,
         nuovi=[p for c, p in persone.items() if c not in codici_esistenti],
@@ -362,6 +382,87 @@ def costruisci_piano_autorizzazioni(pdf_caricati: list[PdfCaricato]) -> PianoAut
         anomalie=anomalie,
         pdf_processati=len(validi),
     )
+
+
+def _cambi_di_gruppo(
+    codici_per_gruppo: dict[str, set[str]],
+    anni: dict[str, int],
+    anomalie: list[AnomaliaRiga],
+) -> list[CambioGruppo]:
+    """Chi va spostato nel gruppo dell'autorizzazione (la regola è in
+    `presenza.GruppiSecondoAutorizzazioni`). Si guarda l'ultimo censimento: chi
+    ne ha già uno di un anno successivo non si tocca."""
+    gruppi = {g.codice: g for g in Gruppo.objects.all()}
+    cambi = []
+    for anno in sorted(set(anni.values())):
+        regola = GruppiSecondoAutorizzazioni(
+            anno, {g: codici for g, codici in codici_per_gruppo.items() if anni[g] == anno}
+        )
+        ultimi = (
+            CensimentoCapo.objects.select_related("capo", "gruppo")
+            .order_by("capo_id", "-anno_scout")
+            .distinct("capo_id")
+        )
+        for c in ultimi:
+            if c.anno_scout > anno:
+                continue
+            altri = regola.altri_gruppi(c.capo_id, c.gruppo_id)
+            if len(altri) == 1:
+                cambi.append(CambioGruppo(c.capo, anno, c.gruppo, gruppi[altri[0]]))
+            elif altri:
+                nomi = ", ".join(gruppi[g].nome for g in altri)
+                anomalie.append(
+                    AnomaliaRiga(
+                        0,
+                        AVVISO,
+                        "Gruppo",
+                        f"{_persona(c.capo)}: non è nell'autorizzazione di {c.gruppo.nome} "
+                        f"ma in quelle di più gruppi ({nomi}). Resta in {c.gruppo.nome}.",
+                        c.capo_id,
+                    )
+                )
+    return cambi
+
+
+def _applica_cambi_di_gruppo(
+    cambi: list[CambioGruppo], falliti: set[str], anomalie: list[AnomaliaRiga]
+) -> int:
+    """Un censimento confermato che cambia gruppo è un trasferimento (D-29): il
+    contributo lo segue. Per uno provvisorio il trasferimento lo registra la
+    ricerca soci quando lo conferma (D-75)."""
+    spostati = 0
+    for cambio in cambi:
+        if cambio.capo.pk in falliti:
+            continue
+        censimento = (
+            CensimentoCapo.objects.select_for_update()
+            .filter(capo=cambio.capo, anno_scout=cambio.anno_scout, gruppo=cambio.da)
+            .first()
+        )
+        if censimento is None:
+            continue
+        censimento.gruppo = cambio.a
+        censimento.save(update_fields=["gruppo"])
+        spostati += 1
+        anomalie.append(
+            AnomaliaRiga(
+                0,
+                AVVISO,
+                "Gruppo",
+                f"{_persona(cambio.capo)}: spostato da {cambio.da.nome} a {cambio.a.nome}, "
+                "come indica l'autorizzazione.",
+                cambio.capo.pk,
+            )
+        )
+        if not censimento.provvisorio:
+            TrasferimentoCapo.objects.create(
+                capo=cambio.capo,
+                anno_scout=cambio.anno_scout,
+                gruppo_origine=cambio.da,
+                gruppo_destino=cambio.a,
+                origine=OrigineTrasferimento.IMPORT_AUTORIZZAZIONI,
+            )
+    return spostati
 
 
 def _da_riattivare(persone: dict[str, CapoNelPdf]) -> list[Capo]:
@@ -381,9 +482,8 @@ def _censisci_provvisoriamente(
     persone: dict[str, CapoNelPdf], anomalie: list[AnomaliaRiga]
 ) -> tuple[int, set[str]]:
     """Crea i capi che la ricerca soci non ha ancora e, per tutti, il censimento
-    provvisorio dell'anno (D-75). Il gruppo provvisorio di chi era già censito
-    resta il suo: comparire in un'altra autorizzazione è servizio, non un
-    trasferimento (D-34). Un censimento confermato non si tocca mai, e nemmeno un
+    provvisorio dell'anno (D-75). Chi era già censito parte dal suo ultimo gruppo:
+    se va spostato lo decide `_cambi_di_gruppo()` (D-34). Un censimento confermato non si tocca mai, e nemmeno un
     livello Fo.Ca. indicato a mano nello stesso anno (D-76)."""
     creati = 0
     falliti: set[str] = set()
@@ -506,6 +606,9 @@ def applica_piano_autorizzazioni(
         for capo_che_rientra in piano.rientrano:
             riattiva(capo_che_rientra, eseguita_da=utente)
         conteggi["capi_riattivati"] = len(piano.rientrano)
+        conteggi["capi_spostati_di_gruppo"] = _applica_cambi_di_gruppo(
+            piano.cambi_gruppo, falliti, anomalie
+        )
 
         anno_per_gruppo: dict[str, set[int]] = {}
         for op in piano.incarichi:

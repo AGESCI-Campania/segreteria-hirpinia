@@ -13,7 +13,7 @@ from .tirocinio import Formato, Scelta
 
 
 class ImportazioneCSVForm(forms.Form):
-    file = forms.FileField(label='CSV "Ricerca Soci" di Buona Caccia')
+    file = forms.FileField(label='CSV "Ricerca Soci" di BuonaStrada')
 
 
 class MultipleFileInput(forms.ClearableFileInput):

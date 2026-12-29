@@ -1,4 +1,4 @@
-"""Viste dell'import CSV Buona Caccia (§6.1) e dell'import PDF di
+"""Viste dell'import CSV BuonaStrada (§6.1) e dell'import PDF di
 autorizzazione (§6.2): due fasi, anteprima e conferma, mai una scrittura sul
 database prima della conferma esplicita (CLAUDE.md)."""
 
@@ -6,11 +6,13 @@ import base64
 import csv
 import io
 import re
+from contextlib import contextmanager
 
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
+from django.db import connection, transaction
 from django.db.models import OuterRef, Q, Subquery
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -37,6 +39,7 @@ from .esportazione import (
     ordina_per_raggruppamento,
     permessi_visualizza_anagrafica,
     raggruppa_righe,
+    tabella_per_capo,
 )
 from .forms import (
     EsportazioneAnagraficaForm,
@@ -77,6 +80,39 @@ from .visibilita import capi_senza_incarichi
 _SESSION_TESTO = "anagrafica_import_csv_testo"
 _SESSION_NOME_FILE = "anagrafica_import_csv_nome_file"
 _SESSION_UTENTE_ID = "anagrafica_import_csv_utente_id"
+
+
+# Importazione nata dall'ultima conferma: a chi conferma due volte si mostra quella.
+_SESSION_ULTIMA = "anagrafica_import_ultima"
+_BLOCCO_IMPORT = 7_300_001
+
+
+@contextmanager
+def _una_conferma_alla_volta(request):
+    """Le conferme passano una per volta, anche da processi diversi, e ognuna
+    rilegge la sessione dal database: con un doppio clic la seconda trova i file
+    già tolti dalla prima e non importa di nuovo. Tutto in una transazione, così
+    file tolti e importazione valgono insieme."""
+    with transaction.atomic():
+        with connection.cursor() as cursore:
+            cursore.execute("SELECT pg_advisory_xact_lock(%s)", [_BLOCCO_IMPORT])
+        yield type(request.session)(request.session.session_key)
+
+
+def _chiudi_conferma(request, chiavi: tuple[str, ...], importazione) -> None:
+    for chiave in chiavi:
+        request.session.pop(chiave, None)
+    request.session[_SESSION_ULTIMA] = [importazione._meta.model_name, importazione.pk]
+    request.session.save()
+
+
+def _gia_confermata(request, sessione, modello, url_name: str):
+    """Risposta alla seconda conferma della stessa anteprima, se è questo il caso."""
+    nome, pk = sessione.get(_SESSION_ULTIMA) or ("", None)
+    if nome != modello._meta.model_name:
+        return None
+    messages.info(request, "L'importazione era già stata confermata: non è stata ripetuta.")
+    return redirect(reverse(url_name, args=[pk]))
 
 
 class ImportazioneAnteprimaView(RuoloRequiredMixin, View):
@@ -125,9 +161,18 @@ class ImportazioneConfermaView(RuoloRequiredMixin, View):
     ruoli_ammessi = RUOLI_IMPORT_ANAGRAFICA
 
     def post(self, request):
-        testo = request.session.get(_SESSION_TESTO)
-        utente_id = request.session.get(_SESSION_UTENTE_ID)
+        with _una_conferma_alla_volta(request) as sessione:
+            return self._conferma(request, sessione)
+
+    def _conferma(self, request, sessione):
+        testo = sessione.get(_SESSION_TESTO)
+        utente_id = sessione.get(_SESSION_UTENTE_ID)
         if not testo or utente_id != request.user.pk:
+            gia_fatta = _gia_confermata(
+                request, sessione, ImportazioneCSV, "anagrafica:importazione_dettaglio"
+            )
+            if gia_fatta is not None:
+                return gia_fatta
             messages.error(
                 request,
                 "L'anteprima è scaduta o non è più valida: ripeti il caricamento del file.",
@@ -140,19 +185,20 @@ class ImportazioneConfermaView(RuoloRequiredMixin, View):
             messages.error(request, "Il file non è più valido: ripeti il caricamento.")
             return redirect("anagrafica:importazione_anteprima")
 
-        nome_file = request.session.get(_SESSION_NOME_FILE) or "ricercasoci.csv"
+        nome_file = sessione.get(_SESSION_NOME_FILE) or "ricercasoci.csv"
         file_originale = ContentFile(testo.encode("utf-8-sig"), name=nome_file)
         importazione = applica_piano(piano, file_originale=file_originale, utente=request.user)
 
-        for chiave in (_SESSION_TESTO, _SESSION_NOME_FILE, _SESSION_UTENTE_ID):
-            request.session.pop(chiave, None)
+        _chiudi_conferma(
+            request, (_SESSION_TESTO, _SESSION_NOME_FILE, _SESSION_UTENTE_ID), importazione
+        )
 
         messages.success(request, "Importazione completata.")
         return redirect(reverse("anagrafica:importazione_dettaglio", args=[importazione.pk]))
 
 
 class ImportazioneCruscottoView(RuoloRequiredMixin, View):
-    """Punto di ingresso unico ai due flussi di import (CSV Buona Caccia e PDF
+    """Punto di ingresso unico ai due flussi di import (CSV BuonaStrada e PDF
     di autorizzazione, M3 del piano di sviluppo): stesso perimetro
     `RUOLI_IMPORT_ANAGRAFICA` per entrambi. I flussi restano backend separati
     (modelli e parser distinti, CLAUDE.md): qui si aggregano solo in Python i
@@ -285,9 +331,21 @@ class ImportazioneAutorizzazioniConfermaView(RuoloRequiredMixin, View):
     ruoli_ammessi = RUOLI_IMPORT_ANAGRAFICA
 
     def post(self, request):
-        file_sessione = request.session.get(_SESSION_PDF_FILES)
-        utente_id = request.session.get(_SESSION_PDF_UTENTE_ID)
+        with _una_conferma_alla_volta(request) as sessione:
+            return self._conferma(request, sessione)
+
+    def _conferma(self, request, sessione):
+        file_sessione = sessione.get(_SESSION_PDF_FILES)
+        utente_id = sessione.get(_SESSION_PDF_UTENTE_ID)
         if not file_sessione or utente_id != request.user.pk:
+            gia_fatta = _gia_confermata(
+                request,
+                sessione,
+                ImportazioneAutorizzazioni,
+                "anagrafica:importazione_autorizzazioni_dettaglio",
+            )
+            if gia_fatta is not None:
+                return gia_fatta
             messages.error(
                 request,
                 "L'anteprima è scaduta o non è più valida: ripeti il caricamento dei file.",
@@ -305,8 +363,7 @@ class ImportazioneAutorizzazioniConfermaView(RuoloRequiredMixin, View):
 
         importazione = applica_piano_autorizzazioni(piano, utente=request.user)
 
-        for chiave in (_SESSION_PDF_FILES, _SESSION_PDF_UTENTE_ID):
-            request.session.pop(chiave, None)
+        _chiudi_conferma(request, (_SESSION_PDF_FILES, _SESSION_PDF_UTENTE_ID), importazione)
 
         messages.success(request, "Importazione autorizzazioni completata.")
         return redirect(
@@ -682,10 +739,9 @@ class EsportazioneAnagraficaView(RuoloRequiredMixin, View):
             except PermissionDenied as exc:
                 form.add_error("gruppo", messaggio_utente(exc))
             else:
-                colonne = colonne_per_profilo(filtri.profilo_colonne)
-                righe_ordinate = ordina_per_raggruppamento(righe, filtri.raggruppamento)
-                contesto["intestazioni"] = [etichetta for etichetta, _ in colonne]
-                contesto["righe_tabella"] = _righe_colonne(righe_ordinate, colonne)
+                contesto["intestazioni"], contesto["righe_tabella"] = tabella_per_capo(
+                    righe, filtri
+                )
                 contesto["numero_capi"] = len({r.codice_socio for r in righe})
         return render(request, self.template_name, contesto)
 

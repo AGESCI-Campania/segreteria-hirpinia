@@ -58,6 +58,49 @@ def incarichi_in_vigore(codici: Collection[str], anno: int) -> dict[str, list[In
     return per_capo
 
 
+class GruppiSecondoAutorizzazioni:
+    """A parità di anno, per il gruppo di un capo l'autorizzazione vale più della
+    ricerca soci, che si aggiorna dopo (D-34, corretta da Andrea il 2026-12-29).
+
+    Il capo cambia gruppo solo se l'autorizzazione del gruppo in cui risulta è
+    arrivata e non lo elenca, e lo elenca quella di un solo altro gruppo. Finché
+    quella del suo gruppo manca può essere solo servizio altrove; il Comitato di
+    Zona non ne ha una, quindi chi è censito lì non si sposta mai.
+
+    `elencati`: codici socio per gruppo delle autorizzazioni che si stanno
+    importando; sostituiscono gli incarichi già presenti di quei gruppi."""
+
+    def __init__(self, anno: int, elencati: dict[str, set[str]] | None = None) -> None:
+        elencati = elencati or {}
+        dell_anno = IncaricoUnita.objects.filter(anno_scout=anno).order_by()
+        self._con_autorizzazione = set(elencati) | set(
+            dell_anno.filter(origine=OrigineIncarico.IMPORT).values_list(
+                "gruppo_servizio_id", flat=True
+            )
+        )
+        self._servizio: dict[str, set[str]] = {}
+        self._autorizzati: dict[str, set[str]] = {}
+        for capo, gruppo, origine in (
+            dell_anno.filter(cessato_il__isnull=True)
+            .exclude(gruppo_servizio_id__in=elencati)
+            .values_list("capo_id", "gruppo_servizio_id", "origine")
+        ):
+            self._servizio.setdefault(capo, set()).add(gruppo)
+            if origine == OrigineIncarico.IMPORT:
+                self._autorizzati.setdefault(capo, set()).add(gruppo)
+        for gruppo, codici in elencati.items():
+            for capo in codici:
+                self._servizio.setdefault(capo, set()).add(gruppo)
+                self._autorizzati.setdefault(capo, set()).add(gruppo)
+
+    def altri_gruppi(self, capo_id: str, gruppo: str) -> list[str]:
+        """I gruppi in cui il capo risulta al posto di `gruppo`. Uno solo: è il
+        suo. Più d'uno: non si può decidere. Nessuno: resta dov'è."""
+        if gruppo not in self._con_autorizzazione or gruppo in self._servizio.get(capo_id, ()):
+            return []
+        return sorted(self._autorizzati.get(capo_id, ()))
+
+
 def _con_incarico(anno: int, gruppi_esclusi: Collection[str] = ()) -> set[str]:
     """Capi con un incarico che vale ancora, in un gruppo qualunque (D-34)."""
     incarichi = list(
