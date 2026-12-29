@@ -4,7 +4,7 @@
 
 {% block content %}
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
-    <h1>Incarichi — {{ gruppo.nome }} ({{ gruppo.codice }})</h1>
+    <h1 class="mb-0">Incarichi — {{ gruppo.nome }} ({{ gruppo.codice }})</h1>
     <a
       href="?{% if not storico %}storico=1{% endif %}"
       class="btn-outline theme-secondary btn-sm"
@@ -14,11 +14,11 @@
   </div>
 
   <div class="table-responsive">
-  <table class="table table-sm">
+  <table class="table sm:table-stacked table-sm">
     <thead>
       <tr>
-        <th>Anno</th>
         <th>Capo</th>
+        <th>Anno</th>
         <th>Unità</th>
         <th>Funzione</th>
         <th>Origine</th>
@@ -29,23 +29,25 @@
     <tbody>
       {% for incarico in incarichi %}
         <tr>
-          <td>{{ incarico.anno_scout }}</td>
           <td>{{ incarico.capo }}</td>
+          <td>{{ incarico.anno_scout }}</td>
           <td>{{ incarico.codice_unita }} {{ incarico.nome_unita }}</td>
           <td>{{ incarico.get_funzione_display }}</td>
           <td>{{ incarico.get_origine_display }}</td>
-          <td>{{ incarico.cessato_il|default:"—" }}</td>
+          <td>{{ incarico.cessato_il|date:"d/m/Y"|default:"—" }}</td>
           <td>
             {% if incarico.pk in cessabili %}
               <form method="post" action="{% url 'anagrafica:cessa_incarico' incarico.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="btn-sm btn-outline theme-danger">Cessa</button>
+                <button type="submit" class="btn-sm btn-outline theme-danger"
+                        data-conferma="L'incarico si chiude oggi, resta nello storico e non si può riaprire: per ridarlo va assegnato di nuovo.{% if incarico.funzione == "CAPO_GRUPPO" %} Si chiude anche l'accesso da capogruppo.{% endif %} Parte un'email al gruppo di censimento e alla Segreteria."
+                        data-conferma-titolo="Cessare l'incarico?">Cessa</button>
               </form>
             {% endif %}
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="7">Nessun incarico.</td></tr>
+        <tr><td colspan="7">Nessun incarico. Arrivano dall'autorizzazione, oppure si aggiungono con «Assegna incarico».</td></tr>
       {% endfor %}
     </tbody>
   </table>

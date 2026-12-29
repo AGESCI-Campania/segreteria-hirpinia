@@ -5,8 +5,10 @@ import datetime
 
 import pytest
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.forms import modelform_factory
 
 from apps.accounts.models import Delega, Ruolo, TipoUtente, Utente
+from apps.organizzazione.forms import GruppoAdminForm
 from apps.organizzazione.gruppi import (
     crea_gruppo,
     disattiva_gruppo,
@@ -171,6 +173,21 @@ class TestModificaDatiGruppo:
         estraneo = _persona("estraneo@campania.agesci.it")
         with pytest.raises(PermissionDenied):
             modifica_dati_gruppo(utente=estraneo, gruppo=gruppo, **self._dati())
+
+    def test_iban_nuovo_non_valido_rifiutato_senza_scriverlo(self, segreteria, gruppo):
+        with pytest.raises(ValidationError) as errore:
+            modifica_dati_gruppo(utente=segreteria, gruppo=gruppo, **self._dati(iban="IT00NUOVO"))
+        assert "IT00NUOVO" not in str(errore.value)
+        gruppo.refresh_from_db()
+        assert gruppo.iban == ""
+
+    def test_form_di_admin_con_il_vecchio_iban(self, gruppo):
+        gruppo.iban = "IT00VECCHIO"
+        gruppo.save()
+        modulo = modelform_factory(Gruppo, form=GruppoAdminForm, fields=["nome", "iban"])
+        assert modulo({"nome": "ALTRO", "iban": "IT00VECCHIO"}, instance=gruppo).is_valid()
+        errori = modulo({"nome": "ALTRO", "iban": "IT00NUOVO"}, instance=gruppo).errors
+        assert "iban" in errori and "IT00NUOVO" not in str(errori)
 
     def test_iban_e_intestazione_conto_salvati(self, segreteria, gruppo):
         risultato = modifica_dati_gruppo(

@@ -7,7 +7,7 @@
 
   {% include "anagrafica/_tab_visualizza_anagrafica.html" with tab_attiva="registro" %}
   <div class="table-responsive">
-  <table data-paginata class="table">
+  <table data-paginata class="table sm:table-stacked">
     <thead>
       <tr>
         <th>Eseguita il</th>
@@ -22,7 +22,7 @@
     <tbody>
       {% for esportazione in esportazioni %}
         <tr>
-          <td>{{ esportazione.eseguita_il }}</td>
+          <td>{{ esportazione.eseguita_il|date:"d/m/Y H:i" }}</td>
           <td>{{ esportazione.anno_scout }}</td>
           <td>{{ esportazione.utente|default:"—" }}</td>
           <td>{{ esportazione.get_profilo_colonne_display }}</td>

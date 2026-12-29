@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block page_title %}Visualizza anagrafica{% endblock %}
 
@@ -16,8 +17,8 @@
       {% comment %}
         Il token serve solo alle due esportazioni (formmethod="post"): il
         campo resta disabled di default per non finire nella querystring
-        della ricerca GET (che non ne ha bisogno), e viene riabilitato via
-        JS solo per l'invio che lo richiede davvero.
+        della ricerca GET (che non ne ha bisogno), e viene riabilitato da
+        esportazione-anagrafica.js solo per l'invio che lo richiede davvero.
       {% endcomment %}
       <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}" disabled>
       <div class="row">
@@ -41,13 +42,6 @@
         </button>
       {% endif %}
     </form>
-    <script>
-      document.querySelectorAll('#form-esportazione-anagrafica [data-esporta]').forEach(function (bottone) {
-        bottone.addEventListener('click', function () {
-          document.querySelector('#form-esportazione-anagrafica [name="csrfmiddlewaretoken"]').disabled = false;
-        });
-      });
-    </script>
 
     {% if righe_tabella is not None %}
       <p class="fg-2">
@@ -56,7 +50,7 @@
         Nei file esportati c'è una riga per ogni incarico.
       </p>
       <div class="table-responsive">
-        <table class="table table-sm table-striped">
+        <table class="table sm:table-stacked table-sm table-striped">
           <thead>
             <tr>
               {% for etichetta in intestazioni %}
@@ -79,4 +73,9 @@
       </div>
     {% endif %}
   {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/esportazione-anagrafica.js' %}" defer></script>
 {% endblock %}

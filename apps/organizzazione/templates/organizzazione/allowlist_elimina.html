@@ -7,9 +7,11 @@
 
   <p>Confermi l'eliminazione della voce <strong>{{ voce.email }}</strong> → {{ voce.codice_gruppo }}?</p>
 
+  <p class="fg-2">Si toglie solo la voce: un account già creato resta.</p>
+
   <form method="post">
     {% csrf_token %}
     <button type="submit" class="btn-solid theme-danger">Elimina</button>
-    <a href="{% url 'organizzazione:allowlist_lista' %}" class="btn-solid theme-secondary">Annulla</a>
+    <a href="{% url 'organizzazione:allowlist_lista' %}" class="btn-outline theme-secondary">Annulla</a>
   </form>
 {% endblock %}

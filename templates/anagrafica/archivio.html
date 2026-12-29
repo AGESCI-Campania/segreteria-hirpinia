@@ -18,12 +18,11 @@
   </form>
 
   <div class="table-responsive">
-  <table data-paginata class="table table-sm">
+  <table data-paginata class="table sm:table-stacked table-sm">
     <thead>
       <tr>
+        <th>Capo</th>
         <th>Codice socio</th>
-        <th>Cognome</th>
-        <th>Nome</th>
         <th>Ultimo gruppo</th>
         <th>Ultimo anno</th>
         <th>Disattivato il</th>
@@ -32,15 +31,14 @@
     <tbody>
       {% for capo in capi %}
         <tr>
+          <td>{{ capo.cognome }} {{ capo.nome }}</td>
           <td>{{ capo.codice_socio }}</td>
-          <td>{{ capo.cognome }}</td>
-          <td>{{ capo.nome }}</td>
           <td>{{ capo.ultimo_gruppo|default:"—" }}</td>
           <td>{{ capo.ultimo_anno|default:"—" }}</td>
           <td>{{ capo.data_disattivazione|date:"d/m/Y"|default:"—" }}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="6">Nessun capo in archivio.</td></tr>
+        <tr><td colspan="5">Nessun capo in archivio.</td></tr>
       {% endfor %}
     </tbody>
   </table>

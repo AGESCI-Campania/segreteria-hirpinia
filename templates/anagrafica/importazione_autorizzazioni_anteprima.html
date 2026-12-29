@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block page_title %}Import autorizzazioni{% endblock %}
 
@@ -14,7 +15,7 @@
         {{ field.errors }}
       </div>
     {% endfor %}
-    <button type="submit" class="btn-solid theme-primary">Analizza file</button>
+    <button type="submit" class="{% if piano %}btn-outline{% else %}btn-solid{% endif %} theme-primary">Analizza file</button>
   </form>
 
   {% if piano %}
@@ -68,21 +69,21 @@
     {% if piano.anomalie %}
       <h3>Anomalie</h3>
       <div class="table-responsive">
-      <table class="table table-sm">
+      <table class="table sm:table-stacked table-sm">
         <thead>
           <tr>
+            <th>Dettaglio</th>
             <th>Livello</th>
             <th>Campo</th>
-            <th>Dettaglio</th>
             <th>Codice socio</th>
           </tr>
         </thead>
         <tbody>
           {% for anomalia in piano.anomalie %}
             <tr>
+              <td>{{ anomalia.dettaglio }}</td>
               <td>{{ anomalia.livello }}</td>
               <td>{{ anomalia.campo }}</td>
-              <td>{{ anomalia.dettaglio }}</td>
               <td>{{ anomalia.codice_socio }}</td>
             </tr>
           {% endfor %}
@@ -96,11 +97,10 @@
       <button type="submit" class="btn-solid theme-success">Conferma importazione</button>
       <p class="fg-2 mt-3" id="conferma-in-corso" hidden>Importazione in corso, può servire qualche secondo…</p>
     </form>
-    <script>
-      document.getElementById('form-conferma').addEventListener('submit', function () {
-        this.querySelector('button').disabled = true;
-        document.getElementById('conferma-in-corso').hidden = false;
-      });
-    </script>
   {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  {{ block.super }}
+  <script src="{% static 'js/importazione-conferma.js' %}" defer></script>
 {% endblock %}

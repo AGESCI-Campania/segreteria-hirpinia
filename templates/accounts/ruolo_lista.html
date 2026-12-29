@@ -4,11 +4,11 @@
 
 {% block content %}
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
-    <h1>Ruoli amministrativi</h1>
-    <div>
+    <h1 class="mb-0">Ruoli amministrativi</h1>
+    <div class="d-flex flex-wrap gap-3">
       <a href="{% url 'accounts:ruolo_assegna_cerca' %}" class="btn-solid theme-primary">Aggiungi ruolo</a>
       {% if puo_invitare %}
-        <a href="{% url 'accounts:invito_crea' %}" class="btn-solid theme-primary">Nuovo invito</a>
+        <a href="{% url 'accounts:invito_crea' %}" class="btn-outline theme-primary">Nuovo invito</a>
       {% endif %}
       {% if puo_vedere_inviti %}
         <a href="{% url 'accounts:invito_lista' %}" class="btn-outline theme-secondary">
@@ -23,7 +23,7 @@
     a mano.
   </p>
   <div class="table-responsive">
-  <table class="table">
+  <table class="table sm:table-stacked">
     <thead>
       <tr>
         <th>Utente</th>
@@ -39,11 +39,13 @@
           <td>{{ ruolo.utente }}</td>
           <td>{{ ruolo.get_tipo_display }}</td>
           <td>{{ ruolo.gruppo|default:"—" }}</td>
-          <td>{{ ruolo.data_inizio }}</td>
+          <td>{{ ruolo.data_inizio|date:"d/m/Y" }}</td>
           <td>
             <form method="post" action="{% url 'accounts:ruolo_revoca' ruolo.pk %}">
               {% csrf_token %}
-              <button type="submit" class="btn-outline theme-danger btn-sm">Revoca</button>
+              <button type="submit" class="btn-outline theme-danger btn-sm"
+                      data-conferma="{{ ruolo.utente }} perde subito il ruolo «{{ ruolo.get_tipo_display }}» e si chiudono anche le deleghe che ne derivano. Per ridarlo va assegnato di nuovo."
+                      data-conferma-titolo="Revocare il ruolo?">Revoca</button>
             </form>
           </td>
         </tr>

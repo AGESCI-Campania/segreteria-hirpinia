@@ -4,14 +4,15 @@
 
 {% block content %}
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
-    <h1>Gruppi</h1>
+    <h1 class="mb-0">Gruppi</h1>
     <a href="{% url 'organizzazione:gruppo_crea' %}" class="btn-solid theme-primary">Nuovo gruppo</a>
   </div>
-  <table class="table">
+  <div class="table-responsive">
+  <table class="table sm:table-stacked">
     <thead>
       <tr>
-        <th>Codice</th>
         <th>Nome</th>
+        <th>Codice</th>
         <th>Stato ({{ anno_corrente }})</th>
         <th></th>
       </tr>
@@ -19,27 +20,27 @@
     <tbody>
       {% for gruppo in gruppi %}
         <tr>
-          <td>{{ gruppo.codice }}</td>
           <td>
             <a href="{% url 'organizzazione:gruppo_gestione' gruppo.codice %}">{{ gruppo.nome }}</a>
           </td>
+          <td>{{ gruppo.codice }}</td>
           <td>
             {% if gruppo.is_comitato_zona %}
               —
             {% elif gruppo.attivo_anno_corrente %}
-              Attivo
+              <span class="badge theme-success">Attivo</span>
             {% else %}
-              Non attivo
+              <span class="badge theme-secondary">Non attivo</span>
             {% endif %}
           </td>
           <td>
             {% if not gruppo.is_comitato_zona %}
               {% if gruppo.attivo_anno_corrente %}
-                <a href="{% url 'organizzazione:gruppo_disattiva' gruppo.codice %}" class="btn-sm btn-solid theme-danger">
+                <a href="{% url 'organizzazione:gruppo_disattiva' gruppo.codice %}" class="btn-sm btn-outline theme-danger">
                   Disattiva
                 </a>
               {% else %}
-                <a href="{% url 'organizzazione:gruppo_riattiva' gruppo.codice %}" class="btn-sm btn-solid theme-secondary">
+                <a href="{% url 'organizzazione:gruppo_riattiva' gruppo.codice %}" class="btn-sm btn-outline theme-secondary">
                   Riattiva
                 </a>
               {% endif %}
@@ -51,4 +52,5 @@
       {% endfor %}
     </tbody>
   </table>
+  </div>
 {% endblock %}

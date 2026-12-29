@@ -5,12 +5,12 @@
 {% block content %}
   <h1>Deleghe di Zona</h1>
   <div class="table-responsive">
-  <table class="table">
+  <table class="table sm:table-stacked">
     <thead>
       <tr>
-        <th>Delegante</th>
-        <th>Ruolo</th>
         <th>Delegato</th>
+        <th>Ruolo</th>
+        <th>Delegante</th>
         <th>Scadenza</th>
         <th>Stato</th>
         <th></th>
@@ -19,16 +19,18 @@
     <tbody>
       {% for delega in deleghe %}
         <tr>
-          <td>{{ delega.delegante }}</td>
-          <td>{{ delega.ruolo }}</td>
           <td>{{ delega.delegato }}</td>
-          <td>{{ delega.data_fine }}</td>
-          <td>{% if delega.attiva %}Attiva{% else %}Revocata{% endif %}</td>
+          <td>{{ delega.ruolo }}</td>
+          <td>{{ delega.delegante }}</td>
+          <td>{{ delega.data_fine|date:"d/m/Y" }}</td>
+          <td>{% if delega.attiva %}<span class="badge theme-success">Attiva</span>{% else %}<span class="badge theme-secondary">Revocata</span>{% endif %}</td>
           <td>
             {% if delega.attiva %}
               <form method="post" action="{% url 'accounts:delega_revoca' delega.pk %}">
                 {% csrf_token %}
-                <button type="submit" class="btn-outline theme-danger btn-sm">Revoca</button>
+                <button type="submit" class="btn-outline theme-danger btn-sm"
+                        data-conferma="{{ delega.delegato }} perde subito l'accesso dato da questa delega e chi l'ha concessa riceve un'email. Non si può riattivare: serve una nuova delega."
+                        data-conferma-titolo="Revocare la delega?">Revoca</button>
               </form>
             {% endif %}
           </td>

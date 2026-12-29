@@ -9,6 +9,7 @@
       <p>Inserisci l'indirizzo email: se censito, riceverai un nuovo codice.</p>
       <form method="post">
         {% csrf_token %}
+        {{ form.non_field_errors }}
         {% for field in form %}
           <div class="form-field mb-5">
             {{ field.label_tag }}

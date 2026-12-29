@@ -5,19 +5,19 @@
 
 {% block content %}
   <div class="d-flex flex-wrap justify-content-between align-items-center mb-5 gap-3">
-    <h1>Importa</h1>
-    <div>
-      <a href="{% url 'anagrafica:importazione_anteprima' %}" class="btn-solid theme-primary me-3">
+    <h1 class="mb-0">Importa</h1>
+    <div class="d-flex flex-wrap gap-3">
+      <a href="{% url 'anagrafica:importazione_anteprima' %}" class="btn-solid theme-primary">
         Importa anagrafica soci
       </a>
-      <a href="{% url 'anagrafica:importazione_autorizzazioni_anteprima' %}" class="btn-solid theme-primary">
+      <a href="{% url 'anagrafica:importazione_autorizzazioni_anteprima' %}" class="btn-outline theme-primary">
         Importa autorizzazioni
       </a>
     </div>
   </div>
 
   <div class="table-responsive">
-  <table class="table">
+  <table class="table sm:table-stacked">
     <thead>
       <tr>
         <th>Tipo</th>
@@ -30,9 +30,9 @@
     <tbody>
       {% for riga in righe %}
         <tr>
-          <td>{{ riga.tipo }}</td>
-          <td><a href="{{ riga.url_dettaglio }}">{{ riga.importazione.anno_scout }}</a></td>
-          <td>{{ riga.importazione.eseguita_il }}</td>
+          <td><a href="{{ riga.url_dettaglio }}">{{ riga.tipo }}</a></td>
+          <td>{{ riga.importazione.anno_scout }}</td>
+          <td>{{ riga.importazione.eseguita_il|date:"d/m/Y H:i" }}</td>
           <td>{{ riga.importazione.utente|default:"—" }}</td>
           <td>
             {% if riga.con_anomalie %}
