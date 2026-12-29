@@ -102,6 +102,7 @@ MIDDLEWARE = [
     "apps.accounts.audit.CatelloAuditlogMiddleware",
     "hijack.middleware.HijackUserMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "apps.core.middleware.CaratteriNulliMiddleware",
     "apps.pattuglie.middleware.ModuloPattuglieMiddleware",
     # Dopo MessageMiddleware: usa messages.info() per avvisare l'utente
     # disconnesso, quindi richiede request._messages già inizializzato.

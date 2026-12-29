@@ -365,3 +365,17 @@ def test_verbale_chiusura_per_mancanza_di_quorum(seduta, segreteria):
     testo = testo.replace("\n", " ")
     assert "la Presidenza dichiara chiusa l'Assemblea" in testo
     assert "Null'altro essendovi da deliberare" not in testo
+
+
+def test_titolo_troppo_lungo_o_con_caratteri_impossibili(assemblea, segreteria):
+    punto = odg.aggiungi_punto(assemblea, segreteria, "x" * 500)
+    sottopunto = odg.aggiungi_sottopunto(punto, segreteria, "Sottopunto")
+    for titolo in ("x" * 501, "a\x00b"):
+        for operazione in (
+            lambda t: odg.aggiungi_punto(assemblea, segreteria, t),
+            lambda t: odg.modifica_punto(punto, segreteria, titolo=t, testo=""),
+            lambda t: odg.aggiungi_sottopunto(punto, segreteria, t),
+            lambda t: odg.modifica_sottopunto(sottopunto, segreteria, t),
+        ):
+            with pytest.raises(ValidationError):
+                operazione(titolo)

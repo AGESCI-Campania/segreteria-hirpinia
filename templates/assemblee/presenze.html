@@ -99,7 +99,7 @@
                 <form method="post" action="{% url 'voto:codice_invia' assemblea.pk seduta.pk riga.pk %}" class="d-inline-flex gap-3 align-items-center">
                   {% csrf_token %}
                   <input type="hidden" name="next" value="{{ request.get_full_path }}#avente-{{ riga.pk }}">
-                  {% if not riga.email %}<input type="email" name="email" class="form-control form-control-sm" placeholder="Email" aria-label="Email di {{ riga }}" required>{% endif %}
+                  {% if not riga.email %}<input type="email" name="email" class="form-control form-control-sm" placeholder="Email" maxlength="254" aria-label="Email di {{ riga }}" required>{% endif %}
                   <button type="submit" class="btn-outline theme-primary btn-sm">{% if riga.email %}Invia di nuovo il codice{% else %}Salva e invia il codice{% endif %}</button>
                 </form>
                 <form method="post" action="{% url 'voto:codice_mostra' assemblea.pk seduta.pk riga.pk %}" class="d-inline">

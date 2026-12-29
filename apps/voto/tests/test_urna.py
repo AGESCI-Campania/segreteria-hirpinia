@@ -349,3 +349,12 @@ def test_pagine_con_affluenza(client, elezione, costituita, assemblea, segreteri
     assert stato["urne"][0]["attesi"] == 3 and "da_votare" not in stato["urne"][0]
     votazioni = client.get(f"{base}/votazioni/").content.decode()
     assert f'href="{base}/votazioni/{elezione.pk}/"' in votazioni and "Segui il voto" in votazioni
+
+
+def test_un_carattere_impossibile_nel_nome_scritto(elezione, costituita, assemblea, segreteria):
+    codice = _codice(costituita, assemblea, "Rossi", segreteria)
+    with pytest.raises(ValidationError) as errore:
+        urna.vota(codice.pk, elezione, [urna.Scelte(liberi=("Pia\x00Neri",))])
+    # Il messaggio non riporta mai la scelta.
+    assert "Pia" not in str(errore.value)
+    assert not Scheda.objects.exists() and not Votante.objects.exists()

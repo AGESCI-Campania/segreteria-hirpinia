@@ -1,6 +1,8 @@
 from django import forms
 from django.db.models import Case, When
 
+from apps.core.validatori import ANNO_MASSIMO, ANNO_MINIMO
+
 from .models import Campagna, TipologiaCampo
 
 
@@ -8,6 +10,10 @@ class CampagnaForm(forms.ModelForm):
     """La scrittura non passa da `form.save()`: la view estrae
     `cleaned_data` e chiama `apps.contributi.campagne.apri_campagna()`, unico
     punto autorizzato a creare una Campagna."""
+
+    anno = forms.IntegerField(min_value=ANNO_MINIMO, max_value=ANNO_MASSIMO)
+    budget = forms.DecimalField(max_digits=10, decimal_places=2, min_value=0)
+    tetto_per_partecipazione = forms.DecimalField(max_digits=10, decimal_places=2, min_value=0)
 
     class Meta:
         model = Campagna
@@ -45,12 +51,13 @@ class PartecipazioneManualeForm(forms.Form):
     quota_versata = forms.DecimalField(
         max_digits=10,
         decimal_places=2,
+        min_value=0,
         help_text=(
             "Precompilata dalla quota di default della tipologia, quando esiste; "
             "resta modificabile."
         ),
     )
-    note = forms.CharField(widget=forms.Textarea, required=False)
+    note = forms.CharField(widget=forms.Textarea, required=False, max_length=1000)
 
 
 class ImportazionePartecipazioniForm(forms.Form):

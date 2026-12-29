@@ -15,6 +15,8 @@ from django import forms
 
 from apps.anagrafica.forms import ChoiceFieldMultiploOpzionale
 from apps.anagrafica.models import Capo, IncaricoUnita
+from apps.core.richiesta import verifica_testo
+from apps.core.validatori import ANNO_MASSIMO, ANNO_MINIMO
 
 from .esportazione import RaggruppamentoEsportazione
 from .models import (
@@ -32,6 +34,7 @@ from .models import (
 class NotaCreaForm(forms.Form):
     beneficiario_codice_socio = forms.CharField(
         required=False,
+        max_length=20,
         label="Codice socio del beneficiario",
         help_text="Lascia vuoto per creare la nota per te stesso. Compilabile solo da chi gestisce le note.",
     )
@@ -41,9 +44,11 @@ class NotaCreaForm(forms.Form):
     incarico = forms.ModelChoiceField(
         queryset=IncaricoUnita.objects.none(), required=False, label="Incarico"
     )
-    incarico_altro = forms.CharField(required=False, label="Altro incarico (se non in elenco)")
-    iban = forms.CharField(required=False, label="IBAN")
-    intestatario_iban = forms.CharField(required=False, label="Intestatario IBAN")
+    incarico_altro = forms.CharField(
+        required=False, max_length=100, label="Altro incarico (se non in elenco)"
+    )
+    iban = forms.CharField(required=False, max_length=34, label="IBAN")
+    intestatario_iban = forms.CharField(required=False, max_length=150, label="Intestatario IBAN")
 
     def __init__(self, *args, incarichi_disponibili=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -78,8 +83,10 @@ class RigaSpesaDocumentaleForm(forms.Form):
         label="Categoria",
     )
     data_spesa = forms.DateField(label="Data", widget=forms.DateInput(attrs={"type": "date"}))
-    descrizione = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 2}))
-    tratta_testo = forms.CharField(required=False, label="Tratta (da/a)")
+    descrizione = forms.CharField(
+        required=False, max_length=1000, widget=forms.Textarea(attrs={"rows": 2})
+    )
+    tratta_testo = forms.CharField(required=False, max_length=200, label="Tratta (da/a)")
     importo = forms.DecimalField(
         max_digits=8, decimal_places=2, min_value=Decimal("0.01"), label="Importo"
     )
@@ -108,14 +115,16 @@ class RigaSpesaAutoForm(forms.Form):
     localita_arrivo = forms.ModelChoiceField(
         queryset=Localita.objects.all(), widget=forms.HiddenInput, label="Arrivo"
     )
-    targa = forms.CharField(required=False, label="Targa")
+    targa = forms.CharField(required=False, max_length=15, label="Targa")
     passeggeri_codici_socio = forms.CharField(
         required=False,
+        max_length=200,
         label="Altri passeggeri censiti",
         help_text="Codici socio separati da virgola. Non includere te stesso: il conducente non ha una riga propria.",
     )
     passeggeri_nomi_liberi = forms.CharField(
         required=False,
+        max_length=1000,
         label="Altri passeggeri non censiti",
         help_text="Nomi separati da virgola.",
     )
@@ -137,7 +146,10 @@ class RigaSpesaAutoForm(forms.Form):
         return capi
 
     def clean_passeggeri_nomi_liberi(self) -> list[str]:
-        return _lista_valori(self.cleaned_data["passeggeri_nomi_liberi"])
+        nomi = _lista_valori(self.cleaned_data["passeggeri_nomi_liberi"])
+        for nome in nomi:
+            verifica_testo(nome, 150, campo="Nome di un passeggero")
+        return nomi
 
 
 class RigaDuplicaForm(forms.Form):
@@ -149,6 +161,7 @@ class RigaDuplicaForm(forms.Form):
 class RespingiNotaForm(forms.Form):
     causale = forms.CharField(
         label="Causale del respingimento",
+        max_length=1000,
         widget=forms.Textarea(attrs={"rows": 3}),
         help_text="Obbligatoria in ogni caso: un respingimento senza causale non è possibile.",
     )
@@ -163,7 +176,11 @@ class RilievoNotaForm(forms.Form):
     riga = forms.ModelChoiceField(
         queryset=RigaSpesa.objects.none(), label="Riga oggetto del rilievo"
     )
-    testo = forms.CharField(label="Motivo del rilievo", widget=forms.Textarea(attrs={"rows": 3}))
+    testo = forms.CharField(
+        label="Motivo del rilievo",
+        max_length=1000,
+        widget=forms.Textarea(attrs={"rows": 3}),
+    )
 
     def __init__(self, *args, righe=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -176,7 +193,9 @@ class LiquidaNotaForm(forms.Form):
     sono valorizzati qui, da chi liquida (segreteria/RdZ/admin) — nessun
     percorso li valorizzava prima, il PDF li mostrava vuoti."""
 
-    anno_liquidazione = forms.IntegerField(label="Anno di liquidazione", min_value=2000)
+    anno_liquidazione = forms.IntegerField(
+        label="Anno di liquidazione", min_value=ANNO_MINIMO, max_value=ANNO_MASSIMO
+    )
     modalita_pagamento = forms.ChoiceField(
         label="Modalità di pagamento", choices=ModalitaPagamento.choices
     )
@@ -186,6 +205,7 @@ class LiquidaNotaForm(forms.Form):
     riferimento_tracciabilita = forms.CharField(
         label="Riferimento di tracciabilità",
         required=False,
+        max_length=100,
         help_text="Es. CRO del bonifico. Obbligatorio se la modalità è bonifico.",
     )
 
@@ -254,7 +274,9 @@ class EsportazioneNoteForm(forms.Form):
 
     FORMATO_CHOICES = [("csv", "CSV"), ("xlsx", "XLSX")]
 
-    anno_liquidazione = forms.IntegerField(label="Anno di liquidazione", min_value=2000)
+    anno_liquidazione = forms.IntegerField(
+        label="Anno di liquidazione", min_value=ANNO_MINIMO, max_value=ANNO_MASSIMO
+    )
     raggruppamento = forms.ChoiceField(
         label="Raggruppamento", choices=RaggruppamentoEsportazione.choices
     )

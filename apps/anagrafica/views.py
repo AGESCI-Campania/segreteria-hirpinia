@@ -133,7 +133,13 @@ class ImportazioneAnteprimaView(RuoloRequiredMixin, View):
             return render(request, self.template_name, {"form": form})
 
         file = form.cleaned_data["file"]
-        testo = file.read().decode("utf-8-sig")
+        try:
+            testo = file.read().decode("utf-8-sig")
+        except UnicodeDecodeError:
+            testo = ""
+        if not testo or "\x00" in testo:
+            form.add_error("file", "Il file non è un CSV leggibile: scaricalo di nuovo.")
+            return render(request, self.template_name, {"form": form})
         risultato = parse_csv(io.StringIO(testo))
         piano = costruisci_piano(risultato)
 
@@ -249,7 +255,7 @@ class ImportazioneDettaglioView(RuoloRequiredMixin, View):
     template_name = "anagrafica/importazione_dettaglio.html"
 
     def get(self, request, pk):
-        importazione = ImportazioneCSV.objects.select_related("utente").get(pk=pk)
+        importazione = get_object_or_404(ImportazioneCSV.objects.select_related("utente"), pk=pk)
         return render(request, self.template_name, {"importazione": importazione})
 
 
@@ -260,7 +266,7 @@ class ImportazioneReportCSVView(RuoloRequiredMixin, View):
     ruoli_ammessi = RUOLI_IMPORT_ANAGRAFICA
 
     def get(self, request, pk):
-        importazione = ImportazioneCSV.objects.get(pk=pk)
+        importazione = get_object_or_404(ImportazioneCSV, pk=pk)
         response = HttpResponse(content_type="text/csv")
         response["Content-Disposition"] = (
             f'attachment; filename="importazione_{importazione.pk}_report.csv"'

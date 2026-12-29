@@ -5,6 +5,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.decorators import method_decorator
@@ -16,6 +17,7 @@ from apps.assemblee import elenco
 from apps.assemblee.models import Assemblea, AventeDiritto, Seduta, Votazione
 from apps.assemblee.permessi import assemblee_visibili, puo_operare
 from apps.core.mixins import BreadcrumbExtraMixin
+from apps.core.richiesta import id_o_404, interi_validi
 
 from . import codici, etichetta, postazioni, scrutinio, sistema
 
@@ -52,7 +54,7 @@ def _torna(request, seduta: Seduta):
     if destinazione and url_has_allowed_host_and_scheme(
         destinazione, allowed_hosts={request.get_host()}
     ):
-        return redirect(destinazione)
+        return HttpResponseRedirect(destinazione)
     return redirect(reverse("assemblee:presenze", args=[seduta.assemblea_id, seduta.pk]))
 
 
@@ -181,10 +183,8 @@ class ApriUrneView(LoginRequiredMixin, View):
 
     def post(self, request, pk, seduta_pk):
         seduta = get_object_or_404(Seduta, pk=seduta_pk, assemblea_id=pk)
-        scelte = request.POST.getlist("votazioni")
-        votazioni = list(
-            Votazione.objects.filter(seduta=seduta, pk__in=[v for v in scelte if v.isdigit()])
-        )
+        scelte = interi_validi(request.POST.getlist("votazioni"))
+        votazioni = list(Votazione.objects.filter(seduta=seduta, pk__in=scelte))
         try:
             scrutinio.apri_urne(seduta, votazioni, request.user)
         except ValidationError as errore:
@@ -245,7 +245,9 @@ class NomiScrittiView(LoginRequiredMixin, BreadcrumbExtraMixin, View):
         avente = None
         if scelta and scelta != "nullo":
             avente = get_object_or_404(
-                AventeDiritto, pk=scelta, assemblea_id=votazione.seduta.assemblea_id
+                AventeDiritto,
+                pk=id_o_404(scelta),
+                assemblea_id=votazione.seduta.assemblea_id,
             )
         if not scelta:
             messages.error(request, "Scegli un avente diritto oppure «nullo».")
@@ -299,7 +301,9 @@ class SeggiView(LoginRequiredMixin, BreadcrumbExtraMixin, View):
         extra: dict = {}
         try:
             if "disattiva" in request.POST:
-                postazione = get_object_or_404(seduta.postazioni, pk=request.POST.get("disattiva"))
+                postazione = get_object_or_404(
+                    seduta.postazioni, pk=id_o_404(request.POST.get("disattiva"))
+                )
                 postazioni.disattiva(postazione, request.user)
                 messages.success(request, f"{postazione} disattivata.")
             else:

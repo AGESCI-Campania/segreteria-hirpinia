@@ -245,7 +245,7 @@ class Evento(models.Model):
         return self.nome
 
     def clean(self) -> None:
-        if self.data_fine and self.data_fine < self.data_inizio:
+        if self.data_inizio and self.data_fine and self.data_fine < self.data_inizio:
             raise ValidationError(
                 {"data_fine": "La data di fine non può precedere la data di inizio."}
             )
@@ -420,8 +420,9 @@ class NotaSpese(FSMModelMixin, models.Model):
         if self.iban:
             try:
                 valida_iban(self.iban)
-            except ValidationError as errore:
-                errori["iban"] = str(errore.message)
+            except ValidationError:
+                # Il messaggio di valida_iban() riporta l'IBAN: mai mostrarlo.
+                errori["iban"] = "IBAN non valido: verificare formato e codice paese."
         if errori:
             raise ValidationError(errori)
 

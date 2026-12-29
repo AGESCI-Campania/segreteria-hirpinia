@@ -18,6 +18,16 @@ def messaggio_utente(exc: Exception) -> str:
     return _pulisci(grezzo)
 
 
+def errori_form(form) -> str:
+    """Gli errori di un form in una frase, con l'etichetta del campo: per le
+    pagine che, invece di rimostrare il form, tornano indietro con un avviso."""
+    parti = []
+    for campo, errori in form.errors.items():
+        testo = " ".join(errori)
+        parti.append(f"{form[campo].label}: {testo}" if campo in form.fields else testo)
+    return " ".join(parti)
+
+
 def messaggi_per_campo(exc: Exception) -> dict[str, str] | None:
     """Se `exc` porta un dizionario di errori per-campo (es.
     `Partecipazione.clean()`), restituisce `{campo: messaggio_pulito}`.

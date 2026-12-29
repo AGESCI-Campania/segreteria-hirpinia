@@ -316,3 +316,14 @@ class TestPartecipazioneInserisciErroriCampo:
         form = response.context["form"]
         assert "__all__" in form.errors
         assert "data_inizio" not in form.errors
+
+
+@pytest.mark.parametrize("nome", ["falso.xlsx", "falso.csv"])
+def test_un_file_illeggibile_da_un_messaggio_sul_campo(client, campagna, cg_gruppo, nome):
+    client.force_login(cg_gruppo)
+    risposta = client.post(
+        f"/contributi/campagne/{campagna.pk}/partecipazioni/importa/",
+        {"file": SimpleUploadedFile(nome, b"\xff\xfe non un foglio")},
+    )
+    assert risposta.status_code == 200
+    assert "leggibile" in risposta.context["form"].errors["file"][0]

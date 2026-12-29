@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth.password_validation import validate_password
 
+from apps.core.validatori import EMAIL_ACCOUNT_MASSIMA, EMAIL_MASSIMA
+
 from .models import Ruolo, Utente
 
 
@@ -11,7 +13,7 @@ class PreferenzeUtenteForm(forms.ModelForm):
 
 
 class AttivazioneForm(forms.Form):
-    email = forms.EmailField(widget=forms.HiddenInput)
+    email = forms.EmailField(widget=forms.HiddenInput, max_length=EMAIL_MASSIMA)
     codice = forms.CharField(max_length=8, label="Codice ricevuto via email")
     password1 = forms.CharField(widget=forms.PasswordInput, label="Nuova password")
     password2 = forms.CharField(widget=forms.PasswordInput, label="Conferma password")
@@ -30,7 +32,7 @@ class AttivazioneForm(forms.Form):
 
 
 class RecuperoOtpForm(forms.Form):
-    email = forms.EmailField(label="Indirizzo email")
+    email = forms.EmailField(label="Indirizzo email", max_length=EMAIL_MASSIMA)
 
 
 class RegistrazioneCapoForm(RecuperoOtpForm):
@@ -46,11 +48,13 @@ class RegistrazioneCapoForm(RecuperoOtpForm):
 
 class DelegaForm(forms.Form):
     ruolo = forms.ModelChoiceField(queryset=Ruolo.objects.none())
-    email_delegato = forms.EmailField(label="Email della persona da delegare")
+    email_delegato = forms.EmailField(
+        label="Email della persona da delegare", max_length=EMAIL_ACCOUNT_MASSIMA
+    )
     data_fine = forms.DateField(
         label="Scadenza della delega", widget=forms.DateInput(attrs={"type": "date"})
     )
-    note = forms.CharField(required=False, widget=forms.Textarea)
+    note = forms.CharField(required=False, widget=forms.Textarea, max_length=1000)
 
     def __init__(self, *args, ruoli_delegabili=None, **kwargs):
         super().__init__(*args, **kwargs)
@@ -63,7 +67,7 @@ class InvitoSingoloForm(forms.Form):
     solo nel flusso massivo da allowlist (`AllowlistInvitoMassivoView`), non
     più raggiungibile da qui."""
 
-    email = forms.EmailField(label="Email del destinatario")
+    email = forms.EmailField(label="Email del destinatario", max_length=EMAIL_ACCOUNT_MASSIMA)
     ruolo_proposto = forms.ChoiceField(
         label="Ruolo",
         choices=[(Ruolo.Tipo.ADMIN, "Amministratore"), (Ruolo.Tipo.SEGRETERIA, "Segreteria")],
@@ -81,7 +85,7 @@ class RuoloAssegnaForm(forms.Form):
         choices=[c for c in Ruolo.Tipo.choices if c[0] != Ruolo.Tipo.CG],
     )
     branca = forms.ChoiceField(choices=Ruolo.Branca.choices, required=False)
-    settore = forms.CharField(required=False)
+    settore = forms.CharField(required=False, max_length=100)
     data_fine = forms.DateField(
         label="Scadenza (opzionale)", required=False, widget=forms.DateInput(attrs={"type": "date"})
     )

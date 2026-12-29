@@ -19,6 +19,7 @@ from apps.accounts.models import Utente
 from apps.contributi.disattivazione_gruppo import conta_effetti_disattivazione
 from apps.core.messaggi import messaggio_utente
 from apps.core.mixins import BreadcrumbExtraMixin
+from apps.core.richiesta import interi_validi
 
 from .allowlist import crea_voce_allowlist, elimina_voce_allowlist
 from .forms import (
@@ -220,7 +221,7 @@ class AllowlistInvitoMassivoView(RuoloRequiredMixin, View):
     ruoli_ammessi = RUOLI_GESTIONE_GRUPPI
 
     def post(self, request):
-        pk_selezionati = {int(pk) for pk in request.POST.getlist("voce_id") if pk.isdigit()}
+        pk_selezionati = set(interi_validi(request.POST.getlist("voce_id")))
         # Ri-derivato qui, non fidandosi delle sole checkbox: un indirizzo
         # potrebbe aver effettuato l'accesso fra il caricamento della pagina
         # e l'invio del form.

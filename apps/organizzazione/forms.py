@@ -1,6 +1,16 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
+from apps.core.validatori import (
+    ANNO_MASSIMO,
+    ANNO_MINIMO,
+    EMAIL_ACCOUNT_MASSIMA,
+    FormatoSeCambiatoMixin,
+    valida_cap,
+    valida_codice_fiscale,
+    valida_provincia,
+)
+
 from .iban import valida_iban
 from .models import CODICE_ORDINALE_VALIDATOR, Gruppo
 
@@ -10,15 +20,23 @@ class GruppoCreaForm(forms.Form):
         label="Codice ordinale", max_length=8, validators=[CODICE_ORDINALE_VALIDATOR]
     )
     nome = forms.CharField(label="Nome", max_length=100)
-    email_istituzionale = forms.EmailField(label="Email istituzionale")
+    email_istituzionale = forms.EmailField(
+        label="Email istituzionale", max_length=EMAIL_ACCOUNT_MASSIMA
+    )
 
 
-class GruppoModificaForm(forms.ModelForm):
+class GruppoModificaForm(FormatoSeCambiatoMixin, forms.ModelForm):
     """`email_istituzionale` non è mai incluso: arriva solo da import (D-35).
     `iban`/`intestazione_conto`: dato bancario sensibile (CLAUDE.md), mai in
     log/messaggi di errore/export generici/viste di elenco — qui solo nel
     form di modifica, tracciato da django-auditlog (`Gruppo` già registrato,
     `apps/organizzazione/apps.py`)."""
+
+    formati = {
+        "cap": valida_cap,
+        "provincia": valida_provincia,
+        "codice_fiscale": valida_codice_fiscale,
+    }
 
     class Meta:
         model = Gruppo
@@ -53,16 +71,20 @@ class GruppoModificaForm(forms.ModelForm):
 
 
 class GruppoDisattivaForm(forms.Form):
-    motivo = forms.CharField(label="Motivazione", widget=forms.Textarea)
+    motivo = forms.CharField(label="Motivazione", widget=forms.Textarea, max_length=1000)
 
 
 class GruppoRiattivaForm(forms.Form):
-    anno_scout = forms.IntegerField(label="Anno associativo (anno di chiusura)")
-    motivo = forms.CharField(label="Motivazione", widget=forms.Textarea)
+    anno_scout = forms.IntegerField(
+        label="Anno associativo (anno di chiusura)",
+        min_value=ANNO_MINIMO,
+        max_value=ANNO_MASSIMO,
+    )
+    motivo = forms.CharField(label="Motivazione", widget=forms.Textarea, max_length=1000)
 
 
 class AllowlistCreaForm(forms.Form):
     codice_gruppo = forms.CharField(
         label="Codice gruppo", max_length=8, validators=[CODICE_ORDINALE_VALIDATOR]
     )
-    email = forms.EmailField(label="Email")
+    email = forms.EmailField(label="Email", max_length=EMAIL_ACCOUNT_MASSIMA)

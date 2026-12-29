@@ -7,7 +7,7 @@ from django.contrib.auth import login
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
-from django.http import Http404
+from django.http import Http404, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
@@ -18,6 +18,7 @@ from django.views.generic import FormView, ListView, TemplateView
 
 from apps.core.messaggi import messaggio_utente
 from apps.core.mixins import BreadcrumbExtraMixin
+from apps.core.richiesta import id_o_404
 
 from . import deleghe as deleghe_service
 from . import inviti as inviti_service
@@ -224,7 +225,7 @@ class CambiaRuoloView(LoginRequiredMixin, View):
             destinazione, allowed_hosts={request.get_host()}, require_https=request.is_secure()
         ):
             destinazione = reverse("core:home")
-        return redirect(destinazione)
+        return HttpResponseRedirect(destinazione)
 
 
 class DelegheListaView(RuoloRequiredMixin, ListView):
@@ -299,7 +300,7 @@ class DelegaRevocaView(RuoloRequiredMixin, View):
         return self.request.user.is_authenticated
 
     def post(self, request, pk):
-        delega = Delega.objects.select_related("ruolo").get(pk=pk)
+        delega = get_object_or_404(Delega.objects.select_related("ruolo"), pk=pk)
         e_titolare = delega.delegante_id == request.user.id
         e_segreteria = any(
             r.tipo in {Ruolo.Tipo.ADMIN, Ruolo.Tipo.SEGRETERIA} and not r.is_delega
@@ -346,7 +347,7 @@ class RuoloRevocaView(RuoloRequiredMixin, View):
     ruoli_ammessi_solo_diretti = True
 
     def post(self, request, pk):
-        ruolo = Ruolo.objects.select_related("utente").get(pk=pk)
+        ruolo = get_object_or_404(Ruolo.objects.select_related("utente"), pk=pk)
         ruoli_service.revoca_ruolo_esplicito(utente=request.user, ruolo=ruolo)
         messages.success(request, f"Ruolo revocato: {ruolo}.")
         return redirect(request.META.get("HTTP_REFERER") or reverse_lazy("accounts:ruolo_lista"))
@@ -405,7 +406,7 @@ class RuoloAssegnaView(BreadcrumbExtraMixin, RuoloRequiredMixin, View):
         ]
 
     def get(self, request):
-        utente_destinatario = get_object_or_404(Utente, pk=request.GET.get("utente_id"))
+        utente_destinatario = get_object_or_404(Utente, pk=id_o_404(request.GET.get("utente_id")))
         form = RuoloAssegnaForm()
         return render(
             request,
@@ -414,7 +415,7 @@ class RuoloAssegnaView(BreadcrumbExtraMixin, RuoloRequiredMixin, View):
         )
 
     def post(self, request):
-        utente_destinatario = get_object_or_404(Utente, pk=request.POST.get("utente_id"))
+        utente_destinatario = get_object_or_404(Utente, pk=id_o_404(request.POST.get("utente_id")))
         form = RuoloAssegnaForm(request.POST)
         contesto = {"form": form, "utente_destinatario": utente_destinatario}
         if not form.is_valid():

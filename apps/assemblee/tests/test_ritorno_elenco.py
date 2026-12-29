@@ -1,6 +1,7 @@
 """Dalle pagine del singolo avente (dati, qualifiche, trasferimento) si torna
 all'elenco con gli stessi filtri da cui si è partiti."""
 
+import datetime
 from urllib.parse import quote
 
 import pytest
@@ -143,3 +144,14 @@ class TestNuovoCapo:
             f"/assemblee/{avente.assemblea_id}/elenco/nuovo/", _nuovo_capo(avellino)
         )
         assert risposta.url == f"{_elenco(avente)}?gruppo={avellino.pk}"
+
+
+@pytest.mark.parametrize("next_", ["abc", "%00", "x y"])
+def test_un_ritorno_che_non_e_una_pagina_non_da_errore(client, segreteria, avente, next_):
+    client.force_login(segreteria)
+    seduta = avente.assemblea.sedute.create(convocazione=1, data=datetime.date(2026, 11, 22))
+    risposta = client.post(
+        f"/assemblee/{avente.assemblea_id}/sedute/{seduta.pk}/presenze/{avente.pk}/",
+        {"next": next_},
+    )
+    assert risposta.status_code in (302, 404)
