@@ -38,7 +38,10 @@
       {% endif %}
     {% endfor %}
 
-    <button type="submit" class="btn-solid theme-primary">Crea bozza</button>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Crea bozza</button>
+      <a href="{% url 'note_spese:nota_lista' %}" class="btn-outline theme-secondary">Annulla</a>
+    </div>
   </form>
 {% endblock %}
 

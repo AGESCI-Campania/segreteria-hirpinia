@@ -50,8 +50,10 @@
       {% endif %}
     {% endfor %}
 
-    <button type="submit" class="btn-solid theme-primary">Aggiungi</button>
-    <a href="{% url 'note_spese:nota_dettaglio' nota.pk %}" class="btn-outline theme-secondary">Annulla</a>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Aggiungi</button>
+      <a href="{% url 'note_spese:nota_dettaglio' nota.pk %}" class="btn-outline theme-secondary">Annulla</a>
+    </div>
   </form>
 {% endblock %}
 

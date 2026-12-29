@@ -12,6 +12,7 @@ from decimal import Decimal
 
 from agesci_theme.forms import SelectMultiploADiscesa
 from django import forms
+from django.utils.formats import number_format
 
 from apps.anagrafica.forms import ChoiceFieldMultiploOpzionale
 from apps.anagrafica.models import Capo, IncaricoUnita
@@ -166,15 +167,19 @@ class RespingiNotaForm(forms.Form):
     )
 
 
+class _RigaField(forms.ModelChoiceField):
+    def label_from_instance(self, riga) -> str:
+        importo = "" if riga.importo is None else f" — {number_format(riga.importo, 2)} €"
+        return f"{riga.categoria.nome} del {riga.data:%d/%m/%Y}{importo}"
+
+
 class RilievoNotaForm(forms.Form):
     """F6d: base comune a `richiedi_integrazione` (D-38, si sblocca solo con
     un nuovo allegato) e `richiedi_conferma` (si sblocca con un semplice
     assenso) — la view sceglie quale funzione di `transizioni.py` chiamare,
     il form valida solo riga e testo."""
 
-    riga = forms.ModelChoiceField(
-        queryset=RigaSpesa.objects.none(), label="Riga oggetto del rilievo"
-    )
+    riga = _RigaField(queryset=RigaSpesa.objects.none(), label="Riga oggetto del rilievo")
     testo = forms.CharField(
         label="Motivo del rilievo",
         max_length=1000,

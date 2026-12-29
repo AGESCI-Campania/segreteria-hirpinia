@@ -8,7 +8,7 @@
     <a href="{% url 'note_spese:nota_crea' %}" class="btn-solid theme-primary">Nuova nota</a>
   </div>
   <div class="table-responsive">
-  <table class="table table-sm">
+  <table class="table table-sm sm:table-stacked">
     <thead>
       <tr>
         <th>Numero</th>
@@ -26,11 +26,11 @@
           <td>{{ nota.beneficiario }}</td>
           <td>{{ nota.evento }}</td>
           <td>{{ nota.gruppo_censimento }}</td>
-          <td>{{ nota.get_stato_display }}</td>
+          <td>{% include "note_spese/_stato.html" %}</td>
           <td>{{ nota.centro_costo|default:"—" }}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="6">Nessuna nota spese.</td></tr>
+        <tr><td colspan="6">Nessuna nota spese. Per chiedere un rimborso creane una con «Nuova nota».</td></tr>
       {% endfor %}
     </tbody>
   </table>

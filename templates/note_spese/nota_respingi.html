@@ -4,6 +4,7 @@
 
 {% block content %}
   <h1>Respingi nota spese {{ nota.numero|default:nota.pk }}</h1>
+  <p>La causale arriva al beneficiario per email. Una nota respinta non torna più in verifica.</p>
 
   {% if form.non_field_errors %}
     {{ form.non_field_errors }}
@@ -15,10 +16,13 @@
       <div class="form-field mb-5">
         {{ field.label_tag }}
         {{ field }}
+        {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
         {{ field.errors }}
       </div>
     {% endfor %}
-    <button type="submit" class="btn-solid theme-danger">Respingi</button>
-    <a href="{% url 'note_spese:nota_dettaglio' nota.pk %}" class="btn-outline theme-secondary">Annulla</a>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-danger">Respingi</button>
+      <a href="{% url 'note_spese:nota_dettaglio' nota.pk %}" class="btn-outline theme-secondary">Annulla</a>
+    </div>
   </form>
 {% endblock %}

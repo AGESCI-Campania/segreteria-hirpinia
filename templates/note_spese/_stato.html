@@ -1,0 +1,5 @@
+{% comment %}
+Stato di una nota spese, sempre con lo stesso colore: {% include "note_spese/_stato.html" %}
+(serve `nota` nel contesto).
+{% endcomment %}
+<span class="badge theme-{% if nota.stato == "INVIATA" %}info{% elif nota.stato == "IN_VERIFICA" %}primary{% elif nota.stato == "DA_INTEGRARE" or nota.stato == "DA_CONFERMARE" %}warning{% elif nota.stato == "APPROVATA" or nota.stato == "AUTORIZZATA_RDZ" or nota.stato == "LIQUIDATA" %}success{% elif nota.stato == "RESPINTA" %}danger{% else %}secondary{% endif %}">{{ nota.get_stato_display }}</span>

@@ -18,7 +18,7 @@
   <div class="alert theme-info" role="note"><p class="mb-0">Le eccezioni sono segnalazioni, non blocchi: approvazione e liquidazione restano possibili anche in loro presenza.</p></div>
 
   <div class="table-responsive">
-  <table class="table table-sm">
+  <table class="table table-sm sm:table-stacked">
     <thead>
       <tr>
         <th>Numero</th>
@@ -38,7 +38,7 @@
           </td>
           <td>{{ riga.nota.beneficiario }}</td>
           <td>{{ riga.nota.evento }}</td>
-          <td>{{ riga.nota.get_stato_display }}</td>
+          <td>{% include "note_spese/_stato.html" with nota=riga.nota %}</td>
           <td>
             {% if riga.incarico_non_strutturato %}
               {% ag_chip 'Incarico "Altro"' variant="warning" %}
