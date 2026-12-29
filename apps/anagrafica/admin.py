@@ -3,6 +3,7 @@ from django.contrib import admin
 from .models import (
     Capo,
     CensimentoCapo,
+    DecisioneTirocinio,
     EsportazioneAnagrafica,
     FileAutorizzazionePDF,
     ImportazioneAutorizzazioni,
@@ -32,6 +33,23 @@ class CensimentoCapoAdmin(admin.ModelAdmin):
     ]
     list_filter = ["anno_scout", "gruppo"]
     search_fields = ["capo__codice_socio", "capo__cognome", "capo__nome"]
+
+
+@admin.register(DecisioneTirocinio)
+class DecisioneTirocinioAdmin(admin.ModelAdmin):
+    # Sola lettura: si decide e si annulla solo da `tirocinio.py`.
+    list_display = ["capo", "stato", "anno_scout", "data_completamento", "annullata_il"]
+    list_filter = ["stato", "anno_scout"]
+    search_fields = ["capo__codice_socio", "capo__cognome", "capo__nome"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
 
 
 @admin.register(RecapitoCapo)

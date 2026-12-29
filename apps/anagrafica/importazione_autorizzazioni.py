@@ -377,7 +377,8 @@ def _censisci_provvisoriamente(
     """Crea i capi che la ricerca soci non ha ancora e, per tutti, il censimento
     provvisorio dell'anno (D-75). Il gruppo provvisorio di chi era già censito
     resta il suo: comparire in un'altra autorizzazione è servizio, non un
-    trasferimento (D-34). Un censimento confermato non si tocca mai."""
+    trasferimento (D-34). Un censimento confermato non si tocca mai, e nemmeno un
+    livello Fo.Ca. indicato a mano nello stesso anno (D-76)."""
     creati = 0
     falliti: set[str] = set()
     esistenti = set(
@@ -396,7 +397,10 @@ def _censisci_provvisoriamente(
                 precedenti = CensimentoCapo.objects.filter(
                     capo_id=codice, anno_scout__lte=persona.anno_scout
                 )
-                dell_anno = precedenti.filter(anno_scout=persona.anno_scout).first()
+                # Il blocco evita di sovrascrivere una correzione fatta intanto.
+                dell_anno = (
+                    precedenti.filter(anno_scout=persona.anno_scout).select_for_update().first()
+                )
                 if dell_anno is None:
                     ultimo = precedenti.order_by("-anno_scout").first()
                     dell_anno = CensimentoCapo(
@@ -405,7 +409,7 @@ def _censisci_provvisoriamente(
                         gruppo=ultimo.gruppo if ultimo is not None else persona.gruppo,
                         provvisorio=True,
                     )
-                if dell_anno.provvisorio:
+                if dell_anno.provvisorio and not dell_anno.livello_foca_manuale:
                     dell_anno.livello_foca = persona.livello_foca
                     dell_anno.full_clean()
                     dell_anno.save()

@@ -179,6 +179,13 @@ class CensimentoCapo(models.Model):
         db_default=False,
         help_text="Ricavato dall'autorizzazione, in attesa della ricerca soci dell'anno.",
     )
+    livello_foca_manuale = models.BooleanField(
+        default=False,
+        db_default=False,
+        editable=False,
+        help_text="Livello confermato o corretto a mano su un censimento provvisorio. Lo "
+        "azzera la ricerca soci.",
+    )
     comunita_socio = models.CharField(max_length=100, blank=True)
     status_socio = models.CharField(max_length=100, blank=True)
     ingresso_coca = models.CharField(max_length=20, blank=True)
@@ -195,6 +202,50 @@ class CensimentoCapo(models.Model):
 
     def __str__(self) -> str:
         return f"{self.capo_id} — {self.anno_scout} ({self.gruppo_id})"
+
+
+class DecisioneTirocinio(models.Model):
+    """Che cosa è stato deciso sul tirocinio di un capo (D-76). Si scrive solo da
+    `tirocinio.py`; non si cancella: si annulla."""
+
+    class Stato(models.TextChoices):
+        IN_CORSO = "IN_CORSO", "Ancora in tirocinio"
+        COMPLETATO = "COMPLETATO", "Tirocinio completato"
+
+    capo = models.ForeignKey(Capo, on_delete=models.PROTECT, related_name="decisioni_tirocinio")
+    stato = models.CharField(max_length=10, choices=Stato.choices)
+    anno_scout = models.IntegerField(
+        help_text="Anno in cui è stata presa: «ancora in tirocinio» vale solo per quello."
+    )
+    data_completamento = models.DateField(null=True, blank=True)
+    decisa_da = models.ForeignKey(
+        "accounts.Utente", on_delete=models.SET_NULL, null=True, related_name="+"
+    )
+    decisa_il = models.DateTimeField(auto_now_add=True)
+    annullata_da = models.ForeignKey(
+        "accounts.Utente", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    annullata_il = models.DateTimeField(null=True, blank=True, help_text="Vale se nullo.")
+
+    class Meta:
+        verbose_name = "Decisione sul tirocinio"
+        verbose_name_plural = "Decisioni sul tirocinio"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["capo"],
+                condition=models.Q(annullata_il__isnull=True),
+                name="uniq_decisione_tirocinio_valida",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(stato="COMPLETATO", data_completamento__isnull=False)
+                | models.Q(stato="IN_CORSO", data_completamento__isnull=True),
+                name="decisione_tirocinio_data_completamento",
+            ),
+        ]
+        ordering = ["-decisa_il"]
+
+    def __str__(self) -> str:
+        return f"{self.capo_id}: {self.get_stato_display()} ({self.anno_scout})"
 
 
 class TrasferimentoCapo(models.Model):
@@ -386,6 +437,12 @@ class EsportazioneAnagrafica(models.Model):
     def __str__(self) -> str:
         return f"Export {self.anno_scout} del {self.eseguita_il:%d/%m/%Y %H:%M} ({self.utente})"
 
+    @property
+    def descrizione(self) -> str:
+        """Che cosa è stato esportato, per il registro: l'elenco dei tirocinanti
+        (D-76) ha un testo proprio, le altre esportazioni mostrano i loro filtri."""
+        return self.filtri.get("descrizione") or str(self.filtri)
+
 
 class FileAutorizzazionePDF(models.Model):
     """Un PDF effettivamente applicato in un batch di import (D-09): un PDF
@@ -420,6 +477,7 @@ __all__ = [
     "OrigineTrasferimento",
     "Capo",
     "CensimentoCapo",
+    "DecisioneTirocinio",
     "TrasferimentoCapo",
     "ImportazioneCSV",
     "IncaricoUnita",

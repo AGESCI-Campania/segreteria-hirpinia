@@ -216,6 +216,8 @@ def costruisci_piano(risultato: RisultatoParsing) -> PianoImportazione:
                 defaults={
                     "provvisorio": False,
                     "livello_foca": r.livello_foca,
+                    # Vince sempre su un livello indicato a mano (D-76).
+                    "livello_foca_manuale": False,
                     "comunita_socio": r.comunita_socio,
                     "status_socio": r.status_socio,
                     "ingresso_coca": r.ingresso_coca,
