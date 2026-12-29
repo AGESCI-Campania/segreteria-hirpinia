@@ -13,7 +13,7 @@ def deleghe_formazione_capi(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("pattuglie", "0019_iscritto_solo_invio"),
+        ("pattuglie", "0020_un_tutor_per_gruppo"),
     ]
 
     operations = [

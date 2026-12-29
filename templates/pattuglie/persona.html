@@ -11,7 +11,7 @@
     </div>
   </div>
   {% if scheda.fine_mandato %}
-    <p class="fg-2">In Comitato di Zona fino al {{ scheda.fine_mandato|date:"d/m/Y" }}. I gruppi in tutoraggio finiscono al più tardi quel giorno, le deleghe possono continuare.</p>
+    <p class="fg-2">In Comitato di Zona fino al {{ scheda.fine_mandato|date:"d/m/Y" }}. I gruppi in tutoraggio finiscono con l'anno associativo, o quel giorno se viene prima. Le deleghe possono continuare.</p>
   {% else %}
     <p class="fg-2">Oggi non fa parte del Comitato di Zona.</p>
   {% endif %}
@@ -94,7 +94,6 @@
             {% endfor %}
           </fieldset>
           {% include "pattuglie/_campo.html" with campo=form_tutor.dal %}
-          {% include "pattuglie/_campo.html" with campo=form_tutor.al %}
           <button type="submit" name="azione" value="tutor" class="btn-solid theme-primary btn-sm">Aggiungi i gruppi</button>
         </form>
       </details>

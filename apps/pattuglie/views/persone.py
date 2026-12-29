@@ -16,10 +16,16 @@ from django.views import View
 
 from apps.anagrafica.models import Capo
 from apps.core.messaggi import messaggio_utente
-from apps.organizzazione.models import Gruppo
+from apps.organizzazione.models import AnnoAssociativo, anno_scout_corrente
 
 from .. import durata, nomine, persone
-from ..forms import DelegaPersonaForm, MandatoPassatoForm, PassaggioForm, TutorForm
+from ..forms import (
+    DelegaPersonaForm,
+    MandatoPassatoForm,
+    PassaggioForm,
+    RigaTutorForm,
+    TutorForm,
+)
 from ..models import AreaIncarico, IncaricoZona, NominaZona
 from .organigramma import GestisceOrganigrammaMixin
 
@@ -100,7 +106,11 @@ class PersonaView(AzioniView):
                 "scheda": scheda,
                 "capo": capo,
                 "form_delega": DelegaPersonaForm(libere=persone.deleghe_libere(capo)),
-                "form_tutor": TutorForm(gruppi=gruppi, initial={"dal": timezone.localdate()}),
+                "form_tutor": TutorForm(
+                    gruppi=gruppi,
+                    tutor=persone.tutor_attuali(),
+                    initial={"dal": timezone.localdate()},
+                ),
                 "form_mandato": MandatoPassatoForm(auto_id="mandato_%s"),
             },
         )
@@ -130,7 +140,7 @@ class PersonaView(AzioniView):
             raise _primo_errore(form)
         dati = form.cleaned_data
         for gruppo in dati["gruppi"]:
-            persone.assegna_tutor(request, self.capo, gruppo, dati["dal"], dati["al"])
+            persone.assegna_tutor(request, self.capo, gruppo, dati["dal"])
         return "Gruppi in tutoraggio aggiunti."
 
     def _tutor_chiudi(self, request) -> str:
@@ -157,28 +167,98 @@ class RevisioneView(AzioniView):
 
     titolo_breadcrumb = "Deleghe e tutoraggi"
 
-    azioni = {
-        "passa": "_passa",
-        "chiudi": "_chiudi",
-        "tutor": "_tutor",
-        "tutor_chiudi": "_tutor_chiudi",
-    }
+    azioni = {"passa": "_passa", "chiudi": "_chiudi", "tutor_salva": "_tutor_salva"}
+
+    def _anno(self) -> int:
+        """L'anno della tabella dei tutor: quello in corso o il prossimo."""
+        corrente = anno_scout_corrente()
+        return corrente + 1 if self.request.GET.get("anno") == str(corrente + 1) else corrente
 
     def url_pagina(self) -> str:
-        return reverse("pattuglie:revisione")
+        return f"{reverse('pattuglie:revisione')}?anno={self._anno()}"
 
     def get(self, request):
+        return self._pagina(request)
+
+    def _pagina(self, request, inviati=None, errori=None):
+        """Con `inviati` ridisegna la tabella senza perdere ciò che si è scritto."""
+        anno = self._anno()
         membri = persone.comitato()
+        righe = persone.tabella_tutor(anno)
+        candidati = persone.candidati_tutor(anno, righe)
+        for riga in righe:
+            codice = riga.gruppo.pk
+            riga.errore = (errori or {}).get(codice, "")
+            iniziali = {
+                "tutor": riga.capo.pk if riga.capo else "",
+                "dal": riga.dal,
+                "visto": riga.visto,
+            }
+            riga.form = RigaTutorForm(prefix=codice, candidati=candidati, initial=iniziali)
+            if inviati is None:
+                continue
+            scritto = RigaTutorForm(inviati, prefix=codice, candidati=candidati)
+            valori = [scritto[campo].value() or "" for campo in ("tutor", "dal")]
+            visto = scritto["visto"].value() or ""
+            # Le righe non toccate mostrano ciò che c'è adesso.
+            if visto:
+                toccata = visto.split(":")[1:] != valori
+            else:
+                toccata = bool(valori[0]) or riga.tutoraggio is None
+            if not toccata:
+                continue
+            dati = inviati.copy()
+            # Solo una riga segnalata prende per visto ciò che c'è adesso: le altre,
+            # al prossimo salvataggio, vanno ancora confrontate con ciò che si vide.
+            if riga.errore:
+                dati[scritto.add_prefix("visto")] = riga.visto
+            riga.form = RigaTutorForm(dati, prefix=codice, candidati=candidati)
+        corrente = anno_scout_corrente()
         return render(
             request,
             "pattuglie/revisione.html",
             {
                 "membri": membri,
                 "altre_deleghe": persone.deleghe_di_altri(membri),
-                "gruppi": persone.tutor_dei_gruppi(),
+                "righe": righe,
+                "anno": anno,
+                "anni": [(a, str(AnnoAssociativo(anno=a))) for a in (corrente, corrente + 1)],
+                "data_comune": persone.data_proposta(anno),
+                "inizio_anno": AnnoAssociativo(anno=anno).data_inizio,
+                "fine_anno": AnnoAssociativo(anno=anno).data_fine,
                 "oggi": timezone.localdate(),
             },
         )
+
+    def _tutor_salva(self, request):
+        anno = self._anno()
+        righe = persone.tabella_tutor(anno)
+        candidati = persone.candidati_tutor(anno, righe)
+        capi = {c.pk: c for c in candidati}
+        scelte, errori = [], {}
+        for riga in righe:
+            codice = riga.gruppo.pk
+            form = RigaTutorForm(request.POST, prefix=codice, candidati=candidati)
+            # Un gruppo comparso dopo l'apertura della pagina non è stato inviato.
+            if form.add_prefix("tutor") not in request.POST:
+                continue
+            if not form.is_valid():
+                errori[codice] = messaggio_utente(_primo_errore(form))
+                continue
+            dati = form.cleaned_data
+            capo = capi.get(dati["tutor"])
+            scelte.append(persone.SceltaTutor(riga.gruppo, capo, dati["dal"], dati["visto"]))
+        if not errori:
+            try:
+                cambiate = persone.salva_tutor(request, anno, scelte)
+            except persone.ErroriTutor as errore:
+                errori = {c: messaggio_utente(e) for c, e in errore.per_gruppo.items()}
+            else:
+                if not cambiate:
+                    return "Nessun tutor da cambiare."
+                return f"Tutor salvati. Righe cambiate: {cambiate}."
+        messages.error(request, "Non è stato salvato nulla: controlla le righe segnalate.")
+        return self._pagina(request, request.POST, errori)
 
     def _passaggio(self, request) -> tuple[Capo, dict]:
         form = PassaggioForm(request.POST, membri=persone.comitato())
@@ -206,22 +286,3 @@ class RevisioneView(AzioniView):
         nomina = self._nomina(request)
         nomine.cessa(request, nomina)
         return f"Delega chiusa: {nomina.incarico.nome}, {nomina.capo.nome} {nomina.capo.cognome}."
-
-    def _tutor(self, request) -> str:
-        gruppo = get_object_or_404(Gruppo, pk=request.POST.get("id", ""))
-        capo, dati = self._passaggio(request)
-        persone.assegna_tutor(
-            request,
-            capo,
-            gruppo,
-            dati["dal"],
-            al_posto_di_altri=request.POST.get("al_posto") == "1",
-        )
-        return f"{capo.nome} {capo.cognome} segue {gruppo.nome} dal {dati['dal']:%d/%m/%Y}."
-
-    def _tutor_chiudi(self, request) -> str:
-        tutoraggio = get_object_or_404(
-            persone.Tutoraggio.objects.select_related("gruppo"), pk=_id(request)
-        )
-        persone.chiudi_tutor(request, tutoraggio)
-        return f"Tutoraggio chiuso: {tutoraggio.gruppo.nome}."

@@ -31,6 +31,15 @@
     if (!cella) {
       return "";
     }
+    // Una cella da compilare si ordina per ciò che contiene il campo.
+    var menu = cella.querySelector("select");
+    if (menu) {
+      return menu.value && menu.selectedOptions[0] ? menu.selectedOptions[0].textContent : "";
+    }
+    var data = cella.querySelector("input[type=date]");
+    if (data) {
+      return data.value;
+    }
     return cella.dataset.sortValue !== undefined ? cella.dataset.sortValue : cella.textContent;
   }
 

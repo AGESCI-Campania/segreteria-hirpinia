@@ -1,6 +1,17 @@
 (function () {
   "use strict";
 
+  // Di un menu a tendina conta la voce scelta, non tutte quelle possibili.
+  function testoDi(riga) {
+    var copia = riga.cloneNode(true);
+    var scelti = riga.querySelectorAll("select");
+    copia.querySelectorAll("select").forEach(function (menu, i) {
+      var voce = scelti[i].selectedOptions[0];
+      menu.replaceWith(voce ? voce.textContent : "");
+    });
+    return copia.textContent.toLowerCase();
+  }
+
   function aggiungiFiltro(tabella) {
     if (!tabella.tHead || !tabella.tBodies.length) {
       return;
@@ -22,10 +33,17 @@
     contenitore.appendChild(input);
     tabella.parentNode.insertBefore(contenitore, tabella);
 
+    // Dentro un modulo Invio lo spedirebbe: qui serve solo a cercare.
+    input.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+      }
+    });
+
     input.addEventListener("input", function () {
       var termine = input.value.trim().toLowerCase();
       Array.prototype.forEach.call(corpo.rows, function (riga) {
-        var testo = riga.textContent.toLowerCase();
+        var testo = testoDi(riga);
         riga.style.display = termine === "" || testo.indexOf(termine) !== -1 ? "" : "none";
       });
     });

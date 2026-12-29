@@ -12,6 +12,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import Select, WebDriverWait
 from test_schermate import TELEFONO, Fotografo, _persona, browser  # noqa: F401
@@ -47,6 +48,7 @@ from apps.pattuglie.models import (
     NominaZona,
     Organo,
     Posto,
+    Tutoraggio,
 )
 from apps.pattuglie.tests.google_in_memoria import GoogleInMemoria
 from apps.pattuglie.verbali import ContenutoPunto
@@ -215,6 +217,36 @@ def _fine_proposta(browser, foto, capo):  # noqa: F811
     assert fine.get_attribute("value") == "2036-05-01"
 
 
+def _tutor(browser, foto, scatta, membro, prove):  # noqa: F811
+    """La tabella dei tutor: data comune, un solo «Salva», errore sulla riga."""
+    codice = GRUPPI[1][0]
+    inizio = f"{anno_scout_corrente() - 1}-12-01"
+    data = browser.find_element(By.ID, "data-comune-valore")
+    browser.execute_script("arguments[0].value = arguments[1]", data, inizio)
+    browser.find_element(By.CSS_SELECTOR, "#data-comune button").click()
+    dal = browser.find_element(By.ID, f"id_{codice}-dal")
+    assert dal.get_attribute("value") == inizio
+    salvato = browser.find_element(By.ID, f"id_{GRUPPI[0][0]}-dal")
+    assert salvato.get_attribute("value") != inizio  # ha già un tutor: non si tocca
+    Select(browser.find_element(By.ID, f"id_{codice}-tutor")).select_by_value(membro.pk)
+    # Il filtro guarda il tutor scelto, non tutti i nomi del menu, e Invio non salva.
+    filtro = browser.find_element(By.CSS_SELECTOR, "#gruppi input[type=search]")
+    filtro.send_keys(membro.cognome, Keys.ENTER)
+    righe = browser.find_elements(By.CSS_SELECTOR, "#gruppi tbody tr")
+    assert sum(r.is_displayed() for r in righe) == 2
+    for _ in membro.cognome:
+        filtro.send_keys(Keys.BACKSPACE)
+    scatta("tutor-scelta", cartella=prove)
+    scatta("telefono-tutor", cartella=prove, dimensioni=TELEFONO)
+    salva = browser.find_element(By.CSS_SELECTOR, "button[value=tutor_salva]")
+    browser.execute_script("arguments[0].click()", salva)
+    WebDriverWait(browser, 5).until(expected_conditions.staleness_of(salva))
+    scatta("tutor-salvati", cartella=prove)
+    assert Tutoraggio.objects.filter(gruppo_id=codice, capo=membro).exists()
+    foto.apri(f"{reverse('pattuglie:revisione')}?anno={anno_scout_corrente() + 1}")
+    scatta("tutor-anno-prossimo", cartella=prove)
+
+
 def _nuova_delega(browser, scatta, membro, prove):  # noqa: F811
     """Dal modulo alla nomina di un membro del Comitato, con la durata più lunga del
     mandato, e la chiusura del mandato che lascia scegliere le deleghe. In `prove`
@@ -340,6 +372,7 @@ def test_schermate_pattuglie(live_server, browser, settings, tmp_path, monkeypat
     persone.assegna_tutor(richiesta, membro, Gruppo.objects.get(pk=GRUPPI[0][0]), oggi)
     scatta("persona", "persona", [membro.pk])
     scatta("revisione", "revisione")
+    _tutor(browser, foto, scatta, membro, tmp_path)
     _nuova_delega(browser, scatta, membro, tmp_path)
     _fine_proposta(browser, foto, membro)
     scatta("pattuglie", "pattuglie")

@@ -379,18 +379,44 @@ class DelegaPersonaForm(forms.Form):
 
 
 class TutorForm(forms.Form):
+    """Più gruppi a una persona, dalla sua scheda."""
+
     gruppi = forms.ModelMultipleChoiceField(
         label="Gruppi", queryset=Gruppo.objects.none(), widget=forms.CheckboxSelectMultiple
     )
-    dal = _data(label="Dal")
-    al = _data(label="Al", required=False, help_text="Vuoto: fino alla fine del mandato.")
+    dal = _data(
+        label="Dal",
+        help_text="Fino alla fine dell'anno associativo, o del mandato in Comitato se finisce "
+        "prima.",
+    )
 
-    def __init__(self, *args, gruppi=(), **kwargs):
+    def __init__(self, *args, gruppi=(), tutor=None, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["gruppi"].queryset = Gruppo.objects.filter(
             pk__in=[g.pk for g in gruppi]
         ).order_by("nome")
-        self.fields["gruppi"].label_from_instance = lambda gruppo: gruppo.nome
+        attuali = tutor or {}
+
+        def etichetta(gruppo):
+            if (capo := attuali.get(gruppo.pk)) is None:
+                return gruppo.nome
+            return f"{gruppo.nome} (ora {capo.nome} {capo.cognome}, che verrebbe sostituito)"
+
+        self.fields["gruppi"].label_from_instance = etichetta
+
+
+class RigaTutorForm(forms.Form):
+    """Una riga della tabella dei tutor: il prefisso è il codice del gruppo."""
+
+    tutor = forms.ChoiceField(label="Tutor", required=False)
+    dal = _data(label="Dal", required=False)
+    visto = forms.CharField(required=False, widget=forms.HiddenInput)
+
+    def __init__(self, *args, candidati=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["tutor"].choices = [("", "Nessun tutor")] + [
+            (c.pk, f"{c.nome} {c.cognome}") for c in candidati
+        ]
 
 
 class MandatoPassatoForm(forms.Form):
@@ -400,7 +426,7 @@ class MandatoPassatoForm(forms.Form):
 
 
 class PassaggioForm(forms.Form):
-    """A chi passa una delega, o un gruppo in tutoraggio, e da quando."""
+    """A chi passa una delega, e da quando."""
 
     persona = forms.ChoiceField(label="A chi")
     dal = _data(label="Dal")
