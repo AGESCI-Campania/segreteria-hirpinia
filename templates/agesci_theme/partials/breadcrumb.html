@@ -10,7 +10,7 @@ occupava anche quattro righe prima del contenuto. A un aggiornamento del tema va
       {% if forloop.last %}
         <li class="breadcrumb-item{% if not forloop.first %} d-none md:d-flex{% endif %}" aria-current="page"><span class="breadcrumb-link active">{{ item.label }}</span></li>
       {% elif item is breadcrumb_indietro %}
-        <li class="breadcrumb-item"><a class="breadcrumb-link"{% if item.url %} href="{{ item.url }}"{% endif %}><span class="md:d-none" aria-hidden="true">‹ </span>{{ item.label }}</a></li>
+        <li class="breadcrumb-item"><a class="breadcrumb-link"{% if item.url %} href="{{ item.url }}"{% endif %}><span class="md:d-none" aria-hidden="true">‹&nbsp;</span>{{ item.label }}</a></li>
         <li class="breadcrumb-divider d-none md:d-flex"></li>
       {% else %}
         <li class="breadcrumb-item d-none md:d-flex"><a class="breadcrumb-link"{% if item.url %} href="{{ item.url }}"{% endif %}>{{ item.label }}</a></li>
