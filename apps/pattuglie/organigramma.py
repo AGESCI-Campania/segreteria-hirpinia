@@ -243,6 +243,10 @@ def _controlla_struttura(incarico: IncaricoZona, precedente: IncaricoZona | None
         return
     if incarico.anno_scout != precedente.anno_scout:
         raise ValidationError("L'anno di un incarico non si cambia.")
+    if (incarico.area == AreaIncarico.DELEGHE) != (precedente.area == AreaIncarico.DELEGHE):
+        raise ValidationError(
+            {"area": "Un incarico non diventa una delega, né il contrario: creane uno nuovo."}
+        )
     if incarico.fisso != precedente.fisso or (
         precedente.fisso
         and any(getattr(incarico, c) != getattr(precedente, c) for c in CAMPI_BLOCCATI_FISSI)

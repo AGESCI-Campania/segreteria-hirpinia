@@ -6,11 +6,12 @@ from __future__ import annotations
 
 import datetime
 import logging
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import F, Q, QuerySet
 from django.utils import timezone
 
 from apps.accounts.audit import vieta_in_impersonificazione
@@ -116,14 +117,19 @@ def manca_la_copia(anno: int) -> str:
     )
 
 
+def _troppo_lunga(data_inizio: datetime.date, data_fine: datetime.date) -> list[str]:
+    da = max(timezone.localdate(), data_inizio)
+    if data_fine > durata.sposta(da, 12 * ANNI_AL_MASSIMO):
+        return [f"L'incarico non può durare più di {ANNI_AL_MASSIMO} anni."]
+    return []
+
+
 def _controlla_date(
     incarico: IncaricoZona, data_inizio: datetime.date, data_fine: datetime.date
 ) -> list[str]:
     oggi = timezone.localdate()
     anno = AnnoAssociativo(anno=incarico.anno_scout)
-    blocchi = []
-    if data_fine > durata.sposta(max(oggi, data_inizio), 12 * ANNI_AL_MASSIMO):
-        blocchi.append(f"L'incarico non può durare più di {ANNI_AL_MASSIMO} anni.")
+    blocchi = _troppo_lunga(data_inizio, data_fine)
     if data_fine < data_inizio:
         blocchi.append("La fine dell'incarico viene prima dell'inizio.")
     elif data_fine < oggi:
@@ -172,17 +178,24 @@ def _controlla_sesso(capo: Capo, posto: str, esito: EsitoVerifica) -> None:
         )
 
 
-def _in_comitato(capo: Capo, data_inizio: datetime.date, data_fine: datetime.date) -> bool:
+def _nel_comitato(data_inizio: datetime.date, data_fine: datetime.date) -> QuerySet[NominaZona]:
     return (
         NominaZona.objects.aperte()
-        .filter(
-            capo=capo,
-            data_inizio__lte=data_fine,
-            data_fine__gte=data_inizio,
-        )
+        .filter(data_inizio__lte=data_fine, data_fine__gte=data_inizio)
         .exclude(incarico__partecipa_comitato=Partecipazione.NO)
-        .exists()
     )
+
+
+def membri_da_scegliere(incarico: IncaricoZona, posto: str) -> list[Capo]:
+    """Chi è in Comitato oggi, o all'inizio dell'anno se deve ancora iniziare: si
+    propongono per una delega che va di preferenza a loro."""
+    giorno = max(timezone.localdate(), AnnoAssociativo(anno=incarico.anno_scout).data_inizio)
+    capi = Capo.objects.filter(
+        attivo=True, pk__in=_nel_comitato(giorno, giorno).values("capo")
+    ).order_by("cognome", "nome")
+    if posto not in (Posto.MASCHILE, Posto.FEMMINILE):
+        return list(capi)
+    return [c for c in capi if sesso_da_capo(c) in ("", posto)]
 
 
 def _deleghe_piu_lunghe(
@@ -197,10 +210,52 @@ def _deleghe_piu_lunghe(
     )
     nomi = dict.fromkeys(deleghe.values_list("incarico__nome", flat=True))
     return [
-        f"La delega «{nome}» finisce dopo questo mandato: se deve finire insieme, anticipa il suo "
-        "ultimo giorno."
+        f"La delega «{nome}» finisce dopo questo mandato. Può restare così: se invece deve finire "
+        "insieme, anticipa il suo ultimo giorno."
         for nome in nomi
     ]
+
+
+def _oltre_il_mandato(capo: Capo, giorno: datetime.date, data_fine: datetime.date) -> list[str]:
+    """Una delega può finire dopo il mandato in Comitato: si segnala soltanto."""
+    mandato = durata.fine_mandato(capo, giorno)
+    if mandato is None or data_fine <= mandato:
+        return []
+    return [
+        f"Il suo mandato in Comitato finisce il {mandato:%d/%m/%Y}: la delega continua anche dopo."
+    ]
+
+
+def _occupato(
+    incarichi: QuerySet[IncaricoZona],
+    capo: Capo,
+    posto: str,
+    data_inizio: datetime.date,
+    data_fine: datetime.date,
+    *,
+    escluse: Iterable[int] = (),
+) -> list[str]:
+    """Perché in quelle date il posto, o la persona, non è libero. `incarichi` è lo
+    stesso incarico negli organigrammi di ogni anno: un mandato ne attraversa più
+    d'uno. `escluse` è la nomina che si sta prolungando."""
+    sovrapposte = (
+        NominaZona.objects.aperte()
+        .filter(incarico__in=incarichi, data_inizio__lte=data_fine, data_fine__gte=data_inizio)
+        .exclude(pk__in=list(escluse))
+    )
+    occupanti = sovrapposte.filter(posto=posto).exclude(posto=Posto.VARI)
+    # La stessa nomina riportata nell'anno dopo dà lo stesso messaggio.
+    blocchi = list(
+        dict.fromkeys(
+            f"Il posto è occupato da {occupante.capo.nome} {occupante.capo.cognome} dal "
+            f"{occupante.data_inizio:%d/%m/%Y} al {occupante.data_fine:%d/%m/%Y}: cambia le "
+            "date, o chiudi prima quell'incarico."
+            for occupante in occupanti.select_related("capo")
+        )
+    )
+    if sovrapposte.filter(capo=capo).exists():
+        blocchi.append("La persona ha già questo incarico in quelle date.")
+    return blocchi
 
 
 def verifica_nomina(
@@ -231,37 +286,18 @@ def verifica_nomina(
     if da_copiare := manca_la_copia(incarico.anno_scout):
         esito.blocchi.append(da_copiare)
 
-    # Un mandato dura più anni: si guarda lo stesso incarico in ogni organigramma.
-    sovrapposte = NominaZona.objects.aperte().filter(
-        incarico__in=incarico.in_ogni_anno(),
-        data_inizio__lte=data_fine,
-        data_fine__gte=data_inizio,
-    )
-    occupanti = sovrapposte.filter(posto=posto).exclude(posto=Posto.VARI)
-    # La stessa nomina riportata nell'anno dopo dà lo stesso messaggio.
-    esito.blocchi += dict.fromkeys(
-        f"Il posto è occupato da {occupante.capo.nome} {occupante.capo.cognome} dal "
-        f"{occupante.data_inizio:%d/%m/%Y} al {occupante.data_fine:%d/%m/%Y}: cambia le "
-        "date, o chiudi prima quell'incarico."
-        for occupante in occupanti.select_related("capo")
-    )
-    if sovrapposte.filter(capo=capo).exists():
-        esito.blocchi.append("La persona ha già questo incarico in quelle date.")
+    esito.blocchi += _occupato(incarico.in_ogni_anno(), capo, posto, data_inizio, data_fine)
 
     _controlla_sesso(capo, posto, esito)
-    if incarico.area == AreaIncarico.DELEGHE and not _in_comitato(capo, data_inizio, data_fine):
-        esito.avvisi.append(
-            "In quelle date la persona non fa parte del Comitato di Zona. Può ricevere la delega "
-            "lo stesso, ma la delega non la fa entrare nel Comitato."
-        )
-
     if incarico.area == AreaIncarico.DELEGHE:
-        mandato = durata.fine_mandato(capo, data_inizio)
-        if mandato is not None and data_fine > mandato:
-            esito.blocchi.append(
-                f"Il suo mandato in Comitato finisce il {mandato:%d/%m/%Y}: la delega può finire "
-                "prima, non dopo."
+        if not _nel_comitato(data_inizio, data_fine).filter(capo=capo).exists():
+            preferenza = "Questa delega va di preferenza a chi è in Comitato. "
+            esito.avvisi.append(
+                f"{preferenza if incarico.preferenza_comitato else ''}In quelle date la persona "
+                "non fa parte del Comitato di Zona. Può ricevere la delega lo stesso, ma la "
+                "delega non la fa entrare nel Comitato."
             )
+        esito.avvisi += _oltre_il_mandato(capo, data_inizio, data_fine)
     elif incarico.area == AreaIncarico.COMITATO:
         esito.avvisi += _deleghe_piu_lunghe(capo, data_inizio, data_fine)
     esito.avvisi += durata.avvisi(incarico, capo, data_inizio, data_fine)
@@ -315,7 +351,7 @@ def riporta(nomina_zona: NominaZona, incarico: IncaricoZona, chi: Utente | None)
     )
 
 
-def _riporta(nuova: NominaZona, anni_dopo: list[IncaricoZona]) -> None:
+def _riporta(nuova: NominaZona, anni_dopo: list[IncaricoZona], chi: Utente) -> None:
     """Negli organigrammi già preparati: in quelli ancora vuoti la porta la copia
     dell'anno (`organigramma.duplica_anno()`)."""
     ultima = nuova
@@ -325,7 +361,7 @@ def _riporta(nuova: NominaZona, anni_dopo: list[IncaricoZona]) -> None:
             return
         if nuova.posto in incarico.posti:
             _libera_scadute(incarico)
-            ultima = riporta(ultima, incarico, nuova.nominato_da)
+            ultima = riporta(ultima, incarico, chi)
 
 
 @vieta_in_impersonificazione("nomina_zona")
@@ -369,7 +405,8 @@ def nomina(
     )
     nuova.full_clean()
     nuova.save()
-    _riporta(nuova, [i for i in ogni_anno.values() if i.anno_scout > incarico.anno_scout])
+    anni_dopo = [i for i in ogni_anno.values() if i.anno_scout > incarico.anno_scout]
+    _riporta(nuova, anni_dopo, request.user)
 
     if capo.utente_id is None and esito.account is not None:
         collega_capo(capo, esito.account, assegnato_da=request.user)  # allinea anche i ruoli
@@ -390,6 +427,96 @@ def _catena(nomina_zona: NominaZona) -> list[NominaZona]:
         catena.append(successiva)
         successiva = NominaZona.objects.filter(riportata_da=successiva).first()
     return catena
+
+
+def _incarichi_della_catena(catena: Iterable[NominaZona]) -> QuerySet[IncaricoZona]:
+    """L'incarico in ogni anno, anche se in uno ha cambiato nome."""
+    ogni_anno = {i.pk for n in catena for i in n.incarico.in_ogni_anno()}
+    return IncaricoZona.objects.filter(pk__in=ogni_anno)
+
+
+def _arriva_al_suo_anno(nomina_zona: NominaZona, data_fine: datetime.date) -> bool:
+    return data_fine >= AnnoAssociativo(anno=nomina_zona.incarico.anno_scout).data_inizio
+
+
+def verifica_scadenza(
+    nomina_zona: NominaZona, nuova_fine: datetime.date
+) -> tuple[list[str], list[str]]:
+    """Che cosa impedisce di prolungare la nomina e che cosa va solo segnalato. Il
+    livello Fo.Ca. non si chiede di nuovo: vale quello della nomina."""
+    oggi = timezone.localdate()
+    capo, incarico, inizio = nomina_zona.capo, nomina_zona.incarico, nomina_zona.data_inizio
+    if nomina_zona.cessata_il is not None or nomina_zona.data_fine < oggi:
+        return ["L'incarico è già finito: serve una nuova nomina."], []
+    if nuova_fine <= nomina_zona.data_fine:
+        return [
+            f"L'incarico finisce già il {nomina_zona.data_fine:%d/%m/%Y}: qui si sceglie solo una "
+            "data più lontana. Per finire prima usa la cessazione."
+        ], []
+    catena = _catena(nomina_zona)
+    blocchi = _troppo_lunga(inizio, nuova_fine)
+    if not capo.attivo:
+        blocchi.append("La persona non risulta fra i capi censiti in Zona.")
+    blocchi += _occupato(
+        _incarichi_della_catena(catena),
+        capo,
+        nomina_zona.posto,
+        inizio,
+        nuova_fine,
+        escluse=[n.pk for n in catena],
+    )
+    for n in catena:
+        # Chiusa quando la fine era stata anticipata: qui andrebbe riaperta.
+        riaperta = n.cessata_il is not None and _arriva_al_suo_anno(n, nuova_fine)
+        if riaperta and n.posto not in n.incarico.posti:
+            anno = n.incarico.anno_scout
+            blocchi.append(
+                f"Nell'organigramma {anno - 1}/{anno} questo incarico non ha più lo stesso posto."
+            )
+    # La nomina e i suoi riporti partono da `inizio`: fra gli anni già fatti prima
+    # di quel giorno non ci sono, quindi non si contano due volte.
+    avvisi = durata.avvisi(incarico, capo, inizio, nuova_fine)
+    if incarico.area == AreaIncarico.DELEGHE:
+        avvisi += _oltre_il_mandato(capo, max(oggi, inizio), nuova_fine)
+    return blocchi, avvisi
+
+
+@vieta_in_impersonificazione("nomina_zona")
+@transaction.atomic
+def cambia_scadenza(request, nomina_zona: NominaZona, nuova_fine: datetime.date) -> None:
+    """Prolunga una nomina in corso o futura, con il suo ruolo, negli organigrammi in
+    cui c'è e in quelli già preparati a cui ora arriva. Per anticipare c'è
+    `cessa()`."""
+    verifica_gestore(request.user)
+    # Come in `nomina()`: nel frattempo nessun altro può prendere il posto.
+    ogni_anno = list(
+        _incarichi_della_catena(_catena(nomina_zona))
+        .select_for_update()
+        .order_by("anno_scout", "pk")
+    )
+    # Riletta con il blocco: qualcuno può averla appena chiusa.
+    nomina_zona = (
+        NominaZona.objects.select_for_update(of=("self",))
+        .select_related("incarico", "capo__utente")
+        .get(pk=nomina_zona.pk)
+    )
+    blocchi, _ = verifica_scadenza(nomina_zona, nuova_fine)
+    if blocchi:
+        raise ValidationError(blocchi)
+    catena = sorted(_catena(nomina_zona), key=lambda n: n.incarico.anno_scout)
+    for n in catena:
+        if not _arriva_al_suo_anno(n, nuova_fine):
+            continue
+        if n.cessata_il is not None:
+            _libera_scadute(n.incarico)
+            n.cessata_il = None
+        n.data_fine = nuova_fine
+        n.save(update_fields=["cessata_il", "data_fine"])
+    ultima = catena[-1]
+    if ultima.cessata_il is None:
+        anni_dopo = [i for i in ogni_anno if i.anno_scout > ultima.incarico.anno_scout]
+        _riporta(ultima, anni_dopo, request.user)
+    allinea_ruoli(nomina_zona.capo, assegnato_da=request.user)
 
 
 def _chiudi_catena(nomina_zona: NominaZona, ultimo_giorno: datetime.date) -> None:
@@ -446,9 +573,8 @@ def _legati_al_mandato(capo: Capo) -> list[_Legato]:
 
 
 def _chiudi_con_il_mandato(capo: Capo, legati: list[_Legato], ultimo_giorno: datetime.date) -> None:
-    """Deleghe e gruppi in tutoraggio finiscono al più tardi con il mandato in
-    Comitato (decisione di Andrea del 29/12/2026): un altro mandato in corso o che
-    segue senza interruzioni li tiene aperti."""
+    """Un altro mandato in corso, o che segue senza interruzioni, tiene aperti
+    deleghe e gruppi in tutoraggio."""
     oggi = timezone.localdate()
     for legato in legati:
         coperto = durata.fine_mandato(capo, legato.giorno)
@@ -466,30 +592,49 @@ def _chiudi_con_il_mandato(capo: Capo, legati: list[_Legato], ultimo_giorno: dat
             _chiudi_catena(legato.cosa, limite)
 
 
-def si_chiudono_con(nomina_zona: NominaZona) -> list[str]:
-    """Che cosa finirebbe insieme a questo mandato, da mostrare prima di cessarlo."""
+@dataclass
+class SiChiudono:
+    """Le deleghe le sceglie chi chiude il mandato, i gruppi si chiudono comunque."""
+
+    deleghe: list[NominaZona] = field(default_factory=list)
+    tutoraggi: list[Tutoraggio] = field(default_factory=list)
+
+
+def si_chiudono_con(nomina_zona: NominaZona) -> SiChiudono:
+    """Che cosa finirebbe insieme a questo mandato, da mostrare prima di cessarlo.
+    Una delega riportata in più anni compare una volta sola."""
+    esito = SiChiudono()
     if nomina_zona.incarico.area != AreaIncarico.COMITATO:
-        return []
+        return esito
     catena = [n.pk for n in _catena(nomina_zona)]
-    nomi = []
+    viste: set[int] = set()
     for legato in _legati_al_mandato(nomina_zona.capo):
         coperto = durata.fine_mandato(nomina_zona.capo, legato.giorno, escluse=catena)
         if coperto == legato.mandato or (coperto is not None and legato.fine <= coperto):
             continue
         if isinstance(legato.cosa, Tutoraggio):
-            nomi.append(f"tutor di {legato.cosa.gruppo.nome}")
-        else:
-            nomi.append(f"delega «{legato.cosa.incarico.nome}»")
-    return list(dict.fromkeys(nomi))
+            esito.tutoraggi.append(legato.cosa)
+        elif legato.cosa.pk not in viste:
+            viste |= {n.pk for n in _catena(legato.cosa)}
+            esito.deleghe.append(legato.cosa)
+    return esito
 
 
 @vieta_in_impersonificazione("nomina_zona")
 @transaction.atomic
-def cessa(request, nomina_zona: NominaZona, ultimo_giorno: datetime.date | None = None) -> None:
+def cessa(
+    request,
+    nomina_zona: NominaZona,
+    ultimo_giorno: datetime.date | None = None,
+    *,
+    deleghe_da_tenere: Iterable[NominaZona] = (),
+) -> None:
     """Chiude subito l'incarico, con il suo ruolo e le deleghe che ne discendono
     (D-26), o annulla una nomina non ancora iniziata. Con un `ultimo_giorno`
     futuro anticipa solo la scadenza: il posto si può già affidare dal giorno
-    dopo."""
+    dopo. Con un mandato in Comitato finisce anche ciò che elenca
+    `si_chiudono_con()`, tranne `deleghe_da_tenere`, che restano fino alla loro
+    data."""
     verifica_gestore(request.user)
     if nomina_zona.cessata_il is not None:
         raise ValidationError("L'incarico è già cessato.")
@@ -507,6 +652,8 @@ def cessa(request, nomina_zona: NominaZona, ultimo_giorno: datetime.date | None 
         if nomina_zona.incarico.area == AreaIncarico.COMITATO
         else []
     )
+    tenute = {n.pk for delega in deleghe_da_tenere for n in _catena(delega)}
+    legati = [x for x in legati if isinstance(x.cosa, Tutoraggio) or x.cosa.pk not in tenute]
     _chiudi_catena(nomina_zona, ultimo_giorno)
     _chiudi_con_il_mandato(nomina_zona.capo, legati, ultimo_giorno)
     allinea_ruoli(nomina_zona.capo, assegnato_da=request.user)
