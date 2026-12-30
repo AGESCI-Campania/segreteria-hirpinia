@@ -24,6 +24,7 @@ from apps.anagrafica.models import (
     CensimentoCapo,
     FunzioneIncarico,
     ImportazioneCSV,
+    IncaricoEsterno,
     IncaricoUnita,
     OrigineIncarico,
 )
@@ -151,6 +152,9 @@ def mondo(client) -> dict:
     InvitoAttivazione.objects.create(
         email="nuovo@example.org", codice_hash=make_password("ABCDEFGH"), creato_da=utente
     )
+    esterno = IncaricoEsterno.objects.create(
+        capo=capo, anno_scout=anno, gruppo="NAPOLI 3", zona_regione="Napoli", funzione="FORMATORE"
+    )
     incarico = IncaricoUnita.objects.create(
         capo=capo,
         anno_scout=anno,
@@ -235,6 +239,7 @@ def mondo(client) -> dict:
         "anagrafica:importazione_dettaglio": importazione.pk,
         "anagrafica:importazione_report": importazione.pk,
         "anagrafica:cessa_incarico": incarico.pk,
+        "anagrafica:incarico_esterno_chiudi": esterno.pk,
         "organizzazione:allowlist_elimina": voce.pk,
         "core:template_email_modifica": TemplateEmail.objects.earliest("pk").pk,
     }
@@ -278,6 +283,7 @@ def mondo(client) -> dict:
             "beneficiario_codice_socio": "100002",
             "gruppo": altro.pk,
             "gruppo_servizio": "E0133",
+            "zona_regione": "Zona Napoli",
             "codice_unita": "R2",
             "funzione": "CAPO_UNITA",
             "branca": "RS",

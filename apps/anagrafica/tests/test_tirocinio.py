@@ -7,6 +7,7 @@ import io
 import pytest
 from auditlog.models import LogEntry
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 from django.utils import timezone
@@ -16,6 +17,7 @@ from apps.accounts.models import Delega, Ruolo
 from apps.accounts.permessi import con_ruolo_in_uso
 from apps.accounts.ruolo_in_uso import scelte
 from apps.anagrafica import tirocinio
+from apps.anagrafica.importazione_autorizzazioni import recupera_ingressi_dai_pdf
 from apps.anagrafica.models import (
     BrancaUnita,
     Capo,
@@ -210,6 +212,77 @@ class TestSezioni:
         ]
 
 
+class TestIngressoDallAutorizzazione:
+    def _nuovo(self, livello=1, ingresso=str(ANNO), codice="1"):
+        return _autorizza(codice, livello_foca=livello, ingresso_coca=ingresso)
+
+    def test_entrato_quest_anno_e_subito_tirocinante(self, gruppo, segreteria):
+        self._nuovo()
+        (riga,) = tirocinio.elenco(segreteria).righe
+        assert riga.sezione == Sezione.TIROCINANTI
+        assert riga.ingresso_esteso == str(ANNO)
+        assert riga.correggibile
+
+    @pytest.mark.parametrize(
+        ("livello", "ingresso", "sezione"),
+        [
+            (1, str(ANNO - 1), Sezione.DA_VERIFICARE),
+            (1, "", Sezione.DA_VERIFICARE),
+            (0, str(ANNO), Sezione.DA_VERIFICARE),
+            (3, str(ANNO), None),
+        ],
+    )
+    def test_gli_altri_come_prima(self, gruppo, segreteria, livello, ingresso, sezione):
+        self._nuovo(livello, ingresso)
+        assert dove("1", segreteria) == sezione
+
+    def test_il_capogruppo_puo_correggere_il_livello(self, gruppo, cg):
+        self._nuovo()
+        tirocinio.correggi_livello(cg, "1", 3)
+        assert dove("1", cg) is None
+        assert [r.capo.pk for r in tirocinio.elenco(cg).ancora_correggibili] == ["1"]
+
+    def test_un_nuovo_import_non_perde_il_livello_a_mano(self, gruppo, segreteria):
+        self._nuovo(ingresso="")
+        tirocinio.correggi_livello(segreteria, "1", 3)
+        self._nuovo()
+        censimento = CensimentoCapo.objects.get()
+        assert (censimento.livello_foca, censimento.ingresso_coca) == (3, str(ANNO))
+
+    def test_vince_la_ricerca_soci(self, gruppo, segreteria):
+        censisci("1", gruppo, anno=ANNO - 1, ingresso="2015")
+        self._nuovo()
+        assert dove("1", segreteria) == Sezione.POTENZIALI
+        CensimentoCapo.objects.filter(anno_scout=ANNO).update(
+            provvisorio=False, ingresso_coca="2016"
+        )
+        self._nuovo()
+        assert CensimentoCapo.objects.get(anno_scout=ANNO).ingresso_coca == "2016"
+
+    def test_recupero_dai_pdf_salvati(self, gruppo, segreteria, monkeypatch):
+        from apps.anagrafica import importazione_autorizzazioni as modulo_import
+
+        piano, _ = self._nuovo(ingresso="")
+        censisci("2", gruppo)
+        ((pdf),) = piano.pdf_vincitori.values()
+        for record in pdf.risultato.records:
+            record["ingresso_coca"] = str(ANNO)
+        monkeypatch.setattr(modulo_import, "parse_pdf", lambda _file: pdf.risultato)
+        assert dove("1", segreteria) == Sezione.DA_VERIFICARE
+
+        call_command("recupera_ingressi_coca")
+        assert dove("1", segreteria) == Sezione.DA_VERIFICARE
+        call_command("recupera_ingressi_coca", "--conferma")
+        assert dove("1", segreteria) == Sezione.TIROCINANTI
+        assert CensimentoCapo.objects.get(capo_id="2").ingresso_coca == ""
+        assert modulo_import.recupera_ingressi_dai_pdf(scrivi=True).recuperati == 0
+
+    def test_recupero_con_un_pdf_illeggibile(self, gruppo):
+        self._nuovo(ingresso="")
+        esito = recupera_ingressi_dai_pdf(scrivi=True)
+        assert (esito.pdf_illeggibili, esito.recuperati) == (1, 0)
+
+
 class TestDecisioni:
     def test_completato_prevale_e_non_tocca_il_livello(self, gruppo, segreteria):
         censisci("1", gruppo, ingresso=str(ANNO))
@@ -309,7 +382,7 @@ class TestLivelloAMano:
         censisci("1", gruppo, None, provvisorio=True)
         tirocinio.conferma_tirocinante(segreteria, "1")
         assert dove("1", segreteria) == Sezione.TIROCINANTI
-        assert [r.capo.pk for r in tirocinio.elenco(segreteria).gia_corretti] == ["1"]
+        assert [r.capo.pk for r in tirocinio.elenco(segreteria).ancora_correggibili] == ["1"]
         voce = LogEntry.objects.get_for_model(CensimentoCapo).get()
         assert voce.actor == segreteria
         assert voce.changes == {
@@ -322,7 +395,7 @@ class TestLivelloAMano:
         tirocinio.correggi_livello(segreteria, "1", 3)
         elenco = tirocinio.elenco(segreteria)
         assert dove("1", segreteria) is None
-        assert [r.capo.pk for r in elenco.gia_corretti] == ["1"]
+        assert [r.capo.pk for r in elenco.ancora_correggibili] == ["1"]
         tirocinio.correggi_livello(segreteria, "1", 1)
         assert dove("1", segreteria) == Sezione.TIROCINANTI
 
@@ -744,7 +817,7 @@ class TestPagina:
         assert dove("10", segreteria) == Sezione.POTENZIALI
         invia("tirocinio_completato", "10", data_completamento=OGGI)
         assert valida("10").data_completamento == OGGI
-        assert "Livello già indicato a mano" in invia("tirocinio_conferma", "12")
+        assert "Livello che si può ancora correggere" in invia("tirocinio_conferma", "12")
         invia("tirocinio_livello", "12", livello="4")
         assert CensimentoCapo.objects.get(capo_id="12").livello_foca == 4
         assert "Scegli un livello" in invia("tirocinio_livello", "12", livello="8")

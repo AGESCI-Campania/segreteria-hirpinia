@@ -6,10 +6,11 @@
   <h1>Senza incarichi</h1>
   <p class="fg-2">
     Capi che l'ultima autorizzazione del loro gruppo non elenca. Restano attivi:
-    se la prossima ricerca soci non li contiene, passano in archivio.
+    se la prossima ricerca soci non li contiene, passano in archivio. Chi presta servizio
+    in un gruppo di un'altra zona o regione si registra con «Incarico esterno».
   </p>
 
-  {% regroup censimenti by gruppo as gruppi %}
+  {% regroup righe by 0.gruppo as gruppi %}
   {% for gruppo in gruppi %}
     <h2 class="fs-lg">{{ gruppo.grouper.nome }}</h2>
     <div class="table-responsive mb-7">
@@ -20,11 +21,11 @@
           <th>Codice socio</th>
           <th>Livello Fo.Ca.</th>
           <th>Ultimo censimento</th>
-          <th></th>
+          <th>Azioni</th>
         </tr>
       </thead>
       <tbody>
-        {% for censimento in gruppo.list %}
+        {% for censimento, da_confermare in gruppo.list %}
           <tr>
             <td>{{ censimento.capo.cognome }} {{ censimento.capo.nome }}</td>
             <td>{{ censimento.capo_id }}</td>
@@ -36,9 +37,23 @@
               {% endif %}
             </td>
             <td>
-              <a href="{% url 'anagrafica:assegna_incarico' %}?codice_socio={{ censimento.capo_id }}&amp;gruppo={{ censimento.gruppo_id }}" class="btn-outline theme-primary btn-sm">
-                Assegna incarico
-              </a>
+              {% for incarico in da_confermare %}
+                <p class="fg-2 mb-3">Incarico esterno dell'anno scorso: {{ incarico.descrizione }}</p>
+              {% endfor %}
+              <div class="d-flex flex-wrap gap-3">
+                {% if da_confermare %}
+                  <form method="post" action="{% url 'anagrafica:incarico_esterno_conferma' censimento.capo_id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-outline theme-primary btn-sm">Conferma per il {{ etichetta_anno }}</button>
+                  </form>
+                {% endif %}
+                <a href="{% url 'anagrafica:assegna_incarico' %}?codice_socio={{ censimento.capo_id }}&amp;gruppo={{ censimento.gruppo_id }}" class="btn-outline theme-primary btn-sm">
+                  Assegna incarico
+                </a>
+                <a href="{% url 'anagrafica:incarico_esterno' censimento.capo_id %}" class="btn-outline theme-primary btn-sm">
+                  Incarico esterno
+                </a>
+              </div>
             </td>
           </tr>
         {% endfor %}
@@ -48,4 +63,47 @@
   {% empty %}
     <p>Tutti i capi hanno un incarico.</p>
   {% endfor %}
+
+  {% if esterni %}
+    <h2 class="fs-lg">Incarichi esterni a zona o regione</h2>
+    <p class="fg-2">
+      Capi censiti in Zona che prestano servizio altrove. Valgono per il {{ etichetta_anno }}:
+      l'anno prossimo la persona torna in questo elenco e l'incarico si può confermare.
+    </p>
+    <div class="table-responsive mb-7">
+    <table class="table sm:table-stacked table-sm">
+      <thead>
+        <tr>
+          <th>Capo</th>
+          <th>Codice socio</th>
+          <th>Gruppo</th>
+          <th>Zona o regione</th>
+          <th>Funzione</th>
+          <th>Branca</th>
+          <th>Azioni</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for incarico in esterni %}
+          <tr>
+            <td>{{ incarico.capo.cognome }} {{ incarico.capo.nome }}</td>
+            <td>{{ incarico.capo_id }}</td>
+            <td>{{ incarico.gruppo }}</td>
+            <td>{{ incarico.zona_regione }}</td>
+            <td>{{ incarico.get_funzione_display }}</td>
+            <td>{{ incarico.get_branca_display|default:"—" }}</td>
+            <td>
+              <form method="post" action="{% url 'anagrafica:incarico_esterno_chiudi' incarico.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn-outline theme-danger btn-sm"
+                        data-conferma="L'incarico di {{ incarico.capo.cognome }} {{ incarico.capo.nome }} si chiude oggi e resta registrato. Se non ha altri incarichi, la persona torna in «Senza incarichi»."
+                        data-conferma-titolo="Chiudere l'incarico esterno?">Chiudi</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  {% endif %}
 {% endblock %}

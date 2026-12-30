@@ -140,12 +140,17 @@ nel service layer.
   `apps/anagrafica/disattivazione.py`, mai un `update(attivo=...)`: chiude account, ruoli,
   deleghe e nomine. I capi disattivati si vedono solo in «Archivio capi»: ogni nuova ricerca o
   elenco filtra `capo__attivo=True`.
+- **Incarichi esterni a zona o regione (D-78)**: solo da `apps/anagrafica/incarichi_esterni.py`,
+  modello a parte (`IncaricoEsterno`) perché quel gruppo non esiste in piattaforma. Tolgono da
+  «Senza incarichi» e si vedono in anagrafica: non danno ruoli, branca, pattuglie o mailing list.
+  Valgono per l'anno: si legge sempre con `in_vigore(anno)`.
 - **Tirocinanti Fo.Ca. (D-76)**: chi è in tirocinio, le decisioni e le correzioni del livello
   passano solo da `apps/anagrafica/tirocinio.py`; pagina ed esportazioni non ripetono la regola.
   Le decisioni si annullano, non si cancellano. `CensimentoCapo.livello_foca_manuale` segna un
   livello indicato a mano, anche da un capogruppo: **chi legge `livello_foca` per concedere
   qualcosa deve guardarlo** (per il Comitato vale come non noto, `pattuglie/nomine.py`).
-  L'autorizzazione dello stesso anno non lo sovrascrive, la ricerca soci sempre. L'accesso degli
+  L'autorizzazione dello stesso anno non lo sovrascrive, la ricerca soci sempre. L'anno di ingresso
+  (`ingresso_coca`) lo dà la ricerca soci; finché manca, l'autorizzazione. L'accesso degli
   incaricati Fo.Ca. passa solo da `pattuglie/permessi.py::gestisce_foca()`.
 - Comparire nell'autorizzazione di un altro gruppo, da solo, significa prestarvi servizio, non
   essersi trasferiti.

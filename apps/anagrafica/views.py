@@ -14,7 +14,7 @@ from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
 from django.db import connection, transaction
 from django.db.models import OuterRef, Q, Subquery
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views import View
@@ -22,12 +22,14 @@ from django.views.generic import ListView
 from openpyxl import Workbook
 
 from apps.accounts.mixins import RuoloRequiredMixin
+from apps.accounts.models import Utente
 from apps.accounts.permessi import gruppi_visibili
-from apps.core.messaggi import messaggio_utente
+from apps.core.messaggi import messaggi_per_campo, messaggio_utente
 from apps.core.mixins import BreadcrumbExtraMixin
 from apps.organizzazione.gruppi import verifica_ruolo_gestione_dati_gruppo
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
+from . import incarichi_esterni
 from .esportazione import (
     RUOLI_VISUALIZZA_ANAGRAFICA,
     RUOLI_VISUALIZZAZIONE_ESPORTAZIONI,
@@ -45,6 +47,7 @@ from .forms import (
     EsportazioneAnagraficaForm,
     ImportazioneAutorizzazioniForm,
     ImportazioneCSVForm,
+    IncaricoEsternoForm,
     IncaricoManualeForm,
     RicercaCapoForm,
 )
@@ -73,6 +76,7 @@ from .models import (
     EsportazioneAnagrafica,
     ImportazioneAutorizzazioni,
     ImportazioneCSV,
+    IncaricoEsterno,
     IncaricoUnita,
 )
 from .parser.buonacaccia import parse_csv
@@ -596,6 +600,7 @@ class CapoIncarichiView(RuoloRequiredMixin, View):
                 "anno_scout": anno,
                 "incarichi": incarichi,
                 "cessabili": incarichi_cessabili(request.user, incarichi),
+                "esterni": IncaricoEsterno.objects.in_vigore(anno).filter(capo_id=codice_socio),
             },
         )
 
@@ -650,9 +655,98 @@ class SenzaIncarichiView(RuoloRequiredMixin, View):
     template_name = "anagrafica/senza_incarichi.html"
 
     def get(self, request):
+        censimenti = list(capi_senza_incarichi(request.user))
+        da_confermare = incarichi_esterni.da_confermare([c.capo_id for c in censimenti])
         return render(
-            request, self.template_name, {"censimenti": capi_senza_incarichi(request.user)}
+            request,
+            self.template_name,
+            {
+                "righe": [(c, da_confermare.get(c.capo_id, [])) for c in censimenti],
+                "esterni": incarichi_esterni.elenco(request.user),
+                "etichetta_anno": _etichetta_anno(anno_scout_corrente()),
+            },
         )
+
+
+def _etichetta_anno(anno: int) -> str:
+    return f"{anno - 1}/{anno}"
+
+
+class IncaricoEsternoView(BreadcrumbExtraMixin, RuoloRequiredMixin, View):
+    """Servizio in un gruppo di un'altra zona o regione (D-78)."""
+
+    ruoli_ammessi = RUOLI_ASSEGNAZIONE_INCARICHI
+    template_name = "anagrafica/incarico_esterno.html"
+
+    @classmethod
+    def breadcrumb_extra(cls, request):
+        return [
+            {"label": "Senza incarichi", "url": reverse("anagrafica:senza_incarichi")},
+            {"label": "Incarico esterno"},
+        ]
+
+    def _pagina(self, request, capo, form):
+        contesto = {
+            "capo": capo,
+            "form": form,
+            "etichetta_anno": _etichetta_anno(anno_scout_corrente()),
+        }
+        return render(request, self.template_name, contesto)
+
+    def _capo(self, codice_socio) -> Capo:
+        assert isinstance(self.request.user, Utente)
+        capo = incarichi_esterni.capo_gestibile(self.request.user, codice_socio)
+        if capo is None:
+            raise Http404
+        return capo
+
+    def get(self, request, codice_socio):
+        return self._pagina(request, self._capo(codice_socio), IncaricoEsternoForm())
+
+    def post(self, request, codice_socio):
+        capo = self._capo(codice_socio)
+        form = IncaricoEsternoForm(request.POST)
+        if form.is_valid():
+            try:
+                incarichi_esterni.registra(request.user, capo.pk, **form.cleaned_data)
+            except (PermissionDenied, ValidationError) as exc:
+                for campo, testo in (
+                    messaggi_per_campo(exc) or {"": messaggio_utente(exc)}
+                ).items():
+                    form.add_error(campo if campo in form.fields else None, testo)
+            else:
+                messages.success(request, f"Incarico esterno di {capo} registrato.")
+                return redirect("anagrafica:senza_incarichi")
+        return self._pagina(request, capo, form)
+
+
+class IncaricoEsternoConfermaView(RuoloRequiredMixin, View):
+    ruoli_ammessi = RUOLI_ASSEGNAZIONE_INCARICHI
+    http_method_names = ["post"]
+
+    def post(self, request, codice_socio):
+        try:
+            incarichi_esterni.conferma_anno(request.user, codice_socio)
+        except (PermissionDenied, ValidationError) as exc:
+            messages.error(request, messaggio_utente(exc))
+        else:
+            messages.success(request, "Incarico esterno confermato per quest'anno.")
+        return redirect("anagrafica:senza_incarichi")
+
+
+class IncaricoEsternoChiudiView(RuoloRequiredMixin, View):
+    ruoli_ammessi = RUOLI_ASSEGNAZIONE_INCARICHI
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        incarico = get_object_or_404(IncaricoEsterno, pk=pk)
+        try:
+            incarichi_esterni.chiudi(request.user, incarico)
+        except (PermissionDenied, ValidationError) as exc:
+            messages.error(request, messaggio_utente(exc))
+        else:
+            messages.success(request, "Incarico esterno chiuso.")
+        return redirect("anagrafica:senza_incarichi")
 
 
 class ArchivioCapiView(RuoloRequiredMixin, ListView):

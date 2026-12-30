@@ -33,6 +33,7 @@ _RE_AGGIORNAMENTO = re.compile(r"\(dati aggiornati al\s+(\d{2}/\d{2}/\d{4})\)")
 _RE_UNIT_HEADER = re.compile(r"^([A-Z]\d+)\s+(.+?)(?:\s+-\s+Formazione e impegni formativi)?$")
 _RE_PERSON_START = re.compile(r"^(\d{4,8})\s+([A-ZÀÈÉÌÒÙÁÉÍÓÚ][A-ZÀÈÉÌÒÙÁÉÍÓÚ\s']+?)\s+Funzione/Incarico:")
 _RE_FUNZIONE = re.compile(r"Funzione/Incarico:\s+(.+?)\s+Anno di ingresso in COCA:")
+_RE_INGRESSO = re.compile(r"Anno di ingresso in COCA:\s*([0-9]{4})\b")
 _RE_FOCA = re.compile(r"Livello FOCA:\s*(\d+)")
 _RE_GENDER = re.compile(r"^([MF])\s+(?:Nato|Nata) a:")
 _RE_BIRTH_DATE = re.compile(r"il\s+\d{2}/\d{2}/\d{4}\s+(.*)")
@@ -118,6 +119,10 @@ def _parse_person_block(lines: list[str]) -> dict | None:
     func_m = _RE_FUNZIONE.search(line0)
     func_part1 = func_m.group(1).strip() if func_m else ""
 
+    # Vuoto se il PDF non riporta un anno di quattro cifre: mai indovinato.
+    ingresso_m = _RE_INGRESSO.search(line0)
+    ingresso = ingresso_m.group(1) if ingresso_m else ""
+
     genere = ""
     foca = 0
     func_part2 = ""
@@ -154,6 +159,7 @@ def _parse_person_block(lines: list[str]) -> dict | None:
         "funzione": funzione,
         "genere": genere,
         "foca": foca,
+        "ingresso_coca": ingresso,
     }
 
 
@@ -234,6 +240,7 @@ def _parse_pdf(source: Path | str | BinaryIO) -> tuple[datetime, int, str, str, 
                     "genere_unita": _genere_unita(current_unit_name),
                     "genere": p["genere"],
                     "livello_foca": p["foca"],
+                    "ingresso_coca": p["ingresso_coca"],
                     "funzione": p["funzione"],
                     "anno": anno,
                 })

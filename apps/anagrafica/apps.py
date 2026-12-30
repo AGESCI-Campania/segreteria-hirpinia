@@ -9,7 +9,8 @@ class AnagraficaConfig(AppConfig):
     def ready(self):
         from auditlog.registry import auditlog
 
-        from .models import DecisioneTirocinio, IncaricoUnita
+        from .models import DecisioneTirocinio, IncaricoEsterno, IncaricoUnita
 
         auditlog.register(IncaricoUnita)
+        auditlog.register(IncaricoEsterno)
         auditlog.register(DecisioneTirocinio)

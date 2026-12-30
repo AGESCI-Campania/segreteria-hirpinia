@@ -48,6 +48,7 @@ def _record(
     anno=ANNO,
     gruppo="AVELLINO 1",
     codice_gruppo="E0133",
+    ingresso_coca="",
 ) -> dict:
     return {
         "codice_socio": codice_socio,
@@ -59,6 +60,7 @@ def _record(
         "genere_unita": genere_unita,
         "genere": genere,
         "livello_foca": livello_foca,
+        "ingresso_coca": ingresso_coca,
         "funzione": funzione,
         "anno": anno,
     }

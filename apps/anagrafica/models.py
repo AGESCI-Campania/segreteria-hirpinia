@@ -365,6 +365,61 @@ class IncaricoUnita(models.Model):
         return f"{self.capo_id}: {self.get_funzione_display()} — {self.gruppo_servizio_id} ({self.anno_scout})"
 
 
+class IncaricoEsternoQuerySet(models.QuerySet["IncaricoEsterno"]):
+    def in_vigore(self, anno: int) -> IncaricoEsternoQuerySet:
+        """Vale solo per il suo anno associativo: il prossimo va confermato."""
+        return self.filter(anno_scout=anno, chiuso_il__isnull=True, capo__attivo=True)
+
+
+class IncaricoEsterno(models.Model):
+    """Servizio di un capo censito in Zona presso un gruppo di un'altra zona o
+    regione (D-78). Quel gruppo non è in piattaforma, quindi si indica a parole.
+    Si scrive solo da `incarichi_esterni.py`; non si cancella: si chiude."""
+
+    capo = models.ForeignKey(Capo, on_delete=models.PROTECT, related_name="incarichi_esterni")
+    anno_scout = models.IntegerField()
+    gruppo = models.CharField(max_length=100)
+    zona_regione = models.CharField("Zona o regione", max_length=100)
+    branca = models.CharField(max_length=15, choices=BrancaUnita.choices, blank=True)
+    funzione = models.CharField(max_length=30, choices=FunzioneIncarico.choices)
+    creato_da = models.ForeignKey(
+        "accounts.Utente", on_delete=models.SET_NULL, null=True, related_name="+"
+    )
+    creato_il = models.DateTimeField(auto_now_add=True)
+    chiuso_da = models.ForeignKey(
+        "accounts.Utente", on_delete=models.SET_NULL, null=True, blank=True, related_name="+"
+    )
+    chiuso_il = models.DateTimeField(null=True, blank=True, help_text="Vale se nullo.")
+
+    objects = IncaricoEsternoQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "Incarico esterno"
+        verbose_name_plural = "Incarichi esterni"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["capo", "anno_scout", "gruppo", "branca", "funzione"],
+                condition=models.Q(chiuso_il__isnull=True),
+                name="uniq_incarico_esterno_aperto",
+                violation_error_message="Questo incarico esterno è già registrato.",
+            )
+        ]
+        ordering = ["-anno_scout", "capo"]
+
+    def __str__(self) -> str:
+        return f"{self.capo_id}: {self.descrizione} ({self.anno_scout})"
+
+    @property
+    def dove(self) -> str:
+        return f"{self.gruppo} ({self.zona_regione})"
+
+    @property
+    def descrizione(self) -> str:
+        return ", ".join(
+            p for p in (self.get_funzione_display(), self.get_branca_display(), self.dove) if p
+        )
+
+
 class ImportazioneAutorizzazioni(models.Model):
     """Traccia di ogni esecuzione completata dell'import PDF di autorizzazione
     (§6.2, D-09). Nessun campo di stato: il record si crea solo a conferma
@@ -481,6 +536,7 @@ __all__ = [
     "TrasferimentoCapo",
     "ImportazioneCSV",
     "IncaricoUnita",
+    "IncaricoEsterno",
     "ImportazioneAutorizzazioni",
     "FileAutorizzazionePDF",
     "ProfiloColonneEsportazione",

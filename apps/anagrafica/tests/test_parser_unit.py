@@ -2,6 +2,8 @@
 
 from datetime import datetime
 
+import pytest
+
 from apps.anagrafica.parser.autorizzazioni import (
     _branca,
     _extract_pdf_metadata,
@@ -162,6 +164,16 @@ class TestParsePersonBlock:
         p = _parse_person_block(lines)
         assert p["funzione"] == "CAPO GRUPPO"
         assert p["foca"] == 5
+
+    @pytest.mark.parametrize(
+        ("coda", "atteso"),
+        [(" 2027", "2027"), ("2027", "2027"), ("", ""), (" 20271", ""), (" 27", "")],
+    )
+    def test_anno_di_ingresso(self, coda, atteso):
+        riga = f"9999 BIANCHI LUCA Funzione/Incarico: CAPO UNITÀ Anno di ingresso in COCA:{coda}"
+        p = _parse_person_block([riga, "M Nato a: ROMA il 01/01/2000 Livello FOCA: 1"])
+        assert p["ingresso_coca"] == atteso
+        assert p["funzione"] == "CAPO UNITÀ"
 
     def test_short_codice(self):
         """4-digit codice socio."""

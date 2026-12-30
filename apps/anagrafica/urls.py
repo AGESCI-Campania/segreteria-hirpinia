@@ -79,6 +79,21 @@ urlpatterns = [
         name="gruppo_incarichi",
     ),
     path("senza-incarichi/", views.SenzaIncarichiView.as_view(), name="senza_incarichi"),
+    path(
+        "capi/<str:codice_socio>/incarico-esterno/",
+        views.IncaricoEsternoView.as_view(),
+        name="incarico_esterno",
+    ),
+    path(
+        "capi/<str:codice_socio>/incarico-esterno/conferma/",
+        views.IncaricoEsternoConfermaView.as_view(),
+        name="incarico_esterno_conferma",
+    ),
+    path(
+        "incarichi-esterni/<int:pk>/chiudi/",
+        views.IncaricoEsternoChiudiView.as_view(),
+        name="incarico_esterno_chiudi",
+    ),
     path("archivio/", views.ArchivioCapiView.as_view(), name="archivio"),
     path("tirocinanti/", views_tirocinio.TirocinantiView.as_view(), name="tirocinanti"),
     path(

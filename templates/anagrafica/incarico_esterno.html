@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block page_title %}Incarico esterno{% endblock %}
+
+{% block content %}
+  <h1>Incarico esterno di {{ capo }}</h1>
+  <p class="fg-2">
+    Per chi è censito in Zona e presta servizio in un gruppo di un'altra zona o regione. Vale per
+    il {{ etichetta_anno }}; l'anno prossimo si potrà confermare. Non dà accessi e non fa entrare in
+    nessuna pattuglia.
+  </p>
+
+  {{ form.non_field_errors }}
+
+  <form method="post">
+    {% csrf_token %}
+    {% for campo in form %}
+      <div class="form-field mb-5">
+        {{ campo.label_tag }}
+        {{ campo }}
+        {% if campo.help_text %}<div class="form-text" id="{{ campo.auto_id }}_helptext">{{ campo.help_text }}</div>{% endif %}
+        {{ campo.errors }}
+      </div>
+    {% endfor %}
+    <div class="d-flex flex-wrap gap-3">
+      <button type="submit" class="btn-solid theme-primary">Registra</button>
+      <a href="{% url 'anagrafica:senza_incarichi' %}" class="btn-outline theme-secondary">Annulla</a>
+    </div>
+  </form>
+{% endblock %}

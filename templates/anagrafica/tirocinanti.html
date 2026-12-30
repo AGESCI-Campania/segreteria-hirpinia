@@ -31,10 +31,10 @@
       {% else %}
         <p>Nessuna persona in questa sezione.</p>
       {% endif %}
-      {% if sezione.value == "DA_VERIFICARE" and gia_corretti %}
-        <h3 class="fs-lg">Livello già indicato a mano ({{ gia_corretti|length }})</h3>
-        <p class="fg-2">Si può ancora correggere, finché la ricerca soci non dà il livello ufficiale.</p>
-        {% include "anagrafica/_tirocinanti_tabella.html" with righe=gia_corretti tabella="GIA_CORRETTI" %}
+      {% if sezione.value == "DA_VERIFICARE" and ancora_correggibili %}
+        <h3 class="fs-lg">Livello che si può ancora correggere ({{ ancora_correggibili|length }})</h3>
+        <p class="fg-2">Indicato a mano, oppure preso dall'autorizzazione per chi è entrato quest'anno. Vale finché la ricerca soci non dà il livello ufficiale.</p>
+        {% include "anagrafica/_tirocinanti_tabella.html" with righe=ancora_correggibili tabella="CORREGGIBILI" %}
       {% endif %}
     </section>
   {% endfor %}

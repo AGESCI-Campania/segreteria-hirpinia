@@ -147,6 +147,7 @@ def _leggi_finto(sorgente) -> ParseResult:
             "nome": nome,
             "genere": sesso,
             "livello_foca": livello,
+            "ingresso_coca": "",
             "unita": unita,
             "branca": BRANCHE[unita[0]],
             "genere_unita": "MISTA",

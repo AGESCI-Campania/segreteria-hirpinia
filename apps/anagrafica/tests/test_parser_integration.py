@@ -42,6 +42,7 @@ def test_all_records_have_required_fields(records_2026):
         "genere_unita",
         "genere",
         "livello_foca",
+        "ingresso_coca",
         "funzione",
         "anno",
     }

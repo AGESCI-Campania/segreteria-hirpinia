@@ -8,6 +8,7 @@ from .models import (
     FileAutorizzazionePDF,
     ImportazioneAutorizzazioni,
     ImportazioneCSV,
+    IncaricoEsterno,
     IncaricoUnita,
     RecapitoCapo,
     TrasferimentoCapo,
@@ -41,6 +42,23 @@ class DecisioneTirocinioAdmin(admin.ModelAdmin):
     list_display = ["capo", "stato", "anno_scout", "data_completamento", "annullata_il"]
     list_filter = ["stato", "anno_scout"]
     search_fields = ["capo__codice_socio", "capo__cognome", "capo__nome"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(IncaricoEsterno)
+class IncaricoEsternoAdmin(admin.ModelAdmin):
+    # Sola lettura: si registra e si chiude solo da `incarichi_esterni.py`.
+    list_display = ["capo", "anno_scout", "gruppo", "zona_regione", "funzione", "chiuso_il"]
+    list_filter = ["anno_scout", "funzione"]
+    search_fields = ["capo__codice_socio", "capo__cognome", "capo__nome", "gruppo"]
 
     def has_add_permission(self, request):
         return False

@@ -78,6 +78,7 @@ def _parse_pdf_stub(monkeypatch, capo, gruppo):
                     "genere_unita": "MISTO",
                     "genere": "M",
                     "livello_foca": 1,
+                    "ingresso_coca": "",
                     "funzione": "CAPO UNITÀ",
                     "anno": ANNO,
                 }

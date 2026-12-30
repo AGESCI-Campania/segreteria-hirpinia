@@ -10,6 +10,29 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+### Prima di aggiornare
+
+- Una migrazione, applicata all'avvio. Niente da cambiare in `.env`.
+- Dopo l'aggiornamento, una volta sola, `manage.py recupera_ingressi_coca`
+  mostra quanti anni di ingresso in Comunità Capi mancano e si trovano nelle
+  autorizzazioni già importate; con `--conferma` li salva.
+
+### Aggiunto
+
+- **Incarico esterno a zona o regione**: chi è censito in Zona e presta
+  servizio in un gruppo di un'altra zona o regione si registra da «Senza
+  incarichi», con gruppo, zona o regione, funzione e branca. Esce da quell'elenco
+  e l'incarico compare in anagrafica e nelle esportazioni. Non dà accessi e non
+  fa entrare in pattuglie o mailing list. Vale un anno: l'anno dopo si conferma
+  con un pulsante.
+
+### Modificato
+
+- **Anno di ingresso in Comunità Capi**: per i capi nuovi si legge
+  dall'autorizzazione. Chi è a livello «1 - Nulla» ed è entrato quest'anno passa
+  da solo fra i Tirocinanti, senza conferma; il livello si può ancora
+  correggere. Quando arriva la ricerca soci vale il suo dato.
+
 ### Corretto
 
 - L'invito a installare l'app, nella Home, si legge meglio.

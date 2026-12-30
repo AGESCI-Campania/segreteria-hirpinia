@@ -1,4 +1,4 @@
-{# Una sezione di «Tirocinanti»: `righe` e `tabella`, il codice della sezione o GIA_CORRETTI. #}
+{# Una sezione di «Tirocinanti»: `righe` e `tabella`, il codice della sezione o CORREGGIBILI. #}
 <div class="table-responsive position-relative mb-7">
   <table class="table sm:table-stacked table-sm">
     <thead>
@@ -10,7 +10,7 @@
         <th>Livello Fo.Ca.</th>
         <th>Ingresso in Co.Ca.</th>
         {% if tabella == "COMPLETATI" %}<th>Completato il</th>{% endif %}
-        {% if puo_decidere or tabella == "DA_VERIFICARE" or tabella == "GIA_CORRETTI" %}<th>Azioni</th>{% endif %}
+        {% if puo_decidere or tabella == "DA_VERIFICARE" or tabella == "CORREGGIBILI" %}<th>Azioni</th>{% endif %}
       </tr>
     </thead>
     <tbody>
@@ -24,7 +24,7 @@
           <td>{{ r.livello_esteso }}</td>
           <td>{{ r.ingresso_esteso }}</td>
           {% if tabella == "COMPLETATI" %}<td>{{ r.decisione.data_completamento|date:"d/m/Y" }}</td>{% endif %}
-          {% if tabella == "DA_VERIFICARE" or tabella == "GIA_CORRETTI" %}
+          {% if tabella == "DA_VERIFICARE" or tabella == "CORREGGIBILI" %}
             <td>
               <div class="d-flex flex-wrap gap-3">
                 {% if tabella == "DA_VERIFICARE" %}

@@ -12,7 +12,13 @@ from django.db.models import Max, QuerySet
 
 from apps.organizzazione.models import anno_scout_corrente
 
-from .models import CensimentoCapo, FunzioneIncarico, IncaricoUnita, OrigineIncarico
+from .models import (
+    CensimentoCapo,
+    FunzioneIncarico,
+    IncaricoEsterno,
+    IncaricoUnita,
+    OrigineIncarico,
+)
 
 
 def anni_di_riferimento(codici: Iterable[str], anno: int) -> dict[str, int]:
@@ -102,7 +108,8 @@ class GruppiSecondoAutorizzazioni:
 
 
 def _con_incarico(anno: int, gruppi_esclusi: Collection[str] = ()) -> set[str]:
-    """Capi con un incarico che vale ancora, in un gruppo qualunque (D-34)."""
+    """Capi con un incarico che vale ancora, in un gruppo qualunque (D-34), anche
+    di un'altra zona o regione (D-78)."""
     incarichi = list(
         IncaricoUnita.objects.filter(anno_scout__lte=anno, cessato_il__isnull=True)
         .exclude(gruppo_servizio_id__in=gruppi_esclusi)
@@ -110,7 +117,8 @@ def _con_incarico(anno: int, gruppi_esclusi: Collection[str] = ()) -> set[str]:
         .values_list("capo_id", "gruppo_servizio_id", "anno_scout")
     )
     riferimento = anni_di_riferimento({g for _c, g, _a in incarichi}, anno)
-    return {c for c, g, a in incarichi if a >= riferimento.get(g, anno)}
+    esterni = IncaricoEsterno.objects.in_vigore(anno).values_list("capo_id", flat=True)
+    return {c for c, g, a in incarichi if a >= riferimento.get(g, anno)} | set(esterni)
 
 
 def senza_incarichi(gruppi: Iterable[str], anno: int) -> QuerySet[CensimentoCapo]:

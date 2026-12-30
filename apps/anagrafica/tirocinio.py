@@ -31,6 +31,7 @@ from .models import (
     CensimentoCapo,
     DecisioneTirocinio,
     EsportazioneAnagrafica,
+    IncaricoEsterno,
     IncaricoUnita,
     ProfiloColonneEsportazione,
 )
@@ -134,9 +135,11 @@ class Riga:
     ingresso: int | None
     # Solo se vale ancora.
     decisione: DecisioneTirocinio | None
-    # Livello indicato a mano, in attesa della ricerca soci.
+    # In attesa della ricerca soci: livello indicato a mano, o preso
+    # dall'autorizzazione per chi è entrato quest'anno.
     correggibile: bool
     incarichi: list[IncaricoUnita] = field(default_factory=list)
+    esterni: list[IncaricoEsterno] = field(default_factory=list)
 
     @property
     def capo(self) -> Capo:
@@ -172,15 +175,18 @@ class Riga:
             if i.gruppo_servizio_id != self.censimento.gruppo_id:
                 voce += f" - {i.gruppo_servizio.nome}"
             voci.append(voce)
+        voci += [f"Incarico esterno: {e.descrizione}" for e in self.esterni]
         # Due funzioni nella stessa unità sono una voce sola.
         return list(dict.fromkeys(voci))
 
 
-def _anno_di_ingresso(confermato: CensimentoCapo | None) -> int | None:
-    """Solo un anno di quattro cifre: ogni altro valore vale «non indicato»."""
-    if confermato is None or not _RE_ANNO.fullmatch(confermato.ingresso_coca):
-        return None
-    return int(confermato.ingresso_coca)
+def _anno_di_ingresso(censimento: CensimentoCapo, confermato: CensimentoCapo | None) -> int | None:
+    """Vale la ricerca soci; se manca, l'autorizzazione. Solo un anno di quattro
+    cifre: ogni altro valore vale «non indicato»."""
+    for c in (confermato, censimento):
+        if c is not None and _RE_ANNO.fullmatch(c.ingresso_coca):
+            return int(c.ingresso_coca)
+    return None
 
 
 def _classifica(
@@ -200,22 +206,25 @@ def _classifica(
     livello = censimento.livello_foca
     if livello is None and confermato is not None:
         livello = confermato.livello_foca
-    ingresso = _anno_di_ingresso(confermato)
+    ingresso = _anno_di_ingresso(censimento, confermato)
+    recente = ingresso is not None and ingresso >= anno
     a_mano = censimento.provvisorio and censimento.livello_foca_manuale
 
     sezione: Sezione | None = None
     if decisione is not None and decisione.stato == DecisioneTirocinio.Stato.COMPLETATO:
         sezione = Sezione.COMPLETATI
     elif confermato is None and not a_mano:
-        if livello in (None, LIVELLO_TIROCINANTE):
+        if livello == LIVELLO_TIROCINANTE and recente:
+            sezione = Sezione.TIROCINANTI
+        elif livello in (None, LIVELLO_TIROCINANTE):
             sezione = Sezione.DA_VERIFICARE
     elif livello == LIVELLO_TIROCINANTE:
-        recente = ingresso is not None and ingresso >= anno
         if confermato is None or decisione is not None or recente:
             sezione = Sezione.TIROCINANTI
         else:
             sezione = Sezione.POTENZIALI
-    return Riga(censimento, sezione, livello, ingresso, decisione, a_mano)
+    correggibile = a_mano or (confermato is None and sezione == Sezione.TIROCINANTI)
+    return Riga(censimento, sezione, livello, ingresso, decisione, correggibile)
 
 
 def _righe(censimenti: models.QuerySet[CensimentoCapo], anno: int) -> list[Riga]:
@@ -256,9 +265,10 @@ class Elenco:
         return [r for r in self.righe if r.sezione == sezione]
 
     @property
-    def gia_corretti(self) -> list[Riga]:
-        """Un livello indicato a mano si può sbagliare: resta correggibile finché
-        non arriva la ricerca soci, anche per chi è uscito dall'elenco."""
+    def ancora_correggibili(self) -> list[Riga]:
+        """Un livello indicato a mano, o preso dall'autorizzazione, può essere
+        sbagliato: resta correggibile finché non arriva la ricerca soci, anche per chi è uscito dall'elenco.
+        """
         return [r for r in self.righe if r.correggibile]
 
 
@@ -270,8 +280,12 @@ def elenco(utente: Utente) -> Elenco:
         censimenti = censimenti.filter(gruppo_id__in=suo.gruppi)
     righe = _righe(censimenti, anno)
     incarichi = incarichi_in_vigore([r.censimento.capo_id for r in righe], anno)
+    esterni: dict[str, list[IncaricoEsterno]] = {}
+    for esterno in IncaricoEsterno.objects.in_vigore(anno):
+        esterni.setdefault(esterno.capo_id, []).append(esterno)
     for riga in righe:
         riga.incarichi = incarichi.get(riga.censimento.capo_id, [])
+        riga.esterni = esterni.get(riga.censimento.capo_id, [])
     return Elenco(anno, suo, righe)
 
 

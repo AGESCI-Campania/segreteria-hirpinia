@@ -40,7 +40,8 @@ class TirocinantiView(VedeTirocinantiMixin, View):
             (
                 Sezione.TIROCINANTI,
                 f"Capi a livello {livello} entrati in Comunità Capi nel {elenco.anno} o dopo, "
-                f"confermati ancora in tirocinio per il {anno}, oppure nuovi e confermati a mano.",
+                f"confermati ancora in tirocinio per il {anno}, oppure nuovi e confermati a mano. "
+                "L'anno di ingresso dei capi nuovi viene dall'autorizzazione.",
             ),
             (
                 Sezione.POTENZIALI,
@@ -49,8 +50,9 @@ class TirocinantiView(VedeTirocinantiMixin, View):
             ),
             (
                 Sezione.DA_VERIFICARE,
-                "Capi nuovi, presenti nell'autorizzazione ma non ancora nella ricerca soci: il "
-                f"livello {livello} va confermato o corretto.",
+                "Capi presenti nell'autorizzazione ma non ancora nella ricerca soci, senza "
+                f"livello, senza anno di ingresso o entrati prima del {elenco.anno}: il livello "
+                f"{livello} va confermato o corretto.",
             ),
             (
                 Sezione.COMPLETATI,
@@ -64,7 +66,7 @@ class TirocinantiView(VedeTirocinantiMixin, View):
             {
                 "etichetta_anno": anno,
                 "sezioni": [(s, frase, elenco.della_sezione(s)) for s, frase in sezioni],
-                "gia_corretti": elenco.gia_corretti,
+                "ancora_correggibili": elenco.ancora_correggibili,
                 "puo_decidere": elenco.perimetro.decide,
                 "livelli": SCELTE_LIVELLO_FOCA,
                 "oggi": timezone.localdate(),

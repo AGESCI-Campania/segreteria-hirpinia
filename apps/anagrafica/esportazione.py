@@ -29,6 +29,7 @@ from .models import (
     BrancaUnita,
     CensimentoCapo,
     FunzioneIncarico,
+    IncaricoEsterno,
     IncaricoUnita,
     ProfiloColonneEsportazione,
     RaggruppamentoEsportazione,
@@ -39,6 +40,8 @@ from .visibilita import capi_visibili
 # record sintetico): i capi "a disposizione" non hanno un'unità, ma la
 # convenzione AGESCI li considera comunque assegnati alla Comunità Capi.
 _UNITA_A_DISPOSIZIONE = "COMUNITA' CAPI"
+# Di un incarico esterno (D-78) si conosce il gruppo, non l'unità.
+_UNITA_ESTERNA = "Incarico esterno"
 
 # CG incluso (esporta il proprio gruppo, D-23); SEGRETERIA/ADMIN/RDZ tutta la
 # Zona via gruppi_visibili().
@@ -149,7 +152,10 @@ def genera_righe_esportazione(utente: Utente, filtri: FiltriEsportazione) -> lis
                 capo_id=censimento.capo_id, anno_scout=filtri.anno_scout, cessato_il__isnull=True
             ).select_related("gruppo_servizio")
         )
-        righe.extend(_righe_capo(censimento, incarichi, filtri))
+        esterni = list(
+            IncaricoEsterno.objects.in_vigore(filtri.anno_scout).filter(capo_id=censimento.capo_id)
+        )
+        righe.extend(_righe_capo(censimento, incarichi, esterni, filtri))
     return righe
 
 
@@ -180,11 +186,14 @@ def _dati_base(censimento: CensimentoCapo) -> dict:
 
 
 def _righe_capo(
-    censimento: CensimentoCapo, incarichi: list[IncaricoUnita], filtri: FiltriEsportazione
+    censimento: CensimentoCapo,
+    incarichi: list[IncaricoUnita],
+    esterni: list[IncaricoEsterno],
+    filtri: FiltriEsportazione,
 ) -> list[RigaEsportazione]:
     base = _dati_base(censimento)
 
-    if not incarichi:
+    if not incarichi and not esterni:
         if not _passa_filtri_a_disposizione(censimento, filtri):
             return []
         return [
@@ -218,6 +227,21 @@ def _righe_capo(
                 funzione_label=FunzioneIncarico(incarico.funzione).label,
             )
         )
+    righe.extend(
+        RigaEsportazione(
+            **base,
+            gruppo_servizio_codice="",
+            gruppo_servizio_nome=esterno.dove,
+            codice_unita="",
+            nome_unita=_UNITA_ESTERNA,
+            branca=esterno.branca,
+            branca_label=esterno.get_branca_display(),
+            funzione=esterno.funzione,
+            funzione_label=esterno.get_funzione_display(),
+        )
+        for esterno in esterni
+        if _passa_filtri_esterno(censimento, esterno, filtri)
+    )
     return righe
 
 
@@ -231,6 +255,19 @@ def _passa_filtri_a_disposizione(censimento: CensimentoCapo, filtri: FiltriEspor
     if filtri.gruppo and censimento.gruppo_id not in filtri.gruppo:
         return False
     return True
+
+
+def _passa_filtri_esterno(
+    censimento: CensimentoCapo, esterno: IncaricoEsterno, filtri: FiltriEsportazione
+) -> bool:
+    """Il gruppo di servizio non è della Zona: il filtro guarda il censimento."""
+    if filtri.unita:
+        return False
+    if filtri.funzione and esterno.funzione not in filtri.funzione:
+        return False
+    if filtri.branca and esterno.branca not in filtri.branca:
+        return False
+    return not filtri.gruppo or censimento.gruppo_id in filtri.gruppo
 
 
 def _passa_filtri_incarico(incarico: IncaricoUnita, filtri: FiltriEsportazione) -> bool:

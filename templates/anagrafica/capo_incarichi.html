@@ -43,6 +43,13 @@
   </table>
   </div>
 
+  {% if esterni %}
+    <h2 class="fs-lg">Incarichi esterni a zona o regione</h2>
+    <ul>
+      {% for incarico in esterni %}<li>{{ incarico.descrizione }}</li>{% endfor %}
+    </ul>
+  {% endif %}
+
   <a href="{% url 'anagrafica:assegna_incarico' %}?codice_socio={{ capo.pk }}" class="btn-solid theme-primary">
     Assegna nuovo incarico
   </a>

@@ -1939,9 +1939,9 @@ apertura. A è l'anno associativo in corso; si parte dall'ultimo censimento di o
 
 | Sezione | Chi |
 | --- | --- |
-| Tirocinanti | Noti a livello 1 con ingresso in Co.Ca. >= A; livello 1 con decisione «ancora in tirocinio» presa in A; mai confermati con livello 1 confermato a mano |
+| Tirocinanti | Noti a livello 1 con ingresso in Co.Ca. >= A; livello 1 con decisione «ancora in tirocinio» presa in A; mai confermati con livello 1 confermato a mano, oppure con livello 1 e ingresso >= A nell'autorizzazione |
 | Potenziali tirocinanti | Noti a livello 1 con ingresso < A o non indicato, senza decisione valida |
-| Da verificare | Mai confermati, a livello 1 o mancante, non corretti a mano |
+| Da verificare | Mai confermati, non corretti a mano, senza livello oppure a livello 1 con ingresso < A o non indicato |
 | Completati | Chi ha una decisione «completato», qualunque sia il livello |
 
 **Regole.**
@@ -1949,12 +1949,18 @@ apertura. A è l'anno associativo in corso; si parte dall'ultimo censimento di o
   tirocinio» vale solo per l'anno in cui è stata presa, senza processi periodici.
 - Il livello è quello dell'ultimo censimento; se a un capo noto manca, quello dell'ultimo
   confermato; se manca anche lì non compare. L'ingresso conta solo se è un anno di quattro cifre.
+- L'ingresso è quello della ricerca soci; se manca, quello scritto nell'autorizzazione («Anno di
+  ingresso in COCA»), salvato sul censimento provvisorio (decisione di Andrea, 2026-12-30: chi è
+  nuovo e a livello 1 non va più confermato a mano). Il comando `recupera_ingressi_coca` lo legge
+  dai PDF importati prima di questa regola. Il ripiego vale anche per un capo noto a cui la ricerca
+  soci non dà l'anno *(dedotto)*.
 - Un capo noto con il censimento dell'anno ancora provvisorio **non** è da verificare: è il caso
   normale di ogni autunno. Chi ha livello 2 o più esce da solo, tranne che dai completati.
 - Segnare completato non cambia il livello Fo.Ca. Le decisioni si annullano, non si cancellano;
   al massimo una vale per persona, per vincolo del database.
 
-**Livello indicato a mano.** Si conferma o corregge solo per chi è da verificare, e resta
+**Livello indicato a mano.** Si conferma o corregge per chi è da verificare, si corregge anche per
+chi è fra i tirocinanti grazie all'autorizzazione, e resta
 correggibile finché non arriva la ricerca soci. Una nuova autorizzazione dello stesso anno non lo
 sovrascrive; quella di un anno nuovo riparte dal PDF; la ricerca soci vince sempre. **Nel Comitato
 vale come non noto** e blocca la nomina: altrimenti un capogruppo potrebbe aprirne l'accesso.
@@ -2031,6 +2037,24 @@ non ne fa parte e i gruppi senza tutor. Una delega passa da una persona all'altr
 scelta, in un'unica operazione. Non c'è un passo «conferma»: ciò che non si cambia resta com'è.
 
 ---
+
+### D-78 — Incarichi esterni a zona o regione
+
+Decisione di Andrea (2026-12-30). Un capo censito in Zona può prestare servizio in un gruppo di
+un'altra zona o regione: nessuna autorizzazione della Zona lo elenca, e restava in «Senza
+incarichi».
+
+- Si registra gruppo, zona o regione, funzione e branca (obbligatoria per capo e aiuto capo unità).
+  Il gruppo è testo libero: non esiste in piattaforma, quindi non può essere un `IncaricoUnita`.
+- Lo registrano, confermano e chiudono `ADMIN`, `SEGRETERIA` e `RDZ` per tutta la Zona, `CG` per i
+  censiti nel suo gruppo. Conta il censimento, non il servizio.
+- Toglie la persona da «Senza incarichi» e da «a disposizione»; si vede in anagrafica, nelle
+  esportazioni e fra i tirocinanti. **Non** mette in pattuglie o mailing list di branca, non dà
+  ruoli (nemmeno da capogruppo) e non cambia la branca del capo.
+- Vale per l'anno associativo. L'anno dopo la persona torna in «Senza incarichi» con un pulsante
+  che riporta gli incarichi dell'anno prima. Non si cancella: si chiude.
+- Un'importazione non lo tocca e non parte nessuna email *(dedotto)*: il gruppo che riceve il
+  servizio non è della Zona.
 
 ## 3. Stack
 

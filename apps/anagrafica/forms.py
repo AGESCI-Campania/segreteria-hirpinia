@@ -87,6 +87,26 @@ class IncaricoManualeForm(forms.Form):
             )
 
 
+class IncaricoEsternoForm(forms.Form):
+    gruppo = forms.CharField(
+        max_length=100, help_text="Il gruppo in cui presta servizio, per esempio «Napoli 3»."
+    )
+    zona_regione = forms.CharField(
+        label="Zona o regione",
+        max_length=100,
+        help_text="La zona, se il gruppo è in Campania, altrimenti la regione.",
+    )
+    funzione = forms.ChoiceField(choices=[("", "Scegli…"), *FunzioneIncarico.choices])
+    branca = forms.ChoiceField(
+        choices=[
+            ("", "Nessuna"),
+            *(c for c in BrancaUnita.choices if c[0] != BrancaUnita.SCONOSCIUTA),
+        ],
+        required=False,
+        help_text="Obbligatoria per Capo unità e Aiuto capo unità.",
+    )
+
+
 class ChoiceFieldMultiploOpzionale(forms.MultipleChoiceField):
     """`MultipleChoiceField` dove il valore vuoto è sempre accettato: una
     select multipla non ha un'opzione "Tutti"/"Tutte" selezionabile fra le

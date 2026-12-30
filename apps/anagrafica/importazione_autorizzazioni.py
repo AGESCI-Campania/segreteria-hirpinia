@@ -178,6 +178,7 @@ class CapoNelPdf:
     gruppo: Gruppo
     anno_scout: int
     livello_foca: int | None
+    ingresso_coca: str
 
     @property
     def cognome_e_nome(self) -> tuple[str, str]:
@@ -313,6 +314,7 @@ def costruisci_piano_autorizzazioni(pdf_caricati: list[PdfCaricato]) -> PianoAut
                     gruppo=gruppi_esistenti[codice],
                     anno_scout=record["anno"],
                     livello_foca=record["livello_foca"] or None,
+                    ingresso_coca=record["ingresso_coca"],
                 ),
             )
 
@@ -515,8 +517,11 @@ def _censisci_provvisoriamente(
                         gruppo=ultimo.gruppo if ultimo is not None else persona.gruppo,
                         provvisorio=True,
                     )
-                if dell_anno.provvisorio and not dell_anno.livello_foca_manuale:
-                    dell_anno.livello_foca = persona.livello_foca
+                if dell_anno.provvisorio:
+                    if not dell_anno.livello_foca_manuale:
+                        dell_anno.livello_foca = persona.livello_foca
+                    if persona.ingresso_coca:
+                        dell_anno.ingresso_coca = persona.ingresso_coca
                     dell_anno.full_clean()
                     dell_anno.save()
         except ValidationError as exc:
@@ -814,6 +819,48 @@ def applica_piano_autorizzazioni(
             )
 
     return importazione
+
+
+@dataclass(frozen=True)
+class RecuperoIngressi:
+    pdf_letti: int
+    pdf_illeggibili: int
+    recuperati: int
+
+
+@transaction.atomic
+def recupera_ingressi_dai_pdf(*, scrivi: bool) -> RecuperoIngressi:
+    """Anno di ingresso in Co.Ca. dai PDF già importati, per i censimenti
+    provvisori che non ce l'hanno (D-76). Vince il PDF più recente; un censimento
+    confermato non si tocca. Rieseguirlo non cambia nulla."""
+    mancanti = {
+        (c.capo_id, c.anno_scout): c
+        for c in CensimentoCapo.objects.select_for_update().filter(
+            provvisorio=True, ingresso_coca=""
+        )
+    }
+    letti = illeggibili = recuperati = 0
+    for salvato in FileAutorizzazionePDF.objects.order_by("-data_aggiornamento", "-pk"):
+        if not mancanti:
+            break
+        try:
+            with salvato.file.open("rb") as contenuto:
+                risultato = parse_pdf(io.BytesIO(contenuto.read()))
+        except Exception:  # file assente, o pdfplumber/pdfminer: eccezioni eterogenee
+            illeggibili += 1
+            continue
+        letti += 1
+        for record in risultato.records:
+            if not record["ingresso_coca"]:
+                continue
+            censimento = mancanti.pop((record["codice_socio"], record["anno"]), None)
+            if censimento is None:
+                continue
+            recuperati += 1
+            if scrivi:
+                censimento.ingresso_coca = record["ingresso_coca"]
+                censimento.save(update_fields=["ingresso_coca"])
+    return RecuperoIngressi(letti, illeggibili, recuperati)
 
 
 def _anomalia_a_dict(a: AnomaliaRiga) -> dict:

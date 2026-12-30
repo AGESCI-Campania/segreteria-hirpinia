@@ -9,6 +9,7 @@ from .models import (
     Branca,
     CensimentoCapo,
     FunzioneIncarico,
+    IncaricoEsterno,
     IncaricoUnita,
 )
 
@@ -63,7 +64,10 @@ def ricalcola_derivati_capo(capo_id: str, anno_scout: int) -> CensimentoCapo | N
     funzioni = {f for f, _b in funzioni_branche}
 
     censimento.is_capogruppo = FunzioneIncarico.CAPO_GRUPPO in funzioni
-    censimento.a_disposizione = not attivi.exists()
+    # Un incarico esterno (D-78) conta solo qui: non dà ruoli né una branca, da
+    # cui dipenderebbero le pattuglie.
+    esterni = IncaricoEsterno.objects.in_vigore(anno_scout).filter(capo_id=capo_id)
+    censimento.a_disposizione = not attivi.exists() and not esterni.exists()
     censimento.branca = _deriva_branca_capo(funzioni_branche, censimento.branca)
     censimento.save(update_fields=["is_capogruppo", "a_disposizione", "branca"])
     return censimento
