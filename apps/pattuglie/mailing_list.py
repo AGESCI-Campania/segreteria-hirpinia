@@ -70,7 +70,7 @@ from .models import (
     TipoOrgano,
     TurnoAggiornamento,
 )
-from .permessi import capo_collegato, gestisce_tutto, puo_nominare_segretari
+from .permessi import capo_collegato, puo_gestire_organigramma, puo_nominare_segretari
 
 logger = logging.getLogger(__name__)
 
@@ -123,7 +123,7 @@ _NOMI_ISTITUZIONALI = {
 
 
 def _verifica_gestore(utente: Utente) -> None:
-    if not gestisce_tutto(utente):
+    if not puo_gestire_organigramma(utente):
         raise PermissionDenied("Le mailing list le gestiscono Segreteria, RdZ e amministratori.")
 
 

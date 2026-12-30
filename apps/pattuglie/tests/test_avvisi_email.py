@@ -68,7 +68,7 @@ class TestConvocazione:
         assert set(messaggi) == {"ada@example.org", "bea@example.org"}
         assert all(len(m.to) == 1 and not m.cc and not m.bcc for m in mail.outbox)
         ada, bea = messaggi["ada@example.org"].body, messaggi["bea@example.org"].body
-        assert "1. Uno" in ada and "Sede" in ada and f"/pattuglie/calendario/{r.pk}/" in ada
+        assert "1. Uno" in ada and "Sede" in ada and f"/organi-di-zona/calendario/{r.pk}/" in ada
         assert "codice socio" not in ada
         assert reverse("accounts:registrazione_capo") in bea and "/calendario/" not in bea
         assert avvisi_email.senza_email(r)[0].nome == "Carlo"
@@ -193,7 +193,7 @@ class TestVerbale:
         messaggi = a_chi()
         assert set(messaggi) == {"ada@example.org", "bea@example.org", "gina@example.org"}
         assert not messaggi["ada@example.org"].attachments
-        assert "/pattuglie/calendario/" in messaggi["ada@example.org"].body
+        assert "/organi-di-zona/calendario/" in messaggi["ada@example.org"].body
         for senza_account in ("bea@example.org", "gina@example.org"):
             (allegato,) = messaggi[senza_account].attachments
             assert allegato.filename.endswith(".pdf")

@@ -59,7 +59,7 @@
         {% for sezione in sezioni_menu %}
           <div class="col">
             <div class="card h-100">
-              <div class="card-header d-flex flex-row align-items-center gap-3">{% bs_icon sezione.icona %} {{ sezione.etichetta }}</div>
+              <div class="card-header d-flex flex-row align-items-center gap-3">{% bs_icon sezione.icona %} {% if sezione.url_senza_voce and not sezione.link_diretto %}<a href="{{ sezione.url }}">{{ sezione.etichetta }}</a>{% else %}{{ sezione.etichetta }}{% endif %}</div>
               <div class="list-group list-group-flush">
                 {% for voce in sezione.voci %}
                   <a href="{{ voce.url }}" class="list-group-item list-group-item-action">

@@ -104,6 +104,7 @@ MIDDLEWARE = [
     "django.contrib.messages.middleware.MessageMiddleware",
     "apps.core.middleware.CaratteriNulliMiddleware",
     "apps.pattuglie.middleware.ModuloPattuglieMiddleware",
+    "apps.core.middleware.ModuliSpentiMiddleware",
     # Dopo MessageMiddleware: usa messages.info() per avvisare l'utente
     # disconnesso, quindi richiede request._messages già inizializzato.
     "apps.accounts.middleware.SessionInactivityMiddleware",

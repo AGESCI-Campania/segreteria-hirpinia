@@ -46,7 +46,7 @@ def gestore(client, segreteria):
 
 
 class TestCreazione:
-    URL = f"/pattuglie/organigramma/nuova-delega/?anno={ANNO}"
+    URL = f"/organi-di-zona/organigramma/nuova-delega/?anno={ANNO}"
 
     def test_i_campi_nell_ordine(self, gestore):
         form = gestore.get(self.URL).context["form"]

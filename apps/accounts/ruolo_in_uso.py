@@ -34,7 +34,7 @@ ORDINE = (
 
 # Pagine senza login: i permessi non servono, quindi nessuna query e nessun
 # ruolo. `/voto/gestione/` è invece del banco e dei gestori.
-PERCORSI_PUBBLICI = ("/voto/", "/pattuglie/ical/")
+PERCORSI_PUBBLICI = ("/voto/", "/organi-di-zona/ical/")
 PERCORSI_VOTO_CON_LOGIN = "/voto/gestione/"
 NESSUN_RUOLO = ""
 

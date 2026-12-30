@@ -396,7 +396,7 @@ class TestAvvisi:
 
 
 class TestPagineSenzaLogin:
-    PUBBLICHE = ("/voto/", "/pattuglie/ical/inventato.ics")
+    PUBBLICHE = ("/voto/", "/organi-di-zona/ical/inventato.ics")
 
     @pytest.mark.parametrize("url", PUBBLICHE)
     def test_nessuna_sessione_per_un_anonimo(self, client, url):
@@ -429,7 +429,7 @@ class TestSenzaPagina:
 
 
 class TestQuery:
-    @pytest.mark.parametrize("url", ["/", "/pattuglie/"])
+    @pytest.mark.parametrize("url", ["/", "/organi-di-zona/"])
     def test_non_crescono_con_i_ruoli(self, client, avellino, url):
         ImpostazioniPiattaforma.objects.update_or_create(
             pk=1, defaults={"modulo_pattuglie_attivo": True}

@@ -1,0 +1,6 @@
+{# L'interruttore di un modulo (core/moduli.py): `campo` è il suo campo. #}
+<div class="form-field mb-5"{% if voce.modulo_acceso %} data-conferma-se="spento"
+     data-conferma-testo="Nessuno vedrà più il modulo e non partiranno promemoria. I dati restano: li ritrovi riaccendendolo.{% if voce.bozze %} Le note spese in bozza ({{ voce.bozze }}) aspetteranno la riaccensione.{% endif %}"{% endif %}>
+  {% include "core/impostazioni/_campo.html" with field=campo %}
+  {% if voce.in_sospeso %}<div class="form-text fg-warning">{{ voce.in_sospeso }}</div>{% endif %}
+</div>

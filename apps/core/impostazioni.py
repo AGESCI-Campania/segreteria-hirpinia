@@ -17,8 +17,7 @@ from django.urls import reverse
 
 from apps.accounts.models import Ruolo, Utente
 from apps.accounts.permessi import ruoli_effettivi
-from apps.note_spese.forms import ImpostazioniNoteSpeseForm
-from apps.note_spese.models import GiornoSettimana, ImpostazioniNoteSpese
+from apps.note_spese.models import GiornoSettimana, ImpostazioniNoteSpese, NotaSpese, StatoNota
 from apps.note_spese.permessi import (
     puo_modificare_impostazioni as puo_modificare_impostazioni_note_spese,
 )
@@ -26,11 +25,14 @@ from apps.note_spese.report_gestori import RUOLI_PER_CAMPO_DESTINATARIO
 from apps.pattuglie import mailing_list
 from apps.pattuglie import modulo as modulo_pattuglie
 
+from . import moduli
 from .forms import (
     CAMPI_MAILING_LIST,
+    ImpostazioniAssembleeForm,
     ImpostazioniContributoForm,
     ImpostazioniEmailForm,
     ImpostazioniGeneraliForm,
+    ImpostazioniNotaSpeseForm,
     ImpostazioniPattuglieForm,
 )
 from .models import CODICI_PATTUGLIE, ImpostazioniPiattaforma, TemplateEmail
@@ -46,10 +48,15 @@ def puo_gestire_piattaforma(utente: Utente) -> bool:
 
 
 def template_email_in_uso():
-    """Senza quelli del modulo Pattuglie quando è spento."""
-    if modulo_pattuglie.attivo():
-        return TemplateEmail.objects.all()
-    return TemplateEmail.objects.exclude(codice__in=CODICI_PATTUGLIE)
+    """Senza quelli dei moduli spenti."""
+    testi = TemplateEmail.objects.all()
+    if not modulo_pattuglie.attivo():
+        testi = testi.exclude(codice__in=CODICI_PATTUGLIE)
+    for modulo in moduli.MODULI:
+        if not modulo.attivo():
+            for inizio in modulo.email:
+                testi = testi.exclude(codice__startswith=inizio)
+    return testi
 
 
 # --- Riassunti -------------------------------------------------------------
@@ -73,13 +80,21 @@ def _stato_email(dati: ImpostazioniPiattaforma) -> Stato:
     return Stato("Mailpit spento")
 
 
+def _stato_assemblee(dati: ImpostazioniPiattaforma) -> Stato:
+    return Stato("Attivo", "success") if dati.modulo_assemblee_attivo else Stato("Spento")
+
+
 def _stato_contributo(dati: ImpostazioniPiattaforma) -> Stato:
+    if not dati.modulo_contributo_attivo:
+        return Stato("Spento")
     if dati.causale_bonifico_default:
         return Stato("Causale impostata", "success")
     return Stato("Causale standard")
 
 
 def _stato_nota_spese(dati: ImpostazioniNoteSpese) -> Stato:
+    if not moduli.NOTE_SPESE.attivo():
+        return Stato("Spento")
     if not dati.report_giorni_settimana or dati.report_orario is None:
         return Stato("Report spento")
     if not any(getattr(dati, campo) for campo in RUOLI_PER_CAMPO_DESTINATARIO):
@@ -99,6 +114,22 @@ def _stato_pattuglie(dati: ImpostazioniPiattaforma) -> Stato:
 def _salva(request: HttpRequest, form: forms.ModelForm) -> None:
     """Scrive solo i campi della sezione: le altre restano com'erano."""
     form.instance.save(update_fields=list(form.fields))
+
+
+def _salva_modulo(modulo: moduli.Modulo) -> Callable[[HttpRequest, forms.ModelForm], None]:
+    """Come `_salva`, ma l'interruttore passa da `moduli.imposta()`."""
+
+    def salva(request: HttpRequest, form: forms.ModelForm) -> None:
+        if modulo.campo in form.changed_data:
+            try:
+                moduli.imposta(request, modulo, acceso=form.cleaned_data[modulo.campo])
+            except ValidationError as errore:
+                raise ValidationError({modulo.campo: errore}) from errore
+        # L'interruttore è già salvato, e quello di Nota Spese non è in questo modello.
+        if altri := [campo for campo in form.fields if campo != modulo.campo]:
+            form.instance.save(update_fields=altri)
+
+    return salva
 
 
 def _salva_pattuglie(request: HttpRequest, form: forms.ModelForm) -> None:
@@ -132,6 +163,55 @@ class Sezione:
     stato: Callable[[Any], Stato]
     salva: Callable[[HttpRequest, forms.ModelForm], None] = _salva
     contesto: Callable[[], dict[str, Any]] = dict
+    prepara: Callable[[forms.ModelForm, Utente], None] = lambda form, utente: None
+
+    def crea_form(self, utente: Utente, *args: Any, **kwargs: Any) -> forms.ModelForm:
+        """`prepara` toglie i campi che `utente` non può cambiare."""
+        form = self.form(*args, **kwargs)
+        self.prepara(form, utente)
+        return form
+
+
+def _contesto_modulo(modulo: moduli.Modulo) -> Callable[[], dict[str, Any]]:
+    """Che cosa impedisce di spegnerlo, detto prima di provarci."""
+
+    def contesto() -> dict[str, Any]:
+        motivi = modulo.in_sospeso() if modulo.attivo() else []
+        return {
+            "modulo_acceso": modulo.attivo(),
+            "in_sospeso": moduli.frase_in_sospeso(motivi) if motivi else "",
+        }
+
+    return contesto
+
+
+def _contesto_nota_spese() -> dict[str, Any]:
+    bozze = NotaSpese.objects.filter(stato=StatoNota.BOZZA, eliminata_il__isnull=True).count()
+    return {**_contesto_modulo(moduli.NOTE_SPESE)(), "bozze": bozze}
+
+
+def _contesto_pattuglie() -> dict[str, Any]:
+    liste = mailing_list.liste() if modulo_pattuglie.attivo() else []
+    return {
+        "ruoli_da_nomina": modulo_pattuglie.persone_con_ruolo_da_nomina(),
+        "liste_accese": sum(1 for lista in liste if lista.accesa),
+        "liste_con_problemi": sum(1 for lista in liste if lista.problema),
+    }
+
+
+def _vede_nota_spese(utente: Utente) -> bool:
+    return puo_gestire_piattaforma(utente) or puo_modificare_impostazioni_note_spese(utente)
+
+
+def _campi_nota_spese(form: forms.ModelForm, utente: Utente) -> None:
+    """La Segreteria accende e spegne il modulo; il resto è di RdZ e amministratori,
+    anche per delega, che però non toccano l'interruttore."""
+    interruttore = moduli.NOTE_SPESE.campo
+    if not puo_gestire_piattaforma(utente):
+        del form.fields[interruttore]
+    if not puo_modificare_impostazioni_note_spese(utente):
+        for campo in [c for c in form.fields if c != interruttore]:
+            del form.fields[campo]
 
 
 SEZIONI = (
@@ -162,26 +242,42 @@ SEZIONI = (
         form=ImpostazioniContributoForm,
         permesso=puo_gestire_piattaforma,
         stato=_stato_contributo,
+        salva=_salva_modulo(moduli.CONTRIBUTO),
+        contesto=_contesto_modulo(moduli.CONTRIBUTO),
     ),
     Sezione(
         codice="nota-spese",
         titolo="Nota Spese",
         template="core/impostazioni/nota_spese.html",
         modello=ImpostazioniNoteSpese,
-        form=ImpostazioniNoteSpeseForm,
-        permesso=puo_modificare_impostazioni_note_spese,
+        form=ImpostazioniNotaSpeseForm,
+        permesso=_vede_nota_spese,
         stato=_stato_nota_spese,
+        salva=_salva_modulo(moduli.NOTE_SPESE),
+        contesto=_contesto_nota_spese,
+        prepara=_campi_nota_spese,
     ),
     Sezione(
-        codice="pattuglie",
-        titolo="Pattuglie e Consiglio",
+        codice="assemblee",
+        titolo="Assemblee",
+        template="core/impostazioni/assemblee.html",
+        modello=ImpostazioniPiattaforma,
+        form=ImpostazioniAssembleeForm,
+        permesso=puo_gestire_piattaforma,
+        stato=_stato_assemblee,
+        salva=_salva_modulo(moduli.ASSEMBLEE),
+        contesto=_contesto_modulo(moduli.ASSEMBLEE),
+    ),
+    Sezione(
+        codice="organi-di-zona",
+        titolo="Organi di Zona",
         template="core/impostazioni/pattuglie.html",
         modello=ImpostazioniPiattaforma,
         form=ImpostazioniPattuglieForm,
         permesso=puo_gestire_piattaforma,
         stato=_stato_pattuglie,
         salva=_salva_pattuglie,
-        contesto=lambda: {"ruoli_da_nomina": modulo_pattuglie.persone_con_ruolo_da_nomina()},
+        contesto=_contesto_pattuglie,
     ),
 )
 

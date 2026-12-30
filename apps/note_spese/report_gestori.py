@@ -22,6 +22,7 @@ from apps.accounts.models import Ruolo
 from apps.accounts.permessi import utenti_con_ruoli
 from apps.core.invio_email import invia_email_template
 from apps.core.models import CodiceTemplateEmail
+from apps.core.moduli import NOTE_SPESE
 
 from .models import ImpostazioniNoteSpese, NotaSpese, StatoNota
 
@@ -82,7 +83,7 @@ def invia_report_gestori(adesso: datetime.datetime | None = None) -> int:
     adesso = adesso or timezone.localtime()
     impostazioni = ImpostazioniNoteSpese.corrente()
 
-    if impostazioni.report_ultimo_invio == adesso.date():
+    if not NOTE_SPESE.attivo() or impostazioni.report_ultimo_invio == adesso.date():
         return 0
     if not _e_ora_di_inviare(impostazioni, adesso):
         return 0

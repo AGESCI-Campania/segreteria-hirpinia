@@ -1,5 +1,5 @@
-"""Schermate del manuale di Pattuglie e Consiglio di Zona (D-72) e della pagina
-«Pattuglie e Consiglio» della guida dei capigruppo. Stesso impianto di
+"""Schermate del manuale di Organi di Zona (D-72) e della pagina
+«Organi di Zona» della guida dei capigruppo. Stesso impianto di
 `test_schermate.py`: persone e gruppi inventati, database usa e getta."""
 
 from __future__ import annotations

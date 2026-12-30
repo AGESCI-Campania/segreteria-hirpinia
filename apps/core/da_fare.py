@@ -36,6 +36,8 @@ from apps.pattuglie.models import Appuntamento, StatoAppuntamento
 from apps.pattuglie.permessi import accede_al_modulo
 from apps.pattuglie.riunioni import appuntamenti_visibili
 
+from . import moduli
+
 APPUNTAMENTI_IN_HOME = 3
 
 
@@ -53,7 +55,7 @@ def _quanti(numero: int, uno: str, molti: str) -> str:
 
 
 def _assemblee(utente: Utente) -> list[Voce]:
-    if not accede_assemblee(utente):
+    if not moduli.ASSEMBLEE.attivo() or not accede_assemblee(utente):
         return []
     aperte = Seduta.objects.filter(
         assemblea__in=assemblee_visibili(utente),
@@ -73,7 +75,7 @@ def _assemblee(utente: Utente) -> list[Voce]:
 
 
 def _note_spese(utente: Utente) -> list[Voce]:
-    if not accede_note_spese(utente):
+    if not moduli.NOTE_SPESE.attivo() or not accede_note_spese(utente):
         return []
     voci = []
     if utente.codice_socio is not None:
@@ -110,6 +112,8 @@ def _note_spese(utente: Utente) -> list[Voce]:
 
 
 def _contributo(utente: Utente) -> list[Voce]:
+    if not moduli.CONTRIBUTO.attivo():
+        return []
     ruoli = tipi_ruolo_effettivi(utente)
     voci = []
     for campagna in Campagna.objects.filter(

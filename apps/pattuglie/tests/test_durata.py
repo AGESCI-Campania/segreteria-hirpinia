@@ -203,7 +203,7 @@ class TestPagina:
     def test_date_impossibili(self, client, capo, rdz, segreteria, fine):
         client.force_login(segreteria)
         dati = {"codice_socio": "1", "data_inizio": "9998-01-01", "data_fine": fine}
-        url = f"/pattuglie/organigramma/{rdz.pk}/nomina/M/"
+        url = f"/organi-di-zona/organigramma/{rdz.pk}/nomina/M/"
         assert client.post(url, dati).status_code == 200
         dati["data_inizio"] = datetime.date.today().isoformat()
         atteso = "più di 20 anni" if fine == "2070-01-01" else "l&#x27;anno della data"
@@ -211,7 +211,7 @@ class TestPagina:
 
     def test_propone_la_fine(self, client, capo, rdz, segreteria):
         client.force_login(segreteria)
-        url = f"/pattuglie/organigramma/{rdz.pk}/durata/"
+        url = f"/organi-di-zona/organigramma/{rdz.pk}/durata/"
         assert client.get(url, {"dal": "2026-12-18", "capo": "1"}).json()["fine"] == "2030-12-18"
         for dati in ({"dal": "boh"}, {}):
             assert client.get(url, dati).json()["fine"] is None
@@ -222,7 +222,7 @@ class TestPagina:
         _periodo(eletti, capo, inizio, D(ANNO + 1, 5, 1), "VARI")
         client.force_login(segreteria)
         dati = {"dal": inizio.isoformat(), "capo": "1"}
-        risposta = client.get(f"/pattuglie/organigramma/{delega.pk}/durata/", dati).json()
+        risposta = client.get(f"/organi-di-zona/organigramma/{delega.pk}/durata/", dati).json()
         assert risposta["scelte"] == [
             {
                 "etichetta": f"Con il mandato in Comitato: 01/05/{ANNO + 1}",
@@ -236,4 +236,4 @@ class TestPagina:
 
     def test_solo_i_gestori(self, client, rdz):
         client.force_login(persona("mcz@campania.agesci.it", Ruolo.Tipo.MCZ))
-        assert client.get(f"/pattuglie/organigramma/{rdz.pk}/durata/").status_code == 403
+        assert client.get(f"/organi-di-zona/organigramma/{rdz.pk}/durata/").status_code == 403

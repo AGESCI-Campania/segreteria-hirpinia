@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% load bootstrap_icons %}
 
-{% block page_title %}Pattuglie e Consiglio{% endblock %}
+{% block page_title %}Organi di Zona{% endblock %}
 
 {% block content %}
-  <h1 class="mb-5">Pattuglie e Consiglio</h1>
+  <h1 class="mb-5">Organi di Zona</h1>
   {% if prossimi %}
     <section class="mb-9">
       <h2 class="fs-lg">Prossimi appuntamenti</h2>
@@ -40,10 +40,6 @@
     {% if allargato %}
       {% url 'pattuglie:allargato' as u %}
       {% include "pattuglie/_scheda.html" with icona="people-fill" titolo="Comitato di Zona Allargato" testo="Il Comitato con gli incaricati di Branche e Settori." url=u %}
-    {% endif %}
-    {% if mailing_list %}
-      {% url 'pattuglie:mailing_list' as u %}
-      {% include "pattuglie/_scheda.html" with icona="envelope" titolo="Mailing list" testo="Gli indirizzi di pattuglie, Consiglio, Comitato e capigruppo." url=u %}
     {% endif %}
   </div>
 {% endblock %}

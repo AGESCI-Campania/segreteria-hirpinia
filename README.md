@@ -23,7 +23,7 @@ regionali AGESCI Campania, con autenticazione locale autonoma (non collegata a S
 | **Anagrafica** | Importazione dei capi dall'export CSV "Ricerca Soci" di BuonaStrada e degli incarichi in unità dai PDF di autorizzazione dei gruppi; esportazione in xlsx/csv con filtri per unità, branca, ruolo e livello FoCa |
 | **Contributo Formazione Capi** | Inserimento delle partecipazioni ai campi da parte dei gruppi (manuale o da file xlsx), valutazione del Comitato di Zona, calcolo automatico del contributo, generazione del file per i bonifici |
 | **Assemblee e voto elettronico** | Elenco degli aventi diritto, presenze, quorum, deleghe, votazioni con le soglie del regolamento e verbali in PDF; per le elezioni il voto con l'app del Nazionale o con il voto elettronico di Catello (codici personali, urna, seggi, scrutinio e bacheca pubblica) |
-| **Pattuglie e Consiglio di Zona** | Organigramma e nomine, pattuglie, Consiglio, Comitato e Comitato Allargato, riunioni con presenze e verbali in Word e PDF, calendario di Zona con link iCal personali, cruscotto e statistiche. Spento di default: si accende in Impostazioni |
+| **Organi di Zona** | Organigramma e nomine, pattuglie, Consiglio, Comitato e Comitato Allargato, riunioni con presenze e verbali in Word e PDF, calendario di Zona con link iCal personali, cruscotto e statistiche. Spento di default: si accende in Impostazioni |
 | **App installabile** | Si installa su telefono, tablet e computer; funziona solo online |
 
 ## Requisiti
@@ -216,7 +216,7 @@ apps/
   seggio**, per il **banco e i seggi** e di **gestione dell'assemblea**, pubblicati con i
   loro PDF sullo stesso sito di Read the Docs (sezione «Assemblea di Zona», sotto
   `assemblea/`) e allegati in PDF alle sole release che li cambiano, come la guida dei
-  capigruppo. C'è anche il manuale di **Pattuglie e Consiglio di Zona** (sotto `pattuglie/`).
+  capigruppo. C'è anche il manuale di **Organi di Zona** (sotto `pattuglie/`).
   Si aggiornano solo quando cambiano le pagine che descrivono
 - [`docs/Catello_Progettazione.md`](docs/Catello_Progettazione.md) — documento di
   progettazione, fonte di verità per modello dati, regole di dominio e decisioni

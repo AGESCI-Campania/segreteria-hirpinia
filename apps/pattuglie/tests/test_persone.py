@@ -23,7 +23,7 @@ OGGI = timezone.localdate()
 FRA_UN_MESE = OGGI + datetime.timedelta(days=30)
 FINE_ANNO = AnnoAssociativo(anno=ANNO).data_fine
 IERI_NELL_ANNO = max(IERI, AnnoAssociativo(anno=ANNO).data_inizio)
-REVISIONE = "/pattuglie/organigramma/revisione/"
+REVISIONE = "/organi-di-zona/organigramma/revisione/"
 
 
 @pytest.fixture
@@ -138,7 +138,10 @@ class TestTutor:
     def test_si_legge_nell_organigramma(self, client, segreteria, luca, gruppo):
         persone.assegna_tutor(richiesta(segreteria), luca, gruppo, OGGI)
         client.force_login(segreteria)
-        assert f"Tutor di {gruppo.nome}" in client.get("/pattuglie/organigramma/").content.decode()
+        assert (
+            f"Tutor di {gruppo.nome}"
+            in client.get("/organi-di-zona/organigramma/").content.decode()
+        )
 
 
 class TestTabella:
@@ -449,7 +452,7 @@ class TestPassaggio:
 class TestPagine:
     def test_delega_dalla_scheda(self, client, segreteria, luca, delega):
         client.force_login(segreteria)
-        url = "/pattuglie/organigramma/persone/1/"
+        url = "/organi-di-zona/organigramma/persone/1/"
         assert "Fo.Ca." in client.get(url).content.decode()
         verifica = client.post(url, {"azione": "delega", "delega": f"{delega.pk}:UNICO"})
         pagina = client.get(verifica.url)
@@ -469,7 +472,7 @@ class TestPagine:
 
     def test_gruppi_e_mandati_dalla_scheda(self, client, segreteria, luca, gruppo):
         client.force_login(segreteria)
-        url = "/pattuglie/organigramma/persone/1/"
+        url = "/organi-di-zona/organigramma/persone/1/"
         client.post(url, {"azione": "tutor", "gruppi": [gruppo.pk], "dal": OGGI.isoformat()})
         assert Tutoraggio.objects.get().capo == luca
         client.post(url, {"azione": "tutor_chiudi", "id": Tutoraggio.objects.get().pk})
@@ -505,6 +508,6 @@ class TestPagine:
 
     def test_solo_i_gestori(self, client, luca):
         client.force_login(persona("mcz@campania.agesci.it", Ruolo.Tipo.MCZ))
-        for url in (REVISIONE, "/pattuglie/organigramma/persone/1/"):
+        for url in (REVISIONE, "/organi-di-zona/organigramma/persone/1/"):
             assert client.get(url).status_code == 403
             assert client.post(url, {"azione": "tutor"}).status_code == 403

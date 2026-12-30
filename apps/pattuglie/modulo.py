@@ -58,6 +58,6 @@ def imposta(request, *, acceso: bool) -> None:
     # riaccenderlo passando a quella.
     if not puo_gestire_organigramma(con_ruolo_in_uso(request.user, None)):
         raise ValidationError(
-            "Il tuo ruolo viene da una nomina del modulo Pattuglie: spegnendolo perderesti "
+            "Il tuo ruolo viene da una nomina del modulo Organi di Zona: spegnendolo perderesti "
             "l'accesso a questa pagina. Chiedi alla Segreteria."
         )

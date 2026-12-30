@@ -140,7 +140,7 @@ class TestNoteSpeseInMenu:
 
         sezioni = sezioni_menu(utente)
 
-        assert _etichette(sezioni, "Nota Spese") == ["Panoramica", "Note spese"]
+        assert _etichette(sezioni, "Nota Spese") == ["Note spese"]
 
     def test_account_di_gruppo_senza_ruoli_non_vede_la_voce(self):
         utente = _persona("account.gruppo@example.it")
@@ -175,7 +175,6 @@ class TestNoteSpeseInMenu:
 
         voci = _etichette(sezioni, "Nota Spese")
         assert voci == [
-            "Panoramica",
             "Note spese",
             "Verifica note spese",
             "Eventi",
@@ -288,3 +287,27 @@ class TestAccount:
         testo = risposta.content.decode()
         assert testo.count(">Le mie sessioni</a>") == 1
         assert "Account" in str(risposta.context["breadcrumb_items"])
+
+
+class TestPaginaIniziale:
+    """Il nome del modulo apre la sua pagina, una freccia a parte apre le voci."""
+
+    def _pagina(self, client, percorso):
+        utente = _persona("segreteria@campania.agesci.it")
+        Ruolo.objects.create(utente=utente, tipo=Ruolo.Tipo.SEGRETERIA)
+        client.force_login(utente)
+        return client.get(percorso).text
+
+    def test_nome_e_freccia(self, client):
+        html = self._pagina(client, reverse("note_spese:panoramica"))
+        nome = 'class="ag-sidebar__nav-link flex-grow-1 active" title="Nota Spese"'
+        assert f'<a href="/note-spese/" {nome} aria-current="page">' in html
+        assert 'aria-label="Voci di Nota Spese"' in html
+        assert "Panoramica</a>" not in html
+        # Senza una pagina iniziale il nome apre e chiude le voci.
+        assert 'aria-label="Voci di Anagrafica"' not in html
+
+    def test_la_home_porta_alla_pagina_iniziale(self, client):
+        html = self._pagina(client, "/")
+        assert '<a href="/note-spese/">Nota Spese</a>' in html
+        assert ">Assemblee</a>" not in html

@@ -7,6 +7,7 @@ from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.views import View
 
 from apps.core.messaggi import messaggio_utente
@@ -14,17 +15,28 @@ from apps.core.messaggi import messaggio_utente
 from .. import mailing_list
 from ..google_gruppi import ErroreGoogle
 from ..models import MailingList, TipoOrgano
-from ..permessi import gestisce_tutto
+from ..permessi import puo_gestire_organigramma
 from .comuni import AccedeAlModuloMixin
 
 ERRORI = (PermissionDenied, ValidationError, ErroreGoogle)
 
 
 class GestisceListeMixin(AccedeAlModuloMixin):
-    titolo_breadcrumb = "Mailing list"
-
     def test_func(self) -> bool:
-        return super().test_func() and gestisce_tutto(self.utente)
+        return super().test_func() and puo_gestire_organigramma(self.utente)
+
+    @classmethod
+    def breadcrumb_extra(cls, request: HttpRequest) -> list[dict]:
+        percorso = cls.percorso_da_impostazioni()
+        pk = request.resolver_match.kwargs.get("pk") if request.resolver_match else None
+        lista = MailingList.objects.select_related("organo").filter(pk=pk).first() if pk else None
+        if lista is None:
+            return [*percorso, {"label": "Mailing list"}]
+        return [
+            *percorso,
+            {"label": "Mailing list", "url": reverse("pattuglie:mailing_list")},
+            {"label": lista.nome},
+        ]
 
 
 class MailingListView(GestisceListeMixin, View):

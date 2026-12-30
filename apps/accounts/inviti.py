@@ -10,6 +10,7 @@ from django.utils.http import urlencode
 
 from apps.core.invio_email import invia_email_template, verifica_template
 from apps.core.models import CodiceTemplateEmail
+from apps.core.moduli import CONTRIBUTO
 from apps.organizzazione.models import AllowlistGruppo, Gruppo, anno_scout_corrente
 
 from .models import (
@@ -86,7 +87,7 @@ def _invia_email_invito(
     querystring = urlencode({"email": invito.email})
     link_attivazione = f"{settings.SITE_URL}{reverse('accounts:attiva')}?{querystring}"
     paragrafo_gruppo = ""
-    if invito.gruppo_id:
+    if invito.gruppo_id and CONTRIBUTO.attivo():
         link_contributi = f"{settings.SITE_URL}{reverse('contributi:campagna_lista')}"
         paragrafo_gruppo = (
             "\nUna volta attivato l'account, potrai caricare le partecipazioni per il\n"

@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import admin
-from django.urls import URLPattern, URLResolver, include, path
+from django.urls import URLPattern, URLResolver, include, path, re_path
+from django.views.generic import RedirectView
 
 urlpatterns: list[URLPattern | URLResolver] = [
     path("admin/", admin.site.urls),
@@ -11,7 +12,12 @@ urlpatterns: list[URLPattern | URLResolver] = [
     path("note-spese/", include("apps.note_spese.urls")),
     path("assemblee/", include("apps.assemblee.urls")),
     path("voto/", include("apps.voto.urls")),
-    path("pattuglie/", include("apps.pattuglie.urls")),
+    path("organi-di-zona/", include("apps.pattuglie.urls")),
+    # Il nome del modulo fino alla 2.4.1: per i preferiti e i link già mandati.
+    re_path(
+        r"^pattuglie/(?P<resto>.*)$",
+        RedirectView.as_view(url="/organi-di-zona/%(resto)s", query_string=True),
+    ),
     path("gruppi/", include("apps.organizzazione.urls")),
     path("hijack/", include("hijack.urls")),
     path("", include("apps.core.urls")),

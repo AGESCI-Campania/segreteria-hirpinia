@@ -408,9 +408,9 @@ def anteprima(tipo: str) -> bytes:
 
 
 def salva_modello(utente: Utente, tipo: str, contenuto: bytes) -> ModelloDocumento:
-    from .permessi import gestisce_tutto
+    from .permessi import puo_gestire_organigramma
 
-    if not gestisce_tutto(utente):
+    if not puo_gestire_organigramma(utente):
         raise PermissionDenied("Solo Segreteria e RdZ cambiano i modelli.")
     pronto = controlla_modello(tipo, contenuto)
     return ModelloDocumento.objects.create(

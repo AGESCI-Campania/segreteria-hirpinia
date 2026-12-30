@@ -21,7 +21,7 @@ from ..models import (
     TipoDocumento,
     Verbale,
 )
-from ..permessi import gestisce_tutto, puo_gestire
+from ..permessi import puo_gestire, puo_gestire_organigramma
 from .comuni import AccedeAlModuloMixin
 from .riunioni import SuAppuntamentoMixin
 
@@ -188,16 +188,18 @@ class AllegatoView(SuVerbaleMixin, View):
 
 
 class ModelliMixin(AccedeAlModuloMixin):
+    @classmethod
+    def breadcrumb_extra(cls, request):
+        return [*cls.percorso_da_impostazioni(), {"label": "Modelli dei documenti"}]
+
     def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated and not gestisce_tutto(request.user):
+        if request.user.is_authenticated and not puo_gestire_organigramma(request.user):
             raise PermissionDenied
         return super().dispatch(request, *args, **kwargs)
 
 
 class ModelliView(ModelliMixin, View):
     """Modelli Word e punti predefiniti dell'ordine del giorno."""
-
-    titolo_breadcrumb = "Modelli dei documenti"
 
     def get(self, request):
         ultimi: dict[str, ModelloDocumento] = {}

@@ -54,12 +54,12 @@ def test_nessun_service_worker():
         ("/assemblee/1/file/foglio-presenze/", True),
         ("/assemblee/1/sedute/2/verbale/pdf/", True),
         ("/assemblee/1/email/import/3/anomalie.csv", True),
-        ("/pattuglie/calendario/5/verbale/word/", True),
-        ("/pattuglie/calendario/5/allegati/6/", True),
+        ("/organi-di-zona/calendario/5/verbale/word/", True),
+        ("/organi-di-zona/calendario/5/allegati/6/", True),
         ("/note-spese/esporta/", False),
         ("/note-spese/4/", False),
         ("/assemblee/1/sedute/2/verbale/", False),
-        ("/pattuglie/calendario/5/", False),
+        ("/organi-di-zona/calendario/5/", False),
     ],
 )
 def test_su_iphone_si_riconoscono_i_link_ai_file(indirizzo, atteso):

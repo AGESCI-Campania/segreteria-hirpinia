@@ -26,7 +26,6 @@ from ..models import (
 )
 from ..permessi import (
     capo_collegato,
-    gestisce_tutto,
     gruppi_da_capogruppo,
     organi_visibili,
     puo_gestire,
@@ -60,7 +59,6 @@ class PanoramicaView(AccedeAlModuloMixin, View):
                 "consiglio": organi.filter(tipo=TipoOrgano.CONSIGLIO).exists(),
                 "comitato": organi.filter(tipo=TipoOrgano.COMITATO).exists(),
                 "allargato": organi.filter(tipo=TipoOrgano.ALLARGATO).exists(),
-                "mailing_list": gestisce_tutto(self.utente),
             },
         )
 

@@ -159,7 +159,7 @@ def test_pagine(client, google, segreteria, accendi):  # noqa: F811
     risposta = client.post(
         "/impostazioni/",
         {
-            "sezione": "pattuglie",
+            "sezione": "organi-di-zona",
             "modulo_pattuglie_attivo": "on",
             "mailing_list_dominio": "example.org",
             "mailing_list_proprietario": PROPRIETARIO,
@@ -170,7 +170,7 @@ def test_pagine(client, google, segreteria, accendi):  # noqa: F811
     assert risposta.status_code == 302
     assert ImpostazioniPiattaforma.corrente().mailing_list_caselle == f"{UNO}\n{DUE}"
     lista = pattuglia_eg(1)
-    pagina = f"/pattuglie/mailing-list/{lista.pk}/"
+    pagina = f"/organi-di-zona/mailing-list/{lista.pk}/"
     assert "Scrive, non riceve" in client.get(f"{pagina}conferma/").text
     accendi(lista)
     testo = client.get(pagina).text

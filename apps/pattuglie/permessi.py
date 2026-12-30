@@ -1,4 +1,4 @@
-"""Permessi del modulo Pattuglie e Consiglio di Zona (D-72). Riusa
+"""Permessi del modulo Organi di Zona (D-72). Riusa
 `apps.accounts.permessi.ruoli_effettivi()`: nessuna query diretta su `Ruolo`.
 
 Molti accessi nascono da una nomina, non da un ruolo: `_nomine_che_contano()` è

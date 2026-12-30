@@ -1,4 +1,4 @@
-"""Modelli del modulo Pattuglie e Consiglio di Zona (D-72)."""
+"""Modelli del modulo Organi di Zona (D-72)."""
 
 from .avvisi import AvvisoEmail, StatoAvviso, TipoAvviso
 from .calendario import TipoCalendario, TokenCalendario

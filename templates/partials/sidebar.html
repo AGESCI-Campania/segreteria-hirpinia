@@ -21,7 +21,8 @@ aggiornano con lui; qui stanno solo le voci e il menu utente.
     Ogni sezione, cioè ogni modulo, è un gruppo a fisarmonica: tutti chiusi, si apre
     da solo quello della pagina corrente (sezione_menu_aperta, da
     apps/core/menu.py::sezione_della_pagina), e aprirne uno chiude gli altri tramite
-    data-bs-parent. Un modulo con una sola funzione è un link diretto. Il rientro sta
+    data-bs-parent. Se il modulo ha una pagina iniziale il nome la apre e il gruppo si
+    apre dalla freccia. Un modulo con una sola funzione è un link diretto. Il rientro sta
     sui <ul>: un ps-* sul link perde contro il padding di .ag-sidebar__nav-link del tema.
     {% endcomment %}
     {% for sezione in sezioni_menu %}
@@ -34,6 +35,23 @@ aggiornano con lui; qui stanno solo le voci e il menu utente.
         </li>
       {% else %}
         <li>
+          {% if sezione.url %}
+          <div class="d-flex">
+            <a href="{{ sezione.url }}" class="ag-sidebar__nav-link flex-grow-1{% if request.path == sezione.url_senza_voce %} active{% endif %}" title="{{ sezione.etichetta }}"{% if request.path == sezione.url_senza_voce %} aria-current="page"{% endif %}>
+              {% bs_icon sezione.icona %}
+              <span class="ag-sidebar__label">{{ sezione.etichetta }}</span>
+            </a>
+            <a href="#ag-sidebar-sezione-{{ forloop.counter }}"
+               class="ag-sidebar__nav-link ag-sidebar__label"
+               data-bs-toggle="collapse"
+               role="button"
+               aria-label="Voci di {{ sezione.etichetta }}"
+               aria-expanded="{% if sezione.etichetta == sezione_menu_aperta %}true{% else %}false{% endif %}"
+               aria-controls="ag-sidebar-sezione-{{ forloop.counter }}">
+              {% bs_icon "chevron-down" size="12" %}
+            </a>
+          </div>
+          {% else %}
           <a href="#ag-sidebar-sezione-{{ forloop.counter }}"
              class="ag-sidebar__nav-link"
              data-bs-toggle="collapse"
@@ -45,6 +63,7 @@ aggiornano con lui; qui stanno solo le voci e il menu utente.
             <span class="ag-sidebar__label">{{ sezione.etichetta }}</span>
             <span class="ag-sidebar__label ms-auto">{% bs_icon "chevron-down" size="12" %}</span>
           </a>
+          {% endif %}
           <ul class="collapse list-unstyled ps-7{% if sezione.etichetta == sezione_menu_aperta %} show{% endif %}"
               id="ag-sidebar-sezione-{{ forloop.counter }}"
               data-bs-parent="#agSidebar">

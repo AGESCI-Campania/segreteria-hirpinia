@@ -1633,7 +1633,7 @@ sul server prima di qualunque prova reale.
 
 ---
 
-### D-72 — Modulo Pattuglie e Consiglio di Zona
+### D-72 — Modulo Organi di Zona (fino alla 2.4.1 «Pattuglie e Consiglio di Zona»)
 
 Decisione del 2026-12-24, sull'analisi funzionale approvata il 19/12/2026
 (`docs/ignored/plan_pattuglie/analisi.md`, non versionata). Porta nella piattaforma l'organigramma degli incarichi
@@ -2055,6 +2055,27 @@ incarichi».
   che riporta gli incarichi dell'anno prima. Non si cancella: si chiude.
 - Un'importazione non lo tocca e non parte nessuna email *(dedotto)*: il gruppo che riceve il
   servizio non è della Zona.
+
+### D-79 — «Organi di Zona», moduli che si spengono, pagina iniziale dal nome
+
+Decisioni di Andrea (2026-12-30).
+
+- Il modulo di D-72 si chiama **«Organi di Zona»** ovunque si vede, indirizzi compresi
+  (`/organi-di-zona/`). `/pattuglie/…` rimanda ai nuovi indirizzi, link al calendario compreso. Nel
+  codice restano `apps/pattuglie`, il namespace e le tabelle. «Pattuglie» è la voce che le elenca.
+- **Interruttore anche per Assemblee** (con le pagine del voto), **Nota Spese e Contributo Fo.Ca.**
+  (`apps/core/moduli.py`), accesi dopo l'aggiornamento. Anagrafica, Tirocinanti e Amministrazione
+  non si spengono. Lo usano `ADMIN`, `SEGRETERIA` e `RDZ` diretti, mai per delega. Da spento: 404,
+  niente menu, «Da fare», testi delle email e comandi periodici; i dati non si toccano. Django
+  admin resta aperto *(dedotto)*: è lo strumento tecnico, non il modulo.
+- **Con qualcosa in sospeso lo spegnimento è bloccato** e il messaggio dice che cosa: lavori o
+  votazioni aperti, note spese non chiuse, campagne non `LIQUIDATA`. Le bozze delle note spese non
+  bloccano: una dimenticata impedirebbe per sempre di spegnere; la conferma dice quante sono.
+- **«Panoramica» non è più una voce**: la pagina iniziale si apre dal nome del modulo, una freccia
+  separata apre e chiude le voci.
+- **«Mailing list» e «Modelli» si aprono da Impostazioni**, con il solo ruolo diretto: prima
+  bastava una delega. Il controllo è nelle viste e nel service layer
+  (`puo_gestire_organigramma()`).
 
 ## 3. Stack
 

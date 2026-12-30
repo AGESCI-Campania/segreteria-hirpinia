@@ -1,1 +1,6 @@
 {% extends "core/impostazioni/_form.html" %}
+
+{% block campi %}
+  {% include "core/impostazioni/_modulo.html" with campo=form.modulo_contributo_attivo %}
+  <div class="form-field mb-5">{% include "core/impostazioni/_campo.html" with field=form.causale_bonifico_default %}</div>
+{% endblock %}

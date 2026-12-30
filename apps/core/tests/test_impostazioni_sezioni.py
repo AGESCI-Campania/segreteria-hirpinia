@@ -16,14 +16,18 @@ from apps.note_spese.models import AutorizzazioneRdzConfig, ImpostazioniNoteSpes
 pytestmark = pytest.mark.django_db
 
 PAGINA = "/impostazioni/"
-PIATTAFORMA = ["generale", "email", "contributo-foca", "pattuglie"]
-TUTTE = ["generale", "email", "contributo-foca", "nota-spese", "pattuglie"]
+TUTTE = ["generale", "email", "contributo-foca", "nota-spese", "assemblee", "organi-di-zona"]
+NUOVA = {"causale_bonifico_default": "Nuova"}
 DATI = {
     "generale": {"durata_inattivita_minuti": 30},
     "email": {"prefisso_oggetto_email": "Prova"},
-    "contributo-foca": {"causale_bonifico_default": "Prova"},
-    "nota-spese": {"autorizzazione_rdz": AutorizzazioneRdzConfig.SINGOLA},
-    "pattuglie": {},
+    "contributo-foca": {"modulo_contributo_attivo": "on", "causale_bonifico_default": "Prova"},
+    "nota-spese": {
+        "modulo_note_spese_attivo": "on",
+        "autorizzazione_rdz": AutorizzazioneRdzConfig.SINGOLA,
+    },
+    "assemblee": {"modulo_assemblee_attivo": "on"},
+    "organi-di-zona": {},
 }
 
 
@@ -75,7 +79,7 @@ def _voci_impostazioni(utente: Utente) -> list[str]:
     [
         (Ruolo.Tipo.ADMIN, False, TUTTE),
         (Ruolo.Tipo.RDZ, False, TUTTE),
-        (Ruolo.Tipo.SEGRETERIA, False, PIATTAFORMA),
+        (Ruolo.Tipo.SEGRETERIA, False, TUTTE),
         # Per delega solo la Nota Spese, e solo da chi la può modificare.
         (Ruolo.Tipo.RDZ, True, ["nota-spese"]),
         (Ruolo.Tipo.SEGRETERIA, True, []),
@@ -120,9 +124,9 @@ class TestSalvataggio:
             pk=1, defaults={"report_ultimo_invio": datetime.date(2026, 1, 5)}
         )
         prima = ImpostazioniPiattaforma.objects.values().get()
-        client.post(PAGINA, {"sezione": "contributo-foca", "causale_bonifico_default": "Nuova"})
+        client.post(PAGINA, {"sezione": "contributo-foca", **DATI["contributo-foca"]} | NUOVA)
         dopo = ImpostazioniPiattaforma.objects.values().get()
-        assert dopo == prima | {"causale_bonifico_default": "Nuova"}
+        assert dopo == prima | NUOVA
 
         client.post(PAGINA, {"sezione": "nota-spese", **DATI["nota-spese"]})
         note = ImpostazioniNoteSpese.corrente()
@@ -140,7 +144,7 @@ class TestSalvataggio:
 
     def test_si_torna_alla_sezione_aperta_con_il_messaggio(self, client):
         risposta = client.post(
-            PAGINA, {"sezione": "contributo-foca", "causale_bonifico_default": "Nuova"}
+            PAGINA, {"sezione": "contributo-foca", **DATI["contributo-foca"]} | NUOVA
         )
         assert risposta.url == "/impostazioni/?sezione=contributo-foca#contributo-foca"
         html = client.get(risposta.url).text
@@ -173,11 +177,11 @@ class TestRiassunti:
     def test_modulo_e_mailpit(self, client):
         ImpostazioniPiattaforma.corrente()
         html = client.get(PAGINA).text
-        assert "Spento" in _stato(html, "pattuglie") and "danger" not in _stato(html, "email")
+        assert "Spento" in _stato(html, "organi-di-zona") and "danger" not in _stato(html, "email")
         assert "mailing_list_proprietario" not in html
         ImpostazioniPiattaforma.objects.update(modulo_pattuglie_attivo=True, email_su_mailpit=True)
         html = client.get(PAGINA).text
-        assert "Attivo" in _stato(html, "pattuglie")
+        assert "Attivo" in _stato(html, "organi-di-zona")
         assert "theme-danger" in _stato(html, "email") and "Mailpit acceso" in html
         assert "mailing_list_proprietario" in html
 

@@ -47,9 +47,9 @@ def punti_predefiniti(organo: Organo) -> list[str]:
 
 @transaction.atomic
 def salva_punti_predefiniti(utente: Utente, tipo_organo: str, titoli: list[str]) -> None:
-    from .permessi import gestisce_tutto
+    from .permessi import puo_gestire_organigramma
 
-    if not gestisce_tutto(utente):
+    if not puo_gestire_organigramma(utente):
         raise PermissionDenied("Solo Segreteria e RdZ cambiano i punti predefiniti.")
     if tipo_organo not in ISTITUZIONALI:
         raise ValidationError("I punti predefiniti non valgono per le pattuglie.")

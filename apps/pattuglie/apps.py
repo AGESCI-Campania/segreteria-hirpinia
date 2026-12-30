@@ -4,7 +4,7 @@ from django.apps import AppConfig
 class PattuglieConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
     name = "apps.pattuglie"
-    verbose_name = "Pattuglie e Consiglio di Zona"
+    verbose_name = "Organi di Zona"
 
     def ready(self):
         from auditlog.registry import auditlog

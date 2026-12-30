@@ -1,6 +1,8 @@
 {% extends "core/impostazioni/_form.html" %}
 
 {% block campi %}
+  {% if form.modulo_note_spese_attivo %}{% include "core/impostazioni/_modulo.html" with campo=form.modulo_note_spese_attivo %}{% endif %}
+  {% if form.autorizzazione_rdz %}
   <div class="form-field mb-5">{% include "core/impostazioni/_campo.html" with field=form.autorizzazione_rdz %}</div>
 
   <h3 class="h6 mt-7">Report periodico ai gestori</h3>
@@ -15,4 +17,5 @@
     <div class="form-field">{% include "core/impostazioni/_campo.html" with field=form.report_destinatari_rdz %}</div>
     <div class="form-field">{% include "core/impostazioni/_campo.html" with field=form.report_destinatari_admin %}</div>
   </fieldset>
+  {% endif %}
 {% endblock %}

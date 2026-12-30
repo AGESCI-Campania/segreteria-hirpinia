@@ -42,7 +42,7 @@ class Organo(models.Model):
 
     class Meta:
         verbose_name = "Pattuglia o Consiglio"
-        verbose_name_plural = "Pattuglie e Consiglio"
+        verbose_name_plural = "Organi di Zona"
         constraints = [
             models.UniqueConstraint(fields=["tipo", "nome"], name="uniq_organo_tipo_nome"),
             models.UniqueConstraint(

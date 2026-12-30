@@ -10,6 +10,35 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+### Prima di aggiornare
+
+- Due migrazioni, applicate all'avvio. Niente da cambiare in `.env`. Dopo
+  l'aggiornamento tutti i moduli che c'erano restano accesi.
+
+### Aggiunto
+
+- **Ogni modulo si può spegnere**: anche Assemblee, Nota Spese e Contributo
+  Fo.Ca. hanno il loro interruttore in Impostazioni, che usano Segreteria, RdZ e
+  amministratori. Da spento il modulo sparisce per tutti, pagine del voto
+  comprese, e non partono promemoria; i dati restano. Non si spegne con qualcosa
+  in sospeso (lavori o votazioni aperti, note spese da chiudere, campagne non
+  liquidate): un messaggio dice che cosa.
+- Il percorso in alto compare anche nelle pagine che mostravano solo «Home»:
+  importazioni, incarichi, gruppi, allowlist, deleghe, preferenze.
+- Dal resoconto di un'importazione si torna all'anagrafica o alle importazioni
+  con un pulsante.
+
+### Modificato
+
+- «Pattuglie e Consiglio» si chiama **«Organi di Zona»**, anche negli indirizzi
+  delle pagine. I vecchi indirizzi portano ai nuovi.
+- **Menu**: la voce «Panoramica» non c'è più. La pagina iniziale di un modulo si
+  apre dal suo nome; la freccia accanto apre e chiude le voci.
+- «Mailing list» e «Modelli» si aprono da Impostazioni, sezione «Organi di
+  Zona». Chi ha ricevuto una delega non le vede più.
+- I conteggi delle importazioni sono scritti in italiano, nella pagina e nel
+  report CSV.
+
 ## [2.4.1] - 2026-12-30
 
 ### Prima di aggiornare

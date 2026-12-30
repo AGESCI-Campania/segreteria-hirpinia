@@ -940,7 +940,7 @@ class TestEsclusi:
 
     def test_dalla_pagina(self, google, client, segreteria, eg):
         client.force_login(segreteria)
-        url = f"/pattuglie/mailing-list/{eg.pk}/"
+        url = f"/organi-di-zona/mailing-list/{eg.pk}/"
         client.post(f"{url}esclusi/", {"codice_socio": "51"})
         assert "Esclusi su richiesta" in client.get(url).content.decode()
         client.post(f"{url}esclusi/", {"codice_socio": "51", "azione": "riammetti"})

@@ -4,17 +4,26 @@ from django import forms
 from django.conf import settings
 from django.core.exceptions import NON_FIELD_ERRORS
 
+from apps.note_spese.forms import ImpostazioniNoteSpeseForm
+
+from . import moduli
 from .invio_email import problemi_corpi
 from .models import ImpostazioniPiattaforma, TemplateEmail
 from .template_email import VARIABILE_PREFISSO_OGGETTO
 
 _RE_PREFISSO_IN_OGGETTO = re.compile(r"\{\{\s*" + VARIABILE_PREFISSO_OGGETTO + r"\s*\}\}")
-# A modulo Pattuglie spento non si mostrano.
+# A modulo Organi di Zona spento non si mostrano.
 CAMPI_MAILING_LIST = (
     "mailing_list_dominio",
     "mailing_list_proprietario",
     "mailing_list_caselle",
     "mailing_list_caselle_solo_invio",
+)
+
+
+_TESTO_MODULO_SPENTO = (
+    "Quando è spento nessuno vede il modulo e non partono promemoria. I dati restano: li "
+    "ritrovi riaccendendolo."
 )
 
 
@@ -93,14 +102,44 @@ class ImpostazioniEmailForm(_SezionePiattaformaForm):
 class ImpostazioniContributoForm(_SezionePiattaformaForm):
     class Meta:
         model = ImpostazioniPiattaforma
-        fields = ["causale_bonifico_default"]
+        fields = ["modulo_contributo_attivo", "causale_bonifico_default"]
         labels = {"causale_bonifico_default": "Causale predefinita del bonifico"}
         help_texts = {
+            "modulo_contributo_attivo": (
+                "Campagne, partecipazioni e bonifici. " + _TESTO_MODULO_SPENTO
+            ),
             "causale_bonifico_default": (
                 "Proposta quando si preparano i bonifici. Se è vuota si propone una causale "
                 "standard con l'anno della campagna."
             ),
         }
+
+
+class ImpostazioniAssembleeForm(_SezionePiattaformaForm):
+    class Meta:
+        model = ImpostazioniPiattaforma
+        fields = ["modulo_assemblee_attivo"]
+        help_texts = {
+            "modulo_assemblee_attivo": (
+                "Assemblee, statistiche e pagine del voto. " + _TESTO_MODULO_SPENTO
+            ),
+        }
+
+
+class ImpostazioniNotaSpeseForm(ImpostazioniNoteSpeseForm):
+    """Le impostazioni del modulo più il suo interruttore, che sta altrove
+    (`ImpostazioniPiattaforma`) e ha permessi diversi."""
+
+    modulo_note_spese_attivo = forms.BooleanField(
+        label="Modulo Nota Spese attivo",
+        required=False,
+        help_text="Note spese, eventi, verifica e report. " + _TESTO_MODULO_SPENTO,
+    )
+    field_order = ["modulo_note_spese_attivo"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial["modulo_note_spese_attivo"] = moduli.NOTE_SPESE.attivo()
 
 
 class ImpostazioniPattuglieForm(_SezionePiattaformaForm):

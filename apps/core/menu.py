@@ -23,6 +23,7 @@ from apps.anagrafica.tirocinio import puo_vedere as puo_vedere_tirocinanti
 from apps.anagrafica.visibilita import capi_senza_incarichi
 from apps.assemblee.permessi import accede_assemblee, puo_gestire_assemblee
 from apps.contributi.inserimento import RUOLI_LETTURA_PARTECIPAZIONI
+from apps.core import moduli
 from apps.core.impostazioni import sezioni_consentite
 from apps.note_spese.permessi import accede_note_spese, puo_gestire_note
 from apps.organizzazione.gruppi import RUOLI_GESTIONE_GRUPPI
@@ -31,7 +32,6 @@ from apps.pattuglie.models import TipoOrgano
 from apps.pattuglie.permessi import (
     accede_al_modulo,
     capo_collegato,
-    gestisce_tutto,
     gruppi_da_capogruppo,
     organi_visibili,
     vede_tutta_la_zona,
@@ -61,6 +61,13 @@ class SezioneMenu:
     voci: list[VoceMenu]
     url: str = ""
     modulo: bool = False
+    # Pagine senza voce, i cui indirizzi stanno sotto quelli di un altro modulo.
+    altre_pagine: tuple[str, ...] = ()
+
+    @property
+    def url_senza_voce(self) -> str:
+        """La pagina iniziale che si apre solo dal nome del modulo."""
+        return "" if any(voce.url == self.url for voce in self.voci) else self.url
 
     @property
     def link_diretto(self) -> str:
@@ -83,7 +90,7 @@ def sezione_della_pagina(sezioni: list[SezioneMenu], percorso: str) -> SezioneMe
     (`context_processors.breadcrumb`), che usa solo la corrispondenza esatta."""
     migliore: tuple[int, SezioneMenu] | None = None
     for sezione in sezioni:
-        for url in (sezione.url, *(voce.url for voce in sezione.voci)):
+        for url in (sezione.url, *sezione.altre_pagine, *(voce.url for voce in sezione.voci)):
             if url not in ("", "/") and percorso.startswith(url):
                 if migliore is None or len(url) > migliore[0]:
                     migliore = (len(url), sezione)
@@ -93,7 +100,6 @@ def sezione_della_pagina(sezioni: list[SezioneMenu], percorso: str) -> SezioneMe
 def _voci_pattuglie(utente: Utente) -> list[VoceMenu]:
     tipi = set(organi_visibili(utente).order_by().values_list("tipo", flat=True).distinct())
     voci = [
-        _voce("Panoramica", "pattuglie:panoramica", "grid-3x3-gap"),
         _voce("Organigramma", "pattuglie:organigramma", "diagram-2"),
     ]
     if tipi:
@@ -110,9 +116,6 @@ def _voci_pattuglie(utente: Utente) -> list[VoceMenu]:
         voci.append(_voce("Cruscotto", "pattuglie:cruscotto", "bar-chart"))
     if capo_collegato(utente) is not None:
         voci.append(_voce("Le mie presenze", "pattuglie:mie_presenze", "person-check"))
-    if gestisce_tutto(utente):
-        voci.append(_voce("Mailing list", "pattuglie:mailing_list", "envelope"))
-        voci.append(_voce("Modelli", "pattuglie:modelli", "file-earmark-word"))
     return voci
 
 
@@ -206,7 +209,7 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
         sezioni.append(SezioneMenu("Anagrafica", "people-fill", voci_anagrafica))
 
     voci_foca = []
-    if consentito(RUOLI_LETTURA_PARTECIPAZIONI):
+    if moduli.CONTRIBUTO.attivo() and consentito(RUOLI_LETTURA_PARTECIPAZIONI):
         voci_foca.append(_voce("Contributo Fo.Ca.", "contributi:campagna_lista", "calendar2-check"))
     if puo_vedere_tirocinanti(utente):
         voci_foca.append(_voce("Tirocinanti", "anagrafica:tirocinanti", "book"))
@@ -214,12 +217,13 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
         sezioni.append(_modulo("Formazione Capi", "mortarboard", voci_foca))
 
     voci_note_spese = []
-    if accede_note_spese(utente):
+    note_spese_attivo = moduli.NOTE_SPESE.attivo()
+    if note_spese_attivo and accede_note_spese(utente):
         # Non un ruolo (D-65): un capo qualsiasi accede alle proprie note
         # senza bisogno di alcun ruolo di gestione, per questo non passa da
         # `consentito()` come le altre voci.
         voci_note_spese.append(_voce("Note spese", "note_spese:nota_lista", "receipt"))
-    if puo_gestire_note(utente):
+    if note_spese_attivo and puo_gestire_note(utente):
         voci_note_spese.append(
             _voce("Verifica note spese", "note_spese:nota_verifica_lista", "clipboard2-check")
         )
@@ -228,12 +232,11 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
             _voce("Esporta note spese", "note_spese:nota_esporta", "file-earmark-spreadsheet")
         )
     if voci_note_spese:
-        voci_note_spese.insert(0, _voce("Panoramica", "note_spese:panoramica", "grid-3x3-gap"))
         sezioni.append(
             _modulo("Nota Spese", "receipt-cutoff", voci_note_spese, "note_spese:panoramica")
         )
 
-    if accede_assemblee(utente):
+    if moduli.ASSEMBLEE.attivo() and accede_assemblee(utente):
         # Le funzioni di ogni assemblea (aventi diritto, presenze, votazioni,
         # verbali) si raggiungono dalla sua pagina di riepilogo.
         voci_assemblee = [_voce("Elenco assemblee", "assemblee:assemblea_lista", "list-ul")]
@@ -247,9 +250,7 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
 
     if modulo_pattuglie.attivo() and accede_al_modulo(utente):
         sezioni.append(
-            _modulo(
-                "Pattuglie e Consiglio", "people", _voci_pattuglie(utente), "pattuglie:panoramica"
-            )
+            _modulo("Organi di Zona", "people", _voci_pattuglie(utente), "pattuglie:panoramica")
         )
 
     voci_amministrazione = []
@@ -266,6 +267,14 @@ def sezioni_menu(utente: Utente | AnonymousUser) -> list[SezioneMenu]:
             _voce("Sessioni utente", "accounts:sessioni_tutte_lista", "hdd-stack")
         )
     if voci_amministrazione:
-        sezioni.append(SezioneMenu("Amministrazione", "gear-fill", voci_amministrazione))
+        sezioni.append(
+            SezioneMenu(
+                "Amministrazione",
+                "gear-fill",
+                voci_amministrazione,
+                # Si aprono da Impostazioni.
+                altre_pagine=(reverse("pattuglie:mailing_list"), reverse("pattuglie:modelli")),
+            )
+        )
 
     return sezioni

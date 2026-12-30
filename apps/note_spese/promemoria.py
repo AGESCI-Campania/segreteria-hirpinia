@@ -17,6 +17,7 @@ from django.urls import reverse
 from apps.anagrafica.models import Capo
 from apps.core.invio_email import invia_email_template
 from apps.core.models import CodiceTemplateEmail
+from apps.core.moduli import NOTE_SPESE
 
 from .models import NotaSpese, StatoNota
 
@@ -76,7 +77,7 @@ def invia_promemoria(data: datetime.date | None = None) -> int:
     numero di email effettivamente inviate (0 se oggi non è un giorno di
     promemoria, o se nessun beneficiario in sospeso ha un'email censita)."""
     data = data or datetime.date.today()
-    if not e_giorno_di_promemoria(data):
+    if not NOTE_SPESE.attivo() or not e_giorno_di_promemoria(data):
         return 0
 
     note = (

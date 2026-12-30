@@ -23,7 +23,7 @@ IMPOSTAZIONI = reverse("core:impostazioni")
 
 def salva(client, utente, *, acceso):
     client.force_login(utente)
-    dati = {"sezione": "pattuglie"}
+    dati = {"sezione": "organi-di-zona"}
     if acceso:
         dati["modulo_pattuglie_attivo"] = "on"
     return client.post(IMPOSTAZIONI, dati)
@@ -73,12 +73,12 @@ def test_menu_e_template_email(client, segreteria):
         return client.get(IMPOSTAZIONI).text.count("/impostazioni/template-email/") - 1
 
     client.force_login(segreteria)
-    assert "Pattuglie e Consiglio" in etichette(segreteria)
+    assert "Organi di Zona" in etichette(segreteria)
     assert testi_delle_email() == totale
     assert "Registrati con il codice socio" in type(client)().get(reverse("account_login")).text
 
     modulo.imposta(richiesta(segreteria), acceso=False)
-    assert "Pattuglie e Consiglio" not in etichette(segreteria)
+    assert "Organi di Zona" not in etichette(segreteria)
     assert testi_delle_email() == totale - 4
     email = TemplateEmail.objects.get(codice="pattuglie_verbale")
     pagina = reverse("core:template_email_modifica", args=[email.pk])
@@ -156,3 +156,9 @@ def test_gli_altri_ruoli_non_cambiano_l_interruttore(client):
     mcz = persona("mcz@campania.agesci.it", Ruolo.Tipo.MCZ)
     assert salva(client, mcz, acceso=False).status_code == 403
     assert modulo.attivo()
+
+
+def test_i_vecchi_indirizzi_rimandano_ai_nuovi(client):
+    risposta = client.get("/pattuglie/ical/abc.ics?x=1")
+    assert risposta.status_code == 302 and risposta.url == "/organi-di-zona/ical/abc.ics?x=1"
+    assert client.get("/pattuglie/").url == reverse("pattuglie:panoramica")

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import logging
 
+from apps.core.moduli import NOTE_SPESE
+
 from .drive import carica_file, replica_configurata
 from .models import Allegato, CopiaDrive, NotaSpese, StatoCopiaDrive
 from .pdf import genera_pdf_nota
@@ -96,7 +98,7 @@ def riconcilia_copie_drive() -> int:
     IN_ATTESA o FALLITO sotto la soglia di `MASSIMO_TENTATIVI`. Restituisce
     il numero di copie riuscite in questa esecuzione. No-op se la replica
     non è configurata."""
-    if not replica_configurata():
+    if not NOTE_SPESE.attivo() or not replica_configurata():
         return 0
 
     da_riprovare = CopiaDrive.objects.filter(

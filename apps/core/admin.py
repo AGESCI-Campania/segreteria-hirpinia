@@ -11,6 +11,9 @@ class ImpostazioniPiattaformaAdmin(admin.ModelAdmin):
     # caselle delle mailing list non si cambiano impersonando qualcuno.
     readonly_fields = [
         "modulo_pattuglie_attivo",
+        "modulo_assemblee_attivo",
+        "modulo_note_spese_attivo",
+        "modulo_contributo_attivo",
         "mailing_list_dominio",
         "mailing_list_proprietario",
         "mailing_list_caselle",

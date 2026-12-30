@@ -472,7 +472,7 @@ deve violare:
   (solo aggiungere, per esempio, il numero di pagina). Non ricopiarla in un nuovo
   template.
 
-### Pattuglie e Consiglio di Zona (D-72)
+### Organi di Zona (D-72, D-79)
 
 Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
 - **Il modulo è spento di default e si accende in Impostazioni**, solo con
@@ -480,7 +480,8 @@ Regole complete in D-72, piano e deviazioni in `docs/plan_pattuglie/piano.md`.
   URL danno 404 (`middleware.py`), i ruoli da nomina si chiudono e composizioni e comando
   periodico si fermano; i dati restano. Un nuovo punto di contatto del modulo con il resto della
   piattaforma (menu, import, pagine pubbliche) deve controllare `modulo.attivo()`.
-- **Nome e lessico nell'interfaccia del modulo**: «Segreteria Hirpinia», mai «Catello»;
+- **Nome e lessico nell'interfaccia del modulo**: il modulo è «Organi di Zona» (indirizzi
+  `/organi-di-zona/`), nel codice resta `pattuglie`; «Segreteria Hirpinia», mai «Catello»;
   «incaricati», mai titolari o coordinatori; «Ruolo in Zona». Il livello Fo.Ca. si scrive
   sempre con `apps/anagrafica/foca.py::etichetta_livello()` («3 - CFM»).
 - **Incarichi solo da `apps/pattuglie/organigramma.py`, nomine solo da `nomine.py`**: Django
@@ -631,6 +632,13 @@ Regole complete in D-71 e in `docs/plan_voto.md`. Qui ciò che il codice non dev
 - **Impostazioni è una pagina sola**, a sezioni: `apps/core/impostazioni.py::SEZIONI` è l'unico punto
   da toccare per aggiungerne una (form, partial, chi la può usare, riassunto senza segreti né
   indirizzi). Ogni sezione si salva da sola con `update_fields`. Un link usa `indirizzo_sezione()`.
+- **Moduli che si spengono** (D-79): `apps/core/moduli.py` è l'unico punto per Assemblee, Nota Spese e
+  Contributo Fo.Ca. (Organi di Zona ha `pattuglie/modulo.py`). Le pagine le ferma
+  `ModuliSpentiMiddleware` dal namespace: un nuovo punto di contatto (menu, «Da fare», comando
+  periodico, link in un'email) controlla `modulo.attivo()`. Si accende e si spegne solo con
+  `moduli.imposta()`, che blocca se c'è qualcosa in sospeso. Mai per delega.
+- **«Mailing list» e «Modelli»** si aprono solo da Impostazioni e solo con il ruolo diretto
+  (`puo_gestire_organigramma()`), nelle viste e nel service layer.
 - **«Da fare» della Home** solo da `apps/core/da_fare.py`: conta con le funzioni di permesso dei moduli
   e del ruolo in uso, mai con regole sue.
 - **L'app installabile è solo online**: nessun service worker (decisione di Andrea). Le pagine del voto
@@ -653,9 +661,13 @@ Regole complete in D-71 e in `docs/plan_voto.md`. Qui ciò che il codice non dev
 
 Ogni modulo è una sezione della sidebar (`_modulo()` in `apps/core/menu.py`) con le sue funzioni come
 voci: due livelli, mai tre, e nessuna voce «Moduli» che li contenga (decisione di Andrea del
-29/12/2026). Se ha una pagina iniziale va in `SezioneMenu.url`: il breadcrumb la usa come link. Un
+29/12/2026). Se ha una pagina iniziale va in `SezioneMenu.url`, mai come voce «Panoramica»:
+si apre dal nome del modulo, una freccia a parte apre le voci, e il breadcrumb la usa come link. Un
 modulo con una sola funzione per chi guarda è un link diretto (`link_diretto`). Contributo Fo.Ca. e
 Tirocinanti stanno insieme in «Formazione Capi».
+
+Una pagina fuori dal menu dichiara il suo percorso (`PercorsoMixin` o `breadcrumb_extra()` in
+`apps/core/mixins.py`): un test segnala quelle che mostrerebbero solo «Home».
 
 La sezione «Account» (`sezione_account()`) sta nel **menu dell'avatar**, non nella sidebar: il
 breadcrumb la legge insieme alle altre. Una nuova pagina sul proprio account va lì.
@@ -859,7 +871,7 @@ Docker/deploy non deve violare:
 ## Cosa NON fare
 
 - Non portare nulla da `Dashboard_Zona` per assemblee, riunioni di pattuglia, verbali o
-  `templates_verbali/`: i moduli Assemblee (D-70) e Pattuglie e Consiglio di Zona (D-72,
+  `templates_verbali/`: i moduli Assemblee (D-70) e Organi di Zona (D-72,
   piano in `docs/plan_pattuglie/piano.md`) sono in perimetro ma scritti da zero.
 - Non introdurre Celery, Redis o un broker (D-17).
 - Non reintrodurre `autorizzazioni-agesci` come dipendenza esterna: il codice è

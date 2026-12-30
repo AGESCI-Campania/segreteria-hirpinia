@@ -53,12 +53,12 @@ class CodiceTemplateEmail(models.TextChoices):
     CONTRIBUTO_RESPINTA = "contributo_respinta", "Contributo Fo.Ca. — partecipazione respinta"
     CODICE_VOTO = "codice_voto", "Assemblea — codice di voto"
     NOMINA_ASSEMBLEA = "nomina_assemblea", "Assemblea — nomina"
-    PATTUGLIE_CONVOCAZIONE = "pattuglie_convocazione", "Pattuglie e Consiglio — convocazione"
-    PATTUGLIE_PROMEMORIA = "pattuglie_promemoria", "Pattuglie e Consiglio — promemoria"
-    PATTUGLIE_VERBALE = "pattuglie_verbale", "Pattuglie e Consiglio — verbale pubblicato"
+    PATTUGLIE_CONVOCAZIONE = "pattuglie_convocazione", "Organi di Zona — convocazione"
+    PATTUGLIE_PROMEMORIA = "pattuglie_promemoria", "Organi di Zona — promemoria"
+    PATTUGLIE_VERBALE = "pattuglie_verbale", "Organi di Zona — verbale pubblicato"
     PATTUGLIE_MAILING_LIST = (
         "pattuglie_mailing_list",
-        "Pattuglie e Consiglio — mailing list ferma",
+        "Organi di Zona — mailing list ferma",
     )
 
 
@@ -172,7 +172,17 @@ class ImpostazioniPiattaforma(models.Model):
     )
     # Si cambia solo da `apps.pattuglie.modulo.imposta()`.
     modulo_pattuglie_attivo = models.BooleanField(
-        default=False, verbose_name="Modulo Pattuglie e Consiglio di Zona attivo"
+        default=False, verbose_name="Modulo Organi di Zona attivo"
+    )
+    # Si cambiano solo da `apps.core.moduli.imposta()`.
+    modulo_assemblee_attivo = models.BooleanField(
+        default=True, verbose_name="Modulo Assemblee attivo"
+    )
+    modulo_note_spese_attivo = models.BooleanField(
+        default=True, verbose_name="Modulo Nota Spese attivo"
+    )
+    modulo_contributo_attivo = models.BooleanField(
+        default=True, verbose_name="Modulo Contributo Fo.Ca. attivo"
     )
     mailing_list_dominio = models.CharField(
         max_length=100,

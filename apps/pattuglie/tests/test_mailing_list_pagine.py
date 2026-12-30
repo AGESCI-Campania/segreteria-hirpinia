@@ -1,15 +1,18 @@
 """Le pagine delle mailing list (D-74): permessi, contenuto e pulsanti."""
 
+import datetime
+
 import pytest
 import requests
 from allauth.mfa.models import Authenticator
+from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 
-from apps.accounts.models import Ruolo
+from apps.accounts.models import Delega, Ruolo
 from apps.core.menu import sezioni_menu
 from apps.core.models import ImpostazioniPiattaforma
 from apps.organizzazione.models import Gruppo
-from apps.pattuglie import composizione, mailing_list, modulo
+from apps.pattuglie import composizione, documenti, mailing_list, modulo
 from apps.pattuglie.google_gruppi import ErroreGoogle
 from apps.pattuglie.models import MailingList
 
@@ -114,12 +117,43 @@ class TestPermessi:
         lista.refresh_from_db()
         assert not lista.accesa and google.scritture == []
 
-    def test_menu(self, google, segreteria):  # noqa: F811
-        def voci(utente):
-            return {v.etichetta for s in sezioni_menu(utente) for v in s.voci}
+    def test_non_per_delega(self, client, google, segreteria):  # noqa: F811
+        lista = pattuglia_eg(1)
+        delegato = persona("delegato@campania.agesci.it")
+        Delega.objects.create(
+            delegante=segreteria,
+            delegato=delegato,
+            ruolo=segreteria.ruoli.get(),
+            data_fine=datetime.date.today() + datetime.timedelta(days=30),
+        )
+        client.force_login(delegato)
+        assert client.get(reverse("pattuglie:panoramica")).status_code == 200
+        assert stati(client, lista) == {403}
+        assert client.get(reverse("pattuglie:modelli")).status_code == 403
+        with pytest.raises(PermissionDenied):
+            documenti.salva_modello(delegato, "VERBALE", b"")
 
-        assert "Mailing list" in voci(segreteria)
-        assert "Mailing list" not in voci(con_ruolo(Tipo.MCZ))
+    def test_si_aprono_da_impostazioni(self, client, google, segreteria):  # noqa: F811
+        lista = pattuglia_eg(1)
+        MailingList.objects.filter(pk=lista.pk).update(accesa=True, problema="X")
+        assert not {"Mailing list", "Modelli", "Panoramica"} & {
+            v.etichetta for s in sezioni_menu(segreteria) for v in s.voci
+        }
+        client.force_login(segreteria)
+        impostazioni = client.get(reverse("core:impostazioni")).text
+        assert "Attive: 1." in impostazioni and "Con un problema: 1." in impostazioni
+        for nome, argomenti in (
+            ("mailing_list", []),
+            ("modelli", []),
+            ("mailing_list_lista", [lista.pk]),
+        ):
+            indirizzo = reverse(f"pattuglie:{nome}", args=argomenti)
+            pagina = client.get(indirizzo)
+            etichette = [v["label"] for v in pagina.context["breadcrumb_items"]]
+            assert "Amministrazione" in etichette and "Impostazioni" in etichette, nome
+            assert pagina.context["sezione_menu_aperta"] == "Amministrazione"
+            if not argomenti:
+                assert indirizzo in impostazioni
 
 
 class TestPagine:
@@ -228,7 +262,7 @@ class TestPaginaDellaPattuglia:
 class TestImpostazioni:
     def _dati(self, **altri):
         return {
-            "sezione": "pattuglie",
+            "sezione": "organi-di-zona",
             "modulo_pattuglie_attivo": "on",
             "mailing_list_dominio": "example.org",
             "mailing_list_proprietario": PROPRIETARIO,

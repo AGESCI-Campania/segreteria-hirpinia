@@ -25,7 +25,7 @@ class AccedeAlModuloMixin(BreadcrumbExtraMixin, LoginRequiredMixin, UserPassesTe
     """Chi non vede qualcosa riceve 404: non deve sapere che esiste."""
 
     request: HttpRequest
-    titolo_breadcrumb = "Pattuglie e Consiglio"
+    titolo_breadcrumb = "Organi di Zona"
 
     def test_func(self) -> bool:
         assert isinstance(self.request.user, Utente)
@@ -39,8 +39,18 @@ class AccedeAlModuloMixin(BreadcrumbExtraMixin, LoginRequiredMixin, UserPassesTe
     @classmethod
     def breadcrumb_extra(cls, request):
         return [
-            {"label": "Pattuglie e Consiglio", "url": reverse("pattuglie:panoramica")},
+            {"label": "Organi di Zona", "url": reverse("pattuglie:panoramica")},
             {"label": cls.titolo_breadcrumb},
+        ]
+
+    @classmethod
+    def percorso_da_impostazioni(cls) -> list[dict]:
+        """Per «Mailing list» e «Modelli», che si aprono da Impostazioni."""
+        from apps.core.impostazioni import indirizzo_sezione
+
+        return [
+            {"label": "Amministrazione"},
+            {"label": "Impostazioni", "url": indirizzo_sezione("organi-di-zona")},
         ]
 
     def organo_visibile(self, **filtro) -> Organo:

@@ -95,6 +95,8 @@ class ImpostazioniView(LoginRequiredMixin, UserPassesTestMixin, View):
         return bool(self.sezioni)
 
     def _pagina(self, aperta: str = "", con_errori: ModelForm | None = None) -> HttpResponse:
+        utente = self.request.user
+        assert isinstance(utente, Utente)
         voci = []
         for sezione in self.sezioni:
             attuali = sezione.modello.corrente()
@@ -106,7 +108,7 @@ class ImpostazioniView(LoginRequiredMixin, UserPassesTestMixin, View):
                     # Lo stato viene dai valori salvati, non da quelli rifiutati.
                     "stato": sezione.stato(attuali),
                     "attuali": attuali,
-                    "form": form or sezione.form(instance=attuali),
+                    "form": form or sezione.crea_form(utente, instance=attuali),
                     **sezione.contesto(),
                 }
             )
@@ -124,7 +126,7 @@ class ImpostazioniView(LoginRequiredMixin, UserPassesTestMixin, View):
         sezione = next((s for s in self.sezioni if s.codice == codice), None)
         if sezione is None:
             raise PermissionDenied("Non puoi modificare queste impostazioni.")
-        form = sezione.form(request.POST, instance=sezione.modello.corrente())
+        form = sezione.crea_form(request.user, request.POST, instance=sezione.modello.corrente())
         if form.is_valid():
             try:
                 sezione.salva(request, form)
