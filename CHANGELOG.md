@@ -58,6 +58,8 @@ completa resta disponibile con `git log`.
   precedente.
 - Pulsanti, etichette di stato, date e intestazioni sono uguali in tutti i
   moduli. Le liste lunghe sono divise in pagine.
+- Tema 3.0.0a6: testi, link e pulsanti colorati si **leggono meglio** in tutte le
+  branche. Con il giallo L/C il testo dei pulsanti è nero.
 - Un capogruppo vede solo le importazioni di partecipazioni che ha fatto.
 - CAP, provincia, codice fiscale, date e anni sono controllati quando si
   scrivono, con il messaggio accanto al campo. I dati già salvati non bloccano.

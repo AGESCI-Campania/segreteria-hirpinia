@@ -87,7 +87,7 @@
 
   // La barra del telefono prende il colore scelto nelle Preferenze.
   var colore = document.querySelector('meta[name="theme-color"]');
-  var scelto = getComputedStyle(document.documentElement).getPropertyValue("--ag-primary").trim();
+  var scelto = getComputedStyle(document.documentElement).getPropertyValue("--ag-primary-solid").trim();
   if (colore && scelto) {
     colore.content = scelto;
   }
