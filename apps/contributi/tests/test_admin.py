@@ -7,10 +7,17 @@ from decimal import Decimal
 
 import pytest
 from django.contrib.admin.sites import AdminSite
+from django.urls import reverse
 
+from apps.accounts.models import Utente
 from apps.anagrafica.models import Capo, CensimentoCapo
 from apps.contributi.admin import CampagnaAdmin, PartecipazioneAdmin
-from apps.contributi.models import Campagna, Partecipazione, TipologiaCampo
+from apps.contributi.models import (
+    Campagna,
+    Partecipazione,
+    StatoCampagna,
+    TipologiaCampo,
+)
 from apps.organizzazione.models import Gruppo
 
 pytestmark = pytest.mark.django_db
@@ -50,6 +57,63 @@ class TestCampagnaAdminNonCrasha:
 
         campagna.refresh_from_db()
         assert campagna.budget == Decimal("1200.00")
+
+
+class TestCampagnaChiusaInSolaLettura:
+    """Come in `modifica_campagna()`: dopo la chiusura i dati non si toccano."""
+
+    @pytest.fixture
+    def pannello(self, client):
+        client.force_login(
+            Utente.objects.create_superuser("admin-prova", "admin@example.org", "password-di-prova")
+        )
+        return client
+
+    def _campagna(self, stato):
+        campagna = Campagna.objects.create(
+            anno=ANNO,
+            budget=Decimal("1000.00"),
+            data_inizio_inserimento=datetime.date(2025, 10, 1),
+            data_fine_inserimento=datetime.date(2026, 9, 30),
+        )
+        Campagna.objects.filter(pk=campagna.pk).update(stato=stato)
+        return campagna
+
+    def _salva(self, client, campagna):
+        return client.post(
+            reverse("admin:contributi_campagna_change", args=[campagna.pk]),
+            {
+                "anno": ANNO,
+                "budget": "1200.00",
+                "tetto_per_partecipazione": "50.00",
+                "data_inizio_inserimento": "2025-10-01",
+                "data_fine_inserimento": "2026-09-30",
+                "riferimento_bonifico": "",
+            },
+        )
+
+    @pytest.mark.parametrize("stato", [StatoCampagna.CHIUSA, StatoCampagna.LIQUIDATA])
+    def test_non_si_modifica_ne_si_elimina(self, pannello, stato):
+        campagna = self._campagna(stato)
+
+        assert self._salva(pannello, campagna).status_code == 403
+        pannello.post(
+            reverse("admin:contributi_campagna_changelist"),
+            {"action": "delete_selected", "_selected_action": campagna.pk, "post": "yes"},
+        )
+
+        campagna = Campagna.objects.get(pk=campagna.pk)
+        assert campagna.budget == Decimal("1000.00")
+
+    def test_si_puo_ancora_guardare(self, pannello):
+        campagna = self._campagna(StatoCampagna.CHIUSA)
+        url = reverse("admin:contributi_campagna_change", args=[campagna.pk])
+        assert pannello.get(url).status_code == 200
+
+    def test_prima_della_chiusura_si_modifica(self, pannello):
+        campagna = self._campagna(StatoCampagna.APERTA)
+        assert self._salva(pannello, campagna).status_code == 302
+        assert Campagna.objects.get(pk=campagna.pk).budget == Decimal("1200.00")
 
 
 class TestPartecipazioneAdminNonCrasha:

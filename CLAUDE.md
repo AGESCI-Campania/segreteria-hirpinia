@@ -639,6 +639,7 @@ Regole complete in D-71 e in `docs/plan_voto.md`. Qui ciò che il codice non dev
 - Le transizioni passano da `campagne.blocca_campagna()` (nelle note spese il blocco equivalente è in
   `transizioni.py`): senza, un doppio clic le ripete.
 - Una campagna si corregge solo con `modifica_campagna()`, fino alla chiusura; cancella le simulazioni.
+  Da chiusa è in sola lettura anche in Django admin.
 - Email al gruppo solo da `contributi/avvisi_email.py`, a chi ha inserito e ai capigruppo diretti.
 - Il file dei bonifici passa da `bonifici.verifica_iban()`; il messaggio riporta i codici dei gruppi,
   mai l'IBAN. Gli allegati si aprono solo con `visibilita.allegato_visibile()`.

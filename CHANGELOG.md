@@ -65,6 +65,8 @@ completa resta disponibile con `git log`.
 
 - Due clic sulla stessa operazione di una nota spese o di una campagna non danno
   più errore e non la ripetono.
+- Una campagna chiusa non si modifica né si elimina più nemmeno dal pannello di
+  amministrazione di Django.
 - Il file dei bonifici non si genera se un gruppo ha l'IBAN mancante o non valido.
 - Scheda del gruppo: un vecchio IBAN non valido non impedisce più di salvare gli
   altri dati.

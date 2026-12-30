@@ -1,5 +1,6 @@
 from django.contrib import admin
 
+from .campagne import STATI_MODIFICABILI
 from .models import (
     AllegatoPartecipazione,
     Campagna,
@@ -18,6 +19,20 @@ class CampagnaAdmin(admin.ModelAdmin):
     list_display = ["anno", "stato", "budget", "tetto_per_partecipazione", "creata_da"]
     list_filter = ["stato"]
     readonly_fields = ["stato"]
+
+    # Dopo la chiusura gli importi sono congelati: stessa regola di
+    # `campagne.modifica_campagna()`, altrimenti il riepilogo, che si calcola
+    # da budget e tetto, non tornerebbe più. Django controlla l'oggetto anche
+    # nell'azione «Elimina selezionati».
+    def has_change_permission(self, request, obj=None):
+        if obj is not None and obj.stato not in STATI_MODIFICABILI:
+            return False
+        return super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        if obj is not None and obj.stato not in STATI_MODIFICABILI:
+            return False
+        return super().has_delete_permission(request, obj)
 
 
 @admin.register(TipologiaCampo)
