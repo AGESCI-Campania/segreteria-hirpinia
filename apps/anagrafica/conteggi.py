@@ -1,4 +1,4 @@
-"""I conteggi dei due import in italiano: unico punto per etichette e ordine,
+"""I conteggi degli import in italiano: unico punto per etichette e ordine,
 usato dai resoconti a schermo e dai report CSV. I dati salvati restano con le
 chiavi originali."""
 
@@ -8,6 +8,10 @@ from __future__ import annotations
 # quello di scrittura).
 ETICHETTE = {
     "capi_nel_file": "Capi nel file",
+    "righe_valide": "Righe valide",
+    "partecipazioni_create": "Partecipazioni inserite",
+    "gia_presenti": "Partecipazioni già presenti",
+    "conflitti": "Conflitti",
     "pdf_caricati": "PDF caricati",
     "gruppi_applicati": "Gruppi aggiornati dalle autorizzazioni",
     "gruppi_creati": "Gruppi creati",

@@ -20,12 +20,15 @@ IBAN_VALIDO = "IT60X0542811101000000123456"
 
 def test_un_capogruppo_vede_solo_le_importazioni_che_ha_fatto(client, scena):
     importazione = ImportazionePartecipazioni.objects.create(
-        campagna=scena.campagna, file="x.csv", utente=scena.cg
+        campagna=scena.campagna, file="x.csv", utente=scena.cg, conteggi={"gia_presenti": 2}
     )
     url = reverse("contributi:importazione_partecipazioni_dettaglio", args=[importazione.pk])
     for utente, atteso in ((scena.cg, 200), (scena.altro_cg, 403), (scena.segreteria, 200)):
         client.force_login(utente)
-        assert client.get(url).status_code == atteso
+        pagina = client.get(url)
+        assert pagina.status_code == atteso
+        assert "gia_presenti" not in pagina.text
+        assert ("Partecipazioni già presenti" in pagina.text) is (atteso == 200)
 
 
 def _riga(codice: str, iban: str) -> RigaBonifico:

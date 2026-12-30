@@ -6,6 +6,7 @@ subview incarichi di "Gestione gruppo" (piano-sviluppo-todo.md M6)."""
 import datetime
 
 import pytest
+from allauth.mfa.models import Authenticator
 from django.urls import reverse
 
 from apps.accounts.models import Delega, Ruolo, StatoUtente, TipoUtente, Utente
@@ -295,6 +296,9 @@ class TestPaginaIniziale:
     def _pagina(self, client, percorso):
         utente = _persona("segreteria@campania.agesci.it")
         Ruolo.objects.create(utente=utente, tipo=Ruolo.Tipo.SEGRETERIA)
+        Authenticator.objects.create(
+            user=utente, type=Authenticator.Type.TOTP, data={"secret": "x"}
+        )
         client.force_login(utente)
         return client.get(percorso).text
 

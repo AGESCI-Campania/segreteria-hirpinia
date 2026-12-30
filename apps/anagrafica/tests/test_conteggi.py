@@ -5,6 +5,7 @@ import re
 
 from apps.anagrafica import importazione, importazione_autorizzazioni
 from apps.anagrafica.conteggi import ETICHETTE, conteggi_leggibili, etichetta
+from apps.contributi import importazione_partecipazioni
 
 
 def _chiavi_prodotte() -> set[str]:
@@ -12,6 +13,7 @@ def _chiavi_prodotte() -> set[str]:
     e ogni `conteggi[...]`, compresa la scelta fra due chiavi."""
     chiavi: set[str] = set()
     for funzione in (
+        importazione_partecipazioni.applica_piano_partecipazioni,
         importazione.applica_piano,
         importazione_autorizzazioni.applica_piano_autorizzazioni,
     ):

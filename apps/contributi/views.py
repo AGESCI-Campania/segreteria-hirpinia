@@ -23,6 +23,7 @@ from openpyxl import Workbook
 from apps.accounts.mixins import RuoloRequiredMixin
 from apps.accounts.permessi import gruppi_visibili, ha_perimetro_zona, ruoli_effettivi
 from apps.accounts.ruolo_in_uso import altre_scelte_che
+from apps.anagrafica.conteggi import conteggi_leggibili
 from apps.anagrafica.models import CensimentoCapo
 from apps.core.messaggi import messaggi_per_campo, messaggio_utente
 from apps.core.mixins import BreadcrumbExtraMixin
@@ -571,7 +572,11 @@ class ImportazionePartecipazioniDettaglioView(RuoloRequiredMixin, BreadcrumbExtr
         # le importazioni che ha fatto.
         if importazione.utente_id != request.user.pk and not ha_perimetro_zona(request.user):
             raise PermissionDenied("Puoi vedere solo le importazioni che hai fatto tu.")
-        return render(request, self.template_name, {"importazione": importazione})
+        contesto = {
+            "importazione": importazione,
+            "conteggi": conteggi_leggibili(importazione.conteggi),
+        }
+        return render(request, self.template_name, contesto)
 
 
 class ModelloXlsxPartecipazioniView(RuoloRequiredMixin, View):

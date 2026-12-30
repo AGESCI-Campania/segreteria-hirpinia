@@ -10,9 +10,9 @@
   <div class="table-responsive">
   <table class="table table-sm">
     <tbody>
-      {% for chiave, valore in importazione.conteggi.items %}
+      {% for etichetta, valore in conteggi %}
         <tr>
-          <th>{{ chiave }}</th>
+          <th>{{ etichetta }}</th>
           <td>{{ valore }}</td>
         </tr>
       {% endfor %}
