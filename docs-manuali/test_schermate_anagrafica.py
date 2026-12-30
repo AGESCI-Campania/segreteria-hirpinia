@@ -227,6 +227,17 @@ def test_schermate_anagrafica(live_server, browser, settings, tmp_path, monkeypa
     conferma()
     scatta("autorizzazioni-report")
     scatta("importazioni", "anagrafica:importazione_cruscotto")
+
+    # Chi presta servizio fuori dalla Zona.
+    foto.apri(reverse("anagrafica:incarico_esterno", args=["900008"]))
+    browser.find_element(By.ID, "id_gruppo").send_keys("Esempio 5")
+    browser.find_element(By.ID, "id_zona_regione").send_keys("Zona Esempio")
+    Select(browser.find_element(By.ID, "id_funzione")).select_by_value("AIUTO_CAPO_UNITA")
+    Select(browser.find_element(By.ID, "id_branca")).select_by_value("LC")
+    scatta("incarico-esterno")
+    bottone = browser.find_element(By.CSS_SELECTOR, "main form button.btn-solid")
+    browser.execute_script("arguments[0].click()", bottone)
+    attesa.until(expected_conditions.url_contains("senza-incarichi"))
     scatta("senza-incarichi", "anagrafica:senza_incarichi")
 
     # Incarico a mano, dalla persona senza incarichi.
@@ -281,5 +292,25 @@ def test_schermate_anagrafica(live_server, browser, settings, tmp_path, monkeypa
     scatta("gruppo-riattiva", "organizzazione:gruppo_riattiva", ["E9103"])
 
     # Tirocinanti.
+    # Un capo nuovo entrato quest'anno, secondo l'autorizzazione.
+    nuovo = Capo.objects.create(codice_socio="900013", nome="IRENE", cognome="GALLO", sesso="F")
+    CensimentoCapo.objects.create(
+        capo=nuovo,
+        anno_scout=anno,
+        gruppo_id="E9102",
+        livello_foca=1,
+        ingresso_coca=str(anno),
+        provvisorio=True,
+    )
+    IncaricoUnita.objects.create(
+        capo=nuovo,
+        anno_scout=anno,
+        gruppo_servizio_id="E9102",
+        codice_unita="R1",
+        nome_unita="CLAN ESEMPIO",
+        branca=BrancaUnita.RS,
+        funzione=FunzioneIncarico.AIUTO_CAPO_UNITA,
+        origine=OrigineIncarico.IMPORT,
+    )
     tirocinio.segna_completato(segreteria, "900007", datetime.date.today())
     scatta("tirocinanti", "anagrafica:tirocinanti", cartella=FORMAZIONE)

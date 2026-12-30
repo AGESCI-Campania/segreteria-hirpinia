@@ -15,9 +15,9 @@ solo il proprio gruppo: la loro pagina è [qui](../capogruppo/tirocinanti.md).
 
 | Sezione | Chi contiene |
 | --- | --- |
-| **Tirocinanti** | Capi a livello `1 - Nulla` entrati in Comunità Capi quest'anno o confermati ancora in tirocinio, e i nuovi confermati a mano. |
+| **Tirocinanti** | Capi a livello `1 - Nulla` entrati in Comunità Capi quest'anno o confermati ancora in tirocinio, e i nuovi confermati a mano. Per i capi nuovi l'anno di ingresso viene dall'autorizzazione. |
 | **Potenziali tirocinanti** | Capi a livello `1 - Nulla` entrati negli anni scorsi, o senza un anno di ingresso valido. |
-| **Da verificare** | Capi nuovi, nell'autorizzazione ma non ancora nella ricerca soci, a livello `1 - Nulla` o senza livello. |
+| **Da verificare** | Capi nell'autorizzazione ma non ancora nella ricerca soci: senza livello, oppure a livello `1 - Nulla` senza anno di ingresso o entrati negli anni scorsi. |
 | **Completati** | Capi con il tirocinio segnato come completato. |
 
 Chi ha un livello più alto esce da solo dall'elenco, tranne che dai completati.
@@ -43,8 +43,8 @@ Vale per i capi non ancora arrivati con la ricerca soci:
 1. In **Da verificare** premi **Conferma tirocinante** se il livello è davvero `1 - Nulla`.
 2. Altrimenti scegli il livello e premi **Correggi livello**.
 
-Chi hai già confermato o corretto compare in **Livello già indicato a mano**: puoi correggerlo
-ancora. La ricerca soci sostituisce il livello con quello ufficiale. Un livello indicato a mano non
+In **Livello che si può ancora correggere** trovi chi hai già confermato o corretto e chi è entrato
+quest'anno a livello `1 - Nulla` secondo l'autorizzazione, che è già fra i tirocinanti. La ricerca soci sostituisce il livello con quello ufficiale. Un livello indicato a mano non
 basta per una nomina nel Comitato di Zona.
 
 Se nel frattempo un'altra persona o un'importazione ha cambiato la situazione, la piattaforma ti

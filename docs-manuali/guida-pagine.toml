@@ -19,7 +19,7 @@
 "capogruppo/partecipazioni-foca.md" = ["templates/contributi/partecipazione*.html", "templates/contributi/campagna_dettaglio.html", "apps/contributi/inserimento.py", "apps/contributi/forms.py"]
 "capogruppo/riepilogo-contributi.md" = ["templates/contributi/campagna_riepilogo_gruppi.html", "apps/contributi/riepilogo_gruppi.py"]
 "capogruppo/pattuglie.md" = ["templates/pattuglie/_statistiche.html", "templates/pattuglie/statistiche.html", "templates/pattuglie/appuntamento.html", "templates/pattuglie/calendario*.html"]
-"capogruppo/senza-incarichi.md" = ["templates/anagrafica/senza_incarichi.html", "apps/anagrafica/presenza.py"]
+"capogruppo/senza-incarichi.md" = ["templates/anagrafica/senza_incarichi.html", "templates/anagrafica/incarico_esterno.html", "apps/anagrafica/incarichi_esterni.py", "apps/anagrafica/presenza.py"]
 "capogruppo/tirocinanti.md" = ["templates/anagrafica/*tirocinanti*.html", "apps/anagrafica/tirocinio.py"]
 
 "anagrafica/ricerca-soci.md" = ["apps/anagrafica/importazione.py", "apps/anagrafica/disattivazione.py", "templates/anagrafica/importazione_[!a]*.html", "templates/anagrafica/importazione_anteprima.html"]

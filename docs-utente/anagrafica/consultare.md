@@ -21,7 +21,9 @@ capi censiti in un gruppo disattivato, se non prestano servizio altrove.
 ## Esportare
 
 Dopo una ricerca con risultati compaiono **Esporta CSV** ed **Esporta XLSX**: usano gli stessi
-filtri che hai davanti. Nei file c'è **una riga per ogni incarico**.
+filtri che hai davanti. Nei file c'è **una riga per ogni incarico**. Per un
+[incarico esterno](../capogruppo/senza-incarichi.md#incarico-esterno-a-zona-o-regione) il gruppo di
+servizio è quello dell'altra zona o regione e l'unità è «Incarico esterno».
 
 **Raggruppamento** (per unità, branca, funzione o livello) ordina il CSV e, nell'XLSX, crea un
 foglio per ciascun valore.

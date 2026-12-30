@@ -49,7 +49,10 @@ stesso sesso, o una funzione non riconosciuta, non vengono scritti.
 Restano attivi e li trovi in **Anagrafica → Senza incarichi** (la voce compare solo se c'è
 qualcuno). Il capogruppo vede i suoi: [la sua pagina](../capogruppo/senza-incarichi.md).
 
-![Elenco Senza incarichi, diviso per gruppo, con il link Assegna incarico](img/senza-incarichi.jpg)
+![Elenco Senza incarichi, con i pulsanti Assegna incarico e Incarico esterno, e sotto gli incarichi esterni registrati](img/senza-incarichi.jpg)
+
+Chi presta servizio in un gruppo di un'altra zona o regione si registra con **Incarico esterno**:
+[come si fa](../capogruppo/senza-incarichi.md#incarico-esterno-a-zona-o-regione).
 
 ## Assegnare un incarico a mano
 

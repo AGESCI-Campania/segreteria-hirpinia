@@ -8,9 +8,9 @@ gruppo.
 
 | Sezione | Chi contiene |
 | --- | --- |
-| **Tirocinanti** | Capi a livello Fo.Ca. `1 - Nulla` entrati in Comunità Capi quest'anno, o che la Zona ha confermato ancora in tirocinio, più i capi nuovi che hai confermato tu. |
+| **Tirocinanti** | Capi a livello Fo.Ca. `1 - Nulla` entrati in Comunità Capi quest'anno, o che la Zona ha confermato ancora in tirocinio, più i capi nuovi che hai confermato tu. Per i capi nuovi l'anno di ingresso viene dall'autorizzazione. |
 | **Potenziali tirocinanti** | Capi a livello `1 - Nulla` entrati negli anni scorsi, o senza un anno di ingresso valido. Decide la Zona se sono ancora in tirocinio. |
-| **Da verificare** | Capi nuovi, presenti nell'autorizzazione ma non ancora nella ricerca soci. |
+| **Da verificare** | Capi presenti nell'autorizzazione ma non ancora nella ricerca soci, senza livello, senza anno di ingresso o entrati negli anni scorsi. |
 | **Completati** | Capi per cui la Zona ha segnato il tirocinio come completato. |
 
 Chi risulta a livello 2 o più esce dall'elenco da solo, tranne che dai completati.
@@ -26,9 +26,9 @@ Se nell'autorizzazione il livello manca, l'elenco mostra `1 - Nulla` e lo segnal
 più attenzione.
 
 !!! tip "Hai sbagliato livello?"
-    Le persone già confermate o corrette restano in **Livello già indicato a mano**, sotto «Da
-    verificare». Puoi correggerle finché non arriva la ricerca soci, che dà il livello ufficiale e
-    sostituisce il tuo.
+    Sotto «Da verificare», in **Livello che si può ancora correggere**, trovi le persone già
+    confermate o corrette e quelle entrate quest'anno, che l'autorizzazione porta a livello
+    `1 - Nulla`. Puoi correggerle finché non arriva la ricerca soci, che dà il livello ufficiale.
 
 Un livello indicato a mano non basta per una nomina nel Comitato di Zona: per quella serve la
 ricerca soci.
