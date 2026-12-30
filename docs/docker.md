@@ -425,17 +425,24 @@ versione partono da sole nell'entrypoint.
 
 ### Backup e restore di PostgreSQL
 
-**Ogni notte**: `scripts/backup_db.sh`, da cron dell'utente che gestisce Docker. Salva in
-`~/backup-catello/notturni`, rilegge il file e solo dopo elimina i più vecchi, tenendone 14
-(`BACKUP_DA_TENERE`). Se fallisce non elimina nulla e scrive l'errore, che cron manda a `MAILTO`.
-Con un'urna aperta salta la notte: la copia conserverebbe l'ordine delle schede (D-71).
+**Ogni notte**: `scripts/backup_db.sh`, da cron dell'utente che gestisce Docker. Salva database e
+allegati in `~/backup-catello/notturni`, rilegge i file e solo dopo elimina i più vecchi, tenendone
+14 (`BACKUP_DA_TENERE`). Con un'urna aperta salta la notte: la copia conserverebbe l'ordine delle
+schede (D-71).
 
 ```cron
 30 3 * * * /opt/segreteriahirpinia/scripts/backup_db.sh
 ```
 
-Contiene dati personali e sta sullo stesso server: per un guasto del disco serve anche una copia
-altrove, cifrata. Non comprende gli allegati (`media/`).
+Se fallisce non elimina nulla e avvisa per email l'indirizzo scritto sul server in
+`~/.config/catello-backup.conf` (`BACKUP_AVVISA=nome@example.org`). L'avviso usa la posta della
+piattaforma: non parte se `web` è fermo, e con Mailpit acceso finisce lì.
+
+**Copia fuori dal server**: `scripts/backup_copia.sh <host ssh>` gira su un altro computer e viene a
+prendersi i file, così il server non ha modo di entrarvi. Ne tiene 30 (`BACKUP_COPIA_DA_TENERE`) in
+`~/backup-catello-server`. Se da due giorni non trova backup nuovi fa partire l'avviso; se è la copia
+a fermarsi da tre giorni, avvisa il server. Copie e originali contengono dati personali: cartelle
+leggibili solo dal proprietario, mai in git.
 
 ```bash
 # Backup a mano
@@ -446,6 +453,9 @@ docker compose -f compose.prod.yaml exec -T db \
 docker compose -f compose.prod.yaml exec -T db sh -c 'createdb -U "$POSTGRES_USER" prova' < /dev/null
 docker compose -f compose.prod.yaml exec -T db \
   sh -c 'pg_restore -U "$POSTGRES_USER" -d prova --exit-on-error' < catello-20261230-033000.dump
+
+# Allegati
+tar -C /srv/segreteriahirpinia/media -xzf catello-20261230-033000-allegati.tar.gz
 ```
 
 I dati di PostgreSQL vivono nel volume Docker `postgres_data`, non in un bind mount: un

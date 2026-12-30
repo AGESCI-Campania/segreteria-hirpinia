@@ -12,8 +12,9 @@ completa resta disponibile con `git log`.
 
 ### Aggiunto
 
-- `scripts/backup_db.sh`: backup del database ogni notte, da cron, con gli
-  ultimi 14 conservati.
+- `scripts/backup_db.sh`: backup di database e allegati ogni notte, da cron,
+  con gli ultimi 14 conservati e un avviso per email se qualcosa non va.
+- `scripts/backup_copia.sh`: copia i backup su un altro computer.
 
 ## [2.5.0] - 2026-12-30
 
