@@ -10,6 +10,16 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+## [2.4.0] - 2026-12-30
+
+### Prima di aggiornare
+
+- Sei migrazioni, applicate all'avvio. Niente da cambiare in `.env`.
+- Tutoraggi: un gruppo ha un solo tutor. Una migrazione adegua quelli già
+  salvati: controllali in «Deleghe e tutoraggi».
+- Mailing list: le caselle della Zona si indicano in Impostazioni dopo
+  l'aggiornamento.
+
 ### Aggiunto
 
 - **Segreteria Hirpinia si installa come app** su telefono, tablet e computer,
@@ -32,7 +42,6 @@ completa resta disponibile con `git log`.
 - Organigramma: **Cambia la scadenza** prolunga un incarico già assegnato.
 - **Guida della piattaforma**: la guida su Read the Docs copre tutte le funzioni,
   con un profilo per ogni tipo di utente e le schermate aggiornate.
-
 - I campi di testo mostrano il **limite** e quanti caratteri si sono scritti. Un
   testo troppo lungo resta intero, con l'indicazione di quanto supera, invece di
   essere tagliato senza avviso.
