@@ -639,7 +639,7 @@ Regole complete in D-71 e in `docs/plan_voto.md`. Qui ciò che il codice non dev
 - Le transizioni passano da `campagne.blocca_campagna()` (nelle note spese il blocco equivalente è in
   `transizioni.py`): senza, un doppio clic le ripete.
 - Una campagna si corregge solo con `modifica_campagna()`, fino alla chiusura; cancella le simulazioni.
-  Da chiusa è in sola lettura anche in Django admin.
+  Da chiusa è in sola lettura anche in Django admin, con partecipazioni e importi definitivi.
 - Email al gruppo solo da `contributi/avvisi_email.py`, a chi ha inserito e ai capigruppo diretti.
 - Il file dei bonifici passa da `bonifici.verifica_iban()`; il messaggio riporta i codici dei gruppi,
   mai l'IBAN. Gli allegati si aprono solo con `visibilita.allegato_visibile()`.
@@ -799,6 +799,8 @@ Docker/deploy non deve violare:
   le esegue.
 - **Lo script è idempotente**: una riesecuzione senza `--force` non rigenera nulla, si
   limita a segnalare la configurazione già presente in `.deploy-config`.
+- **I servizi periodici di `compose.prod.yaml` aspettano le migrazioni** (`migrate --check`) prima del
+  loro ciclo: un servizio nuovo deve fare lo stesso.
 - **`manage.py createcachetable` non va mai spostato in `docker/entrypoint.sh`**: non è
   idempotente (fallisce se la tabella esiste già) e romperebbe ogni riavvio successivo
   del container. Resta un passo manuale one-shot al primo deploy.

@@ -49,12 +49,29 @@ class TipologiaCampoAdmin(admin.ModelAdmin):
     search_fields = ["codice", "nome"]
 
 
+def _campagna_chiusa(partecipazione: Partecipazione | None) -> bool:
+    return partecipazione is not None and (partecipazione.campagna.stato not in STATI_MODIFICABILI)
+
+
 @admin.register(Partecipazione)
 class PartecipazioneAdmin(admin.ModelAdmin):
     list_display = ["capo", "campagna", "gruppo", "tipologia", "stato", "quota_versata"]
     list_filter = ["campagna", "gruppo", "stato", "tipologia"]
     search_fields = ["capo__codice_socio", "capo__cognome", "capo__nome"]
     readonly_fields = ["stato"]
+
+    # Come per la campagna: da chiusa gli importi sono congelati.
+    def has_change_permission(self, request, obj=None):
+        return not _campagna_chiusa(obj) and super().has_change_permission(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return not _campagna_chiusa(obj) and super().has_delete_permission(request, obj)
+
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        # Né una nuova partecipazione né una spostata finisce in una campagna chiusa.
+        if db_field.name == "campagna":
+            kwargs["queryset"] = Campagna.objects.filter(stato__in=STATI_MODIFICABILI)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
 
 @admin.register(ImportazionePartecipazioni)
@@ -83,6 +100,12 @@ class ContributoPartecipazioneAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+    def has_delete_permission(self, request, obj=None):
+        # Un importo definitivo, scritto alla chiusura, non si elimina.
+        if obj is not None and not obj.is_simulazione:
+            return False
+        return super().has_delete_permission(request, obj)
 
 
 @admin.register(AllegatoPartecipazione)

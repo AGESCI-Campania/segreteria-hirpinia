@@ -68,7 +68,9 @@ services:
   # come Mailpit sopra (nessun `profiles:`): riusa l'immagine già buildata da
   # "web" (nessun build/Dockerfile proprio), con entrypoint/command
   # sovrascritti per non eseguire la sequenza fissa di docker/entrypoint.sh
-  # (migrate/collectstatic/gunicorn, pensata solo per "web").
+  # (migrate/collectstatic/gunicorn, pensata solo per "web"). Come gli altri
+  # servizi periodici qui sotto, prima di iniziare aspetta che "web" abbia
+  # applicato le migrazioni: a un aggiornamento partono insieme.
   pulizia-sessioni:
     image: catello-web:latest
     container_name: catello_pulizia_sessioni
@@ -83,6 +85,9 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        until uv run --no-sync python manage.py migrate --check >/dev/null 2>&1; do
+          echo "In attesa delle migrazioni"; sleep 5
+        done
         while true; do
           uv run --no-sync python manage.py clearsessions
           sleep 86400
@@ -107,6 +112,9 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        until uv run --no-sync python manage.py migrate --check >/dev/null 2>&1; do
+          echo "In attesa delle migrazioni"; sleep 5
+        done
         while true; do
           uv run --no-sync python manage.py note_spese_promemoria
           sleep 86400
@@ -130,6 +138,9 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        until uv run --no-sync python manage.py migrate --check >/dev/null 2>&1; do
+          echo "In attesa delle migrazioni"; sleep 5
+        done
         while true; do
           uv run --no-sync python manage.py pattuglie_periodico
           sleep 3600
@@ -154,6 +165,9 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        until uv run --no-sync python manage.py migrate --check >/dev/null 2>&1; do
+          echo "In attesa delle migrazioni"; sleep 5
+        done
         while true; do
           uv run --no-sync python manage.py note_spese_report_gestori
           sleep 300
@@ -177,6 +191,9 @@ services:
     entrypoint: ["/bin/sh", "-c"]
     command:
       - |
+        until uv run --no-sync python manage.py migrate --check >/dev/null 2>&1; do
+          echo "In attesa delle migrazioni"; sleep 5
+        done
         while true; do
           uv run --no-sync python manage.py note_spese_drive_riconcilia
           sleep 600

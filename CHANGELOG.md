@@ -10,6 +10,14 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+### Corretto
+
+- L'invito a installare l'app, nella Home, si legge meglio.
+- Le partecipazioni e gli importi definitivi di una campagna chiusa non si
+  cambiano né si eliminano più nemmeno dal pannello di amministrazione di Django.
+- Server: i servizi periodici aspettano la fine delle migrazioni prima di
+  iniziare, senza errori né riavvii a mano dopo un aggiornamento.
+
 ## [2.4.0] - 2026-12-30
 
 ### Prima di aggiornare

@@ -381,6 +381,9 @@ dei log:
 docker compose -f compose.prod.yaml logs pattuglie-periodico
 ```
 
+I servizi periodici aspettano che `web` abbia applicato le migrazioni: nei log si legge «In attesa
+delle migrazioni». Se il messaggio non smette, guardare i log di `web`.
+
 ### 5. Passi manuali del primo deploy
 
 Due operazioni **non** sono nell'entrypoint perché non idempotenti o perché richiedono
