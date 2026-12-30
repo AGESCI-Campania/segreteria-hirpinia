@@ -286,7 +286,7 @@ docs = [
 requires-dist = [
     { name = "bleach", extras = ["css"], specifier = ">=6.2" },
     { name = "django", specifier = ">=6.0" },
-    { name = "django-agesci-campania-theme", extras = ["icons"], specifier = ">=3.0.0a7" },
+    { name = "django-agesci-campania-theme", extras = ["icons"], specifier = ">=3.0.0a9" },
     { name = "django-allauth", extras = ["mfa"], specifier = ">=65.0" },
     { name = "django-auditlog", specifier = ">=3.0" },
     { name = "django-axes", specifier = ">=8.3" },
@@ -692,14 +692,14 @@ wheels = [
 
 [[package]]
 name = "django-agesci-campania-theme"
-version = "3.0.0a7"
+version = "3.0.0a9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/43/8f/7b2747b906282ce763198fbd30efd9a8d3c78e60fac15d86e0aeb1644f49/django_agesci_campania_theme-3.0.0a7.tar.gz", hash = "sha256:d67dcdd0e2b790bb42c3d8b9c691df19f71a58be847600b6fbe9b0ccb3931a6d", size = 1516788, upload-time = "2026-12-30T06:32:27.876Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7d/5a/a666da156208eda8689d1972c495566e2f057d62ab54f194469cdf95296c/django_agesci_campania_theme-3.0.0a9.tar.gz", hash = "sha256:01f67ef3845e5fee26d6b10a915e24f15e56254428e3b11c4433884a0f81889a", size = 1518048, upload-time = "2026-12-30T07:14:39.676Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/99/27/fdb01d779873e62504ff4b5b32891b450d5fa17c83b7939d9c7e9fc0f02a/django_agesci_campania_theme-3.0.0a7-py3-none-any.whl", hash = "sha256:dc3628802eb3b3046b32a197cb4718229496c58029d884ef5264e8fb22bfcad7", size = 1548392, upload-time = "2026-12-30T06:32:26.527Z" },
+    { url = "https://files.pythonhosted.org/packages/09/6a/df35f56e924c00a44a1bbab600987d63d087ebd2db9e3b4be0dd48636f55/django_agesci_campania_theme-3.0.0a9-py3-none-any.whl", hash = "sha256:67f94cb84282a352d6edfefa4611a0a16ea4f93a7c8f157082b69c2866632d0a", size = 1550315, upload-time = "2026-12-30T07:14:38.677Z" },
 ]
 
 [package.optional-dependencies]

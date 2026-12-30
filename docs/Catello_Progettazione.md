@@ -401,7 +401,7 @@ disponibili).
 
 ### D-15 — Tema e branding
 
-`django-agesci-campania-theme >= 3.0.0a7` (PyPI, serie 3.x su Bootstrap 6 alpha), installato con `uv add`.
+`django-agesci-campania-theme >= 3.0.0a9` (PyPI, serie 3.x su Bootstrap 6 alpha), installato con `uv add`.
 
 ```python
 AGESCI_THEME_BRANCA = "capi"           # viola, coerente con l'emblema di Zona
@@ -2071,7 +2071,7 @@ incarichi».
 | Macchine a stati | `django-fsm-2` |
 | Parsing autorizzazioni | `pdfplumber` (parser interno, D-07) |
 | Export | `openpyxl` (XLSX), `csv` stdlib, `WeasyPrint` (PDF report) |
-| Frontend | Bootstrap 6 (alpha) via `django-agesci-campania-theme >= 3.0.0a7` |
+| Frontend | Bootstrap 6 (alpha) via `django-agesci-campania-theme >= 3.0.0a9` |
 | Qualità | `ruff`, `black`, `mypy`, `pytest` + `pytest-django` |
 | CI | GitHub Actions |
 | Invio email | SMTP, Gmail API (`google-auth`), Microsoft Graph (`msal`) — extra opzionali |

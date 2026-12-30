@@ -36,8 +36,8 @@ completa resta disponibile con `git log`.
 ### Corretto
 
 - L'invito a installare l'app, nella Home, si legge meglio.
-- Tema 3.0.0a7: gli avvisi colorati (informazione, conferma, attenzione) si
-  leggono meglio.
+- Tema 3.0.0a9: avvisi colorati, pulsanti, etichette e testi di stato si leggono
+  meglio. Il verde e il rosso pieni sono più scuri.
 - Le partecipazioni e gli importi definitivi di una campagna chiusa non si
   cambiano né si eliminano più nemmeno dal pannello di amministrazione di Django.
 - Server: i servizi periodici aspettano la fine delle migrazioni prima di
