@@ -1,6 +1,6 @@
-# Pattuglie e Consiglio
+# Organi di Zona
 
-Dal menu **Pattuglie e Consiglio** segui la partecipazione dei tuoi capi alle
+Dal menu **Organi di Zona** segui la partecipazione dei tuoi capi alle
 pattuglie di Zona e leggi i verbali.
 
 ## Il cruscotto del gruppo
@@ -37,4 +37,4 @@ Con **Aggiungi al tuo calendario** crei un link personale: i pulsanti lo aggiung
 a Google Calendar, da aprire dal computer. Gli appuntamenti si aggiornano da soli, anche se può
 servire qualche ora.
 
-Per il resto delle funzioni c'è il manuale completo di Pattuglie e Consiglio di Zona.
+Per il resto delle funzioni c'è il manuale completo di Organi di Zona.

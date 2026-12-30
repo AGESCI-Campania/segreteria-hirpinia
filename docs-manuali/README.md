@@ -9,7 +9,7 @@ Sorgenti dei manuali in PDF allegati a ogni release
 | **Manuale di voto al seggio** | `mkdocs-voto-seggio.yml` | `voto/` |
 | **Manuale per il banco e i seggi** | `mkdocs-banco.yml` | `voto/` |
 | **Manuale di gestione dell'assemblea** | `mkdocs-gestione.yml` | `gestione/` |
-| **Manuale di Pattuglie e Consiglio di Zona** | `mkdocs-pattuglie.yml` | `pattuglie/` |
+| **Manuale di Organi di Zona** | `mkdocs-pattuglie.yml` | `pattuglie/` |
 
 I tre manuali di voto condividono la cartella `voto/`: le pagine comuni (codice di voto,
 scheda, controllo del voto, problemi) esistono una volta sola e ogni manuale le sceglie

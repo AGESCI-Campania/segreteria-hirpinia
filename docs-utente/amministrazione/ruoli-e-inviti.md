@@ -7,7 +7,7 @@ Da qui decidi chi entra sulla piattaforma e che cosa può fare.
 **Amministrazione** → **Ruoli** è per amministratori, Segreteria e Responsabili di Zona (non
 per chi opera su delega). L'elenco mostra i ruoli assegnati a mano. Quelli che nascono da un
 incarico o da una nomina si aprono e chiudono da soli: vedi il
-[manuale di Pattuglie e Consiglio](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/organigramma/).
+[manuale di Organi di Zona](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/organigramma/).
 
 ![Elenco «Ruoli amministrativi» con utente, ruolo, gruppo e «Revoca»](img/ruoli.jpg)
 

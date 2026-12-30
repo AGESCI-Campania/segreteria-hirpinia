@@ -3,6 +3,8 @@
 Questo manuale spiega come si prepara e si conduce un'Assemblea di Zona con la piattaforma, dal
 menu **Assemblee**. Per il voto ci sono i manuali di voto in app e di
 voto al seggio; per il giorno dell'assemblea, il manuale per il banco e i seggi.
+Se il menu **Assemblee** non c'è, il modulo è spento: lo accendono Segreteria, amministratori e
+Responsabili di Zona in **Amministrazione → Impostazioni**.
 
 ## Chi fa cosa
 

@@ -51,10 +51,13 @@ Se nello stesso anno un'[autorizzazione](autorizzazioni.md) mette una persona in
 
 ## Il resoconto
 
-Dopo la conferma vedi i **Conteggi** (per esempio `capi_creati`, `trasferimenti_rilevati`,
-`capi_disattivati`), i nomi dei capi disattivati e riattivati, i trasferimenti e le **Anomalie**.
+Dopo la conferma vedi i **Conteggi** (per esempio **Capi nuovi**, **Trasferimenti rilevati**,
+**Capi disattivati**), i nomi dei capi disattivati e riattivati, i trasferimenti e le **Anomalie**.
 
 ![Resoconto dell'importazione: conteggi, un capo disattivato, un trasferimento e un'anomalia](img/ricerca-soci-report.jpg)
+
+Con **Visualizza anagrafica** passi all'elenco dei capi, con **Torna alle importazioni** alle altre
+importazioni.
 
 - **avviso**: la riga è stata importata, ma controlla il dato;
 - **errore**: la riga, o il dato indicato, non è stato scritto. Correggi e reimporta il file: rifare

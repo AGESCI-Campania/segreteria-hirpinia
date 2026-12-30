@@ -10,7 +10,7 @@ amministratori, Segreteria e Responsabili di Zona, non chi opera su delega.
 
 ![La sezione Email con, in fondo, l'elenco «Testi delle email»](img/email-elenco.jpg)
 
-Le email di Pattuglie e Consiglio compaiono solo se il modulo è acceso.
+Le email di Organi di Zona compaiono solo se il modulo è acceso.
 
 ## Scrivi il testo
 

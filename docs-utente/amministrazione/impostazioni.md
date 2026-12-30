@@ -4,14 +4,37 @@ In **Amministrazione** → **Impostazioni** trovi le scelte che valgono per tutt
 sola, divisa in sezioni: tocca il titolo di una sezione per aprirla. Accanto al titolo leggi in
 breve com'è impostata.
 
-![La pagina «Impostazioni» con le cinque sezioni chiuse](img/impostazioni.jpg)
+![La pagina «Impostazioni» con le sei sezioni chiuse](img/impostazioni.jpg)
 
 Ogni sezione ha il suo **Salva**, che non tocca le altre. Ogni cambiamento resta registrato.
 
 | Sezione | Chi la vede |
 | --- | --- |
-| Generale, Email, Contributo Fo.Ca., Pattuglie e Consiglio | Amministratori, Segreteria e Responsabili di Zona, non chi opera su delega |
-| Nota Spese | Amministratori e Responsabili di Zona |
+| Generale, Email, Contributo Fo.Ca., Assemblee, Organi di Zona | Amministratori, Segreteria e Responsabili di Zona, non chi opera su delega |
+| Nota Spese | Amministratori e Responsabili di Zona, anche su delega. La Segreteria vede solo l'interruttore del modulo, chi opera su delega tutto il resto |
+
+## Accendere e spegnere un modulo
+
+**Contributo Fo.Ca.**, **Nota Spese**, **Assemblee** e **Organi di Zona** hanno in cima alla
+sezione una casella **Modulo … attivo**. Spegni quelli che non servono, per esempio le assemblee fra
+una e l'altra, e premi **Salva**: ti viene chiesta conferma.
+
+Con un modulo spento:
+
+- nessuno lo vede, nel menu e nella Home, e le sue pagine non si aprono. Con **Assemblee** si
+  spengono anche le pagine del voto;
+- non partono i suoi promemoria;
+- i dati restano: li ritrovi riaccendendolo.
+
+Non si può spegnere finché c'è qualcosa in sospeso. Un messaggio nella sezione dice che cosa:
+
+| Modulo | Che cosa impedisce di spegnerlo |
+| --- | --- |
+| **Assemblee** | Una seduta con i lavori aperti o una votazione aperta |
+| **Nota Spese** | Note inviate e non ancora liquidate, respinte, annullate o decadute. Le bozze non contano: aspettano la riaccensione |
+| **Contributo Fo.Ca.** | Una campagna non ancora liquidata |
+
+Per **Organi di Zona** ci sono altre conseguenze: vedi [più sotto](#organi-di-zona).
 
 ## Generale
 
@@ -57,9 +80,11 @@ contributo. Se è vuota ne viene proposta una con l'anno della campagna. Vedi
 Categorie, centri di costo, budget e tariffe al chilometro si configurano nell'amministrazione
 tecnica.
 
-## Pattuglie e Consiglio
+## Organi di Zona
 
-La casella **Modulo Pattuglie e Consiglio di Zona attivo** accende organigramma, pattuglie,
+![La sezione Organi di Zona aperta](img/impostazioni-organi-di-zona.jpg)
+
+La casella **Modulo Organi di Zona attivo** accende organigramma, pattuglie,
 Consiglio, riunioni, verbali e calendario. Quando la spegni, al salvataggio ti viene chiesta
 conferma.
 
@@ -74,7 +99,10 @@ Con il modulo spento:
     Riaccendendo il modulo tornano i ruoli, non le deleghe: vanno rifatte.
 
 Non puoi spegnerlo se l'unico tuo accesso viene da una nomina, né mentre impersoni qualcuno.
-Per usarlo vedi il [manuale di Pattuglie e Consiglio](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/organigramma/).
+Per usarlo vedi il [manuale di Organi di Zona](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/organigramma/).
+
+Sotto la casella, **Mailing list** e **Modelli dei documenti** aprono le due pagine. Accanto alla
+prima leggi quante liste sono attive e se qualcuna ha un problema.
 
 ### Mailing list
 

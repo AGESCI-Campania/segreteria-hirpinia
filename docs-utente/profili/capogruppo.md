@@ -18,7 +18,7 @@ capogruppo. In entrambi i casi vedi il tuo gruppo.
 ## Che cosa puoi seguire
 
 - [**Il riepilogo dei gruppi**](../capogruppo/riepilogo-contributi.md) per la campagna in corso.
-- [**Pattuglie e Consiglio**](../capogruppo/pattuglie.md): presenze dei tuoi capi, verbali, calendario.
+- [**Organi di Zona**](../capogruppo/pattuglie.md): presenze dei tuoi capi, verbali, calendario.
 - [**L'anagrafica**](../anagrafica/consultare.md) dei capi del tuo gruppo, da consultare ed esportare.
 
 ## Un anno, passo per passo

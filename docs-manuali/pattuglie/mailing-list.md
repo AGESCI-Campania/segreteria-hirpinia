@@ -4,9 +4,10 @@ Ogni pattuglia, il Consiglio, il Comitato, il Comitato Allargato e i capigruppo 
 una mailing list, cioè un gruppo Google con un proprio indirizzo. **Gli iscritti si aggiornano
 da soli**: seguono nomine, autorizzazioni dei gruppi e componenti delle pattuglie.
 
-Le gestiscono Segreteria, amministratori e Responsabili di Zona dal menu
-**Pattuglie e Consiglio → Mailing list**. All'inizio sono tutte spente e si accendono una alla
-volta.
+Le gestiscono Segreteria, amministratori e Responsabili di Zona, non chi opera su delega. Si aprono
+da **Amministrazione → Impostazioni**, sezione **Organi di Zona**, con **Mailing list**: accanto
+leggi quante sono attive e se qualcuna ha un problema. All'inizio sono tutte spente e si accendono
+una alla volta.
 
 ![Le mailing list](img/mailing-list.jpg)
 

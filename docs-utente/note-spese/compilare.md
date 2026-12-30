@@ -5,7 +5,7 @@ giustificativi, la invii e ne segui lo stato.
 
 Trovi il menu **Nota Spese** se il tuo account è collegato al tuo codice socio. Lo vedono
 anche Responsabili di Zona, Segreteria e amministratori. Devi inoltre essere censito
-nell'anno associativo in corso. Se ti manca il menu, scrivi alla segreteria.
+nell'anno associativo in corso. Se ti manca il menu, scrivi alla segreteria: il modulo può anche essere spento.
 
 ## Crea la nota
 

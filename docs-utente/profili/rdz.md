@@ -12,7 +12,7 @@ Gestite tutta la piattaforma. I due profili sono quasi uguali: le differenze son
 | **Formazione Capi** | Aprire le [campagne del contributo Fo.Ca.](../contributo/campagne.md), [valutare](../contributo/valutare.md), [chiudere e pagare](../contributo/chiudere-e-pagare.md); seguire i [tirocinanti](../formazione/tirocinanti.md) |
 | **Nota Spese** | [Compilare](../note-spese/compilare.md) le proprie e [gestire](../note-spese/gestire.md) quelle degli altri |
 | **Assemblee** | Preparare e condurre un'assemblea: [manuale di gestione](https://segreteria-hirpinia.readthedocs.io/it/stable/assemblea/gestione/) |
-| **Pattuglie e Consiglio** | Organigramma, nomine, riunioni, verbali, mailing list: [manuale di Pattuglie e Consiglio](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/) |
+| **Organi di Zona** | Organigramma, nomine, riunioni, verbali, mailing list: [manuale di Organi di Zona](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/) |
 | **Amministrazione** | [Ruoli e inviti](../amministrazione/ruoli-e-inviti.md), [impostazioni](../amministrazione/impostazioni.md), [testi delle email](../amministrazione/email.md) |
 
 Per entrare serve il [secondo fattore](../accesso/accedere.md#il-secondo-fattore).

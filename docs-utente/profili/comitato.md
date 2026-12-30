@@ -22,7 +22,7 @@ alla fine.
 - **Contributo Fo.Ca.**: [come si valuta una richiesta](../contributo/valutare.md).
 
 Le funzioni del modulo sono spiegate nel
-[manuale di Pattuglie e Consiglio](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/).
+[manuale di Organi di Zona](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/).
 
 ## Se hai anche una delega
 

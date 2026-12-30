@@ -1,7 +1,8 @@
 # Modelli dei documenti
 
 I verbali e le convocazioni in **Word** si generano da modelli che Segreteria, amministratori e
-Responsabili di Zona possono sostituire dal menu **Modelli**.
+Responsabili di Zona possono sostituire. La pagina si apre da **Amministrazione → Impostazioni**, sezione
+**Organi di Zona**, con **Modelli dei documenti**. Chi opera su delega non la vede.
 
 ![Modelli dei documenti](img/modelli.jpg)
 

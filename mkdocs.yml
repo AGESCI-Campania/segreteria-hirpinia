@@ -34,7 +34,7 @@ nav:
       - IBAN e intestazione conto: capogruppo/iban-gruppo.md
       - Partecipazione al contributo Fo.Ca.: capogruppo/partecipazioni-foca.md
       - Riepilogo dei gruppi: capogruppo/riepilogo-contributi.md
-      - Pattuglie e Consiglio: capogruppo/pattuglie.md
+      - Organi di Zona: capogruppo/pattuglie.md
       - Capi senza incarichi: capogruppo/senza-incarichi.md
       - Tirocinanti del gruppo: capogruppo/tirocinanti.md
   - Anagrafica:
@@ -62,7 +62,7 @@ nav:
       - Manuale per il banco e i seggi: assemblea/banco/
       - Manuale di voto in app: assemblea/voto-app/
       - Manuale di voto al seggio: assemblea/voto-seggio/
-  - Pattuglie e Consiglio di Zona:
+  - Organi di Zona:
       - Manuale completo: pattuglie/
 
 plugins:

@@ -1,16 +1,19 @@
-# Manuale di Pattuglie e Consiglio di Zona
+# Manuale di Organi di Zona
 
 Il modulo raccoglie l'organigramma di Zona, le pattuglie, il Consiglio, il Comitato e il
 Comitato Allargato: chi ne fa parte, le riunioni, le presenze, i verbali e il calendario. Si apre dal menu
-**Pattuglie e Consiglio**.
+**Organi di Zona**.
 
-![La panoramica del modulo](img/panoramica.jpg)
+Un clic sul nome apre la pagina iniziale, qui sotto; la freccia accanto apre e chiude le voci del
+menu.
+
+![La pagina iniziale di Organi di Zona con l'elenco delle funzioni](img/panoramica.jpg)
 
 ## Accendere il modulo
 
 All'inizio il modulo è spento e nessuno lo vede. Lo accendono la Segreteria, gli amministratori
 o un Responsabile di Zona in **Amministrazione → Impostazioni**, con la casella
-**Modulo Pattuglie e Consiglio di Zona attivo**.
+**Modulo Organi di Zona attivo**.
 
 Si può spegnere in qualunque momento dalla stessa casella:
 

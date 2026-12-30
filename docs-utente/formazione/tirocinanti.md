@@ -6,7 +6,7 @@ solo il proprio gruppo: la loro pagina è [qui](../capogruppo/tirocinanti.md).
 
 !!! note "Se sei incaricato Fo.Ca."
     La voce compare se la tua nomina in Zona, già iniziata, dà accesso all'elenco, il modulo
-    Pattuglie e Consiglio è acceso e il tuo account è collegato alla tua scheda di capo. Con più
+    Organi di Zona è acceso e il tuo account è collegato alla tua scheda di capo. Con più
     ruoli, controlla [quale stai usando](../accesso/cambia-ruolo.md).
 
 ![Pagina Tirocinanti con esportazione e sezioni Tirocinanti, Potenziali, Da verificare e Completati](img/tirocinanti.jpg)

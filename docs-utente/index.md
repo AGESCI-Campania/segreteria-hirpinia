@@ -30,7 +30,7 @@ Hai più di un incarico? Leggi entrambi i profili: in piattaforma si usa
 
 ## Manuali a parte
 
-- [Pattuglie e Consiglio di Zona](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/)
+- [Organi di Zona](https://segreteria-hirpinia.readthedocs.io/it/stable/pattuglie/)
 - [Gestione dell'assemblea](https://segreteria-hirpinia.readthedocs.io/it/stable/assemblea/gestione/)
 - [Banco e seggi](https://segreteria-hirpinia.readthedocs.io/it/stable/assemblea/banco/)
 - [Voto in app](https://segreteria-hirpinia.readthedocs.io/it/stable/assemblea/voto-app/) e
