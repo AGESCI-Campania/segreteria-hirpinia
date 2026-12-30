@@ -23,13 +23,18 @@ from openpyxl import Workbook
 
 from apps.accounts.mixins import RuoloRequiredMixin
 from apps.accounts.models import Utente
-from apps.accounts.permessi import gruppi_visibili
+from apps.accounts.permessi import gruppi_visibili, ruoli_effettivi
 from apps.core.messaggi import messaggi_per_campo, messaggio_utente
-from apps.core.mixins import BreadcrumbExtraMixin
-from apps.organizzazione.gruppi import verifica_ruolo_gestione_dati_gruppo
+from apps.core.mixins import BreadcrumbExtraMixin, PercorsoMixin, passo
+from apps.core.richiesta import intero_o_nulla
+from apps.organizzazione.gruppi import (
+    RUOLI_GESTIONE_GRUPPI,
+    verifica_ruolo_gestione_dati_gruppo,
+)
 from apps.organizzazione.models import Gruppo, anno_scout_corrente
 
 from . import incarichi_esterni
+from .conteggi import conteggi_leggibili
 from .esportazione import (
     RUOLI_VISUALIZZA_ANAGRAFICA,
     RUOLI_VISUALIZZAZIONE_ESPORTAZIONI,
@@ -120,13 +125,33 @@ def _gia_confermata(request, sessione, modello, url_name: str):
     return redirect(reverse(url_name, args=[pk]))
 
 
-class ImportazioneAnteprimaView(RuoloRequiredMixin, View):
+_ANAGRAFICA = ("Anagrafica",)
+_IMPORTA = (_ANAGRAFICA, ("Importa", "anagrafica:importazione_cruscotto"))
+_VISUALIZZA = (_ANAGRAFICA, ("Visualizza anagrafica", "anagrafica:esportazione"))
+
+
+class _PercorsoImportazioneMixin(BreadcrumbExtraMixin):
+    """Percorso del resoconto di un'importazione, con lo stesso titolo della pagina."""
+
+    modello: type[ImportazioneCSV] | type[ImportazioneAutorizzazioni]
+    titolo: str
+
+    @classmethod
+    def breadcrumb_extra(cls, request):
+        pk = intero_o_nulla(str(request.resolver_match.kwargs.get("pk")))
+        anno = cls.modello.objects.filter(pk=pk).values_list("anno_scout", flat=True).first()
+        titolo = cls.titolo if anno is None else f"{cls.titolo} anno {anno}"
+        return [*(passo(*voce) for voce in _IMPORTA), passo(titolo)]
+
+
+class ImportazioneAnteprimaView(PercorsoMixin, RuoloRequiredMixin, View):
     """L'anteprima non scrive nulla: il file caricato si legge solo in
     memoria e il testo decodificato si tiene in sessione (DB-backed) per la
     conferma, mai su disco (D-17: niente pulizia differita via Celery)."""
 
     ruoli_ammessi = RUOLI_IMPORT_ANAGRAFICA
     template_name = "anagrafica/importazione_anteprima.html"
+    percorso = (*_IMPORTA, ("Import CSV BuonaStrada",))
 
     def get(self, request):
         return render(request, self.template_name, {"form": ImportazioneCSVForm()})
@@ -244,7 +269,8 @@ class ImportazioneCruscottoView(RuoloRequiredMixin, View):
         return render(request, self.template_name, {"righe": righe})
 
 
-class ImportazioneListaView(RuoloRequiredMixin, ListView):
+class ImportazioneListaView(PercorsoMixin, RuoloRequiredMixin, ListView):
+    percorso = (*_IMPORTA, ("Importazioni CSV BuonaStrada",))
     ruoli_ammessi = RUOLI_IMPORT_ANAGRAFICA
     template_name = "anagrafica/importazione_lista.html"
     context_object_name = "importazioni"
@@ -254,13 +280,19 @@ class ImportazioneListaView(RuoloRequiredMixin, ListView):
         return ImportazioneCSV.objects.select_related("utente")
 
 
-class ImportazioneDettaglioView(RuoloRequiredMixin, View):
+class ImportazioneDettaglioView(_PercorsoImportazioneMixin, RuoloRequiredMixin, View):
+    modello = ImportazioneCSV
+    titolo = "Importazione"
     ruoli_ammessi = RUOLI_IMPORT_ANAGRAFICA
     template_name = "anagrafica/importazione_dettaglio.html"
 
     def get(self, request, pk):
         importazione = get_object_or_404(ImportazioneCSV.objects.select_related("utente"), pk=pk)
-        return render(request, self.template_name, {"importazione": importazione})
+        contesto = {
+            "importazione": importazione,
+            "conteggi": conteggi_leggibili(importazione.conteggi),
+        }
+        return render(request, self.template_name, contesto)
 
 
 class ImportazioneReportCSVView(RuoloRequiredMixin, View):
@@ -277,8 +309,7 @@ class ImportazioneReportCSVView(RuoloRequiredMixin, View):
         )
         writer = csv.writer(response, delimiter=";")
         writer.writerow(["Conteggio", "Valore"])
-        for chiave, valore in importazione.conteggi.items():
-            writer.writerow([chiave, valore])
+        writer.writerows(conteggi_leggibili(importazione.conteggi))
         writer.writerow([])
         writer.writerow(["Riga", "Livello", "Campo", "Dettaglio", "Codice socio"])
         for anomalia in importazione.anomalie:
@@ -300,13 +331,14 @@ _SESSION_PDF_FILES = "anagrafica_import_pdf_files"
 _SESSION_PDF_UTENTE_ID = "anagrafica_import_pdf_utente_id"
 
 
-class ImportazioneAutorizzazioniAnteprimaView(RuoloRequiredMixin, View):
+class ImportazioneAutorizzazioniAnteprimaView(PercorsoMixin, RuoloRequiredMixin, View):
     """L'anteprima non scrive nulla: i PDF/ZIP caricati si leggono solo in
     memoria e i bytes originali si tengono in sessione (DB-backed, base64) per
     la conferma, mai su disco (D-17)."""
 
     ruoli_ammessi = RUOLI_IMPORT_ANAGRAFICA
     template_name = "anagrafica/importazione_autorizzazioni_anteprima.html"
+    percorso = (*_IMPORTA, ("Import PDF di autorizzazione",))
 
     def get(self, request):
         return render(request, self.template_name, {"form": ImportazioneAutorizzazioniForm()})
@@ -382,7 +414,8 @@ class ImportazioneAutorizzazioniConfermaView(RuoloRequiredMixin, View):
         )
 
 
-class ImportazioneAutorizzazioniListaView(RuoloRequiredMixin, ListView):
+class ImportazioneAutorizzazioniListaView(PercorsoMixin, RuoloRequiredMixin, ListView):
+    percorso = (*_IMPORTA, ("Importazioni PDF di autorizzazione",))
     ruoli_ammessi = RUOLI_IMPORT_ANAGRAFICA
     template_name = "anagrafica/importazione_autorizzazioni_lista.html"
     context_object_name = "importazioni"
@@ -392,7 +425,9 @@ class ImportazioneAutorizzazioniListaView(RuoloRequiredMixin, ListView):
         return ImportazioneAutorizzazioni.objects.select_related("utente")
 
 
-class ImportazioneAutorizzazioniDettaglioView(RuoloRequiredMixin, View):
+class ImportazioneAutorizzazioniDettaglioView(_PercorsoImportazioneMixin, RuoloRequiredMixin, View):
+    modello = ImportazioneAutorizzazioni
+    titolo = "Importazione autorizzazioni"
     ruoli_ammessi = RUOLI_IMPORT_ANAGRAFICA
     template_name = "anagrafica/importazione_autorizzazioni_dettaglio.html"
 
@@ -403,7 +438,11 @@ class ImportazioneAutorizzazioniDettaglioView(RuoloRequiredMixin, View):
             ),
             pk=pk,
         )
-        return render(request, self.template_name, {"importazione": importazione})
+        contesto = {
+            "importazione": importazione,
+            "conteggi": conteggi_leggibili(importazione.conteggi),
+        }
+        return render(request, self.template_name, contesto)
 
 
 class ImportazioneAutorizzazioniReportCSVView(RuoloRequiredMixin, View):
@@ -419,8 +458,7 @@ class ImportazioneAutorizzazioniReportCSVView(RuoloRequiredMixin, View):
         )
         writer = csv.writer(response, delimiter=";")
         writer.writerow(["Conteggio", "Valore"])
-        for chiave, valore in importazione.conteggi.items():
-            writer.writerow([chiave, valore])
+        writer.writerows(conteggi_leggibili(importazione.conteggi))
         writer.writerow([])
         writer.writerow(["Riga", "Livello", "Campo", "Dettaglio", "Codice socio"])
         for anomalia in importazione.anomalie:
@@ -439,13 +477,14 @@ class ImportazioneAutorizzazioniReportCSVView(RuoloRequiredMixin, View):
 # ── Assegnazione manuale degli incarichi (M3b) ──────────────────────────────
 
 
-class RicercaCapoView(RuoloRequiredMixin, View):
+class RicercaCapoView(PercorsoMixin, RuoloRequiredMixin, View):
     """Ricerca per codice socio esatto (D-34): riservata a chi ha perimetro
     di Zona. Deciso con l'utente: D-32 vale alla lettera, un account di
     gruppo (CG) non cerca capi censiti altrove."""
 
     ruoli_ammessi = RUOLI_RICERCA_CAPO
     template_name = "anagrafica/ricerca_capo.html"
+    percorso = (*_VISUALIZZA, ("Cerca capo in servizio esterno al gruppo",))
 
     def get(self, request):
         form = RicercaCapoForm(request.GET or None)
@@ -510,7 +549,39 @@ class RicercaSociAutocompleteView(RuoloRequiredMixin, View):
         return JsonResponse({"risultati": risultati})
 
 
-class AssegnaIncaricoView(RuoloRequiredMixin, View):
+def _capo_visibile(utente, codice_socio: str) -> Capo | None:
+    """Per il percorso: compare anche nelle pagine di errore, quindi il nome si
+    scrive solo di un capo nel perimetro di chi guarda."""
+    if not codice_socio:
+        return None
+    censimento = (
+        capi_visibili(utente, anno_scout_corrente())
+        .filter(capo_id=codice_socio)
+        .select_related("capo")
+        .first()
+    )
+    return censimento.capo if censimento else None
+
+
+def _passi_gruppo(utente, codice: str) -> list[dict]:
+    """Dal gruppo ai suoi incarichi, con i soli link che `utente` può aprire."""
+    gruppo = Gruppo.objects.filter(pk=codice).first()
+    if gruppo is None:
+        return []
+    ruoli = ruoli_effettivi(utente)
+    if any(r.tipo in RUOLI_GESTIONE_GRUPPI for r in ruoli):
+        passi = [
+            passo("Gruppi", "organizzazione:gruppo_lista"),
+            passo(gruppo.nome, "organizzazione:gruppo_gestione", gruppo.codice),
+        ]
+    elif any(r.gruppo and r.gruppo.codice == gruppo.codice for r in ruoli):
+        passi = [passo("Il mio gruppo", "organizzazione:gruppo_gestione", gruppo.codice)]
+    else:
+        return []
+    return [*passi, passo("Incarichi", "anagrafica:gruppo_incarichi", gruppo.codice)]
+
+
+class AssegnaIncaricoView(BreadcrumbExtraMixin, RuoloRequiredMixin, View):
     """Punto di ingresso unico dopo M6: non più una voce di menu di primo
     livello, ma raggiungibile dalla subview incarichi di "Gestione gruppo"
     (`?gruppo=<codice>`, precompila `gruppo_servizio`) o dalla ricerca capo
@@ -519,6 +590,22 @@ class AssegnaIncaricoView(RuoloRequiredMixin, View):
 
     ruoli_ammessi = RUOLI_ASSEGNAZIONE_INCARICHI
     template_name = "anagrafica/assegna_incarico.html"
+
+    @classmethod
+    def breadcrumb_extra(cls, request):
+        """Il passo precedente è la pagina da cui si arriva: «Senza incarichi»
+        passa capo e gruppo, il gruppo solo il gruppo, le altre solo il capo."""
+        codice_socio = request.GET.get("codice_socio", "")
+        gruppo = request.GET.get("gruppo", "")
+        passi: list[dict] = []
+        if codice_socio and gruppo:
+            if any(r.tipo in cls.ruoli_ammessi for r in ruoli_effettivi(request.user)):
+                passi = [passo("Senza incarichi", "anagrafica:senza_incarichi")]
+        elif gruppo:
+            passi = _passi_gruppo(request.user, gruppo)
+        elif capo := _capo_visibile(request.user, codice_socio):
+            passi = [passo(f"Incarichi di {capo}", "anagrafica:capo_incarichi", capo.pk)]
+        return [passo(*_ANAGRAFICA), *passi, passo("Assegna incarico manuale")]
 
     def get(self, request):
         anno = anno_scout_corrente()
@@ -574,13 +661,18 @@ class CessaIncaricoView(RuoloRequiredMixin, View):
         return redirect("anagrafica:gruppo_incarichi", codice=incarico.gruppo_servizio_id)
 
 
-class CapoIncarichiView(RuoloRequiredMixin, View):
+class CapoIncarichiView(BreadcrumbExtraMixin, RuoloRequiredMixin, View):
     """Elenco degli incarichi (attivi e cessati) di un capo per l'anno
     corrente: punto di atterraggio dopo l'assegnazione. Solo per i capi nel
     perimetro dell'utente (`capi_visibili()`): il codice socio è nell'indirizzo."""
 
     ruoli_ammessi = RUOLI_ASSEGNAZIONE_INCARICHI
     template_name = "anagrafica/capo_incarichi.html"
+
+    @classmethod
+    def breadcrumb_extra(cls, request):
+        capo = _capo_visibile(request.user, request.resolver_match.kwargs.get("codice_socio", ""))
+        return [passo(*_ANAGRAFICA), passo(f"Incarichi di {capo}" if capo else "Incarichi")]
 
     def get(self, request, codice_socio):
         anno = anno_scout_corrente()
@@ -902,11 +994,12 @@ class EsportazioneAnagraficaView(RuoloRequiredMixin, View):
         return _esportazione_csv(righe, colonne, filtri.raggruppamento, filtri.anno_scout)
 
 
-class EsportazioneAnagraficaListaView(RuoloRequiredMixin, ListView):
+class EsportazioneAnagraficaListaView(PercorsoMixin, RuoloRequiredMixin, ListView):
     """Registro delle esportazioni, visibile solo ad ADMIN (D-23)."""
 
     ruoli_ammessi = RUOLI_VISUALIZZAZIONE_ESPORTAZIONI
     template_name = "anagrafica/esportazione_lista.html"
+    percorso = (*_VISUALIZZA, ("Registro esportazioni anagrafica",))
     context_object_name = "esportazioni"
     paginate_by = 50
 

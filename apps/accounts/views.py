@@ -17,7 +17,7 @@ from django.views import View
 from django.views.generic import FormView, ListView, TemplateView
 
 from apps.core.messaggi import messaggio_utente
-from apps.core.mixins import BreadcrumbExtraMixin
+from apps.core.mixins import BreadcrumbExtraMixin, PercorsoMixin
 from apps.core.richiesta import id_o_404
 
 from . import deleghe as deleghe_service
@@ -264,7 +264,8 @@ class DelegheZonaListaView(RuoloRequiredMixin, ListView):
         return Delega.objects.select_related("ruolo", "delegante", "delegato").all()
 
 
-class DelegaCreaView(RuoloRequiredMixin, FormView):
+class DelegaCreaView(PercorsoMixin, RuoloRequiredMixin, FormView):
+    percorso = (("Account",), ("Le mie deleghe", "accounts:deleghe_lista"), ("Nuova delega",))
     template_name = "accounts/delega_crea.html"
     form_class = DelegaForm
     success_url = reverse_lazy("accounts:deleghe_lista")
@@ -453,7 +454,7 @@ class VistaDiProvaView(RuoloRequiredMixin, View):
         return redirect(request.META.get("HTTP_REFERER") or reverse_lazy("core:home"))
 
 
-class ImpersonaListaView(RuoloRequiredMixin, ListView):
+class ImpersonaListaView(PercorsoMixin, RuoloRequiredMixin, ListView):
     """Elenco/ricerca dell'utente da impersonare (D-27). Il perimetro non è
     `ruoli_ammessi` ma `puo_impersonare_qualcuno()`, la stessa funzione usata
     per l'HIJACK_PERMISSION_CHECK: un ADMIN per delega o senza ruolo diretto
@@ -468,6 +469,7 @@ class ImpersonaListaView(RuoloRequiredMixin, ListView):
     sistema."""
 
     template_name = "accounts/impersona_lista.html"
+    percorso = (("Account",), ("Impersona un utente",))
     context_object_name = "risultati"
     paginate_by = 20
 
@@ -493,13 +495,14 @@ class ImpersonaListaView(RuoloRequiredMixin, ListView):
         return ctx
 
 
-class PreferenzeView(LoginRequiredMixin, View):
+class PreferenzeView(PercorsoMixin, LoginRequiredMixin, View):
     """Preferenze personali (issue #7): schema colori, disponibile a
     qualunque utente loggato, senza gate di ruolo — a differenza del default
     di sistema, riservato a chi gestisce le Impostazioni di piattaforma
     (`apps.core.views.ImpostazioniPiattaformaView`)."""
 
     template_name = "accounts/preferenze.html"
+    percorso = (("Account",), ("Preferenze",))
 
     def get(self, request):
         form = PreferenzeUtenteForm(instance=request.user)

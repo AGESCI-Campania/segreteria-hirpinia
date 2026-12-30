@@ -18,7 +18,7 @@ from apps.accounts.mixins import RuoloRequiredMixin
 from apps.accounts.models import Utente
 from apps.contributi.disattivazione_gruppo import conta_effetti_disattivazione
 from apps.core.messaggi import messaggio_utente
-from apps.core.mixins import BreadcrumbExtraMixin
+from apps.core.mixins import BreadcrumbExtraMixin, PercorsoMixin, passo
 from apps.core.richiesta import interi_validi
 
 from .allowlist import crea_voce_allowlist, elimina_voce_allowlist
@@ -60,7 +60,27 @@ class GruppoListaView(RuoloRequiredMixin, ListView):
         return contesto
 
 
-class GruppoCreaView(RuoloRequiredMixin, View):
+_GRUPPI = (("Anagrafica",), ("Gruppi", "organizzazione:gruppo_lista"))
+_ALLOWLIST = (("Amministrazione",), ("Allowlist gruppi", "organizzazione:allowlist_lista"))
+
+
+class _PercorsoStatoGruppoMixin(BreadcrumbExtraMixin):
+    """Anagrafica › Gruppi › il gruppo › l'azione sul suo stato."""
+
+    azione: str
+
+    @classmethod
+    def breadcrumb_extra(cls, request):
+        codice = request.resolver_match.kwargs.get("codice", "")
+        gruppo = Gruppo.objects.filter(pk=codice).first()
+        passi = [passo(*voce) for voce in _GRUPPI]
+        if gruppo:
+            passi.append(passo(gruppo.nome, "organizzazione:gruppo_gestione", gruppo.codice))
+        return [*passi, passo(cls.azione)]
+
+
+class GruppoCreaView(PercorsoMixin, RuoloRequiredMixin, View):
+    percorso = (*_GRUPPI, ("Nuovo gruppo",))
     ruoli_ammessi = RUOLI_GESTIONE_GRUPPI
     template_name = "organizzazione/gruppo_crea.html"
 
@@ -80,7 +100,8 @@ class GruppoCreaView(RuoloRequiredMixin, View):
         return redirect(reverse("organizzazione:gruppo_lista"))
 
 
-class GruppoDisattivaView(RuoloRequiredMixin, View):
+class GruppoDisattivaView(_PercorsoStatoGruppoMixin, RuoloRequiredMixin, View):
+    azione = "Disattiva"
     ruoli_ammessi = RUOLI_GESTIONE_GRUPPI
     template_name = "organizzazione/gruppo_disattiva.html"
 
@@ -117,7 +138,8 @@ class GruppoDisattivaView(RuoloRequiredMixin, View):
         return redirect(reverse("organizzazione:gruppo_lista"))
 
 
-class GruppoRiattivaView(RuoloRequiredMixin, View):
+class GruppoRiattivaView(_PercorsoStatoGruppoMixin, RuoloRequiredMixin, View):
+    azione = "Riattiva"
     ruoli_ammessi = RUOLI_GESTIONE_GRUPPI
     template_name = "organizzazione/gruppo_riattiva.html"
 
@@ -257,7 +279,8 @@ class AllowlistInvitoMassivoView(RuoloRequiredMixin, View):
         return redirect(reverse("organizzazione:allowlist_lista"))
 
 
-class AllowlistCreaView(RuoloRequiredMixin, View):
+class AllowlistCreaView(PercorsoMixin, RuoloRequiredMixin, View):
+    percorso = (*_ALLOWLIST, ("Nuova voce allowlist",))
     ruoli_ammessi = RUOLI_GESTIONE_GRUPPI
     template_name = "organizzazione/allowlist_crea.html"
 
@@ -277,7 +300,8 @@ class AllowlistCreaView(RuoloRequiredMixin, View):
         return redirect(reverse("organizzazione:allowlist_lista"))
 
 
-class AllowlistEliminaView(RuoloRequiredMixin, View):
+class AllowlistEliminaView(PercorsoMixin, RuoloRequiredMixin, View):
+    percorso = (*_ALLOWLIST, ("Elimina voce allowlist",))
     ruoli_ammessi = RUOLI_GESTIONE_GRUPPI
     template_name = "organizzazione/allowlist_elimina.html"
 
