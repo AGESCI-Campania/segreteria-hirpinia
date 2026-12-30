@@ -425,14 +425,27 @@ versione partono da sole nell'entrypoint.
 
 ### Backup e restore di PostgreSQL
 
-```bash
-# Backup
-docker compose -f compose.prod.yaml exec -T db \
-  sh -c 'pg_dump -U "$POSTGRES_USER" "$POSTGRES_DB"' > backup_$(date +%F).sql
+**Ogni notte**: `scripts/backup_db.sh`, da cron dell'utente che gestisce Docker. Salva in
+`~/backup-catello/notturni`, rilegge il file e solo dopo elimina i più vecchi, tenendone 14
+(`BACKUP_DA_TENERE`). Se fallisce non elimina nulla e scrive l'errore, che cron manda a `MAILTO`.
+Con un'urna aperta salta la notte: la copia conserverebbe l'ordine delle schede (D-71).
 
-# Restore (su un database vuoto)
+```cron
+30 3 * * * /opt/segreteriahirpinia/scripts/backup_db.sh
+```
+
+Contiene dati personali e sta sullo stesso server: per un guasto del disco serve anche una copia
+altrove, cifrata. Non comprende gli allegati (`media/`).
+
+```bash
+# Backup a mano
 docker compose -f compose.prod.yaml exec -T db \
-  sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB"' < backup_2026-08-21.sql
+  sh -c 'pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > catello_$(date +%F).dump
+
+# Restore, prima in un database di prova
+docker compose -f compose.prod.yaml exec -T db sh -c 'createdb -U "$POSTGRES_USER" prova' < /dev/null
+docker compose -f compose.prod.yaml exec -T db \
+  sh -c 'pg_restore -U "$POSTGRES_USER" -d prova --exit-on-error' < catello-20261230-033000.dump
 ```
 
 I dati di PostgreSQL vivono nel volume Docker `postgres_data`, non in un bind mount: un

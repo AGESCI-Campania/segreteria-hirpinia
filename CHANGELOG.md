@@ -10,6 +10,11 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+### Aggiunto
+
+- `scripts/backup_db.sh`: backup del database ogni notte, da cron, con gli
+  ultimi 14 conservati.
+
 ## [2.5.0] - 2026-12-30
 
 ### Prima di aggiornare

@@ -818,6 +818,8 @@ Docker/deploy non deve violare:
   limita a segnalare la configurazione già presente in `.deploy-config`.
 - **I servizi periodici di `compose.prod.yaml` aspettano le migrazioni** (`migrate --check`) prima del
   loro ciclo: un servizio nuovo deve fare lo stesso.
+- **Backup notturno** (`scripts/backup_db.sh`, da cron): non togliere il controllo dell'urna aperta, una
+  copia fatta in quel momento conserverebbe l'ordine delle schede (D-71).
 - **`manage.py createcachetable` non va mai spostato in `docker/entrypoint.sh`**: non è
   idempotente (fallisce se la tabella esiste già) e romperebbe ogni riavvio successivo
   del container. Resta un passo manuale one-shot al primo deploy.
