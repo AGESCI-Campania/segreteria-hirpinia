@@ -1,6 +1,6 @@
 name: Proponi una modifica
 description: Una funzione nuova o un miglioramento
-labels: ["richiesta"]
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:

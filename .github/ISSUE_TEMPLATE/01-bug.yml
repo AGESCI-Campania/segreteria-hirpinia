@@ -6,7 +6,7 @@ body:
     attributes:
       value: |
         **Questa pagina è pubblica.** Non inserire nomi, codici socio, email, telefoni o screenshot con dati reali.
-        Per un problema di sicurezza non usare questo modulo: vai nella scheda **Security** del repository.
+        Per un problema di sicurezza non usare questo modulo: apri la scheda **Security** del repository e scegli **Report a vulnerability**: la segnalazione resta privata.
   - type: textarea
     id: descrizione
     attributes:
@@ -40,7 +40,7 @@ body:
     attributes:
       label: Ruolo con cui eri collegato
       description: Solo il ruolo, non il nome.
-      placeholder: "es. segreteria, capo evento, amministratore"
+      placeholder: "es. segreteria, capogruppo, amministratore"
   - type: input
     id: ambiente
     attributes:
