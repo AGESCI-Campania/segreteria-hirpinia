@@ -1,0 +1,33 @@
+name: Proponi una modifica
+description: Una funzione nuova o un miglioramento
+labels: ["richiesta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Questa pagina è pubblica.** Non inserire nomi, codici socio, email, telefoni o screenshot con dati reali.
+  - type: textarea
+    id: esigenza
+    attributes:
+      label: Quale esigenza risolve
+      description: Chi ne ha bisogno e in quale situazione.
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Che cosa proponi
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: Come si fa oggi
+      description: Eventuali soluzioni provvisorie o alternative.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Dati personali
+      options:
+        - label: Ho controllato che testo e immagini non contengano dati personali
+          required: true

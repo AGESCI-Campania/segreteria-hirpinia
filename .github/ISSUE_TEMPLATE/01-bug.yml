@@ -1,0 +1,55 @@
+name: Segnala un problema
+description: Qualcosa non funziona come dovrebbe
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Questa pagina è pubblica.** Non inserire nomi, codici socio, email, telefoni o screenshot con dati reali.
+        Per un problema di sicurezza non usare questo modulo: vai nella scheda **Security** del repository.
+  - type: textarea
+    id: descrizione
+    attributes:
+      label: Che cosa succede
+      description: Descrivi il problema e, se c'è, riporta il messaggio di errore.
+    validations:
+      required: true
+  - type: textarea
+    id: passi
+    attributes:
+      label: Come riprodurlo
+      placeholder: |
+        1. Apro la pagina…
+        2. Premo…
+        3. Compare…
+    validations:
+      required: true
+  - type: textarea
+    id: atteso
+    attributes:
+      label: Che cosa ti aspettavi
+    validations:
+      required: true
+  - type: input
+    id: versione
+    attributes:
+      label: Versione o commit
+      placeholder: "es. 2.1.0"
+  - type: input
+    id: ruolo
+    attributes:
+      label: Ruolo con cui eri collegato
+      description: Solo il ruolo, non il nome.
+      placeholder: "es. segreteria, capo evento, amministratore"
+  - type: input
+    id: ambiente
+    attributes:
+      label: Browser e dispositivo
+      placeholder: "es. Safari su iPhone"
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Dati personali
+      options:
+        - label: Ho controllato che testo e immagini non contengano dati personali
+          required: true
