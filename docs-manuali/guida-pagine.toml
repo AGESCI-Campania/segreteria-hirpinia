@@ -4,7 +4,7 @@
 # mostra. Pattern in stile glob, relativi alla radice del repository.
 
 "accesso/accedere.md" = ["apps/core/da_fare.py", "apps/core/templates/core/home.html", "templates/account/*.html", "templates/accounts/attivazione.html", "templates/accounts/recupero.html", "templates/accounts/registrazione_capo.html", "templates/accounts/sessioni_lista.html", "templates/partials/sidebar.html", "apps/accounts/mfa.py", "apps/accounts/inviti.py", "apps/accounts/registrazione_capo.py", "apps/accounts/adapters.py"]
-"accesso/installare-app.md" = ["templates/partials/installa_app.html", "static/js/installa-app.js", "static/js/file-iphone.js"]
+"accesso/installare-app.md" = ["templates/partials/installa_app.html", "static/js/installa-app.js", "static/js/file-iphone.js", "static/js/aggiornamento.js", "templates/partials/aggiornamento.html"]
 "accesso/cambia-ruolo.md" = ["apps/accounts/ruolo_in_uso.py", "templates/partials/sidebar.html"]
 "accesso/deleghe.md" = ["apps/accounts/deleghe.py", "templates/accounts/delega*.html"]
 

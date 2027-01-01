@@ -10,6 +10,8 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+## [2.6.0] - 2027-01-01
+
 ### Prima di aggiornare
 
 - Una migrazione, applicata all'avvio. Niente da cambiare in `.env`.
