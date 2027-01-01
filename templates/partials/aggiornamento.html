@@ -1,0 +1,36 @@
+{% comment %}
+Due cose dopo un aggiornamento della piattaforma, entrambe di static/js/aggiornamento.js:
+l'avviso per una pagina rimasta aperta (nascosto finché non serve) e «Da sapere», le novità
+di apps/core/novita.py. Le pagine del voto e i proiettori non estendono base.html: lì mai.
+{% endcomment %}
+{% if versione_app %}
+<div id="avviso-versione" class="toast show position-fixed bottom-0 end-0 m-5 d-none" role="status">
+  <div class="toast-body">
+    <p class="mb-5"><strong>È disponibile una nuova versione.</strong> Prima di aggiornare salva quello che stai scrivendo: altrimenti si perde.</p>
+    <div class="d-flex flex-wrap gap-3">
+      <button type="button" class="btn-sm btn-solid theme-primary" id="avviso-versione-aggiorna">Aggiorna</button>
+      <button type="button" class="btn-sm btn-outline theme-secondary" id="avviso-versione-dopo">Più tardi</button>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% if novita_da_leggere %}
+<dialog class="dialog" id="da-sapere" closedby="none" aria-labelledby="da-sapere-titolo">
+  <form method="post" action="{% url 'core:novita_lette' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <div class="dialog-header"><h2 class="dialog-title h5" id="da-sapere-titolo">Da sapere</h2></div>
+    <div class="dialog-body">
+      {% for novita in novita_da_leggere %}
+        <section{% if not forloop.last %} class="mb-7"{% endif %}>
+          <input type="hidden" name="codice" value="{{ novita.codice }}">
+          <h3 class="h6">{{ novita.titolo }}</h3>
+          {{ novita.testo|linebreaks }}
+          {% if novita.nome_pagina %}<button type="submit" name="vai" value="{{ novita.codice }}" class="btn-sm btn-outline theme-primary">{{ novita.testo_pulsante }}</button>{% endif %}
+        </section>
+      {% endfor %}
+    </div>
+    <div class="dialog-footer"><button type="submit" class="btn-solid theme-primary" autofocus>Ho capito</button></div>
+  </form>
+</dialog>
+{% endif %}

@@ -401,7 +401,7 @@ disponibili).
 
 ### D-15 — Tema e branding
 
-`django-agesci-campania-theme >= 3.0.0a9` (PyPI, serie 3.x su Bootstrap 6 alpha), installato con `uv add`.
+`django-agesci-campania-theme >= 3.0.0a11` (PyPI, serie 3.x su Bootstrap 6 alpha), installato con `uv add`.
 
 ```python
 AGESCI_THEME_BRANCA = "capi"           # viola, coerente con l'emblema di Zona
@@ -2077,6 +2077,24 @@ Decisioni di Andrea (2026-12-30).
   bastava una delega. Il controllo è nelle viste e nel service layer
   (`puo_gestire_organigramma()`).
 
+### D-80 — Dopo una release: pagine rimaste aperte e «Da sapere»
+
+Decisioni di Andrea (2027-01-01), dal Quaderno di Caccia 2.39.0. Lì l'app tiene una copia di sé sul
+telefono e deve sostituirla; qui è solo online, e resta indietro solo una pagina lasciata aperta.
+
+- **La pagina si ricarica da sola** quando ci si torna e la versione sul server è cambiata, se non
+  c'è nulla da perdere. Con dati scritti o una finestra aperta compare un avviso con «Aggiorna» e
+  «Più tardi». Una ricarica sola per versione.
+- Le pagine nate da un invio non si ricaricano: si ripeterebbe l'invio, o si perderebbe un link
+  mostrato una volta sola (calendario, seggi). Voto e proiettori restano fuori.
+- Il controllo parte senza cookie, per non allungare la sessione; `/versione/` è pubblica e dà una
+  sigla, non il numero di versione.
+- **«Da sapere»**: le novità che chiedono di fare qualcosa, a chi riguardano e una volta per
+  persona, finché non preme «Ho capito». Testo e destinatari si decidono a ogni release; chi ha
+  l'account da dopo non le vede, chi impersona nemmeno.
+- Non ripresi perché qui non servono: barra di avanzamento, versione minima, conteggio dei
+  dispositivi.
+
 ## 3. Stack
 
 | Ambito | Scelta |
@@ -2092,7 +2110,7 @@ Decisioni di Andrea (2026-12-30).
 | Macchine a stati | `django-fsm-2` |
 | Parsing autorizzazioni | `pdfplumber` (parser interno, D-07) |
 | Export | `openpyxl` (XLSX), `csv` stdlib, `WeasyPrint` (PDF report) |
-| Frontend | Bootstrap 6 (alpha) via `django-agesci-campania-theme >= 3.0.0a9` |
+| Frontend | Bootstrap 6 (alpha) via `django-agesci-campania-theme >= 3.0.0a11` |
 | Qualità | `ruff`, `black`, `mypy`, `pytest` + `pytest-django` |
 | CI | GitHub Actions |
 | Invio email | SMTP, Gmail API (`google-auth`), Microsoft Graph (`msal`) — extra opzionali |

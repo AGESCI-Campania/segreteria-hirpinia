@@ -1,9 +1,9 @@
 {% load static %}
 {% comment %}
 Base delle pagine del voto: autonoma come il proiettore e templates/500.html
-(Bootstrap 6 con la stessa versione e SRI del tema), senza sidebar né menu.
+(Bootstrap 6 dai file del tema), senza sidebar né menu.
 È l'unica superficie senza login del progetto: niente dati oltre a quelli
-della pagina, niente script di terze parti.
+della pagina, niente script né file di terze parti.
 {% endcomment %}
 <!DOCTYPE html>
 <html lang="it" data-bs-theme="light" data-branca="capi">
@@ -15,7 +15,7 @@ della pagina, niente script di terze parti.
   <meta name="robots" content="noindex, nofollow">
   <title>{% block title %}Voto{% endblock %}</title>
   {% block extra_head %}{% endblock %}
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-MKn5NWVBEuQXJE7TSKSgPUmMiSCmVTfCsR+VSSeQpHnoyJQZZFn/kBn+Ht5jZDPQ" crossorigin="anonymous">
+  <link href="{% static 'agesci_theme/vendor/bootstrap/bootstrap.min.css' %}" rel="stylesheet">
   <link href="{% static 'agesci_theme/css/agesci.min.css' %}" rel="stylesheet">
 </head>
 {# Il CSS del tema, da 1024px in su, fissa il body all'altezza della finestra senza scroll (layout con sidebar): come in agesci_theme/base.html scorre il contenitore .ag-scroll-area. Senza, su desktop la scheda lunga non scorre; sotto i 1024px la regola non c'è e scorre la pagina. #}

@@ -7,9 +7,11 @@ from apps.core.views import (
     HomeView,
     ImpostazioniView,
     ManifestView,
+    NovitaLetteView,
     PrivacyPolicyView,
     TemplateEmailListaView,
     TemplateEmailModificaView,
+    VersioneView,
 )
 
 app_name = "core"
@@ -17,6 +19,8 @@ app_name = "core"
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
     path("manifest.webmanifest", ManifestView.as_view(), name="manifest"),
+    path("versione/", VersioneView.as_view(), name="versione"),
+    path("da-sapere/letto/", NovitaLetteView.as_view(), name="novita_lette"),
     # Uniche fra le FileField del progetto: le immagini della firma email
     # devono essere scaricabili senza sessione Django (client email dei
     # destinatari). Route pubblica non gated da DEBUG, a differenza di

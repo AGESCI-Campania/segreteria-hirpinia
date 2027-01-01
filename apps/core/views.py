@@ -8,12 +8,14 @@ from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import TemplateView
 
 from apps.accounts.mixins import RuoloRequiredMixin
 from apps.accounts.models import Utente
 
+from . import novita
 from .forms import CaricaImmagineTemplateEmailForm, TemplateEmailForm
 from .impostazioni import (
     RUOLI_GESTIONE_IMPOSTAZIONI,
@@ -26,6 +28,7 @@ from .invio_email import comporre_contenuto, invia_email_template, sanifica_html
 from .mixins import BreadcrumbExtraMixin
 from .models import ImmagineTemplateEmail, TemplateEmail
 from .template_email import VARIABILI_GLOBALI, VARIABILI_PER_CODICE, contesto_esempio
+from .versione import versione_app
 
 DIMENSIONE_MASSIMA_IMMAGINE_BYTES = 5 * 1024 * 1024
 
@@ -74,6 +77,30 @@ class ManifestView(View):
         risposta = JsonResponse(manifest, content_type="application/manifest+json")
         risposta["Cache-Control"] = "public, max-age=3600"
         return risposta
+
+
+class VersioneView(View):
+    """La versione in uso, per le pagine rimaste aperte (`static/js/aggiornamento.js`). Pubblica:
+    il browser la chiede senza cookie, così il controllo non allunga la sessione."""
+
+    def get(self, request):
+        risposta = JsonResponse({"versione": versione_app()})
+        risposta["Cache-Control"] = "no-store"
+        return risposta
+
+
+class NovitaLetteView(LoginRequiredMixin, View):
+    """«Ho capito» e il pulsante di una novità: segnano come letti i messaggi mostrati."""
+
+    def post(self, request):
+        novita.segna_lette(request.user, request.POST.getlist("codice"))
+        pagina = novita.pagina(request.user, request.POST.get("vai", ""))
+        prossima = pagina or request.POST.get("next", "")
+        if not url_has_allowed_host_and_scheme(
+            prossima, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
+            prossima = reverse("core:home")
+        return HttpResponseRedirect(prossima)
 
 
 class PrivacyPolicyView(TemplateView):

@@ -8,6 +8,6 @@ def test_informativa_pubblica_con_i_servizi_esterni(client):
     risposta = client.get(reverse("core:privacy"))
     assert risposta.status_code == 200
     testo = risposta.content.decode()
-    for servizio in ("Google Workspace", "Google Gruppi", "openrouteservice", "jsDelivr"):
+    for servizio in ("Google Workspace", "Google Gruppi", "openrouteservice"):
         assert servizio in testo
     assert "Mailing list" in testo

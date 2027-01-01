@@ -10,11 +10,27 @@ completa resta disponibile con `git log`.
 
 ## [Non rilasciato]
 
+### Prima di aggiornare
+
+- Una migrazione, applicata all'avvio. Niente da cambiare in `.env`.
+
 ### Aggiunto
 
+- **Le pagine rimaste aperte si aggiornano da sole** dopo una nuova versione,
+  quando ci si torna. Se ci sono dati non salvati compare un avviso con
+  «Aggiorna» e «Più tardi».
+- **«Da sapere»**: le novità che chiedono di fare qualcosa compaiono una volta
+  sola dopo l'accesso, a chi riguardano, finché non si preme «Ho capito».
 - `scripts/backup_db.sh`: backup di database e allegati ogni notte, da cron,
   con gli ultimi 14 conservati e un avviso per email se qualcosa non va.
 - `scripts/backup_copia.sh`: copia i backup su un altro computer.
+
+### Modificato
+
+- Tema 3.0.0a11: grafica e caratteri arrivano dalla piattaforma e non più da
+  jsDelivr e Google Fonts, anche nelle pagine del voto e nei proiettori.
+  Aggiornata l'informativa privacy.
+- Nelle pagine corte il piè di pagina sta in fondo alla finestra.
 
 ## [2.5.0] - 2026-12-30
 

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import re
 
+from django.conf import settings
 from django.core.validators import (
     MaxValueValidator,
     MinValueValidator,
@@ -244,10 +245,31 @@ class ImpostazioniPiattaforma(models.Model):
         return cls.objects.get_or_create(pk=1)[0]
 
 
+class NovitaLetta(models.Model):
+    """Un «Ho capito» su una novità di `novita.py`: vale per la persona, su ogni dispositivo."""
+
+    utente = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="novita_lette"
+    )
+    codice = models.CharField(max_length=60)
+    letta_il = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Novità letta"
+        verbose_name_plural = "Novità lette"
+        constraints = [
+            models.UniqueConstraint(fields=["utente", "codice"], name="novita_letta_una_volta")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.utente} — {self.codice}"
+
+
 __all__ = [
     "CODICI_PATTUGLIE",
     "CodiceTemplateEmail",
     "ImmagineTemplateEmail",
     "ImpostazioniPiattaforma",
+    "NovitaLetta",
     "TemplateEmail",
 ]

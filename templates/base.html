@@ -12,6 +12,7 @@
   <link rel="apple-touch-icon" href="{% static 'pwa/apple-touch-icon.png' %}">
   <meta name="apple-mobile-web-app-title" content="Segreteria">
   <meta name="theme-color" content="#7a1e99">
+  {% if versione_app %}<meta name="versione-app" content="{{ versione_app }}" data-indirizzo="{% url 'core:versione' %}">{% endif %}
   <link href="{% static 'css/catello.css' %}" rel="stylesheet">
 {% endblock %}
 
@@ -24,6 +25,7 @@
 {% include "partials/footer.html" %}
 {% include "agesci_theme/partials/cookie_banner.html" %}
 {% include "partials/installa_app.html" %}
+{% include "partials/aggiornamento.html" %}
 {% endblock %}
 
 {% block messages %}{% if messages %}<div class="d-flex flex-column gap-3 mb-5">{{ block.super }}</div>{% endif %}{% endblock %}
@@ -34,6 +36,7 @@
   {{ block.super }}
   <script src="{% static 'js/menu-unico.js' %}" defer></script>
   <script src="{% static 'js/installa-app.js' %}" defer></script>
+  <script src="{% static 'js/aggiornamento.js' %}" defer></script>
   <script src="{% static 'js/conferma.js' %}" defer></script>
   <script src="{% static 'js/tabelle-telefono.js' %}" defer></script>
   <script src="{% static 'js/table-filter.js' %}" defer></script>

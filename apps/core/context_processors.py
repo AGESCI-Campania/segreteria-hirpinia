@@ -4,8 +4,10 @@ from django.urls import reverse
 from apps.accounts.permessi import puo_impersonare_qualcuno
 from apps.accounts.ruolo_in_uso import altre_scelte, scelta_in_uso
 
+from . import novita
 from .menu import sezione_account, sezione_della_pagina, sezioni_menu
 from .models import ImpostazioniPiattaforma
+from .versione import versione_app
 
 
 def menu_principale(request: HttpRequest) -> dict:
@@ -23,6 +25,18 @@ def menu_principale(request: HttpRequest) -> dict:
         "scelte_ruolo": getattr(request, "scelte_ruolo", []) if altri_ruoli else [],
         "altri_ruoli": altri_ruoli,
         "scelta_in_uso": scelta_in_uso(request) if altri_ruoli else None,
+    }
+
+
+def aggiornamento(request: HttpRequest) -> dict:
+    """La versione scritta nella pagina e le novità da mostrare. Una pagina nata da un invio
+    non porta la versione: ricaricarla ripeterebbe l'invio, o perderebbe un link che si vede
+    una volta sola."""
+    if request.method != "GET":
+        return {}
+    return {
+        "versione_app": versione_app(),
+        "novita_da_leggere": novita.da_mostrare(request),
     }
 
 

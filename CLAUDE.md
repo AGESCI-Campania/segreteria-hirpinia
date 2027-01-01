@@ -643,6 +643,11 @@ Regole complete in D-71 e in `docs/plan_voto.md`. Qui ciò che il codice non dev
   e del ruolo in uso, mai con regole sue.
 - **L'app installabile è solo online**: nessun service worker (decisione di Andrea). Le pagine del voto
   non hanno manifest né invito.
+- **Dopo una release** (D-80): `static/js/aggiornamento.js` ricarica le pagine rimaste aperte solo se non
+  c'è nulla da perdere. Non togliere `credentials: "omit"` (il controllo allungherebbe la sessione) né
+  l'esclusione delle pagine nate da un POST (`context_processors.aggiornamento`).
+- **«Da sapere»**: le novità stanno in `apps/core/novita.py::NOVITA`. Testo e destinatari si chiedono ad
+  Andrea a ogni release; un `codice` non si cambia e non si riusa.
 - Nell'app su iPhone un file aperto normalmente blocca la persona su una pagina senza ritorno: ci pensa
   `static/js/file-iphone.js`. Un link a un file si riconosce dall'indirizzo; un form che ne produce uno
   porta `data-file`.
@@ -736,7 +741,11 @@ pagine "sotto" una voce aprono il loro gruppo). È una regola diversa, di propos
 quella del breadcrumb, che usa solo la corrispondenza esatta: non unificarle.
 `templates/500.html` è l'unica pagina che
 non estende `base.html` (renderizzata senza context processor) e carica da sé il CSS di
-Bootstrap: se il tema cambia versione di Bootstrap, va allineato a mano.
+Bootstrap; lo fanno anche le pagine del voto e i proiettori delle assemblee.
+
+**Nessun file da altri siti**: Bootstrap e font sono file statici del tema
+(`agesci_theme/vendor/`). Mai CDN o Google Fonts, che riceverebbero l'IP di chi visita:
+l'informativa non li dichiara più e un test lo verifica.
 
 **Eccezione dichiarata (CSS del progetto)**: `static/css/catello.css`, collegato da
 `templates/base.html` (blocco `extra_head`), contiene **una sola** regola approvata: a
